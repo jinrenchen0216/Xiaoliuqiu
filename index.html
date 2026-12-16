@@ -6347,7 +6347,12 @@
           return { label: (o && o.label) || "", image: optImg, photoCrop: (o && o.photoCrop) ? normalizePhotoCrop(o.photoCrop) : undefined, votes: voters.length, voters };
         }) : []
       })) : base.polls;
-      return merged;
+      merged.selectedCardIndex = (raw && raw.selectedCardIndex && typeof raw.selectedCardIndex === "object")
+    ? Object.assign({}, raw.selectedCardIndex)
+    : {};
+
+  return merged;
+      
     }
 
     function loadState() {
@@ -6600,7 +6605,9 @@
   }
   state.selectedCardIndex[key] = idx;
   selectedCardIndexMap[key] = idx;
-  broadcastSyncState(`📍 同步位置卡：${list[idx]?.title || ""}`);
+  if (!isEditMode) {
+    broadcastSyncState(`📍 同步位置卡：${list[idx]?.title || ""}`);
+  }
   renderSchedule();
 }
 
