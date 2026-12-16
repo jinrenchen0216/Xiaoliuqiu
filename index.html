@@ -144,7 +144,6 @@
       flex-direction: column;
     }
 
-    /* ========== 全螢幕佔比照片頁 ========== */
     .full-photo-page {
       position: relative;
       width: 100%;
@@ -156,253 +155,103 @@
       justify-content: center;
       overflow: hidden;
     }
-    .full-photo-img {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .full-photo-img { width: 100%; height: 100%; display: block; }
     .full-photo-img.fit-cover { object-fit: cover; }
     .full-photo-img.fit-contain { object-fit: contain; background: #041524; }
 
     .full-photo-empty {
-      width: 100%;
-      height: 100%;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      text-align: center;
-      color: #e0f2fe;
+      width: 100%; height: 100%; padding: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; text-align: center; color: #e0f2fe;
     }
     .full-photo-empty-icon { font-size: 44px; }
     .full-photo-empty-title { font-size: 16px; font-weight: 900; color: #ffffff; }
     .full-photo-empty-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; max-width: 300px; }
 
     .photo-ctrl-bar {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 12px;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.76);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 14px;
-      padding: 8px 10px;
+      position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 20;
+      display: flex; flex-direction: column; gap: 6px;
+      background: rgba(15, 23, 42, 0.76); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 8px 10px;
     }
-    .photo-ctrl-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .photo-ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .photo-btn {
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.14);
+      color: #ffffff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .photo-btn.primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-    }
-    .photo-btn.danger {
-      background: rgba(220, 38, 38, 0.75);
-      border-color: #fca5a5;
-    }
+    .photo-btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .photo-btn.danger { background: rgba(220, 38, 38, 0.75); border-color: #fca5a5; }
     .photo-url-input {
-      flex: 1;
-      min-width: 140px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      border: 1px solid #94a3b8;
-      font-size: 12px;
-      background: #ffffff;
-      color: #0f172a;
+      flex: 1; min-width: 140px; padding: 6px 9px; border-radius: 8px;
+      border: 1px solid #94a3b8; font-size: 12px; background: #ffffff; color: #0f172a;
     }
 
-    /* ========== 全島路線頁面樣式 ========== */
-    .island-route-page {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-bottom: 14px;
-    }
+    .island-route-page { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; }
     .ir-day-bar-inside {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      z-index: 10;
-      display: flex;
-      gap: 5px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(6px);
-      padding: 4px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 10;
+      display: flex; gap: 5px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px);
+      padding: 4px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
     .ir-day-bar-inside .ir-day-btn {
-      flex: 1;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #f8fafc;
-      border-radius: 8px;
-      padding: 5px 4px;
-      font-size: 12.5px;
-      font-weight: 900;
-      cursor: pointer;
+      flex: 1; border: 1px solid transparent; background: transparent; color: #f8fafc;
+      border-radius: 8px; padding: 5px 4px; font-size: 12.5px; font-weight: 900; cursor: pointer;
       transition: all 0.15s ease;
     }
     .ir-day-bar-inside .ir-day-btn.active {
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #0f172a;
-      border-color: #fde68a;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+      color: #0f172a; border-color: #fde68a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
     }
     .ir-map-card {
-      position: relative;
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid var(--title-chip-border);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      user-select: none;
-      touch-action: none;
-      background: #0284c7;
+      position: relative; width: 100%; border-radius: 16px; overflow: hidden;
+      border: 2px solid var(--title-chip-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      user-select: none; touch-action: none; background: #0284c7;
     }
     .ir-map-canvas {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3.25;
-      max-height: 45dvh;
-      overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 4 / 3.25; max-height: 45dvh; overflow: hidden;
     }
-    .ir-map-bg-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
-    }
-    .ir-route-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
+    .ir-map-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .ir-route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .ir-map-badge-top {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 5;
-      background: rgba(15, 23, 42, 0.78);
-      color: #fef08a;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11.5px;
-      font-weight: 900;
-      backdrop-filter: blur(4px);
+      position: absolute; top: 10px; left: 10px; z-index: 5;
+      background: rgba(15, 23, 42, 0.78); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 900; backdrop-filter: blur(4px);
     }
     .ir-map-edit-hint {
-      position: absolute;
-      bottom: 48px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      background: rgba(15, 23, 42, 0.86);
-      color: #fde047;
-      border: 1px solid #fbbf24;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 11.5px;
-      font-weight: 900;
-      white-space: nowrap;
-      pointer-events: none;
+      position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); z-index: 6;
+      background: rgba(15, 23, 42, 0.86); color: #fde047; border: 1px solid #fbbf24;
+      border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 900;
+      white-space: nowrap; pointer-events: none;
     }
     .ir-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
+      position: absolute; transform: translate(-50%, -50%); z-index: 4;
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .ir-pin:hover, .ir-pin.active {
-      transform: translate(-50%, -50%) scale(1.06);
-      z-index: 9;
-    }
+    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.06); z-index: 9; }
     .ir-pin.is-dragging {
-      transform: translate(-50%, -50%) scale(1.14);
-      z-index: 15;
-      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.14); z-index: 15; cursor: grabbing;
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
     }
     .ir-pin-dot-anchor {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #475569;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10.5px;
-      font-weight: 900;
-      line-height: 1;
-      flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 50%; background: #475569; color: #ffffff;
+      border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 900; line-height: 1; flex-shrink: 0;
     }
     .ir-pin.is-current-pin .ir-pin-dot-anchor {
-      width: 25px;
-      height: 25px;
-      background: #dc2626;
-      border-color: #fde047;
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.72), 0 4px 10px rgba(0, 0, 0, 0.45);
-      font-size: 11.5px;
+      width: 25px; height: 25px; background: #dc2626; border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.72), 0 4px 10px rgba(0, 0, 0, 0.45); font-size: 11.5px;
     }
     .ir-pin.is-next-pin .ir-pin-dot-anchor {
-      width: 24px;
-      height: 24px;
-      background: #0284c7;
-      border-color: #ffffff;
-      box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.65), 0 4px 10px rgba(0, 0, 0, 0.4);
-      font-size: 11px;
+      width: 24px; height: 24px; background: #0284c7; border-color: #ffffff;
+      box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.65), 0 4px 10px rgba(0, 0, 0, 0.4); font-size: 11px;
     }
     .ir-pin-label-tag {
-      position: absolute;
-      display: inline-flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 4px;
-      width: max-content;
-      max-width: 156px;
-      padding: 3px 8px;
-      border-radius: 12px;
-      background: #ffffff;
-      color: #0f172a;
-      border: 2px solid #0284c7;
-      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.34);
-      line-height: 1.25;
-      pointer-events: auto;
-      box-sizing: border-box;
+      position: absolute; display: inline-flex; flex-direction: row; align-items: center; gap: 4px;
+      width: max-content; max-width: 156px; padding: 3px 8px; border-radius: 12px;
+      background: #ffffff; color: #0f172a; border: 2px solid #0284c7;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.34); line-height: 1.25; pointer-events: auto; box-sizing: border-box;
     }
     .ir-pin-label-tag.pos-top { bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); }
     .ir-pin-label-tag.pos-bottom { top: calc(100% + 5px); left: 50%; transform: translateX(-50%); }
@@ -410,28 +259,14 @@
     .ir-pin-label-tag.pos-right { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
     .ir-pin-icon { font-size: 13px; line-height: 1; flex-shrink: 0; }
     .ir-pin-name {
-      font-size: 11px;
-      font-weight: 900;
-      line-height: 1.25;
-      white-space: normal;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 11px; font-weight: 900; line-height: 1.25; white-space: normal;
+      word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .ir-pin.is-current-pin { z-index: 10; }
     .ir-pin.is-next-pin { z-index: 8; }
     .ir-pin-role-tag {
-      font-size: 9.5px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 999px;
-      background: #dc2626;
-      color: #ffffff;
-      line-height: 1.2;
-      flex-shrink: 0;
-      white-space: nowrap;
+      font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 999px;
+      background: #dc2626; color: #ffffff; line-height: 1.2; flex-shrink: 0; white-space: nowrap;
     }
     .ir-pin-role-tag.next { background: #0284c7; color: #ffffff; }
 
@@ -439,62 +274,31 @@
     .ir-active-leg-line { animation: irDashFlow 0.9s linear infinite; }
 
     .ir-decor-item {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      z-index: 3;
-      font-size: 22px;
-      line-height: 1;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
-      user-select: none;
+      position: absolute; transform: translate(-50%, -50%); z-index: 3; font-size: 22px; line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); user-select: none;
     }
     .ir-decor-item.editable {
-      cursor: grab;
-      background: rgba(255, 255, 255, 0.25);
-      border: 1.5px dashed #fde047;
-      border-radius: 50%;
-      padding: 3px;
+      cursor: grab; background: rgba(255, 255, 255, 0.25);
+      border: 1.5px dashed #fde047; border-radius: 50%; padding: 3px;
     }
     .ir-decor-item.editable:active { cursor: grabbing; }
 
-    /* 底下地點順序橫向排列 */
     .ir-strip-wrap {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 10px 10px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 9px 10px 10px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     }
-    .ir-strip-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .ir-strip-title { font-size: 13px; font-weight: 900; color: var(--title-text); }
     .ir-strip-sub { font-size: 11px; font-weight: 800; color: var(--muted); }
     .ir-h-scroll {
-      display: flex;
-      align-items: stretch;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
+      display: flex; align-items: stretch; gap: 6px; overflow-x: auto;
+      padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
     }
     .ir-stop-chip {
-      flex-shrink: 0;
-      width: 118px;
-      background: var(--title-chip-bg);
-      border: 1.5px solid var(--title-chip-border);
-      border-radius: 11px;
-      padding: 7px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-      position: relative;
+      flex-shrink: 0; width: 118px; background: var(--title-chip-bg);
+      border: 1.5px solid var(--title-chip-border); border-radius: 11px; padding: 7px 8px;
+      display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; position: relative;
     }
     .ir-stop-chip.active {
       border: 2.5px solid #fbbf24;
@@ -503,99 +307,48 @@
     }
     .ir-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .ir-chip-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #dc2626;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+      background: #dc2626; color: #ffffff; font-size: 11px; font-weight: 900;
     }
     .ir-chip-icon { font-size: 16px; line-height: 1; }
     .ir-chip-name {
-      font-size: 12.5px;
-      font-weight: 900;
-      line-height: 1.3;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 12.5px; font-weight: 900; line-height: 1.3; word-break: break-word;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .ir-chip-time {
-      font-size: 10.5px;
-      font-weight: 800;
-      opacity: 0.85;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 10.5px; font-weight: 800; opacity: 0.85;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .ir-arrow-sep {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #0284c7;
-      font-size: 14px;
-      font-weight: 900;
-      padding: 0 1px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      color: #0284c7; font-size: 14px; font-weight: 900; padding: 0 1px;
     }
 
-    /* 選中站點詳情卡 */
     .ir-detail-card {
-      background: var(--card);
-      border: 1.5px solid var(--title-chip-border);
-      border-radius: 13px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      background: var(--card); border: 1.5px solid var(--title-chip-border);
+      border-radius: 13px; padding: 10px 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
     .ir-detail-info { flex: 1; min-width: 0; }
     .ir-detail-title { font-size: 14.5px; font-weight: 900; color: var(--title-text); margin-bottom: 3px; }
     .ir-detail-note { font-size: 12px; color: var(--muted); line-height: 1.45; white-space: pre-line; }
 
     .card-action-btn.nav-moto {
-      border: 1.5px solid #166534;
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
+      border: 1.5px solid #166534; border-radius: 9px; padding: 6px 10px;
+      font-size: 12px; font-weight: 900; cursor: pointer;
       background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      box-shadow: 0 2px 5px rgba(21, 128, 61, 0.3);
+      color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+      gap: 4px; box-shadow: 0 2px 5px rgba(21, 128, 61, 0.3);
     }
 
-    /* 全島路線編輯面板 */
     .ir-edit-panel {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 2px solid #fbbf24;
-      border-radius: 14px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: #0f172a; color: #f8fafc; border: 2px solid #fbbf24;
+      border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .ir-edit-sec-title {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #fef08a;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 5px 9px;
-      border-radius: 8px;
-      border-left: 4px solid #fbbf24;
+      font-size: 13.5px; font-weight: 900; color: #fef08a; background: rgba(255, 255, 255, 0.08);
+      padding: 5px 9px; border-radius: 8px; border-left: 4px solid #fbbf24;
     }
     .ir-style-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ir-style-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; min-width: 64px; }
@@ -611,18 +364,10 @@
     .swatch-btn.selected { box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #fbbf24; }
 
     .ir-stop-edit-item {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      border-radius: 11px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
     }
-    .ir-stop-edit-item.active-edit {
-      border-color: #fbbf24;
-      background: rgba(251, 191, 36, 0.12);
-    }
+    .ir-stop-edit-item.active-edit { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
     .ir-stop-edit-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .ir-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .edit-input {
@@ -741,7 +486,7 @@
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v2";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v3";
 
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
@@ -771,6 +516,7 @@
     const DEFAULT_ISLAND_ROUTES = {
       activeDay: "day1",
       selectedStopIdx: 0,
+      updatedAt: 0,
       mapTheme: "ocean_day",
       fontFamily: "rounded",
       textColor: "#082f49",
@@ -833,7 +579,8 @@
       if (!raw || typeof raw !== "object") return def;
       const res = Object.assign(def, raw);
       res.activeDay = ["day1", "day2", "day3"].includes(raw.activeDay) ? raw.activeDay : "day1";
-      res.selectedStopIdx = typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0 ? raw.selectedStopIdx : 0;
+      res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? raw.selectedStopIdx : 0;
+      res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "ocean_day";
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
       res.textColor = typeof raw.textColor === "string" && raw.textColor ? raw.textColor : "#082f49";
@@ -857,6 +604,7 @@
         x: Math.max(6, Math.min(94, Number(d && d.x) || 20)),
         y: Math.max(6, Math.min(94, Number(d && d.y) || 20))
       })) : def.decors;
+
       res.days = { day1: [], day2: [], day3: [] };
       ["day1", "day2", "day3"].forEach(dk => {
         const srcArr = (raw.days && Array.isArray(raw.days[dk])) ? raw.days[dk] : def.days[dk];
@@ -885,20 +633,22 @@
       return normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
     }
 
-    let currentTab = "route"; // "route" | "photo1" | "photo2" | "photo3" | "photo4"
+    let currentTab = "route";
     let activeUploadPhotoKey = "photo1";
 
     let cloudRouteState = loadCachedRoutes();
+    let lastPushedAt = 0;
+
+    // 獨立維護目前選中的天數與站點索引，確保點擊位置卡不會被洗回第 1 站
+    let viewDay = cloudRouteState.activeDay;
+    let viewStopIdx = cloudRouteState.selectedStopIdx;
     let isPreviewDiverged = false;
-    let previewDay = cloudRouteState.activeDay;
-    let previewStopIdx = cloudRouteState.selectedStopIdx;
 
     let isAdmin = false;
     let isEditMode = false;
     let editSnapshot = null;
     let pendingPinCallback = null;
 
-    // 分頁切換
     const TAB_META = {
       route: "🗺️ 小琉球全島路線圖",
       photo1: "🖼️ 全螢幕照片 1",
@@ -918,7 +668,6 @@
       });
     });
 
-    // Firebase 初始化
     let db = null;
     let routeRef = null;
     let firebaseReady = false;
@@ -935,22 +684,24 @@
           const val = snapshot.val();
           if (val) {
             const incoming = normalizeIslandRoutes(val);
-            const prevDay = cloudRouteState.activeDay;
-            const prevIdx = cloudRouteState.selectedStopIdx;
-            const leaderChangedTarget = (incoming.activeDay !== prevDay || incoming.selectedStopIdx !== prevIdx);
+            // 若是自己剛剛寫入的回音且索引一致，避免重複覆蓋導致畫面跳動
+            const isSelfEcho = (incoming.updatedAt && incoming.updatedAt === lastPushedAt);
+            const targetChanged = (
+              incoming.activeDay !== cloudRouteState.activeDay ||
+              incoming.selectedStopIdx !== cloudRouteState.selectedStopIdx
+            );
 
             cloudRouteState = incoming;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
 
-            if (!isEditMode) {
+            if (!isEditMode && !isSelfEcho) {
               if (isAdmin) {
-                previewDay = cloudRouteState.activeDay;
-                previewStopIdx = cloudRouteState.selectedStopIdx;
+                viewDay = cloudRouteState.activeDay;
+                viewStopIdx = cloudRouteState.selectedStopIdx;
                 isPreviewDiverged = false;
-              } else if (!isPreviewDiverged || leaderChangedTarget) {
-                // 一般成員在未自行預覽時，或管理者真的切換了新目的地時，跟隨管理者最新位置
-                previewDay = cloudRouteState.activeDay;
-                previewStopIdx = cloudRouteState.selectedStopIdx;
+              } else if (!isPreviewDiverged || targetChanged) {
+                viewDay = cloudRouteState.activeDay;
+                viewStopIdx = cloudRouteState.selectedStopIdx;
                 isPreviewDiverged = false;
               }
               renderCurrentView();
@@ -971,21 +722,22 @@
     }
 
     async function pushCloudState(nextState, toastText) {
-      cloudRouteState = normalizeIslandRoutes(nextState);
+      const stamp = Date.now();
+      lastPushedAt = stamp;
+      const payload = normalizeIslandRoutes({ ...nextState, updatedAt: stamp });
+      cloudRouteState = payload;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+
       if (firebaseReady && routeRef) {
         try {
-          await set(routeRef, {
-            ...cloudRouteState,
-            updatedAt: Date.now()
-          });
+          await set(routeRef, payload);
           if (toastText) showToast(toastText);
         } catch (err) {
           console.error("Firebase 寫入失敗:", err);
-          showToast("⚠️ 雲端同步失敗，請檢查網路或資料庫權限");
+          showToast("⚠️ 雲端同步失敗，請檢查 Firebase Database 規則或網路");
         }
       } else {
-        if (toastText) showToast(`${toastText}（本機模式）`);
+        if (toastText) showToast(`${toastText}（未設定 Firebase 金鑰，僅本機暫存）`);
       }
     }
 
@@ -998,8 +750,8 @@
       if (isAdmin) {
         badge.className = "sync-badge admin";
         badge.textContent = firebaseReady
-          ? "👑 管理者同步中（切換目的地全員可見）"
-          : "👑 管理者模式（⚠️ 尚未設定 Firebase 金鑰）";
+          ? "👑 管理者即時同步中（全員可見）"
+          : "👑 管理者模式（⚠️ 未設定 Firebase 金鑰）";
         followBtn.style.display = "none";
         adminBtn.textContent = "🔓 已解鎖管理者";
         adminBtn.classList.add("unlocked");
@@ -1007,7 +759,7 @@
       } else {
         badge.className = "sync-badge preview";
         if (!firebaseReady) {
-          badge.textContent = "👀 預覽模式（⚠️ 尚未設定 Firebase 金鑰）";
+          badge.textContent = "👀 預覽模式（⚠️ 未設定 Firebase 金鑰）";
         } else if (isPreviewDiverged) {
           badge.textContent = "👀 個人自由預覽中（不影響他人）";
         } else {
@@ -1022,8 +774,8 @@
 
     document.getElementById("followLeaderBtn").addEventListener("click", () => {
       isPreviewDiverged = false;
-      previewDay = cloudRouteState.activeDay;
-      previewStopIdx = cloudRouteState.selectedStopIdx;
+      viewDay = cloudRouteState.activeDay;
+      viewStopIdx = cloudRouteState.selectedStopIdx;
       renderCurrentView();
       showToast("🔄 已同步回管理者當前目的地");
     });
@@ -1070,18 +822,18 @@
         }
         isAdmin = false;
         isPreviewDiverged = false;
-        previewDay = cloudRouteState.activeDay;
-        previewStopIdx = cloudRouteState.selectedStopIdx;
+        viewDay = cloudRouteState.activeDay;
+        viewStopIdx = cloudRouteState.selectedStopIdx;
         renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
         openPinModal("請輸入管理者密碼（3701），解鎖後選定的目的地將即時同步給所有人：", () => {
           isAdmin = true;
           isPreviewDiverged = false;
-          previewDay = cloudRouteState.activeDay;
-          previewStopIdx = cloudRouteState.selectedStopIdx;
+          viewDay = cloudRouteState.activeDay;
+          viewStopIdx = cloudRouteState.selectedStopIdx;
           renderCurrentView();
-          showToast("👑 已解鎖管理者權限，點擊站點將全員同步");
+          showToast("👑 已解鎖管理者權限，點擊位置卡將即時同步給所有人");
         });
       }
     });
@@ -1096,6 +848,8 @@
       } else {
         isEditMode = false;
         editSnapshot = null;
+        cloudRouteState.activeDay = viewDay;
+        cloudRouteState.selectedStopIdx = viewStopIdx;
         pushCloudState(cloudRouteState, "☁️ 已儲存並同步全島路線給所有人");
         renderCurrentView();
       }
@@ -1104,7 +858,11 @@
     document.getElementById("cancelEditBtn").addEventListener("click", () => {
       if (!isEditMode) return;
       if (editSnapshot) {
-        try { cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot)); } catch (e) {}
+        try {
+          cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
+          viewDay = cloudRouteState.activeDay;
+          viewStopIdx = cloudRouteState.selectedStopIdx;
+        } catch (e) {}
       }
       isEditMode = false;
       editSnapshot = null;
@@ -1112,7 +870,6 @@
       showToast("↩️ 已取消本次編輯並復原");
     });
 
-    // 本機圖片上傳處理
     const photoFileInput = document.getElementById("photoFileInput");
     photoFileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1161,39 +918,41 @@
     }
 
     function handleSelectDay(dayId) {
+      viewDay = dayId;
+      viewStopIdx = 0;
+
       if (isAdmin) {
         cloudRouteState.activeDay = dayId;
         cloudRouteState.selectedStopIdx = 0;
-        previewDay = dayId;
-        previewStopIdx = 0;
         isPreviewDiverged = false;
         if (!isEditMode) {
           pushCloudState(cloudRouteState, `📡 已同步切換至 ${dayId.toUpperCase()}`);
         }
         renderIslandRoutePage();
       } else {
-        previewDay = dayId;
-        previewStopIdx = 0;
-        isPreviewDiverged = (previewDay !== cloudRouteState.activeDay || previewStopIdx !== cloudRouteState.selectedStopIdx);
+        isPreviewDiverged = (viewDay !== cloudRouteState.activeDay || viewStopIdx !== cloudRouteState.selectedStopIdx);
         renderIslandRoutePage();
       }
     }
 
     function handleSelectStop(idx) {
+      const stops = cloudRouteState.days[viewDay] || [];
+      if (idx < 0 || idx >= stops.length) return;
+
+      // 明確更新本地檢視索引，確保點擊後停留在該站點而不回第 1 站
+      viewStopIdx = idx;
+
       if (isAdmin) {
+        cloudRouteState.activeDay = viewDay;
         cloudRouteState.selectedStopIdx = idx;
-        previewDay = cloudRouteState.activeDay;
-        previewStopIdx = idx;
         isPreviewDiverged = false;
-        const st = (cloudRouteState.days[cloudRouteState.activeDay] || [])[idx];
+        const st = stops[idx];
         if (!isEditMode) {
-          pushCloudState(cloudRouteState, st ? `📡 已將「${st.name}」設為全員當前目的地` : "📡 已同步目的地");
+          pushCloudState(cloudRouteState, st ? `📡 已將「${st.name}」同步給所有人` : "📡 已同步目的地");
         }
         renderIslandRoutePage();
       } else {
-        // 一般成員點擊位置卡：只更新本地預覽，不會跳回第 1 站，也不會寫入雲端影響他人
-        previewStopIdx = idx;
-        isPreviewDiverged = (previewDay !== cloudRouteState.activeDay || previewStopIdx !== cloudRouteState.selectedStopIdx);
+        isPreviewDiverged = (viewDay !== cloudRouteState.activeDay || viewStopIdx !== cloudRouteState.selectedStopIdx);
         renderIslandRoutePage();
       }
     }
@@ -1315,13 +1074,12 @@
       container.innerHTML = "";
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
 
-      const activeDay = isAdmin ? cloudRouteState.activeDay : previewDay;
+      const activeDay = ["day1", "day2", "day3"].includes(viewDay) ? viewDay : "day1";
       const stops = cloudRouteState.days[activeDay] || [];
-      const rawIdx = isAdmin ? cloudRouteState.selectedStopIdx : previewStopIdx;
-      const selIdx = Math.min(Math.max(0, rawIdx || 0), Math.max(0, stops.length - 1));
-
-      if (isAdmin) cloudRouteState.selectedStopIdx = selIdx;
-      else previewStopIdx = selIdx;
+      const selIdx = stops.length > 0
+        ? Math.min(Math.max(0, Number.isInteger(viewStopIdx) ? viewStopIdx : 0), stops.length - 1)
+        : 0;
+      viewStopIdx = selIdx;
 
       const nextIdx = (stops.length > 1 && selIdx < stops.length - 1) ? selIdx + 1 : -1;
 
@@ -1374,7 +1132,6 @@
         canvas.appendChild(hint);
       }
 
-      // 精準小琉球島嶼輪廓 SVG
       const bgSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       bgSvg.setAttribute("class", "ir-map-bg-svg");
       bgSvg.setAttribute("viewBox", "0 0 100 100");
@@ -1397,7 +1154,6 @@
       `;
       canvas.appendChild(bgSvg);
 
-      // 路線虛線與箭頭連線 SVG
       const routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       routeSvg.setAttribute("class", "ir-route-svg");
       routeSvg.setAttribute("viewBox", "0 0 100 100");
@@ -1703,7 +1459,10 @@
           <div class="ir-chip-name">${st.name}</div>
           <div class="ir-chip-time">${st.time || "順序站點"}</div>
         `;
-        chip.addEventListener("click", () => handleSelectStop(idx));
+        chip.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          handleSelectStop(idx);
+        });
         hScroll.appendChild(chip);
 
         if (idx < stops.length - 1) {
@@ -1835,6 +1594,7 @@
           focusBtn.className = "mini-btn pin";
           focusBtn.textContent = "🎯 檢視";
           focusBtn.addEventListener("click", () => {
+            viewStopIdx = idx;
             cloudRouteState.selectedStopIdx = idx;
             renderIslandRoutePage();
           });
@@ -1847,6 +1607,7 @@
           upBtn.addEventListener("click", () => {
             if (idx <= 0) return;
             [stops[idx - 1], stops[idx]] = [stops[idx], stops[idx - 1]];
+            viewStopIdx = idx - 1;
             cloudRouteState.selectedStopIdx = idx - 1;
             renderIslandRoutePage();
           });
@@ -1859,6 +1620,7 @@
           downBtn.addEventListener("click", () => {
             if (idx >= stops.length - 1) return;
             [stops[idx + 1], stops[idx]] = [stops[idx], stops[idx + 1]];
+            viewStopIdx = idx + 1;
             cloudRouteState.selectedStopIdx = idx + 1;
             renderIslandRoutePage();
           });
@@ -1869,7 +1631,9 @@
           delBtn.textContent = "🗑️ 刪除";
           delBtn.addEventListener("click", () => {
             stops.splice(idx, 1);
-            cloudRouteState.selectedStopIdx = Math.max(0, Math.min(selIdx, stops.length - 1));
+            const nextValid = Math.max(0, Math.min(selIdx, stops.length - 1));
+            viewStopIdx = nextValid;
+            cloudRouteState.selectedStopIdx = nextValid;
             renderIslandRoutePage();
           });
 
@@ -1936,6 +1700,7 @@
             lat: null,
             lng: null
           });
+          viewStopIdx = stops.length - 1;
           cloudRouteState.selectedStopIdx = stops.length - 1;
           renderIslandRoutePage();
           showToast("✅ 已新增路線座標點");
@@ -1948,6 +1713,8 @@
         resetIrBtn.textContent = "↺ 還原全島路線預設圖與座標";
         resetIrBtn.addEventListener("click", () => {
           cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
+          viewDay = cloudRouteState.activeDay;
+          viewStopIdx = cloudRouteState.selectedStopIdx;
           renderIslandRoutePage();
           showToast("已還原全島路線預設圖（點擊「完成並同步」即更新至雲端）");
         });
