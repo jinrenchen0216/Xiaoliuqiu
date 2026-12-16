@@ -43,22 +43,51 @@
       color: #fff; display: flex; flex-direction: column; z-index: 1000; border-bottom: 1px solid var(--deep-navy);
     }
     .topbar-ctrl-row {
-      height: 46px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      height: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .topbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
     .sub-view-name {
-      font-size: 14.5px; color: #ffffff; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 14px; color: #ffffff; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .topbar-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
+    .page-tab-bar {
+      display: flex;
+      gap: 4px;
+      padding: 0 8px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .page-tab-bar::-webkit-scrollbar { display: none; }
+    .page-tab-btn {
+      flex: 1;
+      min-width: 66px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(8, 47, 73, 0.45);
+      color: #e0f2fe;
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .page-tab-btn.active {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fef08a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
     .sync-status-bar {
       background: rgba(8, 47, 73, 0.82);
-      padding: 5px 10px;
+      padding: 4px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
@@ -91,11 +120,10 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .btn-follow:active { transform: scale(0.96); }
 
     .btn-sm {
-      height: 30px; padding: 0 8px; border-radius: 8px; border: none;
-      font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+      height: 29px; padding: 0 8px; border-radius: 8px; border: none;
+      font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
     }
     .btn-cancel-edit { background: #dc2626; color: #fff; display: none; }
     .btn-cancel-edit.show { display: inline-flex; }
@@ -106,8 +134,100 @@
     .btn-edit.active { background: #16a34a; border-color: #16a34a; color: #fff; }
 
     .info-page {
-      flex: 1; overflow-y: auto; padding: 10px 10px 24px; -webkit-overflow-scrolling: touch;
+      flex: 1; overflow-y: auto; padding: 8px 10px 18px; -webkit-overflow-scrolling: touch;
       background-color: var(--bg); background-image: var(--page-bg);
+    }
+    .info-page.full-photo-mode {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== 全螢幕佔比照片頁 ========== */
+    .full-photo-page {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      background: #082f49;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .full-photo-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .full-photo-img.fit-cover { object-fit: cover; }
+    .full-photo-img.fit-contain { object-fit: contain; background: #041524; }
+
+    .full-photo-empty {
+      width: 100%;
+      height: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      color: #e0f2fe;
+    }
+    .full-photo-empty-icon { font-size: 44px; }
+    .full-photo-empty-title { font-size: 16px; font-weight: 900; color: #ffffff; }
+    .full-photo-empty-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; max-width: 300px; }
+
+    .photo-ctrl-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .photo-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .photo-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .photo-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .photo-btn.danger {
+      background: rgba(220, 38, 38, 0.75);
+      border-color: #fca5a5;
+    }
+    .photo-url-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      font-size: 12px;
+      background: #ffffff;
+      color: #0f172a;
     }
 
     /* ========== 全島路線頁面樣式 ========== */
@@ -165,7 +285,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3.25;
-      max-height: 46dvh;
+      max-height: 45dvh;
       overflow: hidden;
     }
     .ir-map-bg-svg {
@@ -456,7 +576,6 @@
       gap: 4px;
       box-shadow: 0 2px 5px rgba(21, 128, 61, 0.3);
     }
-    .card-action-btn.nav-moto:active { transform: scale(0.97); }
 
     /* 全島路線編輯面板 */
     .ir-edit-panel {
@@ -535,7 +654,7 @@
     }
 
     .toast {
-      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.95); color: #fff; padding: 8px 16px; border-radius: 20px;
       font-size: 13px; font-weight: 700; z-index: 4100; opacity: 0; pointer-events: none;
       transition: opacity 0.2s; max-width: 90%; text-align: center; border: 1px solid rgba(251, 191, 36, 0.55);
@@ -563,7 +682,7 @@
     <header class="topbar">
       <div class="topbar-ctrl-row">
         <div class="topbar-left">
-          <div class="sub-view-name">🗺️ 小琉球全島路線圖</div>
+          <div class="sub-view-name" id="topViewTitle">🗺️ 小琉球全島路線圖</div>
         </div>
         <div class="topbar-right">
           <button class="btn-sm btn-cancel-edit" id="cancelEditBtn" title="放棄本次修改並復原">↩️ 取消</button>
@@ -571,6 +690,15 @@
           <button class="btn-sm btn-edit" id="editToggleBtn">✏️ 編輯路線</button>
         </div>
       </div>
+
+      <div class="page-tab-bar" id="pageTabBar">
+        <button type="button" class="page-tab-btn active" data-tab="route">🗺️ 全島路線</button>
+        <button type="button" class="page-tab-btn" data-tab="photo1">🖼️ 照片 1</button>
+        <button type="button" class="page-tab-btn" data-tab="photo2">🖼️ 照片 2</button>
+        <button type="button" class="page-tab-btn" data-tab="photo3">🖼️ 照片 3</button>
+        <button type="button" class="page-tab-btn" data-tab="photo4">🖼️ 照片 4</button>
+      </div>
+
       <div class="sync-status-bar">
         <div class="sync-badge" id="syncStatusBadge">⏳ 連線 Firebase 中...</div>
         <button class="btn-follow" id="followLeaderBtn" style="display:none;">🔄 跟隨管理者</button>
@@ -578,6 +706,7 @@
     </header>
 
     <div class="info-page" id="islandRouteContainer"></div>
+    <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
   </div>
 
   <div class="toast" id="toastMsg">已儲存</div>
@@ -612,7 +741,7 @@
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v1";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v2";
 
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
@@ -647,6 +776,12 @@
       textColor: "#082f49",
       borderColor: "#0284c7",
       cardBgColor: "#ffffff",
+      photos: {
+        photo1: { src: "", fit: "cover" },
+        photo2: { src: "", fit: "cover" },
+        photo3: { src: "", fit: "cover" },
+        photo4: { src: "", fit: "cover" }
+      },
       decors: [
         { id: "d1", icon: "🐢", x: 18, y: 22 },
         { id: "d2", icon: "🚢", x: 84, y: 20 },
@@ -704,6 +839,18 @@
       res.textColor = typeof raw.textColor === "string" && raw.textColor ? raw.textColor : "#082f49";
       res.borderColor = typeof raw.borderColor === "string" && raw.borderColor ? raw.borderColor : "#0284c7";
       res.cardBgColor = typeof raw.cardBgColor === "string" && raw.cardBgColor ? raw.cardBgColor : "#ffffff";
+
+      res.photos = { photo1: { src: "", fit: "cover" }, photo2: { src: "", fit: "cover" }, photo3: { src: "", fit: "cover" }, photo4: { src: "", fit: "cover" } };
+      ["photo1", "photo2", "photo3", "photo4"].forEach(pk => {
+        const p = raw.photos && raw.photos[pk];
+        if (p && typeof p === "object") {
+          res.photos[pk] = {
+            src: typeof p.src === "string" ? p.src : "",
+            fit: p.fit === "contain" ? "contain" : "cover"
+          };
+        }
+      });
+
       res.decors = Array.isArray(raw.decors) ? raw.decors.map((d, i) => ({
         id: (d && d.id) || `dec_${i}_${Date.now()}`,
         icon: (d && d.icon) || "🐢",
@@ -738,9 +885,9 @@
       return normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
     }
 
-    // 狀態管理：
-    // cloudRouteState: 雲端權威資料（由管理者寫入）
-    // previewDay / previewStopIdx: 一般成員自己本地預覽時暫存的位置
+    let currentTab = "route"; // "route" | "photo1" | "photo2" | "photo3" | "photo4"
+    let activeUploadPhotoKey = "photo1";
+
     let cloudRouteState = loadCachedRoutes();
     let isPreviewDiverged = false;
     let previewDay = cloudRouteState.activeDay;
@@ -750,6 +897,26 @@
     let isEditMode = false;
     let editSnapshot = null;
     let pendingPinCallback = null;
+
+    // 分頁切換
+    const TAB_META = {
+      route: "🗺️ 小琉球全島路線圖",
+      photo1: "🖼️ 全螢幕照片 1",
+      photo2: "🖼️ 全螢幕照片 2",
+      photo3: "🖼️ 全螢幕照片 3",
+      photo4: "🖼️ 全螢幕照片 4"
+    };
+
+    document.querySelectorAll(".page-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        if (!tab) return;
+        currentTab = tab;
+        document.querySelectorAll(".page-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+        document.getElementById("topViewTitle").textContent = TAB_META[tab] || "🗺️ 小琉球全島路線圖";
+        renderCurrentView();
+      });
+    });
 
     // Firebase 初始化
     let db = null;
@@ -767,18 +934,28 @@
         onValue(routeRef, (snapshot) => {
           const val = snapshot.val();
           if (val) {
-            cloudRouteState = normalizeIslandRoutes(val);
+            const incoming = normalizeIslandRoutes(val);
+            const prevDay = cloudRouteState.activeDay;
+            const prevIdx = cloudRouteState.selectedStopIdx;
+            const leaderChangedTarget = (incoming.activeDay !== prevDay || incoming.selectedStopIdx !== prevIdx);
+
+            cloudRouteState = incoming;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
 
-            // 收到雲端更新時，若非正在編輯結構，自動同步最新位置
             if (!isEditMode) {
-              isPreviewDiverged = false;
-              previewDay = cloudRouteState.activeDay;
-              previewStopIdx = cloudRouteState.selectedStopIdx;
-              renderIslandRoutePage();
+              if (isAdmin) {
+                previewDay = cloudRouteState.activeDay;
+                previewStopIdx = cloudRouteState.selectedStopIdx;
+                isPreviewDiverged = false;
+              } else if (!isPreviewDiverged || leaderChangedTarget) {
+                // 一般成員在未自行預覽時，或管理者真的切換了新目的地時，跟隨管理者最新位置
+                previewDay = cloudRouteState.activeDay;
+                previewStopIdx = cloudRouteState.selectedStopIdx;
+                isPreviewDiverged = false;
+              }
+              renderCurrentView();
             }
           } else if (isAdmin) {
-            // 若雲端尚無資料且為管理者，初始化上傳預設路線
             pushCloudState(cloudRouteState);
           }
           updateSyncBanner();
@@ -832,7 +1009,7 @@
         if (!firebaseReady) {
           badge.textContent = "👀 預覽模式（⚠️ 尚未設定 Firebase 金鑰）";
         } else if (isPreviewDiverged) {
-          badge.textContent = "👀 個人自由預覽中（未同步）";
+          badge.textContent = "👀 個人自由預覽中（不影響他人）";
         } else {
           badge.textContent = "📡 已同步管理者當前目的地";
         }
@@ -847,7 +1024,7 @@
       isPreviewDiverged = false;
       previewDay = cloudRouteState.activeDay;
       previewStopIdx = cloudRouteState.selectedStopIdx;
-      renderIslandRoutePage();
+      renderCurrentView();
       showToast("🔄 已同步回管理者當前目的地");
     });
 
@@ -895,13 +1072,15 @@
         isPreviewDiverged = false;
         previewDay = cloudRouteState.activeDay;
         previewStopIdx = cloudRouteState.selectedStopIdx;
-        renderIslandRoutePage();
+        renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
         openPinModal("請輸入管理者密碼（3701），解鎖後選定的目的地將即時同步給所有人：", () => {
           isAdmin = true;
           isPreviewDiverged = false;
-          renderIslandRoutePage();
+          previewDay = cloudRouteState.activeDay;
+          previewStopIdx = cloudRouteState.selectedStopIdx;
+          renderCurrentView();
           showToast("👑 已解鎖管理者權限，點擊站點將全員同步");
         });
       }
@@ -912,13 +1091,13 @@
       if (!isEditMode) {
         editSnapshot = JSON.stringify(cloudRouteState);
         isEditMode = true;
-        renderIslandRoutePage();
+        renderCurrentView();
         showToast("✏️ 已進入全島路線編輯模式");
       } else {
         isEditMode = false;
         editSnapshot = null;
         pushCloudState(cloudRouteState, "☁️ 已儲存並同步全島路線給所有人");
-        renderIslandRoutePage();
+        renderCurrentView();
       }
     });
 
@@ -929,8 +1108,33 @@
       }
       isEditMode = false;
       editSnapshot = null;
-      renderIslandRoutePage();
+      renderCurrentView();
       showToast("↩️ 已取消本次編輯並復原");
+    });
+
+    // 本機圖片上傳處理
+    const photoFileInput = document.getElementById("photoFileInput");
+    photoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (!dataUrl) return;
+        cloudRouteState.photos[activeUploadPhotoKey] = {
+          src: dataUrl,
+          fit: (cloudRouteState.photos[activeUploadPhotoKey] && cloudRouteState.photos[activeUploadPhotoKey].fit) || "cover"
+        };
+        if (isAdmin) {
+          pushCloudState(cloudRouteState, `🖼️ 已更新並同步${TAB_META[activeUploadPhotoKey]}`);
+        } else {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (err) {}
+          showToast(`🖼️ 已載入${TAB_META[activeUploadPhotoKey]}（本機預覽）`);
+        }
+        renderCurrentView();
+      };
+      reader.readAsDataURL(file);
+      photoFileInput.value = "";
     });
 
     function openGoogleMotorbikeNavigation(stop) {
@@ -960,6 +1164,9 @@
       if (isAdmin) {
         cloudRouteState.activeDay = dayId;
         cloudRouteState.selectedStopIdx = 0;
+        previewDay = dayId;
+        previewStopIdx = 0;
+        isPreviewDiverged = false;
         if (!isEditMode) {
           pushCloudState(cloudRouteState, `📡 已同步切換至 ${dayId.toUpperCase()}`);
         }
@@ -975,16 +1182,123 @@
     function handleSelectStop(idx) {
       if (isAdmin) {
         cloudRouteState.selectedStopIdx = idx;
+        previewDay = cloudRouteState.activeDay;
+        previewStopIdx = idx;
+        isPreviewDiverged = false;
         const st = (cloudRouteState.days[cloudRouteState.activeDay] || [])[idx];
         if (!isEditMode) {
           pushCloudState(cloudRouteState, st ? `📡 已將「${st.name}」設為全員當前目的地` : "📡 已同步目的地");
         }
         renderIslandRoutePage();
       } else {
+        // 一般成員點擊位置卡：只更新本地預覽，不會跳回第 1 站，也不會寫入雲端影響他人
         previewStopIdx = idx;
         isPreviewDiverged = (previewDay !== cloudRouteState.activeDay || previewStopIdx !== cloudRouteState.selectedStopIdx);
         renderIslandRoutePage();
       }
+    }
+
+    function renderFullPhotoPage(photoKey) {
+      const container = document.getElementById("islandRouteContainer");
+      container.classList.add("full-photo-mode");
+      container.innerHTML = "";
+
+      cloudRouteState = normalizeIslandRoutes(cloudRouteState);
+      const photoCfg = cloudRouteState.photos[photoKey] || { src: "", fit: "cover" };
+
+      const wrap = document.createElement("div");
+      wrap.className = "full-photo-page";
+
+      if (photoCfg.src) {
+        const img = document.createElement("img");
+        img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
+        img.src = photoCfg.src;
+        img.alt = TAB_META[photoKey] || "全螢幕照片";
+        wrap.appendChild(img);
+      } else {
+        const empty = document.createElement("div");
+        empty.className = "full-photo-empty";
+        empty.innerHTML = `
+          <div class="full-photo-empty-icon">🖼️</div>
+          <div class="full-photo-empty-title">${TAB_META[photoKey]}（全螢幕佔比）</div>
+          <div class="full-photo-empty-desc">下方可選擇本機照片或貼上圖片網址，畫面將以 100% 全螢幕佔比呈現。</div>
+        `;
+        wrap.appendChild(empty);
+      }
+
+      const ctrlBar = document.createElement("div");
+      ctrlBar.className = "photo-ctrl-bar";
+
+      const row1 = document.createElement("div");
+      row1.className = "photo-ctrl-row";
+
+      const pickBtn = document.createElement("button");
+      pickBtn.type = "button";
+      pickBtn.className = "photo-btn primary";
+      pickBtn.textContent = "📁 選擇照片";
+      pickBtn.addEventListener("click", () => {
+        activeUploadPhotoKey = photoKey;
+        photoFileInput.click();
+      });
+
+      const fitBtn = document.createElement("button");
+      fitBtn.type = "button";
+      fitBtn.className = "photo-btn";
+      fitBtn.textContent = photoCfg.fit === "contain" ? "📐 目前：完整顯示" : "⛶ 目前：填滿全螢幕";
+      fitBtn.addEventListener("click", () => {
+        cloudRouteState.photos[photoKey].fit = photoCfg.fit === "contain" ? "cover" : "contain";
+        if (isAdmin) pushCloudState(cloudRouteState);
+        else {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+        }
+        renderFullPhotoPage(photoKey);
+      });
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "photo-btn danger";
+      clearBtn.textContent = "🗑️ 清除";
+      clearBtn.addEventListener("click", () => {
+        cloudRouteState.photos[photoKey].src = "";
+        if (isAdmin) pushCloudState(cloudRouteState, "已清除照片並同步");
+        else {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+          showToast("已清除本機照片");
+        }
+        renderFullPhotoPage(photoKey);
+      });
+
+      row1.append(pickBtn, fitBtn, clearBtn);
+
+      const row2 = document.createElement("div");
+      row2.className = "photo-ctrl-row";
+
+      const urlInput = document.createElement("input");
+      urlInput.type = "url";
+      urlInput.className = "photo-url-input";
+      urlInput.placeholder = "或貼上圖片網址（https://...）";
+      urlInput.value = photoCfg.src && !photoCfg.src.startsWith("data:") ? photoCfg.src : "";
+
+      const applyUrlBtn = document.createElement("button");
+      applyUrlBtn.type = "button";
+      applyUrlBtn.className = "photo-btn primary";
+      applyUrlBtn.textContent = "套用網址";
+      applyUrlBtn.addEventListener("click", () => {
+        const val = urlInput.value.trim();
+        if (!val) { showToast("請先輸入圖片網址"); return; }
+        cloudRouteState.photos[photoKey].src = val;
+        if (isAdmin) pushCloudState(cloudRouteState, `🖼️ 已同步${TAB_META[photoKey]}網址`);
+        else {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+          showToast(`🖼️ 已套用${TAB_META[photoKey]}網址`);
+        }
+        renderFullPhotoPage(photoKey);
+      });
+
+      row2.append(urlInput, applyUrlBtn);
+      ctrlBar.append(row1, row2);
+      wrap.appendChild(ctrlBar);
+      container.appendChild(wrap);
     }
 
     function renderIslandRoutePage() {
@@ -997,10 +1311,10 @@
       cancelBtn.classList.toggle("show", isEditMode);
 
       const container = document.getElementById("islandRouteContainer");
+      container.classList.remove("full-photo-mode");
       container.innerHTML = "";
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
 
-      // 管理者使用 cloudRouteState 的指標；一般成員預覽時使用本地 previewDay / previewStopIdx
       const activeDay = isAdmin ? cloudRouteState.activeDay : previewDay;
       const stops = cloudRouteState.days[activeDay] || [];
       const rawIdx = isAdmin ? cloudRouteState.selectedStopIdx : previewStopIdx;
@@ -1138,7 +1452,6 @@
       }
       canvas.appendChild(routeSvg);
 
-      // 輔助函式：啟用在地圖上的拖曳定位
       const attachMapDrag = (el, getPos, setPos, onTap) => {
         let dragging = false;
         let moved = false;
@@ -1211,7 +1524,6 @@
         el.addEventListener("touchend", () => onUp());
       };
 
-      // 渲染海面裝飾小圖
       (cloudRouteState.decors || []).forEach((dec) => {
         const dEl = document.createElement("div");
         dEl.className = "ir-decor-item" + (isEditMode ? " editable" : "");
@@ -1227,7 +1539,6 @@
         canvas.appendChild(dEl);
       });
 
-      // 渲染所有地點座標圖釘（智慧防重疊展開標籤）
       const activePinIndices = [];
       if (stops[selIdx]) activePinIndices.push(selIdx);
       if (nextIdx >= 0 && nextIdx !== selIdx && stops[nextIdx]) activePinIndices.push(nextIdx);
@@ -1345,7 +1656,7 @@
         infoDiv.className = "ir-detail-info";
         infoDiv.innerHTML = `
           <div class="ir-detail-title" style="color:${cloudRouteState.textColor};">${selIdx + 1}. ${curStop.icon} ${curStop.name} ${curStop.time ? `<span style="font-size:11.5px; opacity:0.8;">(${curStop.time})</span>` : ""}</div>
-          <div class="ir-detail-note" style="color:${cloudRouteState.textColor}; opacity:0.88;">${curStop.note || "點擊下方順序卡或地圖座標切換站點"}</div>
+          <div class="ir-detail-note" style="color:${cloudRouteState.textColor}; opacity:0.88;">${curStop.note || "點擊下方位置卡或地圖座標切換站點"}</div>
         `;
         detailCard.appendChild(infoDiv);
 
@@ -1360,7 +1671,7 @@
         pageWrap.appendChild(detailCard);
       }
 
-      // 3. 底下地點順序橫向排列
+      // 3. 底下位置卡橫向排列
       const stripWrap = document.createElement("div");
       stripWrap.className = "ir-strip-wrap";
       stripWrap.style.borderColor = cloudRouteState.borderColor;
@@ -1368,7 +1679,7 @@
       const stripHdr = document.createElement("div");
       stripHdr.className = "ir-strip-header";
       stripHdr.innerHTML = `
-        <span class="ir-strip-title">${isAdmin ? "👑 點擊站點即時同步給所有人" : "🧭 地點順序橫向一覽（可自由預覽）"}</span>
+        <span class="ir-strip-title">${isAdmin ? "👑 點擊位置卡即時同步給所有人" : "🧭 位置卡橫向一覽（點選後保留停留在該位置）"}</span>
         <span class="ir-strip-sub">第 ${selIdx + 1} / ${stops.length} 站</span>
       `;
       stripWrap.appendChild(stripHdr);
@@ -1411,7 +1722,6 @@
         const editPanel = document.createElement("div");
         editPanel.className = "ir-edit-panel";
 
-        // 4A. 全島地圖風格與字體顏色設定
         const styleSec = document.createElement("div");
         styleSec.className = "ir-edit-sec-title";
         styleSec.textContent = "🎨 全島路線地圖風格、字體與配色";
@@ -1472,7 +1782,6 @@
         });
         editPanel.appendChild(colorRow);
 
-        // 4B. 海面裝飾小圖管理
         const decorSec = document.createElement("div");
         decorSec.className = "ir-edit-sec-title";
         decorSec.textContent = "✨ 地圖裝飾小圖（可直接拖曳到海面任意位置）";
@@ -1505,7 +1814,6 @@
         }
         editPanel.appendChild(decorRow);
 
-        // 4C. 各站點座標、名稱、圖示與順序編輯
         const stopSec = document.createElement("div");
         stopSec.className = "ir-edit-sec-title";
         stopSec.textContent = `📍 ${dayTitles[activeDay]} 站點與座標編輯（共 ${stops.length} 站）`;
@@ -1651,7 +1959,16 @@
       container.appendChild(pageWrap);
     }
 
-    renderIslandRoutePage();
+    function renderCurrentView() {
+      if (currentTab === "route") {
+        renderIslandRoutePage();
+      } else if (["photo1", "photo2", "photo3", "photo4"].includes(currentTab)) {
+        updateSyncBanner();
+        renderFullPhotoPage(currentTab);
+      }
+    }
+
+    renderCurrentView();
   </script>
 </body>
 </html>
