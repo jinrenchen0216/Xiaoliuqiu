@@ -5997,7 +5997,7 @@
                         "lng": 120.36737444042528
                   },
                   {
-                        "name": "🔥晚餐吃家興BBQ",
+                   "name": "🔥晚餐吃家興BBQ",
                         "icon": "🍖",
                         "time": "18:30－20:00",
                         "x": 46,
@@ -6717,6 +6717,9 @@
         if (nextIdx < 0) { showToast("已經是第一站囉！"); return; }
         if (nextIdx >= list.length) { showToast("已經是最後一站囉！"); return; }
         state.currentIndex[key] = nextIdx;
+        if (state.selectedCardIndex && typeof state.selectedCardIndex === "object") {
+          state.selectedCardIndex[key] = null;
+        }
         selectedCardIndexMap[key] = null;
         broadcastSyncState(`📍 已切換：${list[nextIdx].title}`);
         renderAll();
@@ -6741,9 +6744,9 @@
       const list = state[key] || [];
       const curIdx = list.length ? Math.min(state.currentIndex[key] || 0, list.length - 1) : 0;
       const selIdx = (state.selectedCardIndex && typeof state.selectedCardIndex[key] === "number")
-  ? state.selectedCardIndex[key]
-  : selectedCardIndexMap[key];
-selectedCardIndexMap[key] = selIdx;;
+        ? state.selectedCardIndex[key]
+        : selectedCardIndexMap[key];
+      selectedCardIndexMap[key] = selIdx;
       
       const hasPreview = typeof selIdx === "number" && selIdx >= 0 && selIdx < list.length && selIdx !== curIdx;
       const targetIdx = hasPreview ? selIdx : curIdx;
@@ -10099,4 +10102,4 @@ selectedCardIndexMap[key] = selIdx;
     window.addEventListener("beforeunload", removePresenceOnLeave);
   </script>
 </body>
-</html>
+</html>     
