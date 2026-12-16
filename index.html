@@ -6597,7 +6597,7 @@
       return (state.day3HasPlanB && state.day3Plan === "B") ? "day3B" : "day3A";
     }
 
-   function selectCardForDualDisplay(key, idx) {
+ function selectCardForDualDisplay(key, idx) {
   const list = state[key] || [];
   if (!list.length || idx < 0 || idx >= list.length) return;
   if (!state.selectedCardIndex || typeof state.selectedCardIndex !== "object") {
@@ -6605,9 +6605,7 @@
   }
   state.selectedCardIndex[key] = idx;
   selectedCardIndexMap[key] = idx;
-  if (!isEditMode) {
-    broadcastSyncState(`📍 同步位置卡：${list[idx]?.title || ""}`);
-  }
+  broadcastSyncState(`📍 同步位置卡：${list[idx]?.title || ""}`);
   renderSchedule();
 }
 
@@ -7093,8 +7091,10 @@
       const key = activeScheduleKey();
       const list = state[key] || [];
       const curIdx = list.length ? Math.min(state.currentIndex[key] || 0, list.length - 1) : 0;
-      const selIdx = selectedCardIndexMap[key];
-
+      const selIdx = (state.selectedCardIndex && typeof state.selectedCardIndex[key] === "number")
+  ? state.selectedCardIndex[key]
+  : selectedCardIndexMap[key];
+selectedCardIndexMap[key] = selIdx;
       renderDualLocationCards();
 
       if (isEditMode) {
