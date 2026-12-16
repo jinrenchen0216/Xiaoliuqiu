@@ -6495,7 +6495,10 @@
       Math.max(0, dayStops.length - 1)
     );
   }
-
+// 還原並套用位置卡選取索引
+  if (state.selectedCardIndex && typeof state.selectedCardIndex === "object") {
+    Object.assign(selectedCardIndexMap, state.selectedCardIndex);
+  }
   const visibleIds = getVisibleMenuIds();
   if (VALID_VIEWS.includes(keepLocalActiveView) && visibleIds.includes(keepLocalActiveView)) {
     state.activeView = keepLocalActiveView;
@@ -6589,12 +6592,17 @@
       return (state.day3HasPlanB && state.day3Plan === "B") ? "day3B" : "day3A";
     }
 
-    function selectCardForDualDisplay(key, idx) {
-      const list = state[key] || [];
-      if (!list.length || idx < 0 || idx >= list.length) return;
-      selectedCardIndexMap[key] = idx;
-      renderSchedule();
-    }
+   function selectCardForDualDisplay(key, idx) {
+  const list = state[key] || [];
+  if (!list.length || idx < 0 || idx >= list.length) return;
+  if (!state.selectedCardIndex || typeof state.selectedCardIndex !== "object") {
+    state.selectedCardIndex = {};
+  }
+  state.selectedCardIndex[key] = idx;
+  selectedCardIndexMap[key] = idx;
+  broadcastSyncState(`📍 同步位置卡：${list[idx]?.title || ""}`);
+  renderSchedule();
+}
 
     function openShareModal() {
       const shareUrl = buildBrowserReadyUrl(window.location.href);
