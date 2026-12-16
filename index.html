@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -976,384 +975,6 @@
     }
     .photo-gh-tip { font-size: 11px; color: #0369a1; font-weight: 700; line-height: 1.35; }
     .photo-pick-btn { background: #0369a1; color: #fff; border: none; border-radius: 7px; padding: 6px 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .photo-pos-btn { background: #0f766e; color: #fef08a; border: 1px solid #115e59; border-radius: 7px; padding: 6px 10px; font-size: 12.5px; font-weight: 900; cursor: pointer; }
-    .photo-clear-btn { background: #fff; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
-
-    /* ========== 編輯照片顯示位置全螢幕彈窗 ========== */
-    .photo-pos-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 3800;
-      background: #071917;
-      color: #f8fafc;
-      display: none;
-      flex-direction: column;
-      max-width: 520px;
-      margin: 0 auto;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
-    }
-    .photo-pos-modal.open {
-      display: flex;
-    }
-    .ppm-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
-      border-bottom: 1px solid rgba(45, 212, 191, 0.25);
-      flex-shrink: 0;
-    }
-    .ppm-back-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(255,255,255,0.1);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .ppm-top-info {
-      flex: 1;
-      min-width: 0;
-    }
-    .ppm-top-title {
-      font-size: 14px;
-      font-weight: 900;
-      color: #fef3c7;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ppm-top-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: #99f6e4;
-    }
-    .ppm-top-status {
-      text-align: right;
-      flex-shrink: 0;
-      font-size: 10.5px;
-      line-height: 1.3;
-    }
-    .ppm-online-pill {
-      display: inline-block;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      color: #5eead4;
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-weight: 800;
-    }
-    .ppm-fb-text {
-      color: #a7f3d0;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .ppm-action-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      background: #09211e;
-      border-bottom: 1px solid #1e4e48;
-      flex-shrink: 0;
-    }
-    .ppm-cancel-btn {
-      padding: 7px 14px;
-      border-radius: 9px;
-      border: 1px solid #2dd4bf;
-      background: #133834;
-      color: #e2e8f0;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .ppm-mode-title {
-      font-size: 15.5px;
-      font-weight: 900;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .ppm-apply-btn {
-      padding: 7px 14px;
-      border-radius: 9px;
-      border: none;
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-      color: #0f172a;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
-    }
-
-    .ppm-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .ppm-tip-banner {
-      background: #0e2d29;
-      border: 1px solid #2dd4bf;
-      border-radius: 10px;
-      padding: 7px 10px;
-      text-align: center;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: #fef3c7;
-    }
-    .ppm-editor-card {
-      background: #0c2623;
-      border: 1.5px solid #1e4e48;
-      border-radius: 14px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .ppm-card-label {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #fef3c7;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ppm-crop-viewport {
-      position: relative;
-      width: 100%;
-      height: 224px;
-      max-height: 44dvh;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #041312;
-      border: 2px solid #2dd4bf;
-      touch-action: none;
-      user-select: none;
-      cursor: grab;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ppm-crop-viewport:active {
-      cursor: grabbing;
-    }
-    .ppm-crop-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      transform-origin: center center;
-      will-change: transform;
-    }
-    .ppm-grid-overlay {
-      position: absolute;
-      inset: 14px;
-      border: 1.5px solid rgba(94, 234, 212, 0.72);
-      pointer-events: none;
-      z-index: 2;
-      box-shadow: 0 0 0 999px rgba(2, 10, 9, 0.36);
-    }
-    .ppm-grid-line-v1, .ppm-grid-line-v2, .ppm-grid-line-h1, .ppm-grid-line-h2 {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.28);
-    }
-    .ppm-grid-line-v1 { left: 33.33%; top: 0; bottom: 0; width: 1px; }
-    .ppm-grid-line-v2 { left: 66.66%; top: 0; bottom: 0; width: 1px; }
-    .ppm-grid-line-h1 { top: 33.33%; left: 0; right: 0; height: 1px; }
-    .ppm-grid-line-h2 { top: 66.66%; left: 0; right: 0; height: 1px; }
-    .ppm-corner {
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      border-color: #5eead4;
-      border-style: solid;
-    }
-    .ppm-corner.tl { top: -2px; left: -2px; border-width: 3.5px 0 0 3.5px; border-top-left-radius: 4px; }
-    .ppm-corner.tr { top: -2px; right: -2px; border-width: 3.5px 3.5px 0 0; border-top-right-radius: 4px; }
-    .ppm-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3.5px 3.5px; border-bottom-left-radius: 4px; }
-    .ppm-corner.br { bottom: -2px; right: -2px; border-width: 0 3.5px 3.5px 0; border-bottom-right-radius: 4px; }
-
-    .ppm-drag-hint-pill {
-      position: absolute;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(4, 19, 18, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      border-radius: 9px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-      line-height: 1.3;
-      pointer-events: none;
-      z-index: 3;
-      white-space: nowrap;
-    }
-    .ppm-zoom-badge {
-      position: absolute;
-      bottom: 18px;
-      right: 20px;
-      background: rgba(4, 19, 18, 0.85);
-      border: 1px solid #2dd4bf;
-      color: #5eead4;
-      border-radius: 7px;
-      padding: 3px 7px;
-      font-size: 11.5px;
-      font-weight: 900;
-      pointer-events: none;
-      z-index: 3;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ppm-slider-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 2px;
-    }
-    .ppm-step-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1.5px solid #2dd4bf;
-      background: #133834;
-      color: #5eead4;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .ppm-range {
-      flex: 1;
-      accent-color: #2dd4bf;
-      cursor: pointer;
-      height: 6px;
-    }
-    .ppm-scale-readout {
-      font-size: 12.5px;
-      font-weight: 900;
-      color: #a7f3d0;
-      min-width: 48px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ppm-tools-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .ppm-tool-btn {
-      padding: 8px 4px;
-      border-radius: 9px;
-      border: 1px solid #2dd4bf;
-      background: #133834;
-      color: #fef3c7;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      white-space: nowrap;
-    }
-    .ppm-tool-btn:active {
-      transform: scale(0.96);
-      background: #0f766e;
-    }
-
-    .ppm-mini-preview-card {
-      background: #09211e;
-      border: 1.5px solid #1e4e48;
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .ppm-mini-head {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #5eead4;
-    }
-    .ppm-mini-title {
-      font-size: 14px;
-      font-weight: 900;
-      color: #fef3c7;
-    }
-    .ppm-mini-bullets {
-      font-size: 12px;
-      color: #d1fae5;
-      line-height: 1.45;
-      padding-left: 4px;
-    }
-    .ppm-mini-nav-tag {
-      align-self: flex-start;
-      margin-top: 2px;
-      padding: 4px 10px;
-      border-radius: 7px;
-      border: 1px solid #2dd4bf;
-      background: #133834;
-      color: #a7f3d0;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-
-    .ppm-bottom-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 10px 12px 14px;
-      background: #041312;
-      border-top: 1px solid #1e4e48;
-      flex-shrink: 0;
-    }
-    .ppm-save-btn {
-      padding: 11px 10px;
-      border-radius: 11px;
-      border: none;
-      background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
-      color: #042f2e;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .ppm-reupload-btn {
-      padding: 11px 10px;
-      border-radius: 11px;
-      border: 1px solid #2dd4bf;
-      background: #133834;
-      color: #fef3c7;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
     .info-page { flex: 1; overflow-y: auto; padding: 12px 12px 28px; display: none; -webkit-overflow-scrolling: touch; }
     .info-page.active { display: block; }
     .info-card {
@@ -2717,77 +2338,6 @@
     </div>
   </div>
 
-  <!-- ========== 編輯照片顯示位置全螢幕彈窗 ========== -->
-  <div class="photo-pos-modal" id="photoPositionModal" role="dialog" aria-modal="true">
-    <div class="ppm-topbar">
-      <button type="button" class="ppm-back-btn" id="ppmBackBtn" aria-label="返回">←</button>
-      <div class="ppm-top-info">
-        <div class="ppm-top-title" id="ppmBoardTitleText">趣小琉球Hi🌴三天二夜(17人團)</div>
-        <div class="ppm-top-sub">Adjust Photo Position</div>
-      </div>
-      <div class="ppm-top-status">
-        <span class="ppm-online-pill" id="ppmOnlineBadge">● 線上 1 人</span>
-        <div class="ppm-fb-text" id="ppmFbStatus">Firebase 連線中</div>
-      </div>
-    </div>
-
-    <div class="ppm-action-bar">
-      <button type="button" class="ppm-cancel-btn" id="ppmCancelBtn">取消</button>
-      <div class="ppm-mode-title">✏️ 編輯照片顯示位置</div>
-      <button type="button" class="ppm-apply-btn" id="ppmTopApplyBtn">完成套用</button>
-    </div>
-
-    <div class="ppm-body">
-      <div class="ppm-tip-banner">🖐️ 拖曳移動照片、雙指縮放，調整在框框內的顯示範圍</div>
-
-      <div class="ppm-editor-card">
-        <div class="ppm-card-label">📷 框框內顯示效果預覽（移動／縮放調整）</div>
-
-        <div class="ppm-crop-viewport" id="ppmCropViewport">
-          <img class="ppm-crop-img" id="ppmCropImg" alt="調整位置預覽" />
-          <div class="ppm-grid-overlay">
-            <div class="ppm-grid-line-v1"></div>
-            <div class="ppm-grid-line-v2"></div>
-            <div class="ppm-grid-line-h1"></div>
-            <div class="ppm-grid-line-h2"></div>
-            <div class="ppm-corner tl"></div>
-            <div class="ppm-corner tr"></div>
-            <div class="ppm-corner bl"></div>
-            <div class="ppm-corner br"></div>
-          </div>
-          <div class="ppm-drag-hint-pill">拖曳移動照片顯示位置<br>(Drag to position)</div>
-          <div class="ppm-zoom-badge" id="ppmZoomBadge">100%</div>
-        </div>
-
-        <div class="ppm-slider-row">
-          <button type="button" class="ppm-step-btn" id="ppmZoomOutBtn" aria-label="縮小">－</button>
-          <input type="range" class="ppm-range" id="ppmZoomRange" min="100" max="300" step="1" value="100" />
-          <button type="button" class="ppm-step-btn" id="ppmZoomInBtn" aria-label="放大">＋</button>
-          <span class="ppm-scale-readout" id="ppmScaleReadout">(1.00x)</span>
-        </div>
-
-        <div class="ppm-tools-grid">
-          <button type="button" class="ppm-tool-btn" id="ppmCenterBtn">🎯 置中</button>
-          <button type="button" class="ppm-tool-btn" id="ppmResetBtn">↺ 復原</button>
-          <button type="button" class="ppm-tool-btn" id="ppmRotateBtn">↻ 旋轉90°</button>
-          <button type="button" class="ppm-tool-btn" id="ppmFillBtn">🖼️ 填滿框架</button>
-        </div>
-
-        <div class="ppm-mini-preview-card">
-          <div class="ppm-mini-head" id="ppmMiniHead">✨ 框框內效果預覽</div>
-          <div class="ppm-mini-title" id="ppmMiniTitle">目的地標題</div>
-          <div class="ppm-mini-bullets" id="ppmMiniBullets"></div>
-          <div class="ppm-mini-nav-tag">🏍️ 機車導航</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="ppm-bottom-bar">
-      <button type="button" class="ppm-save-btn" id="ppmSaveBottomBtn">✓ 保存目前框內位置</button>
-      <button type="button" class="ppm-reupload-btn" id="ppmReuploadBtn">🗑️ 重新上傳</button>
-    </div>
-  </div>
-
   <div class="lightbox-backdrop" id="lightboxBackdrop" role="dialog" aria-modal="true">
     <img class="lightbox-img" id="lightboxImg" alt="放大照片" />
     <div class="lightbox-caption" id="lightboxCaption"></div>
@@ -2997,10 +2547,7 @@
       ],
       footerContact: "📞 現場緊急聯絡人：王教練 0912-345-678",
       footerEmergency: "🚨 緊急救援專線：海巡署 118 ｜ 消防救護 119"
-    };
-
-
-    function normalizeMenuOrder(rawOrder) {
+    }; function normalizeMenuOrder(rawOrder) {
       const validSet = new Set(DEFAULT_MENU_ORDER);
       const res = [];
       if (Array.isArray(rawOrder)) {
@@ -3331,7 +2878,6 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeLightbox();
-        closePhotoPositionEditor();
         closeQuickCardModal();
       }
     });
@@ -3625,236 +3171,6 @@
       closeQuickCardModal();
       renderAll();
     });
-
-    /* ========== 編輯照片顯示位置全螢幕彈窗控制器 ========== */
-    let ppmState = {
-      item: null,
-      caption: "",
-      detail: "",
-      onRefresh: null,
-      initialCrop: { panX: 0, panY: 0, scale: 1, rotate: 0 },
-      crop: { panX: 0, panY: 0, scale: 1, rotate: 0 },
-      isDragging: false,
-      startX: 0,
-      startY: 0,
-      startPanX: 0,
-      startPanY: 0,
-      pinchStartDist: 0,
-      pinchStartScale: 1
-    };
-
-    function updatePhotoPositionModalUI() {
-      const img = document.getElementById("ppmCropImg");
-      const range = document.getElementById("ppmZoomRange");
-      const badge = document.getElementById("ppmZoomBadge");
-      const readout = document.getElementById("ppmScaleReadout");
-      if (!img) return;
-      const c = normalizePhotoCrop(ppmState.crop);
-      ppmState.crop = c;
-      img.style.transform = getPhotoTransformCss(c);
-      const pct = Math.round(c.scale * 100);
-      if (range) range.value = String(pct);
-      if (badge) badge.textContent = `${pct}%`;
-      if (readout) readout.textContent = `(${c.scale.toFixed(2)}x)`;
-    }
-
-    function openPhotoPositionEditor(item, captionText = "", detailText = "", onRefresh = null) {
-      if (!item || !item.image) {
-        showToast("請先選取或套用照片");
-        return;
-      }
-      const initial = normalizePhotoCrop(item.photoCrop);
-      ppmState.item = item;
-      ppmState.caption = captionText;
-      ppmState.detail = detailText;
-      ppmState.onRefresh = onRefresh;
-      ppmState.initialCrop = Object.assign({}, initial);
-      ppmState.crop = Object.assign({}, initial);
-
-      const img = document.getElementById("ppmCropImg");
-      img.src = item.image;
-
-      const viewport = document.getElementById("ppmCropViewport");
-      if (viewport) {
-        const curRatioId = (state.locationCardConfig && state.locationCardConfig.photoAspectRatio) || "16:9";
-        const ratioObj = PHOTO_ASPECT_RATIOS.find(r => r.id === curRatioId) || PHOTO_ASPECT_RATIOS[2];
-        if (ratioObj.aspectRatio) {
-          viewport.style.height = "auto";
-          viewport.style.aspectRatio = ratioObj.aspectRatio;
-        } else {
-          viewport.style.aspectRatio = "auto";
-          viewport.style.height = ratioObj.height || "224px";
-        }
-      }
-
-      const onlineEl = document.getElementById("onlineCountBtn");
-      const fbEl = document.getElementById("syncStatusText");
-      const ppmOnline = document.getElementById("ppmOnlineBadge");
-      const ppmFb = document.getElementById("ppmFbStatus");
-      if (onlineEl && ppmOnline) ppmOnline.textContent = onlineEl.textContent.replace("👀 ", "● ");
-      if (fbEl && ppmFb) ppmFb.textContent = fbEl.textContent;
-
-      const timeStr = (item.time || "").trim();
-      const titleStr = (item.title || captionText || "地點卡片").trim();
-      document.getElementById("ppmMiniHead").textContent = `✨ 框框內效果預覽${timeStr ? "（" + timeStr + "）" : ""}`;
-      document.getElementById("ppmMiniTitle").textContent = titleStr;
-
-      const rawNote = (item.note || item.body || detailText || "").trim();
-      const lines = rawNote
-        .split(/\r?\n|[；;]/)
-        .map(s => s.replace(/^\s*[•・●▪▸\-*\d+\.、]+\s*/, "").trim())
-        .filter(Boolean)
-        .slice(0, 2);
-      document.getElementById("ppmMiniBullets").innerHTML = lines.length
-        ? lines.map(l => `<div>• ${l}</div>`).join("")
-        : `<div>• 拖曳上方照片可即時微調顯示構圖</div>`;
-
-      updatePhotoPositionModalUI();
-      document.getElementById("photoPositionModal").classList.add("open");
-    }
-
-    function closePhotoPositionEditor() {
-      document.getElementById("photoPositionModal").classList.remove("open");
-      ppmState.isDragging = false;
-    }
-
-    function commitPhotoPositionEditor() {
-      if (!ppmState.item) {
-        closePhotoPositionEditor();
-        return;
-      }
-      ppmState.item.photoCrop = normalizePhotoCrop(ppmState.crop);
-      if (!quickCardEditCtx) {
-        broadcastSyncState("✅ 已套用照片顯示位置並同步");
-      }
-      if (typeof ppmState.onRefresh === "function") ppmState.onRefresh();
-      renderDualLocationCards();
-      closePhotoPositionEditor();
-    }
-
-    (function bindPhotoPositionEditorEvents() {
-      const viewport = document.getElementById("ppmCropViewport");
-      const range = document.getElementById("ppmZoomRange");
-
-      document.getElementById("ppmBackBtn").addEventListener("click", closePhotoPositionEditor);
-      document.getElementById("ppmCancelBtn").addEventListener("click", closePhotoPositionEditor);
-      document.getElementById("ppmTopApplyBtn").addEventListener("click", commitPhotoPositionEditor);
-      document.getElementById("ppmSaveBottomBtn").addEventListener("click", commitPhotoPositionEditor);
-
-      document.getElementById("ppmReuploadBtn").addEventListener("click", () => {
-        if (!ppmState.item) return;
-        const targetItem = ppmState.item;
-        const cb = ppmState.onRefresh;
-        pendingPhotoTarget = {
-          onSaved: (dataUrl, bytes) => {
-            targetItem.image = dataUrl;
-            targetItem.photoCrop = { panX: 0, panY: 0, scale: 1, rotate: 0 };
-            ppmState.crop = { panX: 0, panY: 0, scale: 1, rotate: 0 };
-            document.getElementById("ppmCropImg").src = dataUrl;
-            updatePhotoPositionModalUI();
-            if (!quickCardEditCtx) {
-              broadcastSyncState(`📷 已重新上傳照片（${formatKb(bytes)}）`);
-            }
-            if (typeof cb === "function") cb();
-            renderDualLocationCards();
-          }
-        };
-        document.getElementById("stopPhotoFileInput").click();
-      });
-
-      range.addEventListener("input", () => {
-        ppmState.crop.scale = Math.max(1, Math.min(3, Number(range.value) / 100));
-        updatePhotoPositionModalUI();
-      });
-
-      document.getElementById("ppmZoomOutBtn").addEventListener("click", () => {
-        ppmState.crop.scale = Math.max(1, Number((ppmState.crop.scale - 0.1).toFixed(2)));
-        updatePhotoPositionModalUI();
-      });
-      document.getElementById("ppmZoomInBtn").addEventListener("click", () => {
-        ppmState.crop.scale = Math.min(3, Number((ppmState.crop.scale + 0.1).toFixed(2)));
-        updatePhotoPositionModalUI();
-      });
-
-      document.getElementById("ppmCenterBtn").addEventListener("click", () => {
-        ppmState.crop.panX = 0;
-        ppmState.crop.panY = 0;
-        updatePhotoPositionModalUI();
-      });
-      document.getElementById("ppmResetBtn").addEventListener("click", () => {
-        ppmState.crop = Object.assign({}, ppmState.initialCrop);
-        updatePhotoPositionModalUI();
-      });
-      document.getElementById("ppmRotateBtn").addEventListener("click", () => {
-        ppmState.crop.rotate = (ppmState.crop.rotate + 90) % 360;
-        updatePhotoPositionModalUI();
-      });
-      document.getElementById("ppmFillBtn").addEventListener("click", () => {
-        ppmState.crop.panX = 0;
-        ppmState.crop.panY = 0;
-        ppmState.crop.scale = (ppmState.crop.rotate % 180 !== 0) ? 1.55 : 1.15;
-        updatePhotoPositionModalUI();
-      });
-
-      viewport.addEventListener("mousedown", (e) => {
-        e.preventDefault();
-        ppmState.isDragging = true;
-        ppmState.startX = e.clientX;
-        ppmState.startY = e.clientY;
-        ppmState.startPanX = ppmState.crop.panX;
-        ppmState.startPanY = ppmState.crop.panY;
-      });
-      window.addEventListener("mousemove", (e) => {
-        if (!ppmState.isDragging) return;
-        ppmState.crop.panX = Math.round(ppmState.startPanX + (e.clientX - ppmState.startX));
-        ppmState.crop.panY = Math.round(ppmState.startPanY + (e.clientY - ppmState.startY));
-        updatePhotoPositionModalUI();
-      });
-      window.addEventListener("mouseup", () => {
-        ppmState.isDragging = false;
-      });
-      viewport.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.08 : -0.08;
-        ppmState.crop.scale = Math.max(1, Math.min(3, Number((ppmState.crop.scale + delta).toFixed(2))));
-        updatePhotoPositionModalUI();
-      }, { passive: false });
-
-      const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      viewport.addEventListener("touchstart", (e) => {
-        if (e.touches.length === 1) {
-          ppmState.isDragging = true;
-          ppmState.startX = e.touches[0].clientX;
-          ppmState.startY = e.touches[0].clientY;
-          ppmState.startPanX = ppmState.crop.panX;
-          ppmState.startPanY = ppmState.crop.panY;
-        } else if (e.touches.length === 2) {
-          ppmState.isDragging = false;
-          ppmState.pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
-          ppmState.pinchStartScale = ppmState.crop.scale;
-        }
-      }, { passive: true });
-
-      viewport.addEventListener("touchmove", (e) => {
-        if (e.touches.length === 1 && ppmState.isDragging) {
-          e.preventDefault();
-          ppmState.crop.panX = Math.round(ppmState.startPanX + (e.touches[0].clientX - ppmState.startX));
-          ppmState.crop.panY = Math.round(ppmState.startPanY + (e.touches[0].clientY - ppmState.startY));
-          updatePhotoPositionModalUI();
-        } else if (e.touches.length === 2 && ppmState.pinchStartDist > 0) {
-          e.preventDefault();
-          const curDist = getTouchDist(e.touches[0], e.touches[1]);
-          const ratio = curDist / ppmState.pinchStartDist;
-          ppmState.crop.scale = Math.max(1, Math.min(3, Number((ppmState.pinchStartScale * ratio).toFixed(2))));
-          updatePhotoPositionModalUI();
-        }
-      }, { passive: false });
-
-      viewport.addEventListener("touchend", () => {
-        ppmState.isDragging = false;
-        ppmState.pinchStartDist = 0;
-      });
-    })();
 
     function buildBrowserReadyUrl(rawUrl) {
       const target = rawUrl || window.location.href;
@@ -4297,15 +3613,6 @@
       btnRow.appendChild(pickBtn);
 
       if (item.image) {
-        const posBtn = document.createElement("button");
-        posBtn.type = "button";
-        posBtn.className = "photo-pos-btn";
-        posBtn.textContent = "🎯 編輯顯示位置";
-        posBtn.addEventListener("click", () => {
-          openPhotoPositionEditor(item, captionText || "", detailText || "", onRefresh);
-        });
-        btnRow.appendChild(posBtn);
-
         const viewBtn = document.createElement("button");
         viewBtn.type = "button";
         viewBtn.className = "mini-btn";
@@ -5997,8 +5304,7 @@
         routeColor: "#fb7185",
         waveColor: "#fde047",
         doodleType: "starry"
-      }
-    ];
+      }];
 
     const ISLAND_FONT_OPTIONS = [
       { id: "rounded", label: "圓體", css: '"Zen Maru Gothic", "cwTeXYen", "Noto Sans TC", sans-serif' },
@@ -6303,8 +5609,6 @@
       const count = Math.max(1, activeIds.length);
       const btn = document.getElementById("onlineCountBtn");
       if (btn) btn.textContent = `👀 線上 ${count} 人`;
-      const ppmOnline = document.getElementById("ppmOnlineBadge");
-      if (ppmOnline) ppmOnline.textContent = `● 線上 ${count} 人`;
     }
     async function sendPresenceHeartbeat() {
       const myId = getVoterDeviceId();
@@ -6340,8 +5644,6 @@
         const res = await fetch(getFirebaseStateUrl(), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
         if (!res.ok) throw new Error("HTTP " + res.status);
         lastAppliedRemoteTs = state.updatedAt; setSyncStatus("ok", "Firebase 已同步");
-        const ppmFb = document.getElementById("ppmFbStatus");
-        if (ppmFb) ppmFb.textContent = "Firebase 已同步";
         if (toastText) showToast(toastText);
       } catch (err) { setSyncStatus("err", "離線暫存"); }
       finally { isSyncingToCloud = false; }
@@ -7541,8 +6843,6 @@
       const scAll = Object.assign({}, DEFAULT_SITE_CONFIG, state.siteConfig || {});
       const mainTitleEl = document.getElementById("boardMainTitleText");
       if (mainTitleEl) mainTitleEl.textContent = scAll.boardTitle || DEFAULT_SITE_CONFIG.boardTitle;
-      const ppmTitleEl = document.getElementById("ppmBoardTitleText");
-      if (ppmTitleEl) ppmTitleEl.textContent = scAll.boardTitle || DEFAULT_SITE_CONFIG.boardTitle;
       document.title = scAll.pageTitle || DEFAULT_SITE_CONFIG.pageTitle;
       const prevBtnEl = document.getElementById("prevStopBtn");
       if (prevBtnEl) prevBtnEl.textContent = scAll.prevStopText || DEFAULT_SITE_CONFIG.prevStopText;
@@ -8569,32 +7869,10 @@
           ${isEditMode && stops.length > 1 ? `<polyline points="${allPointsStr}" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="1.4,1.4" opacity="0.55"/>` : ""}
           ${legSvgHtml}
         </svg>
-        <div class="ir-map-badge-top">${mapBadgePrefix || "🏝️ 小琉球"}</div>
         ${isEditMode ? `<div class="ir-map-edit-hint">🖐️ 編輯中：可直接拖曳地圖上的標點與圖標調整位置</div>` : ""}
       `;
 
-      // 3. 地圖右上角 Day1 ~ Day3 精巧小按鈕列
-      const dayBar = document.createElement("div");
-      dayBar.className = "ir-day-bar-inside";
-      [
-        { id: "day1", label: (dayLabels.day1 || "Day1").replace(/（.*?）|\(.*?\)/g, "").trim() || "Day1" },
-        { id: "day2", label: (dayLabels.day2 || "Day2").replace(/（.*?）|\(.*?\)/g, "").trim() || "Day2" },
-        { id: "day3", label: (dayLabels.day3 || "Day3").replace(/（.*?）|\(.*?\)/g, "").trim() || "Day3" }
-      ].forEach(d => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ir-day-btn" + (activeDay === d.id ? " active" : "");
-        btn.textContent = d.label;
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          ir.activeDay = d.id;
-          ir.selectedStopIdx = 0;
-          saveStateLocalOnly();
-          renderInfoPage();
-        });
-        dayBar.appendChild(btn);
-      });
-      mapCanvas.appendChild(dayBar);
+
 
       // 2. 地圖中下方：目前位置與下一站位置標示列
       if (curPt) {
@@ -8696,15 +7974,43 @@
       mapCard.appendChild(mapCanvas);
       page.appendChild(mapCard);
 
-      // 2. 底下地點順序橫向排列
+      // 2. 底下地點順序橫向排列（Day 1 ~ Day 3 按鈕移動顯示於原總覽標題位置，並消除地點橫向總覽標題）
       const stripWrap = document.createElement("div");
       stripWrap.className = "ir-strip-wrap";
-      stripWrap.innerHTML = `
-        <div class="ir-strip-header">
-          <span class="ir-strip-title">${stripTitle || "🧭 地點順序橫向總覽"}</span>
-          <span class="ir-strip-sub">${stops.length} 個地點</span>
-        </div>
-      `;
+      const stripHeader = document.createElement("div");
+      stripHeader.className = "ir-strip-header";
+
+      const dayBar = document.createElement("div");
+      dayBar.className = "ir-day-bar-strip";
+      dayBar.style.cssText = "display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;";
+      [
+        { id: "day1", label: (dayLabels.day1 || "Day 1（3/19）").trim() || "Day 1" },
+        { id: "day2", label: (dayLabels.day2 || "Day 2（3/20）").trim() || "Day 2" },
+        { id: "day3", label: (dayLabels.day3 || "Day 3（3/21）").trim() || "Day 3" }
+      ].forEach(d => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ir-day-btn" + (activeDay === d.id ? " active" : "");
+        btn.style.cssText = activeDay === d.id
+          ? "border:1.5px solid #f59e0b; background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 100%); color:#0f172a; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(245,158,11,0.35);"
+          : "border:1.5px solid var(--border); background:var(--title-chip-bg); color:var(--title-text); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap;";
+        btn.textContent = d.label;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          ir.activeDay = d.id;
+          ir.selectedStopIdx = 0;
+          saveStateLocalOnly();
+          renderInfoPage();
+        });
+        dayBar.appendChild(btn);
+      });
+
+      const stripSub = document.createElement("span");
+      stripSub.className = "ir-strip-sub";
+      stripSub.textContent = `${stops.length} 個地點`;
+
+      stripHeader.append(dayBar, stripSub);
+      stripWrap.appendChild(stripHeader);
       const hScroll = document.createElement("div");
       hScroll.className = "ir-h-scroll";
 
@@ -8829,18 +8135,10 @@
         const metaGrid = document.createElement("div");
         metaGrid.className = "ir-grid-2";
         metaGrid.append(
-          makeIrInput("🗺️ 地圖左上角前綴文字", mapBadgePrefix, "🏝️ 小琉球", v => { ir.mapBadgePrefix = v; }),
-          makeIrInput("🧭 導航按鈕文字", navBtnLabel, "導航", v => { ir.navBtnLabel = v; })
-        );
-        editPanel.appendChild(metaGrid);
-
-        const stripTitleGrid = document.createElement("div");
-        stripTitleGrid.className = "ir-grid-2";
-        stripTitleGrid.append(
-          makeIrInput("📋 地點橫向總覽標題", stripTitle, "🧭 地點順序橫向總覽（左右滑動點選）", v => { ir.stripTitle = v; }),
+          makeIrInput("🧭 導航按鈕文字", navBtnLabel, "導航", v => { ir.navBtnLabel = v; }),
           makeIrInput("💬 無備註時預設提示字", defaultNoteHint, "點擊地圖標點或上方橫向卡片可切換檢視各站路線", v => { ir.defaultNoteHint = v; })
         );
-        editPanel.appendChild(stripTitleGrid);
+        editPanel.appendChild(metaGrid);
 
         // B. 段落自行排版設定（對齊、字級、行距、段落間距、首行縮排）
         const paraSec = document.createElement("div");
@@ -9467,14 +8765,6 @@
       if (!Array.isArray(state[key])) state[key] = [];
       const items = state[key];
 
-      const hdrCard = document.createElement("div");
-      hdrCard.className = "custom-page-header-card";
-      hdrCard.innerHTML = `
-        <div class="custom-page-header-title">${metaCfg.title}</div>
-        <div class="custom-page-header-sub">🐢 ${metaCfg.subtitle}（共 ${items.length} 張）</div>
-      `;
-      container.appendChild(hdrCard);
-
       if (isEditMode && items.length > 1) {
         const sortBar = document.createElement("div");
         sortBar.className = "edit-sort-toolbar";
@@ -9482,7 +8772,9 @@
         container.appendChild(sortBar);
       }
 
-      if (!isEditMode && items.length === 0) {
+      const visibleItems = isEditMode ? items : items.filter(it => it && it.image);
+
+      if (!isEditMode && visibleItems.length === 0) {
         const emptyCard = document.createElement("div");
         emptyCard.className = "info-card";
         emptyCard.innerHTML = `<div class="info-body" style="border-top:none; text-align:center;">目前尚未放置「${metaCfg.shortName}」照片，點擊右上角「✏️ 編輯」即可上傳照片或貼上圖片網址！</div>`;
@@ -9490,32 +8782,21 @@
       }
 
       items.forEach((item, idx) => {
+        if (!isEditMode && (!item || !item.image)) return;
         const card = document.createElement("div");
         card.className = "info-card polaroid-photo-card";
         if (!isEditMode) {
-          const tape = document.createElement("div");
-          tape.className = "polaroid-tape";
-          card.appendChild(tape);
-
-          if (item.image) {
-            const pWrap = document.createElement("div");
-            pWrap.className = "info-photo-wrap";
-            pWrap.style.cssText = "border:2px solid #163a4a; border-radius:10px; height:240px;";
-            const img = document.createElement("img");
-            img.className = "info-photo";
-            img.src = item.image;
-            img.style.transform = getPhotoTransformCss(item.photoCrop);
-            img.addEventListener("click", () => openLightbox(item.image, item.title || "", item.body || "", item.photoCrop));
-            pWrap.appendChild(img);
-            card.appendChild(pWrap);
-          }
-          const metaDiv = document.createElement("div");
-          metaDiv.innerHTML = `
-            ${item.time ? `<div class="info-time">${item.time}</div>` : ""}
-            ${item.title ? `<div class="info-title">${item.title}</div>` : ""}
-            ${item.body ? `<div class="info-body">${item.body}</div>` : ""}
-          `;
-          card.appendChild(metaDiv);
+          card.style.padding = "8px";
+          const pWrap = document.createElement("div");
+          pWrap.className = "info-photo-wrap";
+          pWrap.style.cssText = "border:2px solid #163a4a; border-radius:10px; height:auto; margin-bottom:0; background:transparent;";
+          const img = document.createElement("img");
+          img.className = "info-photo";
+          img.src = item.image;
+          img.style.cssText = "width:100%; height:auto; max-height:none; object-fit:contain; display:block; cursor:zoom-in;";
+          img.addEventListener("click", () => openLightbox(item.image, `${metaCfg.shortName}照片 #${idx + 1}`, "", null));
+          pWrap.appendChild(img);
+          card.appendChild(pWrap);
           applyCardCustomColors(card, item);
         } else {
           card.classList.add("editing-stop-card");
@@ -9525,7 +8806,7 @@
             idx,
             badgeText: `${metaCfg.shortName}照片 #${idx + 1}`,
             isCurBadge: false,
-            titleText: (item.title || "").trim() || `未命名${metaCfg.shortName}照片`,
+            titleText: `${metaCfg.shortName}照片 #${idx + 1}`,
             onReorder: (fromIdx, toIdx) => {
               const [moved] = items.splice(fromIdx, 1);
               items.splice(toIdx, 0, moved);
@@ -9540,25 +8821,16 @@
           if (item.image) {
             const prevWrap = document.createElement("div");
             prevWrap.className = "info-photo-wrap";
-            prevWrap.style.cssText = "height:180px; border:2px solid #163a4a; margin-bottom:2px;";
+            prevWrap.style.cssText = "height:auto; border:2px solid #163a4a; margin-bottom:4px; background:transparent;";
             const prevImg = document.createElement("img");
             prevImg.className = "info-photo";
             prevImg.src = item.image;
-            prevImg.style.transform = getPhotoTransformCss(item.photoCrop);
+            prevImg.style.cssText = "width:100%; height:auto; object-fit:contain; display:block;";
             prevWrap.appendChild(prevImg);
             editBox.appendChild(prevWrap);
           }
 
-          const tmIn = document.createElement("input"); tmIn.className = "edit-input"; tmIn.placeholder = `標籤（例：${metaCfg.defaultTag}）`; tmIn.value = item.time || "";
-          const tIn = document.createElement("input"); tIn.className = "edit-input"; tIn.placeholder = `${metaCfg.shortName}標題`; tIn.value = item.title || "";
-          const bIn = document.createElement("textarea"); bIn.className = "edit-textarea"; bIn.placeholder = "照片說明文字（選填）"; bIn.value = item.body || "";
-          [tmIn, tIn, bIn].forEach(el => el.addEventListener("input", () => {
-            item.time = tmIn.value;
-            item.title = tIn.value;
-            item.body = bIn.value;
-          }));
-          editBox.append(tmIn, tIn, bIn);
-          editBox.appendChild(buildPhotoEditorBar(item, item.title, item.body, () => renderInfoPage()));
+          editBox.appendChild(buildPhotoEditorBar(item, `${metaCfg.shortName}照片 #${idx + 1}`, "", () => renderInfoPage()));
           editBox.appendChild(buildColorPickerPanel(item, () => renderInfoPage()));
 
           const acts = document.createElement("div");
@@ -9582,8 +8854,8 @@
         addPhotoCardBtn.textContent = `＋ 新增${metaCfg.shortName}照片卡`;
         addPhotoCardBtn.addEventListener("click", () => {
           items.push({
-            time: metaCfg.defaultTag,
-            title: `${metaCfg.shortName}照片 #${items.length + 1}`,
+            time: "",
+            title: "",
             image: "",
             body: "",
             bgColor: "",
