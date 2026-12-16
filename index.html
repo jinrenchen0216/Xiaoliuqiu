@@ -6470,33 +6470,45 @@
       finally { isSyncingToCloud = false; }
     }
 
-    function applyIncomingRemoteState(remoteData) {
-      if (!remoteData || typeof remoteData !== "object") return;
-      /* keep island_route active while syncing schedule data for import */
-      const incomingTs = typeof remoteData.updatedAt === "number" ? remoteData.updatedAt : 0;
-      if (incomingTs <= lastAppliedRemoteTs) return;
-      if (isEditMode) return;
-      lastAppliedRemoteTs = incomingTs;
-      const keepLocalActiveView = state.activeView;
-      const keepLocalIslandRoutes = state.islandRoutes ? JSON.parse(JSON.stringify(state.islandRoutes)) : null;
-      state = normalizeStateData(remoteData);
-      if (keepLocalIslandRoutes) {
-        state.islandRoutes = keepLocalIslandRoutes;
-      }
-      const visibleIds = getVisibleMenuIds();
-      if (VALID_VIEWS.includes(keepLocalActiveView) && visibleIds.includes(keepLocalActiveView)) {
-        state.activeView = keepLocalActiveView;
-      }
-      applyThemePreset(state.themePreset);
-      applyFontPreset(state.fontPreset);
-      applyBoardDecorIcon(state.boardDecorIcon);
-      state.locationCardConfig = applyLocationCardSettings(state.locationCardConfig);
-      saveStateLocalOnly();
-      if (state.activeView !== "island_route") {
-        renderAll();
-      }
-      setSyncStatus("ok", "Firebase 已同步");
-    }
+   function applyIncomingRemoteState(remoteData) {
+  if (!remoteData || typeof remoteData !== "object") return;
+  const incomingTs = typeof remoteData.updatedAt === "number" ? remoteData.updatedAt : 0;
+  if (incomingTs <= lastAppliedRemoteTs) return;
+  if (isEditMode) return;
+  lastAppliedRemoteTs = incomingTs;
+
+  // 保留使用者本機正在瀏覽的分頁與預覽中的 Day / 站點索引
+  const keepLocalActiveView = state.activeView;
+  const keepLocalPreviewDay = state.islandRoutes?.activeDay || "day1";
+  const keepLocalPreviewIdx = Number.isInteger(state.islandRoutes?.selectedStopIdx)
+    ? state.islandRoutes.selectedStopIdx
+    : 0;
+
+  state = normalizeStateData(remoteData);
+
+  // 套用遠端更新後的全島路線站點與設定，同時維持本機預覽游標不跳動
+  if (state.islandRoutes) {
+    state.islandRoutes.activeDay = keepLocalPreviewDay;
+    const dayStops = state.islandRoutes.days?.[keepLocalPreviewDay] || [];
+    state.islandRoutes.selectedStopIdx = Math.min(
+      keepLocalPreviewIdx,
+      Math.max(0, dayStops.length - 1)
+    );
+  }
+
+  const visibleIds = getVisibleMenuIds();
+  if (VALID_VIEWS.includes(keepLocalActiveView) && visibleIds.includes(keepLocalActiveView)) {
+    state.activeView = keepLocalActiveView;
+  }
+
+  applyThemePreset(state.themePreset);
+  applyFontPreset(state.fontPreset);
+  applyBoardDecorIcon(state.boardDecorIcon);
+  state.locationCardConfig = applyLocationCardSettings(state.locationCardConfig);
+  saveStateLocalOnly();
+  renderAll();
+  setSyncStatus("ok", "Firebase 已同步");
+}
 
     async function fetchLatestFromFirebase(isInitial = false) {
       try {
