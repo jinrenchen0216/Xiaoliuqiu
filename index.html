@@ -2008,6 +2008,36 @@
       line-height: 1.45;
       white-space: pre-line;
     }
+    .ir-detail-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      flex-shrink: 0;
+      min-width: 86px;
+    }
+    .ir-detail-nav-btn {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      border-radius: 8px;
+    }
+    .ir-detail-time-tag {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--info-time-text);
+      background: var(--info-time-bg);
+      border: 1px solid var(--info-time-border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* 全島路線編輯面板 */
     .ir-edit-panel {
@@ -2211,7 +2241,7 @@
         <div class="topbar-left">
           <button class="menu-btn" id="menuToggleBtn" aria-label="切換分頁與分享">☰</button>
           <div class="title-wrap">
-            <div class="sub-view-name" id="currentViewLabel">3/19｜day1時間排程</div>
+            <div class="sub-view-name" id="currentViewLabel">🗺️ 全島路線</div>
           </div>
         </div>
         <div class="topbar-right">
@@ -2418,17 +2448,9 @@
     const MAX_NAV_SLOTS = 5;
     const MAX_PHOTO_BYTES = 200 * 1024;
 
-    const DEFAULT_MENU_ORDER = ["day1", "day2", "day3", "island_route", "poll", "stay", "pricing", "departure", "notes"];
+    const DEFAULT_MENU_ORDER = ["island_route"];
     const MENU_META = {
-      day1: { tabLabel: "3/19 Day1", dropdownLabel: "day1時間排程", viewTitle: "3/19｜day1時間排程", calNum: "19" },
-      day2: { tabLabel: "3/20 Day2", dropdownLabel: "day2時間排程", viewTitle: "3/20｜day2時間排程", calNum: "20" },
-      day3: { tabLabel: "3/21 Day3", dropdownLabel: "day3時間排程", viewTitle: "3/21｜day3時間排程", calNum: "21" },
-      island_route: { tabLabel: "🗺️ 全島路線", dropdownLabel: "🗺️ 全島路線圖", viewTitle: "🗺️ 全島路線" },
-      poll: { tabLabel: "🗳️ 投票", dropdownLabel: "🗳️ 活動投票", viewTitle: "🗳️ 活動投票" },
-      stay: { tabLabel: "🏠 住宿", dropdownLabel: "🏠 住宿尾款與房型", viewTitle: "🏠 住宿尾款與房型" },
-      pricing: { tabLabel: "🏍️ 價目", dropdownLabel: "🏍️ 租車與水上活動價目", viewTitle: "🏍️ 租車與水上活動價目" },
-      departure: { tabLabel: "🚄 出發", dropdownLabel: "🚄 當天出發時間排程", viewTitle: "🚄 當天出發時間排程" },
-      notes: { tabLabel: "📋 注意", dropdownLabel: "📋 注意事項＆聯絡", viewTitle: "📋 注意事項＆聯絡" }
+      island_route: { tabLabel: "🗺️ 全島路線", dropdownLabel: "🗺️ 全島路線圖", viewTitle: "🗺️ 全島路線" }
     };
 
     function normalizeMenuLabels(rawLabels) {
@@ -3992,20 +4014,11 @@
     function buildVoterKey(name) { return `${getVoterDeviceId()}::${(name || "").trim().toLowerCase()}`; }
 
     const DEFAULT_DATA = {
-          "activeView": "day1",
+          "activeView": "island_route",
           "menuOrder": [
-                "notes",
-                "departure",
-                "day1",
-                "day2",
-                "day3",
-                "stay",
-                "pricing",
-                "poll"
+                "island_route"
           ],
-          "hiddenMenus": [
-                "poll"
-          ],
+          "hiddenMenus": [],
           "menuLabels": {
                 "day1": {
                       "tabLabel": "🌊day1",
@@ -4084,335 +4097,6 @@
                       "role": "島上緊急求助",
                       "phone": "0932 360 088",
                       "note": "⚠️車子突發狀況請立即通報"
-                }
-          ],
-          "waterSafety": {
-                "title": "🌊 水上活動安全與行前注意事項",
-                "subtitle": "為了確保您的安全與最佳體驗，報名及下水前請務必詳閱以下規範",
-                "cards": [
-                      {
-                            "title": "🎒 穿著與裝備建議",
-                            "isDanger": false,
-                            "items": [
-                                  "建議穿著：泳衣、水母衣、快乾排汗衣物或海灘褲。",
-                                  "嚴禁穿著：牛仔褲、棉質長褲或厚重衣物（吸水後極重易發生危險）。",
-                                  "配件固定：戴眼鏡者請務必加裝「眼鏡浮力帶」；長髮者請綁好頭髮。",
-                                  "海洋友善：防曬請選用「海洋友善防曬乳」，並於下水前 30 分鐘塗抹。"
-                            ]
-                      },
-                      {
-                            "title": "⚠️ 安全紅線（嚴格執行）",
-                            "isDanger": true,
-                            "items": [
-                                  "全程穿救生衣：活動期間必須穿著救生衣並扣好胯下帶，嚴禁擅自脫下。",
-                                  "禁止下水狀態：飲酒後、熬夜、空腹或吃太飽（需間隔 1 小時）嚴禁下水。",
-                                  "健康評估：患有心臟病、高血壓、氣喘、癲癇或孕婦，請務必提前告知教練評估。",
-                                  "團隊行動：聽從教練指示，切勿超越警戒線或單獨脫隊。"
-                            ]
-                      }
-                ],
-                "footerContact": "📞 現場緊急聯絡人：未確認教練",
-                "footerEmergency": "🚨 緊急救援專線：海巡署 118 ｜ 消防救護 119"
-          },
-          "notes": [
-                {
-                      "time": "🤿 水上活動｜體驗潛水",
-                      "title": "🤿 體驗潛水注意事項",
-                      "image": "",
-                      "body": "1. 潛水當天如需取消活動，需支付教練費 1,500 元。\n2. 教練於上課期間皆會確認學員狀況；下水後若因緊張而自行放棄潛水，恕無法取消或退費。\n3. 患有心臟病、高血壓、呼吸道疾病或重大疾病者，不適合參加潛水活動。\n4. 潛水屬於體能活動，潛水前一晚請盡量避免飲酒。\n5. 若有感冒、鼻塞或過敏症狀，可能導致耳壓無法平衡，請務必事先詢問並提早告知（有感冒症狀亦不建議下水，最晚請於活動前一天 19:00 前通知）。\n6. 請自備並穿著泳裝，同時攜帶水瓶，方便上岸後隨時補充水分。",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": ""
-                }
-          ],
-          "stay": [
-                {
-                      "time": "樓層與房型",
-                      "title": "🏠 謐之境海景包棟民宿｜樓層規劃與包含項目",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/11.png",
-                      "body": "〔四樓〕\n•雙人房: 季漾＆男友\n•四人房: 勁仁、至恩、a友\n\n〔 三樓〕\n•雙人房: 邱程＆女友\n•四人房: 采緹 、a女兒、b友、b女兒\n\n〔 二樓〕\n•雙人房: 至呈夫妻\n•四人房: 宜臻、孝親、淑秋、雪玉\n\n〔一樓〕\n•🎤休閒活動區\n\n※ 住宿包含 2 日早餐送至大廳＆包含來回船票",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      },
-                      "titleIcon": "hotel"
-                }
-          ],
-          "pricing": [
-                {
-                      "time": "旅遊代訂費用",
-                      "title": "代訂費用明細總表",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/1796988065297.png",
-                      "body": "此圖為這次旅遊各項代訂費用統計,其他消費請自行結算。",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                },
-                {
-                      "time": "DAY1｜水上活動價目表",
-                      "title": "🚤 玻璃船潛水艇",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/5.jpg",
-                      "body": "• 費用：全票 440 元/人 〔含保險票 〕\n• 參與人數：5 人",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      },
-                      "titleIcon": "boat"
-                },
-                {
-                      "time": "DAY1｜水上活動價目表",
-                      "title": "🛶 一般獨木舟",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/1796613451893.jpg",
-                      "body": "• 費用：600 元 / 人\n• 參與人數：12 人/6 艘",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      },
-                      "titleIcon": "kayak"
-                },
-                {
-                      "time": "DAY2｜水上活動價目表",
-                      "title": "🤿 水肺潛水體驗",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/3.jpg",
-                      "body": "• 費用：2600 元 / 人\n• 參與人數：7人",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      },
-                      "titleIcon": "diving"
-                },
-                {
-                      "time": "DAY2｜水上活動價目表",
-                      "title": "🤿 精緻浮潛",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/1796615478334.jpg",
-                      "body": "• 費用：600 元 / 人\n• 參與人數：8人",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      },
-                      "titleIcon": "diving"
-                },
-                {
-                      "time": "DAY1｜租賃機車價目表",
-                      "title": "🛵 島上租賃機車",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/6.jpg",
-                      "body": "• 費用： 800 元/三天兩夜\n• 參與人數：17 人/9台",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      },
-                      "titleIcon": "scooter"
-                },
-                {
-                      "time": "DAY1｜DAY3 ｜包車價目表",
-                      "title": "🚐  九人座休旅車 ｜2台",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/222.jpg",
-                      "body": "• 一台 :1500元 / 趟\n• 費用：500元 / 人\n• 參與人數：12人",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                },
-                {
-                      "time": "DAY1｜晚餐價目表",
-                      "title": "家興BBQ",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/1111.jpg",
-                      "body": "•費用：469/1人",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                },
-                {
-                      "time": "尾款結算",
-                      "title": "謐之境海景包棟民宿｜住宿尾款結算",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/111.jpg",
-                      "body": "• 住宿確定：17 人\n• 總金額：$58,800\n• 扣除已付訂金：$21,700\n• 剩餘尾款：$37,100\n\n【每人整數收費】\n• 原 15 人：每人 $2,010（已扣訂金）\n• 新 2 人：每人 $3,460",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                }
-          ],
-          "polls": [
-                {
-                      "time": "DAY1 夜間",
-                      "title": "第一晚夜間活動想怎麼安排？",
-                      "description": "請先輸入名字再投票；每人限投 1 票，可改投或收回。",
-                      "options": [
-                            {
-                                  "label": "包棟民宿聚會＋小酌聊天",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            },
-                            {
-                                  "label": "夜間生態導覽看海龜與寄居蟹",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            },
-                            {
-                                  "label": "市區逛街買宵夜與伴手禮",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            }
-                      ]
-                },
-                {
-                      "time": "DAY2 午餐",
-                      "title": "第二天中午午餐餐廳投票",
-                      "description": "11:15 兩組會合後前往用餐，請先輸入名字再投票。",
-                      "options": [
-                            {
-                                  "label": "梨小龍（熱炒／合菜）",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            },
-                            {
-                                  "label": "相思麵（在地麵食小吃）",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            }
-                      ]
-                },
-                {
-                      "time": "DAY3 回程方案",
-                      "title": "第三天午餐與回程船班偏好",
-                      "description": "投票決定回程節奏，方便抓免稅店結帳與還車時間。",
-                      "options": [
-                            {
-                                  "label": "方案A：回東港吃海鮮午餐（12:00 / 12:30 船班）",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            },
-                            {
-                                  "label": "方案B：在小琉球吃午餐（14:00 / 14:30 船班）",
-                                  "image": "",
-                                  "votes": 0,
-                                  "voters": []
-                            }
-                      ]
-                }
-          ],
-          "departure": [
-                {
-                      "time": "3/19去程:🙋‍♂️勁仁🙋‍♀️孝親🙋‍♀️宜臻🙋‍♂️至呈🙋‍♀️至呈老婆🙋‍♀️淑秋",
-                      "title": "🚄 07:21高鐵桃園  ➔ 09:00高鐵左營  ➔ 10:00東琉線購票",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/8.png",
-                      "body": "07:00高鐵桃園 提前到(約20分)➔09:00 高鐵左營➔ 10:00東琉線購票處集合",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                },
-                {
-                      "time": "3/19去程:🙋‍♂️至恩🙋‍♀️采緹🙋‍♂️a友🙋‍♀️a女兒🙋‍♀️b友🙋‍♀️b女兒",
-                      "title": "🚄 08:04高鐵台中  ➔09:00 高鐵左營  ➔ 10:00東琉線購票",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/9.png",
-                      "body": "07:20高鐵台中提前到(約24分) ➔09:00 高鐵左營➔ 10:00東琉線購票處集合",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                },
-                {
-                      "time": "3/19去程:🙋‍♂️邱程🙋‍♀️邱程女友🙋‍♀️雪玉🙋‍♀️季漾🙋‍♂️季漾男友",
-                      "title": "🚗 05:00 桃園開車 ➔ 中途休息時間➔ 10:00東琉線購票",
-                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/10.png",
-                      "body": "04:45～05:00｜桃園興仁花園夜市出發\n中途服務區休息（約 20～30 分鐘）\n09:45～09:50｜抵達東港停車場\n09:50～10:00｜東琉線購票處集合",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": "",
-                      "photoCrop": {
-                            "panX": 0,
-                            "panY": 0,
-                            "scale": 1,
-                            "rotate": 0
-                      }
-                },
-                {
-                      "time": "登船航程 3/19去程",
-                      "title": "🚢 東港 ➔ 小琉球白沙尾觀光港",
-                      "image": "",
-                      "body": "■ 東琉線聯營處：去程 10:45\n※ 各家船票不通用，須搭乘同一家船公司往返\n",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": ""
-                },
-                {
-                      "time": "登船航程3/21回程",
-                      "title": "🚢小琉球白沙尾觀光港➔ 東港 ",
-                      "image": "",
-                      "body": "■ 東琉線聯營處：回程 12:00\n※ 各家船票不通用，須搭乘同一家船公司往返",
-                      "bgColor": "",
-                      "borderColor": "",
-                      "textColor": ""
                 }
           ],
           "day1": [
@@ -5843,6 +5527,24 @@
       res.textColor = typeof raw.textColor === "string" && raw.textColor ? raw.textColor : "#082f49";
       res.borderColor = typeof raw.borderColor === "string" && raw.borderColor ? raw.borderColor : "#0284c7";
       res.cardBgColor = typeof raw.cardBgColor === "string" && raw.cardBgColor ? raw.cardBgColor : "#ffffff";
+      res.mapBadgePrefix = typeof raw.mapBadgePrefix === "string" ? raw.mapBadgePrefix : "🏝️ 小琉球";
+      res.stripTitle = typeof raw.stripTitle === "string" ? raw.stripTitle : "🧭 地點順序橫向總覽（左右滑動點選）";
+      res.defaultNoteHint = typeof raw.defaultNoteHint === "string" ? raw.defaultNoteHint : "點擊地圖標點或上方橫向卡片可切換檢視各站路線";
+      res.navBtnLabel = typeof raw.navBtnLabel === "string" ? raw.navBtnLabel : "導航";
+      const rawDayLabels = (raw.dayLabels && typeof raw.dayLabels === "object") ? raw.dayLabels : {};
+      res.dayLabels = {
+        day1: typeof rawDayLabels.day1 === "string" && rawDayLabels.day1.trim() ? rawDayLabels.day1 : "Day 1（3/19）",
+        day2: typeof rawDayLabels.day2 === "string" && rawDayLabels.day2.trim() ? rawDayLabels.day2 : "Day 2（3/20）",
+        day3: typeof rawDayLabels.day3 === "string" && rawDayLabels.day3.trim() ? rawDayLabels.day3 : "Day 3（3/21）"
+      };
+      const rawPara = (raw.paragraphStyle && typeof raw.paragraphStyle === "object") ? raw.paragraphStyle : {};
+      res.paragraphStyle = {
+        align: ["left", "center", "right", "justify"].includes(rawPara.align) ? rawPara.align : "left",
+        lineHeight: ["1.45", "1.65", "1.9", "2.15"].includes(String(rawPara.lineHeight)) ? String(rawPara.lineHeight) : "1.65",
+        fontSize: ["12px", "13.5px", "15px", "16.5px"].includes(String(rawPara.fontSize)) ? String(rawPara.fontSize) : "13.5px",
+        paraGap: ["4px", "10px", "16px", "22px"].includes(String(rawPara.paraGap)) ? String(rawPara.paraGap) : "10px",
+        indentFirst: Boolean(rawPara.indentFirst)
+      };
       res.decors = Array.isArray(raw.decors) ? raw.decors.map((d, i) => ({
         id: (d && d.id) || `dec_${i}_${Date.now()}`,
         icon: (d && d.icon) || "🐢",
@@ -5859,6 +5561,8 @@
           x: Math.max(8, Math.min(92, Number(st && st.x) || 50)),
           y: Math.max(8, Math.min(92, Number(st && st.y) || 50)),
           note: String((st && st.note) || ""),
+          noteAlign: ["", "left", "center", "right", "justify"].includes(st && st.noteAlign) ? st.noteAlign : "",
+          noteIndent: Boolean(st && st.noteIndent),
           navQuery: String((st && st.navQuery) || (st && st.name) || ""),
           lat: st && isValidTaiwanCoord(st.lat, st.lng) ? Number(st.lat) : null,
           lng: st && isValidTaiwanCoord(st.lat, st.lng) ? Number(st.lng) : null
@@ -5869,12 +5573,9 @@
       return res;
     }
 
-    const VALID_VIEWS = ["day1", "day2", "day3", "island_route", "poll", "stay", "pricing", "departure", "notes"];
+    const VALID_VIEWS = ["island_route"];
     const VIEW_LABELS = {
-      day1: "3/19｜day1時間排程", day2: "3/20｜day2時間排程", day3: "3/21｜day3時間排程",
-      island_route: "🗺️ 全島路線",
-      poll: "🗳️ 活動投票", stay: "🏠 住宿尾款與房型", pricing: "🏍️ 租車與水上活動價目",
-      departure: "🚄 當天出發時間排程", notes: "📋 注意事項＆聯絡"
+      island_route: "🗺️ 全島路線"
     };
 
     function sanitizeStopList(list) {
@@ -5902,7 +5603,7 @@
       merged.hiddenMenus = normalizeHiddenMenus(raw.hiddenMenus, merged.menuOrder);
       merged.menuLabels = normalizeMenuLabels(raw.menuLabels);
       const visibleIds = merged.menuOrder.filter(id => !merged.hiddenMenus.includes(id));
-      const fallbackView = visibleIds.length > 0 ? visibleIds[0] : "day1";
+      const fallbackView = visibleIds.length > 0 ? visibleIds[0] : "island_route";
       merged.activeView = (VALID_VIEWS.includes(raw.activeView) && visibleIds.includes(raw.activeView)) ? raw.activeView : fallbackView;
       merged.day3HasPlanB = Boolean(raw.day3HasPlanB);
       merged.day3Plan = (merged.day3HasPlanB && raw.day3Plan === "B") ? "B" : "A";
@@ -6090,7 +5791,7 @@
 
     function applyIncomingRemoteState(remoteData) {
       if (!remoteData || typeof remoteData !== "object") return;
-      if (state && state.activeView === "island_route") return;
+      /* keep island_route active while syncing schedule data for import */
       const incomingTs = typeof remoteData.updatedAt === "number" ? remoteData.updatedAt : 0;
       if (incomingTs <= lastAppliedRemoteTs) return;
       if (isEditMode) return;
@@ -7044,100 +6745,6 @@
     function buildAppearanceBox(onRefresh) {
       const box = document.createElement("div"); box.className = "edit-appearance-box";
 
-      if (!state.siteConfig || typeof state.siteConfig !== "object") {
-        state.siteConfig = Object.assign({}, DEFAULT_SITE_CONFIG);
-      }
-      const sc = state.siteConfig;
-      const siteToggleBtn = document.createElement("button");
-      siteToggleBtn.type = "button";
-      siteToggleBtn.className = "edit-appearance-toggle";
-      siteToggleBtn.style.marginBottom = "8px";
-      siteToggleBtn.style.paddingBottom = "8px";
-      siteToggleBtn.style.borderBottom = "1px dashed var(--border)";
-      siteToggleBtn.innerHTML = `
-        <div>
-          <div>📝 全站主標題、固定區塊與系統文案編輯</div>
-          <div class="edit-appearance-sub">看板標題：${sc.boardTitle || DEFAULT_SITE_CONFIG.boardTitle}</div>
-        </div>
-        <span style="font-size:15px;">${isSiteConfigOpen ? "▲ 收合" : "▼ 編輯"}</span>
-      `;
-      siteToggleBtn.addEventListener("click", () => { isSiteConfigOpen = !isSiteConfigOpen; onRefresh(); });
-      box.appendChild(siteToggleBtn);
-
-      if (isSiteConfigOpen) {
-        const scBody = document.createElement("div");
-        scBody.className = "edit-appearance-body";
-        scBody.style.marginBottom = "10px";
-
-        const makeField = (label, key, placeholder, onAfterInput) => {
-          const wrap = document.createElement("div");
-          wrap.style.cssText = "display:flex; flex-direction:column; gap:3px; margin-bottom:6px;";
-          const lbl = document.createElement("div");
-          lbl.style.cssText = "font-size:11.5px; font-weight:900; color:var(--muted);";
-          lbl.textContent = label;
-          const inp = document.createElement("input");
-          inp.className = "edit-input";
-          inp.placeholder = placeholder || "";
-          inp.value = sc[key] !== undefined ? sc[key] : (DEFAULT_SITE_CONFIG[key] || "");
-          inp.addEventListener("input", () => {
-            sc[key] = inp.value;
-            if (onAfterInput) onAfterInput(inp.value);
-          });
-          wrap.append(lbl, inp);
-          return wrap;
-        };
-
-        scBody.appendChild(makeField("🏷️ 看板頂部主標題", "boardTitle", "例：趣小琉球Hi三天二夜(17人團)", (v) => {
-          const el = document.getElementById("boardMainTitleText");
-          if (el) el.textContent = v || DEFAULT_SITE_CONFIG.boardTitle;
-          const ppmEl = document.getElementById("ppmBoardTitleText");
-          if (ppmEl) ppmEl.textContent = v || DEFAULT_SITE_CONFIG.boardTitle;
-        }));
-        scBody.appendChild(makeField("🌐 瀏覽器分頁標題", "pageTitle", "例：趣小琉球Hi三天二夜｜即時路線同步", (v) => {
-          document.title = v || DEFAULT_SITE_CONFIG.pageTitle;
-        }));
-
-        const packVisRow = document.createElement("div");
-        packVisRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin:6px 0 4px;";
-        packVisRow.innerHTML = `<span style="font-size:12px; font-weight:900; color:var(--title-text);">🎒 注意事項頁「行前檢查區塊」</span>`;
-        const packVisBtn = document.createElement("button");
-        packVisBtn.type = "button";
-        packVisBtn.className = "mini-btn" + (sc.showPackSection === false ? " del" : " pin");
-        packVisBtn.textContent = sc.showPackSection === false ? "🙈 目前隱藏（點此顯示）" : "👁️ 目前顯示（點此隱藏）";
-        packVisBtn.addEventListener("click", () => { sc.showPackSection = sc.showPackSection === false; onRefresh(); });
-        packVisRow.appendChild(packVisBtn);
-        scBody.appendChild(packVisRow);
-        scBody.appendChild(makeField("行前檢查小標籤", "packTag", "🎒 行前檢查清單"));
-        scBody.appendChild(makeField("行前檢查大標題", "packTitle", "必帶物品與證件提醒"));
-
-        const contactVisRow = document.createElement("div");
-        contactVisRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin:6px 0 4px;";
-        contactVisRow.innerHTML = `<span style="font-size:12px; font-weight:900; color:var(--title-text);">📞 注意事項頁「聯絡窗口區塊」</span>`;
-        const contactVisBtn = document.createElement("button");
-        contactVisBtn.type = "button";
-        contactVisBtn.className = "mini-btn" + (sc.showContactSection === false ? " del" : " pin");
-        contactVisBtn.textContent = sc.showContactSection === false ? "🙈 目前隱藏（點此顯示）" : "👁️ 目前顯示（點此隱藏）";
-        contactVisBtn.addEventListener("click", () => { sc.showContactSection = sc.showContactSection === false; onRefresh(); });
-        contactVisRow.appendChild(contactVisBtn);
-        scBody.appendChild(contactVisRow);
-        scBody.appendChild(makeField("聯絡窗口小標籤", "contactTag", "📞 重要聯絡窗口"));
-        scBody.appendChild(makeField("聯絡窗口大標題", "contactTitle", "民宿、船班與緊急聯絡資訊"));
-
-        scBody.appendChild(makeField("🗳️ 投票頁頂部說明標題", "pollBannerTag", "🗳️ 17人即時投票（每人限投 1 票）"));
-        scBody.appendChild(makeField("👤 投票頁姓名欄位標籤", "pollNameLabel", "👤 你的名字"));
-        scBody.appendChild(makeField("💬 投票頁姓名輸入框提示字", "pollNamePlaceholder", "請先輸入名字（例：勁仁）"));
-        scBody.appendChild(makeField("🏍️ 位置卡導航按鈕文字", "navBtnText", "機車導航"));
-        scBody.appendChild(makeField("⬅ 上一站按鈕文字", "prevStopText", "⬅ 上一站", (v) => {
-          const b = document.getElementById("prevStopBtn"); if (b) b.textContent = v || DEFAULT_SITE_CONFIG.prevStopText;
-        }));
-        scBody.appendChild(makeField("下一站 ➔ 按鈕文字", "nextStopText", "下一站 ➔", (v) => {
-          const b = document.getElementById("nextStopBtn"); if (b) b.textContent = v || DEFAULT_SITE_CONFIG.nextStopText;
-        }));
-        scBody.appendChild(makeField("🔒 自訂管理密碼（留空維持預設 3701）", "customPin", "輸入 4~8 碼新管理密碼"));
-
-        box.appendChild(scBody);
-      }
-
       const curTheme = THEME_PRESETS.find(t => t.id === state.themePreset) || THEME_PRESETS[0];
       const curFont = FONT_PRESETS.find(f => f.id === state.fontPreset) || FONT_PRESETS[0];
       const curIcon = DECOR_ICONS.find(i => i.id === (state.boardDecorIcon || "")) || DECOR_ICONS[0];
@@ -7397,173 +7004,6 @@
         bulkBar.appendChild(resetMenuOrderBtn);
         moBody.appendChild(bulkBar);
         box.appendChild(moBody);
-      }
-
-      const locToggleBtn = document.createElement("button");
-      locToggleBtn.type = "button";
-      locToggleBtn.className = "edit-appearance-toggle";
-      locToggleBtn.style.marginTop = "6px";
-      locToggleBtn.style.paddingTop = "8px";
-      locToggleBtn.style.borderTop = "1px dashed var(--border)";
-      locToggleBtn.innerHTML = `
-        <div>
-          <div>📍 編輯當前位置卡＆大圖比例</div>
-          <div class="edit-appearance-sub">圖框比例：${curRatioObj.label}｜字體：${curLocFontObj.label}（${curLocSizeObj.label}）</div>
-        </div>
-        <span style="font-size:15px;">${isLocationCardSettingsOpen ? "▲ 收合" : "▼ 調整"}</span>
-      `;
-      locToggleBtn.addEventListener("click", () => { isLocationCardSettingsOpen = !isLocationCardSettingsOpen; onRefresh(); });
-      box.appendChild(locToggleBtn);
-
-      if (isLocationCardSettingsOpen) {
-        const locBody = document.createElement("div");
-        locBody.className = "edit-appearance-body";
-        locBody.style.marginBottom = "10px";
-
-        const hRatio = document.createElement("div"); hRatio.className = "theme-group-heading"; hRatio.textContent = "🖼️ 上方大圖展示框比例（固定頂部）";
-        locBody.appendChild(hRatio);
-        const ratioBar = document.createElement("div"); ratioBar.className = "loc-chip-bar";
-        PHOTO_ASPECT_RATIOS.forEach(r => {
-          const btn = document.createElement("button"); btn.type = "button";
-          btn.className = "loc-chip-opt" + ((locCfg.photoAspectRatio || "16:9") === r.id ? " selected" : "");
-          btn.textContent = r.label;
-          btn.addEventListener("click", () => {
-            state.locationCardConfig.photoAspectRatio = r.id;
-            state.locationCardConfig.compactMode = r.id === "compact";
-            applyLocationCardSettings(state.locationCardConfig);
-            onRefresh();
-            showToast(`已切換大圖比例為「${r.label}」`);
-          });
-          ratioBar.appendChild(btn);
-        });
-        locBody.appendChild(ratioBar);
-
-        const hFont = document.createElement("div"); hFont.className = "theme-group-heading"; hFont.textContent = "🔤 當前位置卡專用字體";
-        locBody.appendChild(hFont);
-        const fBar = document.createElement("div"); fBar.className = "loc-chip-bar";
-        LOC_CARD_FONTS.forEach(f => {
-          const btn = document.createElement("button"); btn.type = "button";
-          btn.className = "loc-chip-opt" + ((locCfg.font || "") === f.id ? " selected" : "");
-          btn.textContent = f.label;
-          if (f.css) btn.style.fontFamily = f.css;
-          btn.addEventListener("click", () => {
-            state.locationCardConfig.font = f.id;
-            applyLocationCardSettings(state.locationCardConfig);
-            onRefresh();
-          });
-          fBar.appendChild(btn);
-        });
-        locBody.appendChild(fBar);
-
-        const hSize = document.createElement("div"); hSize.className = "theme-group-heading"; hSize.textContent = "🔍 當前位置卡文字大小";
-        locBody.appendChild(hSize);
-        const sBar = document.createElement("div"); sBar.className = "loc-chip-bar";
-        LOC_CARD_SIZES.forEach(s => {
-          const btn = document.createElement("button"); btn.type = "button";
-          btn.className = "loc-chip-opt" + ((locCfg.size || "normal") === s.id ? " selected" : "");
-          btn.textContent = s.label;
-          btn.addEventListener("click", () => {
-            state.locationCardConfig.size = s.id;
-            applyLocationCardSettings(state.locationCardConfig);
-            onRefresh();
-          });
-          sBar.appendChild(btn);
-        });
-        locBody.appendChild(sBar);
-
-        const buildTargetColorSection = (headingTitle, bgKey, borderKey, textKey) => {
-          const hSec = document.createElement("div");
-          hSec.className = "theme-group-heading";
-          hSec.textContent = headingTitle;
-          locBody.appendChild(hSec);
-
-          const panel = document.createElement("div");
-          panel.className = "color-picker-panel";
-          panel.style.marginBottom = "8px";
-
-          const bgRow = document.createElement("div");
-          bgRow.className = "color-picker-row";
-          bgRow.innerHTML = `<span class="color-picker-label">🎨 卡片底色</span>`;
-          const bgSw = document.createElement("div");
-          bgSw.className = "color-swatches";
-          LOC_CARD_BG_PRESETS.forEach(p => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "swatch-btn" + ((locCfg[bgKey] || "") === p.id ? " selected" : "");
-            b.style.background = p.css || "#ffffff";
-            b.title = p.label;
-            if (!p.id) { b.textContent = "預設"; b.style.fontSize = "9px"; b.style.color = "#475569"; }
-            b.addEventListener("click", () => {
-              state.locationCardConfig[bgKey] = p.id;
-              onRefresh();
-            });
-            bgSw.appendChild(b);
-          });
-          bgRow.appendChild(bgSw);
-          panel.appendChild(bgRow);
-
-          const bdRow = document.createElement("div");
-          bdRow.className = "color-picker-row";
-          bdRow.innerHTML = `<span class="color-picker-label">🖼️ 邊框顏色</span>`;
-          const bdSw = document.createElement("div");
-          bdSw.className = "color-swatches";
-          LOC_CARD_BORDER_PRESETS.forEach(p => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "swatch-btn" + ((locCfg[borderKey] || "") === p.id ? " selected" : "");
-            b.style.background = p.color || "#ffffff";
-            b.title = p.label;
-            if (!p.id) { b.textContent = "預設"; b.style.fontSize = "9px"; b.style.color = "#475569"; }
-            b.addEventListener("click", () => {
-              state.locationCardConfig[borderKey] = p.id;
-              onRefresh();
-            });
-            bdSw.appendChild(b);
-          });
-          bdRow.appendChild(bdSw);
-          panel.appendChild(bdRow);
-
-          const txRow = document.createElement("div");
-          txRow.className = "color-picker-row";
-          txRow.innerHTML = `<span class="color-picker-label">✒️ 文字顏色</span>`;
-          const txSw = document.createElement("div");
-          txSw.className = "color-swatches";
-          LOC_CARD_TEXT_PRESETS.forEach(p => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "swatch-btn" + ((locCfg[textKey] || "") === p.id ? " selected" : "");
-            b.style.background = p.color === "#ffffff" || p.color === "#fef08a" || p.color === "#5eead4" ? "#0f172a" : "#ffffff";
-            b.style.color = p.color || "#475569";
-            b.textContent = p.id ? "A" : "預設";
-            if (!p.id) b.style.fontSize = "9px";
-            b.title = p.label;
-            b.addEventListener("click", () => {
-              state.locationCardConfig[textKey] = p.id;
-              onRefresh();
-            });
-            txSw.appendChild(b);
-          });
-          txRow.appendChild(txSw);
-          panel.appendChild(txRow);
-
-          locBody.appendChild(panel);
-        };
-
-        buildTargetColorSection("🎨 【當前位置卡】底色／邊框／文字配色", "curBg", "curBorder", "curText");
-        buildTargetColorSection("🟣 【點亮預覽卡】底色／邊框／文字配色", "nextBg", "nextBorder", "nextText");
-
-        const resetLocBtn = document.createElement("button");
-        resetLocBtn.type = "button";
-        resetLocBtn.className = "mini-btn";
-        resetLocBtn.textContent = "↺ 還原位置卡預設外觀";
-        resetLocBtn.addEventListener("click", () => {
-          state.locationCardConfig = applyLocationCardSettings({});
-          onRefresh();
-          showToast("已還原位置卡預設外觀");
-        });
-        locBody.appendChild(resetLocBtn);
-
-        box.appendChild(locBody);
       }
 
       const toggleBtn = document.createElement("button"); toggleBtn.type = "button"; toggleBtn.className = "edit-appearance-toggle";
@@ -8377,6 +7817,25 @@
       return result;
     }
 
+    function formatRouteParagraphHtml(rawText, defaultHint, paraStyle, stopOverride = {}) {
+      const ps = Object.assign({ align: "left", lineHeight: "1.65", fontSize: "13.5px", paraGap: "10px", indentFirst: false }, paraStyle || {});
+      const align = stopOverride.noteAlign || ps.align || "left";
+      const indent = (typeof stopOverride.noteIndent === "boolean" && stopOverride.noteIndent) || ps.indentFirst;
+      const src = (rawText && rawText.trim()) ? rawText : (defaultHint || "");
+      const paragraphs = src.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      if (paragraphs.length === 0) return "";
+      return paragraphs.map((p, idx) => {
+        const escaped = p
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\n/g, "<br>");
+        const marginBottom = idx < paragraphs.length - 1 ? ps.paraGap : "0";
+        const textIndent = indent ? "2em" : "0";
+        return `<p style="margin:0 0 ${marginBottom} 0; text-align:${align}; line-height:${ps.lineHeight}; font-size:${ps.fontSize}; text-indent:${textIndent}; word-break:break-word;">${escaped}</p>`;
+      }).join("");
+    }
+
     function renderIslandRoutePage(container, savedHScrollLeft = null) {
       if (!state.islandRoutes) state.islandRoutes = normalizeIslandRoutes(null);
       const ir = state.islandRoutes;
@@ -8386,6 +7845,11 @@
 
       const mapTheme = ISLAND_MAP_THEMES.find(t => t.id === ir.mapTheme) || ISLAND_MAP_THEMES[0];
       const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === ir.fontFamily) || ISLAND_FONT_OPTIONS[0];
+      const dayLabels = ir.dayLabels || { day1: "Day 1（3/19）", day2: "Day 2（3/20）", day3: "Day 3（3/21）" };
+      const mapBadgePrefix = (ir.mapBadgePrefix !== undefined ? ir.mapBadgePrefix : "🏝️ 小琉球").trim();
+      const stripTitle = (ir.stripTitle !== undefined ? ir.stripTitle : "🧭 地點順序橫向總覽（左右滑動點選）").trim();
+      const defaultNoteHint = (ir.defaultNoteHint !== undefined ? ir.defaultNoteHint : "點擊地圖標點或上方橫向卡片可切換檢視各站路線").trim();
+      const navBtnLabel = (ir.navBtnLabel !== undefined ? ir.navBtnLabel : "導航").trim() || "導航";
 
       const page = document.createElement("div");
       page.className = "island-route-page";
@@ -8411,7 +7875,6 @@
       const nextPt = nextIdx >= 0 ? stops[nextIdx] : null;
       const allPointsStr = stops.map(s => `${s.x},${s.y}`).join(" ");
 
-      // 計算目前地點往下一站的線段與方向箭頭幾何
       let legSvgHtml = "";
       if (curPt && nextPt) {
         const dx = nextPt.x - curPt.x;
@@ -8469,12 +7932,10 @@
             </filter>
           </defs>
           <rect x="0" y="0" width="100" height="100" fill="url(#irSeaGlow)"/>
-          <!-- 海洋波紋線條 -->
           <path d="M8,16 Q14,14 20,16 T32,16" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="0.6" stroke-linecap="round"/>
           <path d="M72,14 Q78,12 84,14 T94,14" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="0.6" stroke-linecap="round"/>
           <path d="M10,74 Q16,72 22,74 T34,74" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.6" stroke-linecap="round"/>
           <path d="M68,78 Q75,76 82,78 T92,78" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.6" stroke-linecap="round"/>
-          <!-- 小琉球島嶼外灘沙岸輪廓（下邊緣上收，預留底部按鈕空間） -->
           <path d="M 64,12
                    C 72,14 78,20 77,27
                    C 76,34 71,40 68,46
@@ -8488,7 +7949,6 @@
                 stroke="${mapTheme.islandStroke}"
                 stroke-width="1.6"
                 filter="url(#irIslandShadow)"/>
-          <!-- 島內綠意台地 -->
           <path d="M 61,17
                    C 67,19 71,23 70,29
                    C 69,35 64,40 61,46
@@ -8500,7 +7960,6 @@
                    C 56,17 58,16 61,17 Z"
                 fill="${mapTheme.innerFill}"
                 opacity="0.72"/>
-          <!-- 方位羅盤標示 -->
           <g transform="translate(88, 11)" opacity="0.85">
             <circle cx="0" cy="0" r="5.5" fill="rgba(15,23,42,0.55)" stroke="#fef08a" stroke-width="0.5"/>
             <polygon points="0,-4 1.3,0 0,4 -1.3,0" fill="#ef4444"/>
@@ -8511,7 +7970,7 @@
           ${isEditMode && stops.length > 1 ? `<polyline points="${allPointsStr}" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="1.4,1.4" opacity="0.55"/>` : ""}
           ${legSvgHtml}
         </svg>
-        <div class="ir-map-badge-top">🏝️ 小琉球 ${activeDay.toUpperCase()}（第 ${curIdx + 1}/${stops.length} 站）</div>
+        <div class="ir-map-badge-top">${mapBadgePrefix ? mapBadgePrefix + " " : ""}${activeDay.toUpperCase()}（第 ${curIdx + 1}/${stops.length} 站）</div>
         ${isEditMode ? `<div class="ir-map-edit-hint">🖐️ 編輯中：可直接拖曳地圖上的標點與圖標調整位置</div>` : ""}
       `;
 
@@ -8519,9 +7978,9 @@
       const dayBar = document.createElement("div");
       dayBar.className = "ir-day-bar-inside";
       [
-        { id: "day1", label: "Day 1（3/19）" },
-        { id: "day2", label: "Day 2（3/20）" },
-        { id: "day3", label: "Day 3（3/21）" }
+        { id: "day1", label: dayLabels.day1 || "Day 1（3/19）" },
+        { id: "day2", label: dayLabels.day2 || "Day 2（3/20）" },
+        { id: "day3", label: dayLabels.day3 || "Day 3（3/21）" }
       ].forEach(d => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -8554,14 +8013,11 @@
         mapCanvas.appendChild(decEl);
       });
 
-      // 計算不重疊的標籤方位（pos-top / pos-bottom / pos-left / pos-right），確保點與點不重疊字體
       const labelPosMap = computeNonOverlappingLabelPositions(stops, curIdx, nextIdx);
 
-      // 渲染路線標點（已移除騎車圖示；圓點錨點與名稱膠囊分離擺放，避免點與點重疊字體）
       stops.forEach((st, idx) => {
         const isCurrentPin = idx === curIdx;
         const isNextPin = idx === nextIdx;
-        const showName = isCurrentPin || isNextPin;
 
         const pin = document.createElement("div");
         pin.className = "ir-pin" +
@@ -8620,7 +8076,7 @@
       stripWrap.className = "ir-strip-wrap";
       stripWrap.innerHTML = `
         <div class="ir-strip-header">
-          <span class="ir-strip-title">🧭 地點順序橫向總覽（左右滑動點選）</span>
+          <span class="ir-strip-title">${stripTitle || "🧭 地點順序橫向總覽"}</span>
           <span class="ir-strip-sub">${stops.length} 個地點</span>
         </div>
       `;
@@ -8663,43 +8119,192 @@
       stripWrap.appendChild(hScroll);
       page.appendChild(stripWrap);
 
-      // 3. 目前選取地點詳情與導航卡
-      const curStop = stops[ir.selectedStopIdx];
-      if (curStop) {
-        const detCard = document.createElement("div");
-        detCard.className = "ir-detail-card";
-        detCard.style.borderColor = ir.borderColor || "";
-        detCard.innerHTML = `
+      // 3. 選中站點詳情卡（將時間移動至右側「導航」按鈕下方顯示）
+      const selStop = stops[ir.selectedStopIdx];
+      if (selStop) {
+        const detailCard = document.createElement("div");
+        detailCard.className = "ir-detail-card";
+        detailCard.style.borderColor = ir.borderColor || mapTheme.islandStroke;
+        detailCard.style.alignItems = "flex-start";
+
+        const noteHtml = formatRouteParagraphHtml(selStop.note, defaultNoteHint, ir.paragraphStyle, selStop);
+        detailCard.innerHTML = `
           <div class="ir-detail-info">
-            <div class="ir-detail-title" style="font-family:${fontObj.css};">
-              ${ir.selectedStopIdx + 1}. ${curStop.icon || "📍"} ${curStop.name || ""}
-              ${curStop.time ? `<span style="font-size:11.5px; opacity:0.85; margin-left:4px;">(${curStop.time})</span>` : ""}
+            <div class="ir-detail-title" style="font-family:${fontObj.css}; color:${ir.textColor || "var(--title-text)"}; margin-bottom:6px;">
+              ${selStop.icon || "📍"} 第 ${ir.selectedStopIdx + 1} 站：${selStop.name || ""}
             </div>
-            <div class="ir-detail-note">${curStop.note || "點擊地圖標點或上方橫向卡片可切換檢視各站路線"}</div>
+            <div class="ir-detail-note" style="white-space:normal;">${noteHtml}</div>
           </div>
         `;
+
+        // 右側直向區塊：上方「導航」按鈕 + 下方「時間」顯示
+        const rightCol = document.createElement("div");
+        rightCol.className = "ir-detail-right-col";
+
         const navBtn = document.createElement("button");
         navBtn.type = "button";
-        navBtn.className = "card-action-btn nav-moto";
-        navBtn.style.width = "76px";
-        navBtn.style.flexShrink = "0";
-        navBtn.innerHTML = `<span style="font-size:15px;">🧭</span><span>導航</span>`;
-        navBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(curStop));
-        detCard.appendChild(navBtn);
-        page.appendChild(detCard);
+        navBtn.className = "action-chip-btn ir-detail-nav-btn";
+        navBtn.textContent = `🏍️ ${navBtnLabel}`;
+        navBtn.addEventListener("click", () => {
+          openGoogleMotorbikeNavigation({
+            title: selStop.name,
+            navQuery: selStop.navQuery || selStop.name,
+            lat: selStop.lat,
+            lng: selStop.lng
+          });
+        });
+        rightCol.appendChild(navBtn);
+
+        const timeStr = (selStop.time || "").trim();
+        if (timeStr) {
+          const timeTag = document.createElement("div");
+          timeTag.className = "ir-detail-time-tag";
+          timeTag.textContent = `⏰ ${timeStr}`;
+          rightCol.appendChild(timeTag);
+        }
+
+        detailCard.appendChild(rightCol);
+        page.appendChild(detailCard);
       }
 
-      // 4. 編輯模式：字體顏色、背景切換、圖標管理、新增地點與順序調整
+      // 4. 編輯模式：可更改所有內容（標題、日期分頁、總覽標題、段落自行排版、地圖背景、字體顏色、圖標、站點與多段落內容）
       if (isEditMode) {
         const editPanel = document.createElement("div");
         editPanel.className = "ir-edit-panel";
 
-        // A. 背景主題與字體顏色設定
+        // A. 全島路線所有標題與標籤文字編輯
+        const textSec = document.createElement("div");
+        textSec.innerHTML = `<div class="ir-edit-sec-title">✏️ 全島路線所有文字與分頁標籤編輯</div>`;
+        editPanel.appendChild(textSec);
+
+        const makeIrInput = (labelTxt, val, placeholder, onChange) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex; flex-direction:column; gap:3px;";
+          const lbl = document.createElement("span");
+          lbl.style.cssText = "font-size:11.5px; font-weight:900; color:var(--muted);";
+          lbl.textContent = labelTxt;
+          const inp = document.createElement("input");
+          inp.className = "edit-input";
+          inp.placeholder = placeholder;
+          inp.value = val || "";
+          inp.addEventListener("input", () => onChange(inp.value));
+          wrap.append(lbl, inp);
+          return wrap;
+        };
+
+        const dayGrid = document.createElement("div");
+        dayGrid.style.cssText = "display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;";
+        dayGrid.append(
+          makeIrInput("Day 1 按鈕文字", dayLabels.day1, "Day 1（3/19）", v => { ir.dayLabels.day1 = v; }),
+          makeIrInput("Day 2 按鈕文字", dayLabels.day2, "Day 2（3/20）", v => { ir.dayLabels.day2 = v; }),
+          makeIrInput("Day 3 按鈕文字", dayLabels.day3, "Day 3（3/21）", v => { ir.dayLabels.day3 = v; })
+        );
+        editPanel.appendChild(dayGrid);
+
+        const metaGrid = document.createElement("div");
+        metaGrid.className = "ir-grid-2";
+        metaGrid.append(
+          makeIrInput("🗺️ 地圖左上角前綴文字", mapBadgePrefix, "🏝️ 小琉球", v => { ir.mapBadgePrefix = v; }),
+          makeIrInput("🧭 導航按鈕文字", navBtnLabel, "導航", v => { ir.navBtnLabel = v; })
+        );
+        editPanel.appendChild(metaGrid);
+
+        const stripTitleGrid = document.createElement("div");
+        stripTitleGrid.className = "ir-grid-2";
+        stripTitleGrid.append(
+          makeIrInput("📋 地點橫向總覽標題", stripTitle, "🧭 地點順序橫向總覽（左右滑動點選）", v => { ir.stripTitle = v; }),
+          makeIrInput("💬 無備註時預設提示字", defaultNoteHint, "點擊地圖標點或上方橫向卡片可切換檢視各站路線", v => { ir.defaultNoteHint = v; })
+        );
+        editPanel.appendChild(stripTitleGrid);
+
+        // B. 段落自行排版設定（對齊、字級、行距、段落間距、首行縮排）
+        const paraSec = document.createElement("div");
+        paraSec.innerHTML = `<div class="ir-edit-sec-title">📐 說明內容段落自行排版（空一行自動分段）</div>`;
+        editPanel.appendChild(paraSec);
+
+        if (!ir.paragraphStyle) {
+          ir.paragraphStyle = { align: "left", lineHeight: "1.65", fontSize: "13.5px", paraGap: "10px", indentFirst: false };
+        }
+        const ps = ir.paragraphStyle;
+
+        const alignRow = document.createElement("div");
+        alignRow.className = "ir-style-row";
+        alignRow.innerHTML = `<span class="ir-style-lbl">↔ 段落對齊</span>`;
+        [
+          { id: "left", label: "⬅ 靠左" },
+          { id: "center", label: "↔ 置中" },
+          { id: "right", label: "➡ 靠右" },
+          { id: "justify", label: "☰ 左右齊行" }
+        ].forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "style-chip-btn" + (ps.align === opt.id ? " active" : "");
+          b.textContent = opt.label;
+          b.addEventListener("click", () => {
+            ps.align = opt.id;
+            renderInfoPage();
+          });
+          alignRow.appendChild(b);
+        });
+        editPanel.appendChild(alignRow);
+
+        const sizeRow = document.createElement("div");
+        sizeRow.className = "ir-style-row";
+        sizeRow.innerHTML = `<span class="ir-style-lbl">🔤 段落字級</span>`;
+        [
+          { id: "12px", label: "精巧 12px" },
+          { id: "13.5px", label: "標準 13.5px" },
+          { id: "15px", label: "加大 15px" },
+          { id: "16.5px", label: "特大 16.5px" }
+        ].forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "style-chip-btn" + (ps.fontSize === opt.id ? " active" : "");
+          b.textContent = opt.label;
+          b.addEventListener("click", () => {
+            ps.fontSize = opt.id;
+            renderInfoPage();
+          });
+          sizeRow.appendChild(b);
+        });
+        editPanel.appendChild(sizeRow);
+
+        const lineRow = document.createElement("div");
+        lineRow.className = "ir-style-row";
+        lineRow.innerHTML = `<span class="ir-style-lbl">↕️ 行距／段距</span>`;
+        [
+          { lh: "1.45", gap: "6px", label: "緊湊" },
+          { lh: "1.65", gap: "10px", label: "適中" },
+          { lh: "1.9", gap: "16px", label: "寬鬆" },
+          { lh: "2.15", gap: "22px", label: "大段距" }
+        ].forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "style-chip-btn" + (ps.lineHeight === opt.lh && ps.paraGap === opt.gap ? " active" : "");
+          b.textContent = opt.label;
+          b.addEventListener("click", () => {
+            ps.lineHeight = opt.lh;
+            ps.paraGap = opt.gap;
+            renderInfoPage();
+          });
+          lineRow.appendChild(b);
+        });
+        const indentBtn = document.createElement("button");
+        indentBtn.type = "button";
+        indentBtn.className = "style-chip-btn" + (ps.indentFirst ? " active" : "");
+        indentBtn.textContent = ps.indentFirst ? "✓ 首行縮排兩字" : "首行縮排兩字";
+        indentBtn.addEventListener("click", () => {
+          ps.indentFirst = !ps.indentFirst;
+          renderInfoPage();
+        });
+        lineRow.appendChild(indentBtn);
+        editPanel.appendChild(lineRow);
+
+        // C. 背景主題與字體顏色設定
         const styleSec = document.createElement("div");
         styleSec.innerHTML = `<div class="ir-edit-sec-title">🎨 全島地圖背景、字體與標牌顏色</div>`;
         editPanel.appendChild(styleSec);
 
-        // 背景切換
         const bgRow = document.createElement("div");
         bgRow.className = "ir-style-row";
         bgRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖背景</span>`;
@@ -8717,7 +8322,6 @@
         });
         editPanel.appendChild(bgRow);
 
-        // 字體選擇
         const fRow = document.createElement("div");
         fRow.className = "ir-style-row";
         fRow.innerHTML = `<span class="ir-style-lbl">🔤 路線字體</span>`;
@@ -8735,7 +8339,6 @@
         });
         editPanel.appendChild(fRow);
 
-        // 顏色組合
         const cRow = document.createElement("div");
         cRow.className = "ir-style-row";
         cRow.innerHTML = `<span class="ir-style-lbl">🖌️ 字體顏色</span>`;
@@ -8757,7 +8360,7 @@
         });
         editPanel.appendChild(cRow);
 
-        // B. 地圖裝飾圖標（可移動、新增、刪除）
+        // D. 地圖裝飾圖標（可移動、新增、刪除）
         const decSec = document.createElement("div");
         decSec.innerHTML = `<div class="ir-edit-sec-title">✨ 地圖可移動圖標（拖曳地圖上的圖標可自由擺放）</div>`;
         editPanel.appendChild(decSec);
@@ -8800,9 +8403,9 @@
         decRow.append(addDecSel, addDecBtn);
         editPanel.appendChild(decRow);
 
-        // C. 新增地點與順序/標點修改刪除
+        // E. 新增地點與順序/標點/導航/多段落內容修改刪除
         const listSec = document.createElement("div");
-        listSec.innerHTML = `<div class="ir-edit-sec-title">📍 ${activeDay.toUpperCase()} 路線地點與標點編輯（共 ${stops.length} 站）</div>`;
+        listSec.innerHTML = `<div class="ir-edit-sec-title">📍 ${activeDay.toUpperCase()} 路線地點、導航與多段落內容編輯（共 ${stops.length} 站）</div>`;
         editPanel.appendChild(listSec);
 
         const quickBar = document.createElement("div");
@@ -8819,6 +8422,8 @@
             x: 50,
             y: 45,
             note: "",
+            noteAlign: "",
+            noteIndent: false,
             navQuery: "小琉球",
             lat: null,
             lng: null
@@ -8854,6 +8459,8 @@
               x: Math.max(12, Math.min(88, px)),
               y: Math.max(14, Math.min(78, py)),
               note: item.note || "",
+              noteAlign: "",
+              noteIndent: false,
               navQuery: item.navQuery || cleanName,
               lat: isValidTaiwanCoord(lat, lng) ? lat : null,
               lng: isValidTaiwanCoord(lat, lng) ? lng : null
@@ -8877,6 +8484,15 @@
 
           const ctrlBtns = document.createElement("div");
           ctrlBtns.className = "edit-order-wrap";
+
+          const selBtn = document.createElement("button");
+          selBtn.type = "button";
+          selBtn.className = "edit-move-mini-btn";
+          selBtn.textContent = idx === ir.selectedStopIdx ? "👁️ 預覽中" : "👁️ 預覽";
+          selBtn.addEventListener("click", () => {
+            ir.selectedStopIdx = idx;
+            renderInfoPage();
+          });
 
           const upBtn = document.createElement("button");
           upBtn.type = "button";
@@ -8914,7 +8530,7 @@
             showToast("🗑️ 已刪除此路線地點");
           });
 
-          ctrlBtns.append(upBtn, dnBtn, delBtn);
+          ctrlBtns.append(selBtn, upBtn, dnBtn, delBtn);
           topRow.appendChild(ctrlBtns);
           itemBox.appendChild(topRow);
 
@@ -8933,6 +8549,38 @@
           timeIn.addEventListener("input", () => { st.time = timeIn.value; });
           grid2.append(nameIn, timeIn);
           itemBox.appendChild(grid2);
+
+          // 導航目的地／經緯度編輯
+          const navRow = document.createElement("div");
+          navRow.style.cssText = "display:flex; gap:6px; align-items:center;";
+          const navIn = document.createElement("input");
+          navIn.className = "edit-input";
+          navIn.style.flex = "1";
+          navIn.placeholder = "🧭 Google 導航地點或經緯度（如 22.3535, 120.3730）";
+          navIn.value = st.navQuery || formatCoordText(st.lat, st.lng) || "";
+          const applyNavBtn = document.createElement("button");
+          applyNavBtn.type = "button";
+          applyNavBtn.className = "mini-btn pin";
+          applyNavBtn.textContent = "套用導航";
+          const commitStopNav = () => {
+            const rawV = navIn.value.trim();
+            const parsed = parseLatLngFromText(rawV);
+            st.navQuery = rawV;
+            if (parsed) {
+              st.lat = parsed.lat;
+              st.lng = parsed.lng;
+              showToast(`✅ 已更新「${st.name}」導航座標 (${parsed.lat}, ${parsed.lng})`);
+            } else {
+              const hit = lookupCoordsByPlaceName(rawV || st.name);
+              st.lat = hit ? hit.lat : null;
+              st.lng = hit ? hit.lng : null;
+              showToast(`✅ 已更新「${st.name}」導航搜尋地點`);
+            }
+          };
+          applyNavBtn.addEventListener("click", commitStopNav);
+          navIn.addEventListener("change", commitStopNav);
+          navRow.append(navIn, applyNavBtn);
+          itemBox.appendChild(navRow);
 
           // X / Y 標點微調滑桿
           const xyRow = document.createElement("div");
@@ -8975,12 +8623,86 @@
           });
           itemBox.appendChild(iconPicker);
 
-          const noteIn = document.createElement("input");
-          noteIn.className = "edit-input";
-          noteIn.placeholder = "備註說明（選填）";
+          // 多段落備註編輯與段落排版工具列
+          const noteToolbar = document.createElement("div");
+          noteToolbar.style.cssText = "display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:2px;";
+          const insertTextAtCursor = (ta, snippet) => {
+            const s = ta.selectionStart ?? ta.value.length;
+            const e = ta.selectionEnd ?? ta.value.length;
+            ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+            st.note = ta.value;
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = s + snippet.length;
+            ir.selectedStopIdx = idx;
+          };
+
+          const noteIn = document.createElement("textarea");
+          noteIn.className = "edit-textarea";
+          noteIn.style.minHeight = "88px";
+          noteIn.style.lineHeight = "1.6";
+          noteIn.placeholder = "輸入詳細說明內容（按「＋ 新段落」或空一行可自動分成多個段落排版）...";
           noteIn.value = st.note || "";
-          noteIn.addEventListener("input", () => { st.note = noteIn.value; });
-          itemBox.appendChild(noteIn);
+          noteIn.addEventListener("input", () => {
+            st.note = noteIn.value;
+            ir.selectedStopIdx = idx;
+          });
+
+          const addParaBtn = document.createElement("button");
+          addParaBtn.type = "button";
+          addParaBtn.className = "mini-btn pin";
+          addParaBtn.style.padding = "3px 7px";
+          addParaBtn.textContent = "¶ ＋新段落";
+          addParaBtn.addEventListener("click", () => insertTextAtCursor(noteIn, "\n\n"));
+
+          const addBulletBtn = document.createElement("button");
+          addBulletBtn.type = "button";
+          addBulletBtn.className = "mini-btn";
+          addBulletBtn.style.padding = "3px 7px";
+          addBulletBtn.textContent = "• 項目符號";
+          addBulletBtn.addEventListener("click", () => insertTextAtCursor(noteIn, (noteIn.value && !noteIn.value.endsWith("\n") ? "\n" : "") + "• "));
+
+          const addDividerBtn = document.createElement("button");
+          addDividerBtn.type = "button";
+          addDividerBtn.className = "mini-btn";
+          addDividerBtn.style.padding = "3px 7px";
+          addDividerBtn.textContent = "── 分隔線";
+          addDividerBtn.addEventListener("click", () => insertTextAtCursor(noteIn, "\n──────────\n"));
+
+          const stopAlignSel = document.createElement("select");
+          stopAlignSel.className = "edit-input";
+          stopAlignSel.style.cssText = "width:auto; padding:3px 6px; font-size:11.5px; font-weight:800;";
+          [
+            { v: "", t: "對齊：跟隨全頁" },
+            { v: "left", t: "對齊：靠左" },
+            { v: "center", t: "對齊：置中" },
+            { v: "right", t: "對齊：靠右" },
+            { v: "justify", t: "對齊：左右齊行" }
+          ].forEach(o => {
+            const opt = document.createElement("option");
+            opt.value = o.v;
+            opt.textContent = o.t;
+            if ((st.noteAlign || "") === o.v) opt.selected = true;
+            stopAlignSel.appendChild(opt);
+          });
+          stopAlignSel.addEventListener("change", () => {
+            st.noteAlign = stopAlignSel.value;
+            ir.selectedStopIdx = idx;
+            renderInfoPage();
+          });
+
+          const stopIndentBtn = document.createElement("button");
+          stopIndentBtn.type = "button";
+          stopIndentBtn.className = "mini-btn" + (st.noteIndent ? " pin" : "");
+          stopIndentBtn.style.padding = "3px 7px";
+          stopIndentBtn.textContent = st.noteIndent ? "✓ 單站縮排" : "單站縮排";
+          stopIndentBtn.addEventListener("click", () => {
+            st.noteIndent = !st.noteIndent;
+            ir.selectedStopIdx = idx;
+            renderInfoPage();
+          });
+
+          noteToolbar.append(addParaBtn, addBulletBtn, addDividerBtn, stopAlignSel, stopIndentBtn);
+          itemBox.append(noteToolbar, noteIn);
 
           editPanel.appendChild(itemBox);
         });
@@ -9120,15 +8842,9 @@
       const savedPageScrollTop = preserveScroll ? container.scrollTop : 0;
 
       container.innerHTML = "";
-      if (state.activeView === "island_route") {
-        renderIslandRoutePage(container, savedHScrollLeft);
-        if (preserveScroll) container.scrollTop = savedPageScrollTop;
-        return;
-      }
-      if (state.activeView === "poll") { renderPollsPage(container); return; }
-      if (state.activeView === "notes") { renderNotesPage(container); return; }
-      const key = state.activeView;
-      if (!["stay", "pricing", "departure"].includes(key)) return;
+      renderIslandRoutePage(container, savedHScrollLeft);
+      if (preserveScroll) container.scrollTop = savedPageScrollTop;
+      return;
       if (isEditMode) {
         container.appendChild(buildAppearanceBox(() => renderInfoPage()));
         if ((state[key] || []).length > 1) {
@@ -9254,6 +8970,10 @@
       editBtn.textContent = isEditMode ? "✅ 完成" : "✏️ 編輯";
       editBtn.classList.toggle("active", isEditMode);
       cancelBtn.classList.toggle("show", isEditMode);
+      const prevStopEl = document.getElementById("prevStopBtn");
+      const nextStopEl = document.getElementById("nextStopBtn");
+      if (prevStopEl) prevStopEl.style.display = "none";
+      if (nextStopEl) nextStopEl.style.display = "none";
 
       const isSchedule = ["day1", "day2", "day3"].includes(state.activeView);
       const scheduleWrap = document.getElementById("scheduleWrap");
