@@ -6766,7 +6766,13 @@ if (typeof syncChannel !== "undefined" && syncChannel) {
       firebaseSaveTimer = setTimeout(() => { pushStateToFirebase(toastText); }, 250);
     }
 
-    if (syncChannel) syncChannel.onmessage = (ev) => { if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.state) applyIncomingRemoteState(ev.data.state); };
+   if (syncChannel) {
+      const prevIslandOrBaseHandler = syncChannel.onmessage;
+      syncChannel.onmessage = (ev) => {
+        if (typeof prevIslandOrBaseHandler === "function") prevIslandOrBaseHandler(ev);
+        if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.state) applyIncomingRemoteState(ev.data.state);
+      };
+    }
     window.addEventListener("storage", (ev) => {
       if (ev.key === STORAGE_KEY && ev.newValue) {
         try { applyIncomingRemoteState(JSON.parse(ev.newValue)); } catch (e) {}
