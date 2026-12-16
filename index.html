@@ -7,7 +7,7 @@
   <title>趣小琉球Hi三天二夜｜即時路線同步</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&family=Patrick+Hand&family=Chilanka&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0f766e;
@@ -1575,38 +1575,94 @@
       gap: 8px;
       padding-bottom: 14px;
     }
+    /* 地圖右上角 Day1~Day3 精巧小按鈕 */
     .ir-day-bar-inside {
       position: absolute;
-      bottom: 8px;
-      left: 8px;
+      top: 8px;
       right: 8px;
-      z-index: 10;
-      display: flex;
-      gap: 5px;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(6px);
-      padding: 4px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
     }
     .ir-day-bar-inside .ir-day-btn {
-      flex: 1;
       border: 1px solid transparent;
       background: transparent;
       color: #f8fafc;
-      border-radius: 8px;
-      padding: 5px 4px;
-      font-size: 12.5px;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 10.5px;
       font-weight: 900;
+      line-height: 1.2;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
     .ir-day-bar-inside .ir-day-btn.active {
       background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
       color: #0f172a;
       border-color: #fde68a;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.45);
+    }
+    /* 地圖中下方：目前位置與下一站位置標示面板 */
+    .ir-bottom-status-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 11;
+      width: calc(100% - 16px);
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 253, 247, 0.94);
+      backdrop-filter: blur(6px);
+      padding: 5px 9px;
+      border-radius: 14px;
+      border: 2px solid var(--hand-ink, #163a4a);
+      box-shadow: 3px 3px 0px var(--hand-ink, #163a4a);
+      box-sizing: border-box;
+    }
+    .ir-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+      padding: 3px 7px;
+      border-radius: 10px;
+      background: #fff1f2;
+      border: 1.5px solid #dc2626;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .ir-status-pill.next {
+      background: #f0f9ff;
+      border: 1.5px dashed #0284c7;
+    }
+    .ir-status-pill-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .ir-status-arrow {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 900;
+      color: #f43f5e;
     }
     .ir-map-card {
       position: relative;
@@ -2218,6 +2274,380 @@
     }
     /* <!-- 水上活動注意事項區塊結束 --> */
 
+  
+    /* =====================================================================
+       🎨 手繪風格（小琉球海洋風 Hand-Drawn Xiaoliuqiu Ocean Sketch Theme）
+       ===================================================================== */
+    :root {
+      --hand-ink: #163a4a;
+      --hand-ocean: #0ea5e9;
+      --hand-lagoon: #14b8a6;
+      --hand-sand: #fef9c3;
+      --hand-coral: #fb7185;
+      --hand-paper: #fffdf7;
+      --hand-border-radius-1: 22px 6px 20px 8px / 8px 20px 6px 22px;
+      --hand-border-radius-2: 14px 24px 12px 22px / 22px 12px 24px 14px;
+      --hand-border-radius-pill: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(45, 212, 191, 0.28) 0%, transparent 45%),
+        repeating-linear-gradient(-45deg, #e0f7fa 0px, #e0f7fa 14px, #ecfeff 14px, #ecfeff 28px) !important;
+      color: var(--hand-ink) !important;
+      font-family: "Zen Maru Gothic", "Patrick Hand", "Chilanka", "Noto Sans TC", sans-serif !important;
+    }
+
+    .app-shell {
+      background-color: #fffdf7 !important;
+      background-image:
+        radial-gradient(#bae6fd 1.1px, transparent 1.1px),
+        radial-gradient(#99f6e4 1.1px, #fffdf7 1.1px) !important;
+      background-size: 26px 26px !important;
+      background-position: 0 0, 13px 13px !important;
+      border-left: 3px solid var(--hand-ink) !important;
+      border-right: 3px solid var(--hand-ink) !important;
+      box-shadow: 0 10px 36px rgba(14, 116, 144, 0.25) !important;
+    }
+
+    /* 手繪海浪頂部導覽列 */
+    .topbar {
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 60%, #14b8a6 100%) !important;
+      border-bottom: 3px solid var(--hand-ink) !important;
+      box-shadow: 0 4px 0 rgba(22, 58, 74, 0.18) !important;
+    }
+    .topbar-title-row {
+      background: rgba(12, 74, 110, 0.42) !important;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.45) !important;
+    }
+    .app-title {
+      text-shadow: 1.5px 1.5px 0px #0c4a6e !important;
+      letter-spacing: 0.5px !important;
+    }
+    .menu-btn, .btn-sm {
+      border-radius: var(--hand-border-radius-pill) !important;
+      border: 2px solid var(--hand-ink) !important;
+      box-shadow: 2px 2px 0px var(--hand-ink) !important;
+      transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+    }
+    .menu-btn:active, .btn-sm:active {
+      transform: translate(1.5px, 1.5px) !important;
+      box-shadow: 0.5px 0.5px 0px var(--hand-ink) !important;
+    }
+
+    /* 手繪快速分頁列 */
+    .quick-tabs-bar {
+      background: #fef9c3 !important;
+      border-top: 2px solid var(--hand-ink) !important;
+      padding: 7px 10px !important;
+      gap: 8px !important;
+    }
+    .quick-tab {
+      background: #ffffff !important;
+      color: var(--hand-ink) !important;
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-pill) !important;
+      box-shadow: 2px 2px 0px var(--hand-ink) !important;
+      font-weight: 900 !important;
+      padding: 5px 12px !important;
+    }
+    .quick-tab.active {
+      background: #fde047 !important;
+      color: #163a4a !important;
+      transform: translateY(-1px) rotate(-1deg) !important;
+      box-shadow: 3px 3px 0px #0284c7 !important;
+    }
+
+    /* 下拉選單手繪卡片風 */
+    .nav-dropdown {
+      background: #fffdf7 !important;
+      border: 2.5px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-1) !important;
+      box-shadow: 5px 5px 0px var(--hand-ink) !important;
+    }
+    .nav-item {
+      border-radius: 12px !important;
+      color: var(--hand-ink) !important;
+    }
+    .nav-item.active {
+      background: #bae6fd !important;
+      border: 1.5px dashed var(--hand-ink) !important;
+    }
+
+    /* 內容區手繪水彩紙底 */
+    .list-box, .info-page {
+      background-color: transparent !important;
+      background-image:
+        radial-gradient(circle at 92% 94%, rgba(20, 184, 166, 0.14) 0%, transparent 35%),
+        radial-gradient(circle at 8% 88%, rgba(56, 189, 248, 0.14) 0%, transparent 35%) !important;
+    }
+
+    /* 全島地圖手繪水彩插畫框 */
+    .ir-map-card {
+      border: 3px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-2) !important;
+      box-shadow: 5px 5px 0px var(--hand-ink) !important;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 52%, #a5f3fc 100%) !important;
+    }
+    .ir-map-badge-top {
+      background: #fffbeb !important;
+      color: var(--hand-ink) !important;
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-pill) !important;
+      box-shadow: 2px 2px 0px var(--hand-ink) !important;
+    }
+    .ir-day-bar-inside {
+      top: 8px !important;
+      right: 8px !important;
+      left: auto !important;
+      bottom: auto !important;
+      padding: 3px 4px !important;
+      gap: 3px !important;
+      background: rgba(255, 253, 247, 0.94) !important;
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-pill) !important;
+      box-shadow: 2.5px 2.5px 0px var(--hand-ink) !important;
+    }
+    .ir-day-bar-inside .ir-day-btn {
+      padding: 2.5px 7px !important;
+      font-size: 10.5px !important;
+      color: var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-pill) !important;
+    }
+    .ir-day-bar-inside .ir-day-btn.active {
+      background: #fde047 !important;
+      color: var(--hand-ink) !important;
+      border: 1.5px solid var(--hand-ink) !important;
+      box-shadow: 1.5px 1.5px 0px var(--hand-ink) !important;
+    }
+
+    /* 手繪地點標點氣泡 */
+    .ir-pin-dot-anchor {
+      border: 2.5px solid var(--hand-ink) !important;
+      box-shadow: 2px 2px 0px var(--hand-ink) !important;
+    }
+    .ir-pin-label-tag {
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: 14px 4px 14px 4px / 4px 14px 4px 14px !important;
+      box-shadow: 3px 3px 0px var(--hand-ink) !important;
+      background: #fffdf7 !important;
+    }
+
+    /* 手繪橫向總覽與詳情卡 */
+    .ir-strip-wrap, .ir-detail-card, .info-card, .ir-edit-panel, .edit-appearance-box {
+      background: #fffdf7 !important;
+      color: var(--hand-ink) !important;
+      border: 2.5px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-1) !important;
+      box-shadow: 4px 4px 0px rgba(22, 58, 74, 0.85) !important;
+    }
+    .ir-strip-title, .ir-detail-title, .info-title {
+      color: var(--hand-ink) !important;
+    }
+    .info-title {
+      background: #e0f2fe !important;
+      border: 2px solid var(--hand-ink) !important;
+      border-left: 6px solid #0284c7 !important;
+      border-radius: 14px 6px 14px 6px !important;
+    }
+    .info-time {
+      background: #fef08a !important;
+      color: var(--hand-ink) !important;
+      border: 1.5px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-pill) !important;
+      box-shadow: 1.5px 1.5px 0px var(--hand-ink) !important;
+    }
+    .info-body, .ir-detail-note, .ir-strip-sub, .contact-sub {
+      color: #334155 !important;
+    }
+    .ir-stop-chip {
+      background: #f0fdfa !important;
+      color: var(--hand-ink) !important;
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: 16px 6px 16px 6px / 6px 16px 6px 16px !important;
+      box-shadow: 2.5px 2.5px 0px var(--hand-ink) !important;
+    }
+    .ir-stop-chip.active {
+      background: #fef08a !important;
+      border: 2.5px solid var(--hand-ink) !important;
+      box-shadow: 3.5px 3.5px 0px #0284c7 !important;
+      transform: translateY(-2px) rotate(-0.8deg) !important;
+    }
+    .ir-detail-nav-btn, .action-chip-btn, .mini-btn.pin, .add-item-btn {
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-pill) !important;
+      box-shadow: 2.5px 2.5px 0px var(--hand-ink) !important;
+      font-weight: 900 !important;
+    }
+    .ir-edit-sec-title {
+      background: #bae6fd !important;
+      color: var(--hand-ink) !important;
+      border: 2px solid var(--hand-ink) !important;
+      border-left: 6px solid #0284c7 !important;
+      border-radius: 12px 4px 12px 4px !important;
+    }
+    .ir-stop-edit-item, .contact-row, .contact-edit-card, .pack-list-item, .editor-add-box {
+      background: #f8fafc !important;
+      border: 2px dashed #0284c7 !important;
+      border-radius: 14px !important;
+      color: var(--hand-ink) !important;
+    }
+    .edit-input, .edit-textarea {
+      border: 2px solid var(--hand-ink) !important;
+      border-radius: 12px 5px 12px 5px !important;
+      background: #ffffff !important;
+      color: var(--hand-ink) !important;
+    }
+
+    /* =====================================================================
+       📸＆📞 自訂新增頁面（放圖片＋緊急聯絡撥打）專屬手繪海洋卡片樣式
+       ===================================================================== */
+    .custom-page-header-card {
+      background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%) !important;
+      border: 2.5px solid var(--hand-ink) !important;
+      border-radius: var(--hand-border-radius-2) !important;
+      box-shadow: 4px 4px 0px var(--hand-ink) !important;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .custom-page-header-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--hand-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .custom-page-header-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-top: 3px;
+    }
+
+    /* 緊急聯絡快速撥打橫幅與卡片 */
+    .sos-call-card {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+      border: 2.5px solid #9f1239 !important;
+      border-radius: var(--hand-border-radius-1) !important;
+      box-shadow: 4px 4px 0px #9f1239 !important;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+    .sos-call-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .sos-call-badge {
+      background: #e11d48;
+      color: #ffffff;
+      border: 2px solid #881337;
+      border-radius: var(--hand-border-radius-pill);
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0px #881337;
+    }
+    .sos-contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #163a4a;
+      border-radius: 14px 6px 14px 6px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      box-shadow: 2.5px 2.5px 0px #163a4a;
+    }
+    .sos-contact-item:last-child {
+      margin-bottom: 0;
+    }
+    .sos-contact-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .sos-contact-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #163a4a;
+    }
+    .sos-contact-role {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0284c7;
+      margin-top: 1px;
+    }
+    .sos-contact-phone-txt {
+      font-size: 13px;
+      font-weight: 900;
+      color: #be123c;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sos-contact-note {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .sos-dial-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 78px;
+      padding: 8px 10px;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff !important;
+      text-decoration: none;
+      border: 2px solid #163a4a;
+      border-radius: 16px 6px 16px 6px;
+      box-shadow: 3px 3px 0px #163a4a;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .sos-dial-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px #163a4a;
+    }
+    .sos-dial-btn.copy-only {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #163a4a !important;
+    }
+
+    /* 手繪拍立得相框（自訂頁面圖片展示） */
+    .polaroid-photo-card {
+      background: #ffffff !important;
+      border: 2.5px solid var(--hand-ink) !important;
+      border-radius: 16px 6px 18px 8px / 8px 18px 6px 16px !important;
+      box-shadow: 4px 5px 0px var(--hand-ink) !important;
+      padding: 11px 11px 14px !important;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .polaroid-tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 76px;
+      height: 18px;
+      background: rgba(253, 224, 71, 0.82);
+      border: 1.5px dashed rgba(22, 58, 74, 0.45);
+      border-radius: 3px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
   </style>
 </head>
 <body class="hide-edit-controls" data-theme="diver" data-font="rounded_tc" data-loc-font="" data-loc-size="normal">
@@ -2448,9 +2878,13 @@
     const MAX_NAV_SLOTS = 5;
     const MAX_PHOTO_BYTES = 200 * 1024;
 
-    const DEFAULT_MENU_ORDER = ["island_route"];
+    const DEFAULT_MENU_ORDER = ["island_route", "stay_photos", "transport_photos", "booking_fee_photos", "custom_hub"];
     const MENU_META = {
-      island_route: { tabLabel: "🗺️ 全島路線", dropdownLabel: "🗺️ 全島路線圖", viewTitle: "🗺️ 全島路線" }
+      island_route: { tabLabel: "🗺️ 全島路線", dropdownLabel: "🗺️ 全島路線圖", viewTitle: "🗺️ 全島路線" },
+      stay_photos: { tabLabel: "🏡 住宿", dropdownLabel: "🏡 住宿（放照片）", viewTitle: "🏡 住宿" },
+      transport_photos: { tabLabel: "🛵 交通", dropdownLabel: "🛵 交通（放照片）", viewTitle: "🛵 交通" },
+      booking_fee_photos: { tabLabel: "💰 代訂費用", dropdownLabel: "💰 代訂費用（放照片）", viewTitle: "💰 代訂費用" },
+      custom_hub: { tabLabel: "📞 緊急聯絡撥打", dropdownLabel: "📞 緊急聯絡撥打", viewTitle: "📞 緊急聯絡撥打" }
     };
 
     function normalizeMenuLabels(rawLabels) {
@@ -4016,41 +4450,33 @@
     const DEFAULT_DATA = {
           "activeView": "island_route",
           "menuOrder": [
-                "island_route"
+                "island_route",
+                "stay_photos",
+                "transport_photos",
+                "booking_fee_photos",
+                "custom_hub"
           ],
           "hiddenMenus": [],
           "menuLabels": {
-                "day1": {
-                      "tabLabel": "🌊day1",
-                      "dropdownLabel": "day1時間排程"
+                "island_route": {
+                      "tabLabel": "🗺️ 全島路線",
+                      "dropdownLabel": "🗺️ 全島路線圖"
                 },
-                "day2": {
-                      "tabLabel": "🌊day2",
-                      "dropdownLabel": "day2時間排程"
+                "stay_photos": {
+                      "tabLabel": "🏡 住宿",
+                      "dropdownLabel": "🏡 住宿（放照片）"
                 },
-                "day3": {
-                      "tabLabel": "🌊day3",
-                      "dropdownLabel": "day3時間排程"
+                "transport_photos": {
+                      "tabLabel": "🛵 交通",
+                      "dropdownLabel": "🛵 交通（放照片）"
                 },
-                "poll": {
-                      "tabLabel": "",
-                      "dropdownLabel": ""
+                "booking_fee_photos": {
+                      "tabLabel": "💰 代訂費用",
+                      "dropdownLabel": "💰 代訂費用（放照片）"
                 },
-                "stay": {
-                      "tabLabel": "",
-                      "dropdownLabel": "🏡住宿樓層規劃"
-                },
-                "pricing": {
-                      "tabLabel": "💰代訂",
-                      "dropdownLabel": "💰代訂價目"
-                },
-                "departure": {
-                      "tabLabel": "",
-                      "dropdownLabel": ""
-                },
-                "notes": {
-                      "tabLabel": "",
-                      "dropdownLabel": ""
+                "custom_hub": {
+                      "tabLabel": "📞 緊急聯絡撥打",
+                      "dropdownLabel": "📞 緊急聯絡撥打"
                 }
           },
           "day3Plan": "A",
@@ -4089,14 +4515,84 @@
                 {
                       "name": "謐之境海景包棟民宿",
                       "role": "住宿／船票／玻璃船／晚餐",
-                      "phone": " 0912 220 659",
-                      "note": "⚠️日期接近時會告知如何取票"
+                      "phone": "0912-220-659",
+                      "note": "⚠️ 日期接近時會告知如何取票"
                 },
                 {
                       "name": "艾G租車",
-                      "role": "島上緊急求助",
-                      "phone": "0932 360 088",
-                      "note": "⚠️車子突發狀況請立即通報"
+                      "role": "島上機車道路救援",
+                      "phone": "0932-360-088",
+                      "note": "⚠️ 車子突發狀況請立即通報"
+                },
+                {
+                      "name": "海巡署緊急救援",
+                      "role": "海上／岸際緊急求助",
+                      "phone": "118",
+                      "note": "海域活動或潮間帶突發狀況 24 小時專線"
+                },
+                {
+                      "name": "消防救護／琉球衛生所",
+                      "role": "緊急醫療與救護車",
+                      "phone": "119",
+                      "note": "身體不適、中暑或外傷緊急救護"
+                }
+          ],
+          "customHubConfig": {
+                "pageTitle": "🚨 緊急聯絡撥打",
+                "pageSubtitle": "點擊電話即可直接撥號，隨時聯繫民宿、車行與救援單位",
+                "sosSectionTitle": "🚨 緊急聯絡一鍵撥打"
+          },
+          "stay_photos": [
+                {
+                      "time": "住宿照片",
+                      "title": "🏡 小琉球謐之境海景包棟民宿",
+                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/111.jpg",
+                      "body": "點右上角「✏️ 編輯」可上傳房型配置、入住須知或民宿環境照片。",
+                      "bgColor": "",
+                      "borderColor": "",
+                      "textColor": ""
+                }
+          ],
+          "transport_photos": [
+                {
+                      "time": "交通照片",
+                      "title": "🚢 東琉線船班與碼頭集合點",
+                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/Xiaoliuqiu2.jpg",
+                      "body": "點右上角「✏️ 編輯」可放船票憑證、乘車接駁或機車租借照片。",
+                      "bgColor": "",
+                      "borderColor": "",
+                      "textColor": ""
+                }
+          ],
+          "booking_fee_photos": [
+                {
+                      "time": "代訂費用",
+                      "title": "💰 代訂項目與費用明細照片",
+                      "image": "",
+                      "body": "點右上角「✏️ 編輯」可上傳船票、水上活動、餐飲等代訂費用明細圖片。",
+                      "bgColor": "",
+                      "borderColor": "",
+                      "textColor": ""
+                }
+          ],
+          "custom_hub": [
+                {
+                      "time": "集合資訊",
+                      "title": "🚢 東琉線交通船集合點示意圖",
+                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/Xiaoliuqiu2.jpg",
+                      "body": "10:00 東琉線購票處集合，點擊圖片可放大檢視細節。進入「✏️ 編輯」模式可隨時新增更多照片或緊急聯絡電話！",
+                      "bgColor": "",
+                      "borderColor": "",
+                      "textColor": ""
+                },
+                {
+                      "time": "海龜秘境",
+                      "title": "🐢 小琉球望海亭＆花瓶岩打卡",
+                      "image": "https://raw.githubusercontent.com/momokiki6-monkey/123/main/Gemini_Generated_Image_aeus96aeus96aeus.jpeg",
+                      "body": "下水浮潛或看海龜請遵守不觸摸、不踩踏珊瑚礁原則，防曬請使用海洋友善防曬乳。",
+                      "bgColor": "",
+                      "borderColor": "",
+                      "textColor": ""
                 }
           ],
           "day1": [
@@ -5446,10 +5942,62 @@
 
 
     const ISLAND_MAP_THEMES = [
-      { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
-      { id: "mint_lagoon", name: "🐢 翡翠潟湖", seaBg: "linear-gradient(180deg, #0f766e 0%, #14b8a6 55%, #5eead4 100%)", islandFill: "#fef3c7", islandStroke: "#d97706", innerFill: "#a7f3d0", routeColor: "#f97316" },
-      { id: "sunset_gold", name: "🌅 夕陽暖橘", seaBg: "linear-gradient(180deg, #9a3412 0%, #ea580c 50%, #fdba74 100%)", islandFill: "#fffbeb", islandStroke: "#b45309", innerFill: "#fde68a", routeColor: "#dc2626" },
-      { id: "night_radar", name: "🌙 深夜護眼海圖", seaBg: "linear-gradient(180deg, #041312 0%, #0d3b36 55%, #115e59 100%)", islandFill: "#1e3a38", islandStroke: "#2dd4bf", innerFill: "#134e4a", routeColor: "#fbbf24" }
+      {
+        id: "cute_watercolor",
+        name: "🎨 手繪水彩海洋（可愛預設）",
+        seaBg: "radial-gradient(circle at 20% 20%, #bae6fd 0%, #7dd3fc 45%, #38bdf8 100%)",
+        islandFill: "#fef08a",
+        islandStroke: "#163a4a",
+        innerFill: "#86efac",
+        routeColor: "#f43f5e",
+        waveColor: "#ffffff",
+        doodleType: "watercolor"
+      },
+      {
+        id: "cute_crayon",
+        name: "🖍️ 蠟筆童趣海島",
+        seaBg: "repeating-linear-gradient(-35deg, #a5f3fc 0px, #a5f3fc 14px, #cffafe 14px, #cffafe 28px)",
+        islandFill: "#fde047",
+        islandStroke: "#1e293b",
+        innerFill: "#bef264",
+        routeColor: "#ea580c",
+        waveColor: "#0284c7",
+        doodleType: "crayon"
+      },
+      {
+        id: "cute_sakura",
+        name: "🌸 粉彩珊瑚泡泡",
+        seaBg: "radial-gradient(circle at 75% 25%, #fbcfe8 0%, #bae6fd 55%, #99f6e4 100%)",
+        islandFill: "#fef9c3",
+        islandStroke: "#831843",
+        innerFill: "#a7f3d0",
+        routeColor: "#e11d48",
+        waveColor: "#ffffff",
+        doodleType: "sakura"
+      },
+      {
+        id: "cute_notebook",
+        name: "📓 奶油手帳塗鴉風",
+        seaBg: "radial-gradient(#7dd3fc 1.4px, #e0f2fe 1.4px)",
+        seaBgSize: "16px 16px",
+        islandFill: "#ffedd5",
+        islandStroke: "#431407",
+        innerFill: "#bbf7d0",
+        routeColor: "#dc2626",
+        waveColor: "#0369a1",
+        doodleType: "notebook"
+      },
+      {
+        id: "cute_starry",
+        name: "✨ 晚安星光海龜",
+        seaBg: "radial-gradient(circle at 50% 25%, #1e3a8a 0%, #172554 65%, #0f172a 100%)",
+        islandFill: "#fde68a",
+        islandStroke: "#fbbf24",
+        innerFill: "#6ee7b7",
+        routeColor: "#fb7185",
+        waveColor: "#fde047",
+        doodleType: "starry"
+      }
     ];
 
     const ISLAND_FONT_OPTIONS = [
@@ -5473,7 +6021,7 @@
     const DEFAULT_ISLAND_ROUTES = {
       activeDay: "day1",
       selectedStopIdx: 0,
-      mapTheme: "ocean_day",
+      mapTheme: "cute_watercolor",
       fontFamily: "rounded",
       textColor: "#082f49",
       borderColor: "#0284c7",
@@ -5522,7 +6070,7 @@
       const res = Object.assign(def, raw);
       res.activeDay = ["day1", "day2", "day3"].includes(raw.activeDay) ? raw.activeDay : "day1";
       res.selectedStopIdx = typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0 ? raw.selectedStopIdx : 0;
-      res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "ocean_day";
+      res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "cute_watercolor";
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
       res.textColor = typeof raw.textColor === "string" && raw.textColor ? raw.textColor : "#082f49";
       res.borderColor = typeof raw.borderColor === "string" && raw.borderColor ? raw.borderColor : "#0284c7";
@@ -5573,9 +6121,13 @@
       return res;
     }
 
-    const VALID_VIEWS = ["island_route"];
+    const VALID_VIEWS = ["island_route", "stay_photos", "transport_photos", "booking_fee_photos", "custom_hub"];
     const VIEW_LABELS = {
-      island_route: "🗺️ 全島路線"
+      island_route: "🗺️ 全島路線",
+      stay_photos: "🏡 住宿",
+      transport_photos: "🛵 交通",
+      booking_fee_photos: "💰 代訂費用",
+      custom_hub: "📞 緊急聯絡撥打"
     };
 
     function sanitizeStopList(list) {
@@ -5642,7 +6194,13 @@
         footerContact: typeof rawWs.footerContact === "string" ? rawWs.footerContact : DEFAULT_WATER_SAFETY.footerContact,
         footerEmergency: typeof rawWs.footerEmergency === "string" ? rawWs.footerEmergency : DEFAULT_WATER_SAFETY.footerEmergency
       };
-      ["stay", "pricing", "departure", "notes"].forEach(k => {
+      merged.customHubConfig = Object.assign({
+        pageTitle: "📸 小琉球回憶相簿 ＆ 🚨 緊急聯絡撥打",
+        pageSubtitle: "可自由新增景點照片、集合地圖截圖與一鍵緊急撥打窗口",
+        sosSectionTitle: "🚨 緊急聯絡一鍵撥打",
+        photoSectionTitle: "🖼️ 圖片與重要資訊看板"
+      }, (raw.customHubConfig && typeof raw.customHubConfig === "object") ? raw.customHubConfig : {});
+      ["stay", "pricing", "departure", "notes", "stay_photos", "transport_photos", "booking_fee_photos", "custom_hub"].forEach(k => {
         merged[k] = Array.isArray(raw[k]) ? raw[k].map(x => {
           const item = Object.assign({ time: "", title: "", image: "", body: "", bgColor: "", borderColor: "", textColor: "" }, x || {});
           if (item.image && !item.image.startsWith("data:")) {
@@ -5958,12 +6516,7 @@
           if (!visibleIds.includes(state.activeView)) {
             state.activeView = visibleIds[0];
           }
-          if (state.activeView === "island_route") {
-            saveStateLocalOnly();
-            showToast("💾 已儲存本機全島路線設定（此頁不同步他人）");
-          } else {
-            broadcastSyncState("💾 已儲存修改並即時同步！");
-          }
+          broadcastSyncState("💾 已儲存修改並即時同步！");
           renderAll();
         }
       };
@@ -7863,6 +8416,7 @@
       const mapCard = document.createElement("div");
       mapCard.className = "ir-map-card";
       mapCard.style.background = mapTheme.seaBg;
+      if (mapTheme.seaBgSize) mapCard.style.backgroundSize = mapTheme.seaBgSize;
       mapCard.style.borderColor = ir.borderColor || mapTheme.islandStroke;
 
       const mapCanvas = document.createElement("div");
@@ -7920,22 +8474,54 @@
         }
       }
 
+      const extraDoodleSvg = mapTheme.doodleType === "starry"
+        ? `<circle cx="15" cy="14" r="0.9" fill="#fef08a"/><circle cx="28" cy="10" r="0.7" fill="#ffffff"/><circle cx="80" cy="34" r="0.9" fill="#fef08a"/><circle cx="14" cy="54" r="0.8" fill="#ffffff"/><circle cx="85" cy="64" r="1.0" fill="#fde047"/>`
+        : mapTheme.doodleType === "sakura"
+        ? `<circle cx="16" cy="24" r="2.2" fill="#ffffff" opacity="0.55"/><circle cx="82" cy="36" r="2.6" fill="#ffffff" opacity="0.55"/><circle cx="18" cy="64" r="2.0" fill="#fbcfe8" opacity="0.75"/>`
+        : `<g transform="translate(13, 15)" opacity="0.85">
+             <circle cx="0" cy="0" r="4.2" fill="#fde047" stroke="#163a4a" stroke-width="0.7"/>
+             <line x1="0" y1="-6.2" x2="0" y2="-4.8" stroke="#163a4a" stroke-width="0.7" stroke-linecap="round"/>
+             <line x1="0" y1="4.8" x2="0" y2="6.2" stroke="#163a4a" stroke-width="0.7" stroke-linecap="round"/>
+             <line x1="-6.2" y1="0" x2="-4.8" y2="0" stroke="#163a4a" stroke-width="0.7" stroke-linecap="round"/>
+             <line x1="4.8" y1="0" x2="6.2" y2="0" stroke="#163a4a" stroke-width="0.7" stroke-linecap="round"/>
+           </g>
+           <path d="M22,12 Q25,9 28,12 Q31,9 34,12" fill="none" stroke="#163a4a" stroke-width="0.7" stroke-linecap="round" opacity="0.65"/>`;
+
       mapCanvas.innerHTML = `
         <svg class="ir-map-bg-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
             <radialGradient id="irSeaGlow" cx="50%" cy="46%" r="55%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
               <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
             </radialGradient>
             <filter id="irIslandShadow" x="-15%" y="-15%" width="130%" height="130%">
-              <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#042f2e" flood-opacity="0.38"/>
+              <feDropShadow dx="1.4" dy="2.2" stdDeviation="0.6" flood-color="#163a4a" flood-opacity="0.42"/>
             </filter>
           </defs>
           <rect x="0" y="0" width="100" height="100" fill="url(#irSeaGlow)"/>
-          <path d="M8,16 Q14,14 20,16 T32,16" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="0.6" stroke-linecap="round"/>
-          <path d="M72,14 Q78,12 84,14 T94,14" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="0.6" stroke-linecap="round"/>
-          <path d="M10,74 Q16,72 22,74 T34,74" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.6" stroke-linecap="round"/>
-          <path d="M68,78 Q75,76 82,78 T92,78" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.6" stroke-linecap="round"/>
+          ${extraDoodleSvg}
+          <path d="M8,32 Q13,29 18,32 T28,32" fill="none" stroke="${mapTheme.waveColor}" stroke-opacity="0.68" stroke-width="0.85" stroke-linecap="round"/>
+          <path d="M72,22 Q77,19 82,22 T92,22" fill="none" stroke="${mapTheme.waveColor}" stroke-opacity="0.68" stroke-width="0.85" stroke-linecap="round"/>
+          <path d="M10,74 Q15,71 20,74 T30,74" fill="none" stroke="${mapTheme.waveColor}" stroke-opacity="0.62" stroke-width="0.85" stroke-linecap="round"/>
+          <path d="M68,78 Q74,75 80,78 T90,78" fill="none" stroke="${mapTheme.waveColor}" stroke-opacity="0.62" stroke-width="0.85" stroke-linecap="round"/>
+          <!-- 手繪可愛雙層波浪海岸線 -->
+          <path d="M 64,12
+                   C 72,14 78,20 77,27
+                   C 76,34 71,40 68,46
+                   C 65,54 61,62 56,70
+                   C 51,77 44,81 36,79
+                   C 29,77 26,70 25,62
+                   C 24,54 27,45 32,37
+                   C 37,29 43,20 51,15
+                   C 56,12 60,11 64,12 Z"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="2.4"
+                stroke-dasharray="3.2,2.2"
+                stroke-linecap="round"
+                opacity="0.78"
+                transform="scale(1.07) translate(-3.2, -3.0)"/>
+          <!-- 小琉球手繪金黃沙灘島體 -->
           <path d="M 64,12
                    C 72,14 78,20 77,27
                    C 76,34 71,40 68,46
@@ -7947,8 +8533,11 @@
                    C 56,12 60,11 64,12 Z"
                 fill="${mapTheme.islandFill}"
                 stroke="${mapTheme.islandStroke}"
-                stroke-width="1.6"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
                 filter="url(#irIslandShadow)"/>
+          <!-- 小琉球手繪綠意內陸 -->
           <path d="M 61,17
                    C 67,19 71,23 70,29
                    C 69,35 64,40 61,46
@@ -7959,28 +8548,38 @@
                    C 40,30 45,23 52,19
                    C 56,17 58,16 61,17 Z"
                 fill="${mapTheme.innerFill}"
-                opacity="0.72"/>
-          <g transform="translate(88, 11)" opacity="0.85">
-            <circle cx="0" cy="0" r="5.5" fill="rgba(15,23,42,0.55)" stroke="#fef08a" stroke-width="0.5"/>
-            <polygon points="0,-4 1.3,0 0,4 -1.3,0" fill="#ef4444"/>
-            <text x="0" y="-6.5" text-anchor="middle" font-size="3.2" font-weight="900" fill="#ffffff">N</text>
+                stroke="${mapTheme.islandStroke}"
+                stroke-width="0.6"
+                stroke-dasharray="2.5,2"
+                opacity="0.82"/>
+          <!-- 手繪可愛小樹苗塗鴉 -->
+          <g opacity="0.72" stroke="#163a4a" stroke-width="0.55" fill="#22c55e">
+            <circle cx="52" cy="31" r="2.1"/>
+            <circle cx="45" cy="48" r="2.3"/>
+            <circle cx="41" cy="61" r="1.9"/>
+          </g>
+          <!-- 手繪風指北針 -->
+          <g transform="translate(88, 12)" opacity="0.92">
+            <circle cx="0" cy="0" r="5.6" fill="#fffbeb" stroke="#163a4a" stroke-width="0.9"/>
+            <polygon points="0,-4.2 1.5,0 0,4.2 -1.5,0" fill="#f43f5e" stroke="#163a4a" stroke-width="0.35"/>
+            <text x="0" y="-6.6" text-anchor="middle" font-size="3.4" font-weight="900" fill="#163a4a">N</text>
           </g>
         </svg>
         <svg class="ir-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           ${isEditMode && stops.length > 1 ? `<polyline points="${allPointsStr}" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="1.4,1.4" opacity="0.55"/>` : ""}
           ${legSvgHtml}
         </svg>
-        <div class="ir-map-badge-top">${mapBadgePrefix ? mapBadgePrefix + " " : ""}${activeDay.toUpperCase()}（第 ${curIdx + 1}/${stops.length} 站）</div>
+        <div class="ir-map-badge-top">${mapBadgePrefix || "🏝️ 小琉球"}</div>
         ${isEditMode ? `<div class="ir-map-edit-hint">🖐️ 編輯中：可直接拖曳地圖上的標點與圖標調整位置</div>` : ""}
       `;
 
-      // 內嵌在地圖底部的 Day1 ~ Day3 切換按鈕列
+      // 3. 地圖右上角 Day1 ~ Day3 精巧小按鈕列
       const dayBar = document.createElement("div");
       dayBar.className = "ir-day-bar-inside";
       [
-        { id: "day1", label: dayLabels.day1 || "Day 1（3/19）" },
-        { id: "day2", label: dayLabels.day2 || "Day 2（3/20）" },
-        { id: "day3", label: dayLabels.day3 || "Day 3（3/21）" }
+        { id: "day1", label: (dayLabels.day1 || "Day1").replace(/（.*?）|\(.*?\)/g, "").trim() || "Day1" },
+        { id: "day2", label: (dayLabels.day2 || "Day2").replace(/（.*?）|\(.*?\)/g, "").trim() || "Day2" },
+        { id: "day3", label: (dayLabels.day3 || "Day3").replace(/（.*?）|\(.*?\)/g, "").trim() || "Day3" }
       ].forEach(d => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -7996,6 +8595,57 @@
         dayBar.appendChild(btn);
       });
       mapCanvas.appendChild(dayBar);
+
+      // 2. 地圖中下方：目前位置與下一站位置標示列
+      if (curPt) {
+        const bottomStatusBar = document.createElement("div");
+        bottomStatusBar.className = "ir-bottom-status-bar";
+        bottomStatusBar.style.fontFamily = fontObj.css;
+
+        const curPill = document.createElement("div");
+        curPill.className = "ir-status-pill";
+        curPill.title = `目前位置：${curPt.name || "地點"}`;
+        curPill.innerHTML = `
+          <span class="ir-pin-role-tag">目前</span>
+          <span class="ir-status-pill-txt">${curIdx + 1}. ${curPt.name || "地點"}</span>
+        `;
+        curPill.addEventListener("click", (e) => {
+          e.stopPropagation();
+          ir.selectedStopIdx = curIdx;
+          saveStateLocalOnly();
+          renderInfoPage();
+        });
+        bottomStatusBar.appendChild(curPill);
+
+        if (nextPt) {
+          const arrowEl = document.createElement("span");
+          arrowEl.className = "ir-status-arrow";
+          arrowEl.textContent = "➔";
+          bottomStatusBar.appendChild(arrowEl);
+
+          const nextPill = document.createElement("div");
+          nextPill.className = "ir-status-pill next";
+          nextPill.title = `下一站：${nextPt.name || "地點"}`;
+          nextPill.innerHTML = `
+            <span class="ir-pin-role-tag next">下一站</span>
+            <span class="ir-status-pill-txt">${nextIdx + 1}. ${nextPt.name || "地點"}</span>
+          `;
+          nextPill.addEventListener("click", (e) => {
+            e.stopPropagation();
+            ir.selectedStopIdx = nextIdx;
+            saveStateLocalOnly();
+            renderInfoPage();
+          });
+          bottomStatusBar.appendChild(nextPill);
+        } else {
+          const endTag = document.createElement("span");
+          endTag.style.cssText = "font-size:11px; font-weight:900; color:#0f766e; white-space:nowrap; flex-shrink:0;";
+          endTag.textContent = "🏁 本日終點";
+          bottomStatusBar.appendChild(endTag);
+        }
+
+        mapCanvas.appendChild(bottomStatusBar);
+      }
 
       // 渲染可移動裝飾圖標（過濾騎車圖標）
       (ir.decors || []).filter(dec => dec.icon !== "🛵").forEach((dec) => {
@@ -8013,8 +8663,7 @@
         mapCanvas.appendChild(decEl);
       });
 
-      const labelPosMap = computeNonOverlappingLabelPositions(stops, curIdx, nextIdx);
-
+      // 1. 地圖標點僅顯示圓點編號，消除地圖上的站別文字標籤遮擋
       stops.forEach((st, idx) => {
         const isCurrentPin = idx === curIdx;
         const isNextPin = idx === nextIdx;
@@ -8025,32 +8674,8 @@
           (isNextPin ? " is-next-pin" : "");
         pin.style.left = `${st.x}%`;
         pin.style.top = `${st.y}%`;
-
-        const bBg = ir.cardBgColor || "#ffffff";
-        const bBorder = isCurrentPin ? "#dc2626" : (isNextPin ? "#0284c7" : (ir.borderColor || "#64748b"));
-        const bText = ir.textColor || "#082f49";
-        const labelDir = labelPosMap[idx] || "pos-top";
-
-        if (isCurrentPin) {
-          pin.innerHTML = `
-            <div class="ir-pin-dot-anchor">${idx + 1}</div>
-            <div class="ir-pin-label-tag ${labelDir}" style="background:${bBg}; border-color:${bBorder}; color:${bText}; font-family:${fontObj.css};">
-              <span class="ir-pin-role-tag">目前</span>
-              <span class="ir-pin-name">${st.name || "地點"}</span>
-            </div>
-          `;
-        } else if (isNextPin) {
-          pin.innerHTML = `
-            <div class="ir-pin-dot-anchor">${idx + 1}</div>
-            <div class="ir-pin-label-tag ${labelDir}" style="background:${bBg}; border-color:${bBorder}; border-style:dashed; color:${bText}; font-family:${fontObj.css};">
-              <span class="ir-pin-role-tag next">下一站</span>
-              <span class="ir-pin-icon">${st.icon || "📍"}</span>
-              <span class="ir-pin-name">${st.name || "地點"}</span>
-            </div>
-          `;
-        } else {
-          pin.innerHTML = `<div class="ir-pin-dot-anchor">${idx + 1}</div>`;
-        }
+        pin.title = `${idx + 1}. ${st.name || "地點"}`;
+        pin.innerHTML = `<div class="ir-pin-dot-anchor">${idx + 1}</div>`;
 
         pin.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -8835,6 +9460,326 @@
       });
     }
 
+    function renderPhotoCategoryPage(container, key, metaCfg) {
+      if (isEditMode) {
+        container.appendChild(buildAppearanceBox(() => renderInfoPage()));
+      }
+      if (!Array.isArray(state[key])) state[key] = [];
+      const items = state[key];
+
+      const hdrCard = document.createElement("div");
+      hdrCard.className = "custom-page-header-card";
+      hdrCard.innerHTML = `
+        <div class="custom-page-header-title">${metaCfg.title}</div>
+        <div class="custom-page-header-sub">🐢 ${metaCfg.subtitle}（共 ${items.length} 張）</div>
+      `;
+      container.appendChild(hdrCard);
+
+      if (isEditMode && items.length > 1) {
+        const sortBar = document.createElement("div");
+        sortBar.className = "edit-sort-toolbar";
+        sortBar.innerHTML = `<span class="edit-sort-hint">↕️ 可按住「☰ 拖曳」照片卡、按「⬆ / ⬇」或輸入編號調整順序</span>`;
+        container.appendChild(sortBar);
+      }
+
+      if (!isEditMode && items.length === 0) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "info-card";
+        emptyCard.innerHTML = `<div class="info-body" style="border-top:none; text-align:center;">目前尚未放置「${metaCfg.shortName}」照片，點擊右上角「✏️ 編輯」即可上傳照片或貼上圖片網址！</div>`;
+        container.appendChild(emptyCard);
+      }
+
+      items.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "info-card polaroid-photo-card";
+        if (!isEditMode) {
+          const tape = document.createElement("div");
+          tape.className = "polaroid-tape";
+          card.appendChild(tape);
+
+          if (item.image) {
+            const pWrap = document.createElement("div");
+            pWrap.className = "info-photo-wrap";
+            pWrap.style.cssText = "border:2px solid #163a4a; border-radius:10px; height:240px;";
+            const img = document.createElement("img");
+            img.className = "info-photo";
+            img.src = item.image;
+            img.style.transform = getPhotoTransformCss(item.photoCrop);
+            img.addEventListener("click", () => openLightbox(item.image, item.title || "", item.body || "", item.photoCrop));
+            pWrap.appendChild(img);
+            card.appendChild(pWrap);
+          }
+          const metaDiv = document.createElement("div");
+          metaDiv.innerHTML = `
+            ${item.time ? `<div class="info-time">${item.time}</div>` : ""}
+            ${item.title ? `<div class="info-title">${item.title}</div>` : ""}
+            ${item.body ? `<div class="info-body">${item.body}</div>` : ""}
+          `;
+          card.appendChild(metaDiv);
+          applyCardCustomColors(card, item);
+        } else {
+          card.classList.add("editing-stop-card");
+          const infoHdr = attachCardSortableControls({
+            cardEl: card,
+            list: items,
+            idx,
+            badgeText: `${metaCfg.shortName}照片 #${idx + 1}`,
+            isCurBadge: false,
+            titleText: (item.title || "").trim() || `未命名${metaCfg.shortName}照片`,
+            onReorder: (fromIdx, toIdx) => {
+              const [moved] = items.splice(fromIdx, 1);
+              items.splice(toIdx, 0, moved);
+              renderInfoPage();
+              showToast(`✅ 已將照片移至第 ${toIdx + 1} 位`);
+            }
+          });
+          card.appendChild(infoHdr);
+          const editBox = document.createElement("div");
+          editBox.className = "edit-row";
+
+          if (item.image) {
+            const prevWrap = document.createElement("div");
+            prevWrap.className = "info-photo-wrap";
+            prevWrap.style.cssText = "height:180px; border:2px solid #163a4a; margin-bottom:2px;";
+            const prevImg = document.createElement("img");
+            prevImg.className = "info-photo";
+            prevImg.src = item.image;
+            prevImg.style.transform = getPhotoTransformCss(item.photoCrop);
+            prevWrap.appendChild(prevImg);
+            editBox.appendChild(prevWrap);
+          }
+
+          const tmIn = document.createElement("input"); tmIn.className = "edit-input"; tmIn.placeholder = `標籤（例：${metaCfg.defaultTag}）`; tmIn.value = item.time || "";
+          const tIn = document.createElement("input"); tIn.className = "edit-input"; tIn.placeholder = `${metaCfg.shortName}標題`; tIn.value = item.title || "";
+          const bIn = document.createElement("textarea"); bIn.className = "edit-textarea"; bIn.placeholder = "照片說明文字（選填）"; bIn.value = item.body || "";
+          [tmIn, tIn, bIn].forEach(el => el.addEventListener("input", () => {
+            item.time = tmIn.value;
+            item.title = tIn.value;
+            item.body = bIn.value;
+          }));
+          editBox.append(tmIn, tIn, bIn);
+          editBox.appendChild(buildPhotoEditorBar(item, item.title, item.body, () => renderInfoPage()));
+          editBox.appendChild(buildColorPickerPanel(item, () => renderInfoPage()));
+
+          const acts = document.createElement("div");
+          acts.className = "edit-actions";
+          acts.innerHTML = `<button type="button" class="mini-btn del">🗑️ 刪除此照片卡</button>`;
+          acts.querySelector(".del").addEventListener("click", () => {
+            items.splice(idx, 1);
+            renderInfoPage();
+            showToast("🗑️ 已刪除此照片卡");
+          });
+          editBox.appendChild(acts);
+          card.appendChild(editBox);
+        }
+        container.appendChild(card);
+      });
+
+      if (isEditMode) {
+        const addPhotoCardBtn = document.createElement("button");
+        addPhotoCardBtn.type = "button";
+        addPhotoCardBtn.className = "add-item-btn";
+        addPhotoCardBtn.textContent = `＋ 新增${metaCfg.shortName}照片卡`;
+        addPhotoCardBtn.addEventListener("click", () => {
+          items.push({
+            time: metaCfg.defaultTag,
+            title: `${metaCfg.shortName}照片 #${items.length + 1}`,
+            image: "",
+            body: "",
+            bgColor: "",
+            borderColor: "",
+            textColor: ""
+          });
+          renderInfoPage();
+          showToast(`✅ 已新增${metaCfg.shortName}照片卡`);
+        });
+        container.appendChild(addPhotoCardBtn);
+      }
+    }
+
+    function renderCustomHubPage(container) {
+      if (isEditMode) {
+        container.appendChild(buildAppearanceBox(() => renderInfoPage()));
+      }
+      if (!state.customHubConfig || typeof state.customHubConfig !== "object") {
+        state.customHubConfig = {
+          pageTitle: "🚨 緊急聯絡撥打",
+          pageSubtitle: "點擊電話即可直接撥號，隨時聯繫民宿、車行與救援單位",
+          sosSectionTitle: "🚨 緊急聯絡一鍵撥打"
+        };
+      }
+      const cfg = state.customHubConfig;
+      if (!Array.isArray(state.contacts)) state.contacts = [];
+
+      // 頂部標題與說明橫幅
+      const hdrCard = document.createElement("div");
+      hdrCard.className = "custom-page-header-card";
+      if (!isEditMode) {
+        hdrCard.innerHTML = `
+          <div class="custom-page-header-title">${cfg.pageTitle || "🚨 緊急聯絡撥打"}</div>
+          <div class="custom-page-header-sub">📞 ${cfg.pageSubtitle || "點擊右側撥打按鈕即可直接撥號，並附各項聯絡說明"}</div>
+        `;
+      } else {
+        hdrCard.innerHTML = `<div class="custom-page-header-title" style="margin-bottom:6px;">✏️ 編輯緊急聯絡頁面標題與說明</div>`;
+        const tIn = document.createElement("input");
+        tIn.className = "edit-input";
+        tIn.style.marginBottom = "6px";
+        tIn.placeholder = "頁面大標題";
+        tIn.value = cfg.pageTitle || "";
+        tIn.addEventListener("input", () => { cfg.pageTitle = tIn.value; });
+
+        const sIn = document.createElement("input");
+        sIn.className = "edit-input";
+        sIn.placeholder = "頁面副標題說明";
+        sIn.value = cfg.pageSubtitle || "";
+        sIn.addEventListener("input", () => { cfg.pageSubtitle = sIn.value; });
+        hdrCard.append(tIn, sIn);
+      }
+      container.appendChild(hdrCard);
+
+      // ========== 僅保留緊急聯絡撥打功能及說明 ==========
+      const sosCard = document.createElement("div");
+      sosCard.className = "sos-call-card";
+      const sosHdr = document.createElement("div");
+      sosHdr.className = "sos-call-header";
+      if (!isEditMode) {
+        sosHdr.innerHTML = `
+          <span class="sos-call-badge">${cfg.sosSectionTitle || "🚨 緊急聯絡一鍵撥打"}</span>
+          <span style="font-size:11.5px; font-weight:900; color:#9f1239;">點擊右側按鈕直接撥號</span>
+        `;
+      } else {
+        const sosTitleIn = document.createElement("input");
+        sosTitleIn.className = "edit-input";
+        sosTitleIn.style.fontWeight = "900";
+        sosTitleIn.placeholder = "緊急聯絡區塊標題";
+        sosTitleIn.value = cfg.sosSectionTitle || "🚨 緊急聯絡一鍵撥打";
+        sosTitleIn.addEventListener("input", () => { cfg.sosSectionTitle = sosTitleIn.value; });
+        sosHdr.appendChild(sosTitleIn);
+      }
+      sosCard.appendChild(sosHdr);
+
+      if (!isEditMode) {
+        if (state.contacts.length === 0) {
+          const emptyC = document.createElement("div");
+          emptyC.style.cssText = "font-size:13px; font-weight:800; color:#881337; padding:6px 2px;";
+          emptyC.textContent = "尚未設定緊急聯絡人，請按右上角「✏️ 編輯」新增聯絡電話與說明。";
+          sosCard.appendChild(emptyC);
+        } else {
+          state.contacts.forEach((c) => {
+            const rawPhone = String(c.phone || "").trim();
+            const dialDigits = rawPhone.replace(/[^0-9+*#]/g, "");
+            const row = document.createElement("div");
+            row.className = "sos-contact-item";
+
+            const mainDiv = document.createElement("div");
+            mainDiv.className = "sos-contact-main";
+            mainDiv.innerHTML = `
+              <div class="sos-contact-name">${c.name || "緊急聯絡窗口"}</div>
+              ${c.role ? `<div class="sos-contact-role">🏷️ ${c.role}</div>` : ""}
+              ${rawPhone ? `<div class="sos-contact-phone-txt">☎️ ${rawPhone}</div>` : ""}
+              ${c.note ? `<div class="sos-contact-note">📝 ${c.note}</div>` : ""}
+            `;
+            row.appendChild(mainDiv);
+
+            if (dialDigits) {
+              const dialLink = document.createElement("a");
+              dialLink.className = "sos-dial-btn";
+              dialLink.href = `tel:${dialDigits}`;
+              dialLink.innerHTML = `<span style="font-size:16px;">📞</span><span>立即撥打</span>`;
+              row.appendChild(dialLink);
+            } else {
+              const copyBtn = document.createElement("button");
+              copyBtn.type = "button";
+              copyBtn.className = "sos-dial-btn copy-only";
+              copyBtn.innerHTML = `<span style="font-size:15px;">📋</span><span>複製資訊</span>`;
+              copyBtn.addEventListener("click", async () => {
+                try { await navigator.clipboard.writeText(`${c.name}｜${c.role}｜${c.note}`); } catch (e) {}
+                showToast(`📋 已複製「${c.name}」資訊`);
+              });
+              row.appendChild(copyBtn);
+            }
+            sosCard.appendChild(row);
+          });
+        }
+      } else {
+        state.contacts.forEach((c, idx) => {
+          const ec = document.createElement("div");
+          ec.className = "contact-edit-card";
+
+          const top = document.createElement("div");
+          top.className = "contact-edit-top";
+          top.innerHTML = `<span class="contact-edit-label">📞 緊急聯絡人 #${idx + 1}</span>`;
+          const topActs = document.createElement("div");
+          topActs.style.cssText = "display:flex; gap:4px;";
+          const upB = document.createElement("button"); upB.type = "button"; upB.className = "mini-btn"; upB.textContent = "⬆"; upB.disabled = idx === 0;
+          upB.addEventListener("click", () => { if (idx > 0) { [state.contacts[idx - 1], state.contacts[idx]] = [state.contacts[idx], state.contacts[idx - 1]]; renderInfoPage(); } });
+          const dnB = document.createElement("button"); dnB.type = "button"; dnB.className = "mini-btn"; dnB.textContent = "⬇"; dnB.disabled = idx >= state.contacts.length - 1;
+          dnB.addEventListener("click", () => { if (idx < state.contacts.length - 1) { [state.contacts[idx + 1], state.contacts[idx]] = [state.contacts[idx], state.contacts[idx + 1]]; renderInfoPage(); } });
+          const delB = document.createElement("button"); delB.type = "button"; delB.className = "mini-btn del"; delB.textContent = "🗑️ 刪除";
+          delB.addEventListener("click", () => { state.contacts.splice(idx, 1); renderInfoPage(); showToast("🗑️ 已刪除此緊急聯絡人"); });
+          topActs.append(upB, dnB, delB);
+          top.appendChild(topActs);
+          ec.appendChild(top);
+
+          const grid = document.createElement("div");
+          grid.className = "ir-grid-2";
+          const nameIn = document.createElement("input"); nameIn.className = "edit-input"; nameIn.placeholder = "聯絡人／單位名稱（如：民宿、海巡署）"; nameIn.value = c.name || "";
+          const phoneIn = document.createElement("input"); phoneIn.className = "edit-input"; phoneIn.type = "tel"; phoneIn.placeholder = "撥打電話（如：0912-345-678 或 118）"; phoneIn.value = c.phone || "";
+          grid.append(nameIn, phoneIn);
+
+          const roleIn = document.createElement("input"); roleIn.className = "edit-input"; roleIn.placeholder = "負責項目（如：住宿接洽／機車道路救援）"; roleIn.value = c.role || "";
+          const noteIn = document.createElement("input"); noteIn.className = "edit-input"; noteIn.placeholder = "補充說明（可留白）"; noteIn.value = c.note || "";
+
+          [nameIn, phoneIn, roleIn, noteIn].forEach(el => el.addEventListener("input", () => {
+            c.name = nameIn.value;
+            c.phone = phoneIn.value;
+            c.role = roleIn.value;
+            c.note = noteIn.value;
+          }));
+
+          ec.append(grid, roleIn, noteIn);
+          sosCard.appendChild(ec);
+        });
+
+        const addContactBox = document.createElement("div");
+        addContactBox.className = "editor-add-box";
+        addContactBox.innerHTML = `<div class="editor-add-title">➕ 新增緊急聯絡撥打窗口</div>`;
+        const cGrid = document.createElement("div");
+        cGrid.className = "ir-grid-2";
+        const newName = document.createElement("input"); newName.className = "edit-input"; newName.placeholder = "名稱（例：王教練／醫院）";
+        const newPhone = document.createElement("input"); newPhone.className = "edit-input"; newPhone.type = "tel"; newPhone.placeholder = "電話（例：0912-345-678）";
+        cGrid.append(newName, newPhone);
+
+        const newRole = document.createElement("input"); newRole.className = "edit-input"; newRole.placeholder = "負責項目（例：浮潛教練／急診）";
+        const newNote = document.createElement("input"); newNote.className = "edit-input"; newNote.placeholder = "補充說明（選填）";
+
+        const addContactBtn = document.createElement("button");
+        addContactBtn.type = "button";
+        addContactBtn.className = "mini-btn pin";
+        addContactBtn.style.cssText = "width:100%; padding:9px; font-size:13.5px;";
+        addContactBtn.textContent = "＋ 新增至緊急聯絡清單";
+        addContactBtn.addEventListener("click", () => {
+          const nm = newName.value.trim();
+          const ph = newPhone.value.trim();
+          if (!nm && !ph) {
+            showToast("⚠️ 請至少輸入聯絡人名稱或電話");
+            return;
+          }
+          state.contacts.push({
+            name: nm || "緊急聯絡人",
+            role: newRole.value.trim(),
+            phone: ph,
+            note: newNote.value.trim()
+          });
+          renderInfoPage();
+          showToast("✅ 已新增緊急聯絡人");
+        });
+        addContactBox.append(cGrid, newRole, newNote, addContactBtn);
+        sosCard.appendChild(addContactBox);
+      }
+      container.appendChild(sosCard);
+    }
+
     function renderInfoPage(preserveScroll = true) {
       const container = document.getElementById("infoPageContainer");
       const prevHScroll = container.querySelector(".ir-h-scroll");
@@ -8842,7 +9787,32 @@
       const savedPageScrollTop = preserveScroll ? container.scrollTop : 0;
 
       container.innerHTML = "";
-      renderIslandRoutePage(container, savedHScrollLeft);
+      if (state.activeView === "stay_photos") {
+        renderPhotoCategoryPage(container, "stay_photos", {
+          shortName: "住宿",
+          defaultTag: "住宿照片",
+          title: "🏡 住宿照片相簿",
+          subtitle: "放置民宿外觀、房型分配與入住相關照片"
+        });
+      } else if (state.activeView === "transport_photos") {
+        renderPhotoCategoryPage(container, "transport_photos", {
+          shortName: "交通",
+          defaultTag: "交通照片",
+          title: "🛵 交通照片相簿",
+          subtitle: "放置船票、搭船集合點、接駁與租機車照片"
+        });
+      } else if (state.activeView === "booking_fee_photos") {
+        renderPhotoCategoryPage(container, "booking_fee_photos", {
+          shortName: "代訂費用",
+          defaultTag: "代訂費用",
+          title: "💰 代訂費用照片相簿",
+          subtitle: "放置代訂項目、收據明細與各項費用圖片"
+        });
+      } else if (state.activeView === "custom_hub") {
+        renderCustomHubPage(container);
+      } else {
+        renderIslandRoutePage(container, savedHScrollLeft);
+      }
       if (preserveScroll) container.scrollTop = savedPageScrollTop;
       return;
       if (isEditMode) {
