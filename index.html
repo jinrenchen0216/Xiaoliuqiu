@@ -6508,7 +6508,9 @@
   if (VALID_VIEWS.includes(keepLocalActiveView) && visibleIds.includes(keepLocalActiveView)) {
     state.activeView = keepLocalActiveView;
   }
-
+if (typeof syncIslandActionFromRemoteState === "function") {
+    syncIslandActionFromRemoteState(state);
+  }
   applyThemePreset(state.themePreset);
   applyFontPreset(state.fontPreset);
   applyBoardDecorIcon(state.boardDecorIcon);
@@ -6517,7 +6519,213 @@
   renderAll();
   setSyncStatus("ok", "Firebase 已同步");
 }
+/* =====================================================================
+ * 🗺️ 全島地圖即時同步、編輯動作廣播與他人預覽模組（接於第 6511 行後）
+ * ===================================================================== */
+const ISLAND_LIVE_META = {
+  isUserPreviewing: false,
+  followLiveUpdates: true,
+  lastEditorActionText: "",
+  lastEditorAt: 0,
+  dragThrottleTimer: null
+};
 
+function getCurrentActorLabel() {
+  const savedName = (typeof getSavedVoterName === "function" ? getSavedVoterName() : "").trim();
+  if (savedName) return savedName;
+  if (typeof getDeviceSummary === "function") return getDeviceSummary();
+  return "同行團員";
+}
+
+function renderIslandSyncBanner(customActionText = "") {
+  const statusEl = document.getElementById("syncStatusText");
+  const actionText = customActionText || ISLAND_LIVE_META.lastEditorActionText;
+  if (statusEl && actionText && (Date.now() - ISLAND_LIVE_META.lastEditorAt < 20000)) {
+    statusEl.textContent = actionText;
+  }
+}
+
+function syncIslandActionFromRemoteState(remoteNormalizedState) {
+  const liveAction = remoteNormalizedState && remoteNormalizedState.islandRoutes
+    ? remoteNormalizedState.islandRoutes.lastLiveAction
+    : null;
+  if (liveAction && liveAction.text) {
+    ISLAND_LIVE_META.lastEditorActionText = liveAction.text;
+    ISLAND_LIVE_META.lastEditorAt = liveAction.at || Date.now();
+    renderIslandSyncBanner(liveAction.text);
+  }
+}
+
+function broadcastIslandRealtimeAction(actionSummary, opts = {}) {
+  const { immediate = true, rerenderLocal = false } = opts;
+  const actor = getCurrentActorLabel();
+  const formattedAction = actionSummary
+    ? `✏️ ${actor}：${actionSummary}`
+    : `✏️ ${actor} 更新了全島路線`;
+
+  ISLAND_LIVE_META.lastEditorActionText = formattedAction;
+  ISLAND_LIVE_META.lastEditorAt = Date.now();
+
+  if (typeof state !== "undefined" && state) {
+    if (typeof normalizeIslandRoutes === "function") {
+      state.islandRoutes = normalizeIslandRoutes(state.islandRoutes);
+    }
+    if (state.islandRoutes) {
+      state.islandRoutes.lastLiveAction = {
+        actor,
+        summary: actionSummary || "更新了全島路線",
+        text: formattedAction,
+        at: ISLAND_LIVE_META.lastEditorAt
+      };
+    }
+    state.updatedAt = Date.now();
+    if (typeof lastAppliedRemoteTs !== "undefined") {
+      lastAppliedRemoteTs = state.updatedAt;
+    }
+    if (typeof saveStateLocalOnly === "function") {
+      saveStateLocalOnly();
+    }
+  }
+
+  renderIslandSyncBanner(formattedAction);
+
+  if (typeof syncChannel !== "undefined" && syncChannel && typeof state !== "undefined") {
+    syncChannel.postMessage({
+      type: "ISLAND_LIVE_ACTION",
+      state,
+      liveAction: {
+        text: formattedAction,
+        at: ISLAND_LIVE_META.lastEditorAt
+      }
+    });
+  }
+
+  if (typeof pushStateToFirebase === "function") {
+    if (typeof firebaseSaveTimer !== "undefined") {
+      clearTimeout(firebaseSaveTimer);
+    }
+    const delay = immediate ? 80 : 180;
+    firebaseSaveTimer = setTimeout(() => {
+      pushStateToFirebase(formattedAction);
+    }, delay);
+  }
+
+  if (rerenderLocal && typeof renderIslandRoutePage === "function") {
+    renderIslandRoutePage();
+  }
+}
+
+function broadcastIslandPinDragging(stopIdx, xPct, yPct) {
+  const actor = getCurrentActorLabel();
+  const text = `✏️ ${actor} 正在移動標點 #${Number(stopIdx) + 1}（${Math.round(xPct)}%, ${Math.round(yPct)}%）`;
+  ISLAND_LIVE_META.lastEditorActionText = text;
+  ISLAND_LIVE_META.lastEditorAt = Date.now();
+  renderIslandSyncBanner(text);
+
+  if (ISLAND_LIVE_META.dragThrottleTimer) return;
+  ISLAND_LIVE_META.dragThrottleTimer = setTimeout(() => {
+    ISLAND_LIVE_META.dragThrottleTimer = null;
+    broadcastIslandRealtimeAction(
+      `正在移動標點 #${Number(stopIdx) + 1}（${Math.round(xPct)}%, ${Math.round(yPct)}%）`,
+      { immediate: false, rerenderLocal: false }
+    );
+  }, 160);
+}
+
+function previewIslandStop(stopIdx, dayKey = null) {
+  if (typeof state === "undefined" || !state) return;
+  const ir = typeof normalizeIslandRoutes === "function"
+    ? normalizeIslandRoutes(state.islandRoutes)
+    : state.islandRoutes;
+  state.islandRoutes = ir;
+
+  if (dayKey && ir.days && ir.days[dayKey]) {
+    ir.activeDay = dayKey;
+  }
+  const list = (ir.days && ir.days[ir.activeDay]) || [];
+  if (!list.length) return;
+
+  const safeIdx = Math.max(0, Math.min(Number(stopIdx) || 0, list.length - 1));
+  ir.selectedStopIdx = safeIdx;
+  ISLAND_LIVE_META.isUserPreviewing = true;
+  ISLAND_LIVE_META.followLiveUpdates = false;
+
+  if (typeof saveStateLocalOnly === "function") {
+    saveStateLocalOnly();
+  }
+  if (typeof renderIslandRoutePage === "function") {
+    renderIslandRoutePage();
+  }
+
+  const st = list[safeIdx];
+  if (typeof showToast === "function" && st) {
+    showToast(`👁️ 預覽 #${safeIdx + 1}：${st.name || "站點"}`);
+  }
+}
+
+function resumeLiveIslandFollow() {
+  ISLAND_LIVE_META.isUserPreviewing = false;
+  ISLAND_LIVE_META.followLiveUpdates = true;
+  if (typeof fetchLatestFromFirebase === "function") {
+    fetchLatestFromFirebase(false);
+  }
+  if (typeof renderIslandRoutePage === "function") {
+    renderIslandRoutePage();
+  }
+  if (typeof showToast === "function") {
+    showToast("🔄 已切回跟隨最新全島路線同步");
+  }
+}
+
+function buildIslandPreviewStatusHtml() {
+  const liveActionText = (
+    ISLAND_LIVE_META.lastEditorActionText &&
+    (Date.now() - ISLAND_LIVE_META.lastEditorAt < 20000)
+  ) ? ISLAND_LIVE_META.lastEditorActionText : "";
+
+  if (ISLAND_LIVE_META.isUserPreviewing && !ISLAND_LIVE_META.followLiveUpdates) {
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:10px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;font-size:12px;color:#9a3412;">
+        <span>👁️ 目前為<strong>手動預覽模式</strong>（可自由點選各站點查看，不會被他人編輯強制跳轉）</span>
+        <button type="button" onclick="resumeLiveIslandFollow()" style="padding:4px 10px;border-radius:999px;border:none;background:#ea580c;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">
+          🔄 跟隨最新同步
+        </button>
+      </div>
+    `;
+  }
+
+  if (liveActionText) {
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:10px;border-radius:12px;background:#eff6ff;border:1px solid #93c5fd;font-size:12px;color:#1e40af;">
+        <span>${liveActionText}</span>
+        <span style="opacity:.8;white-space:nowrap;">即時同步中</span>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+if (typeof syncChannel !== "undefined" && syncChannel) {
+  const prevOnMessage = syncChannel.onmessage;
+  syncChannel.onmessage = (ev) => {
+    if (typeof prevOnMessage === "function") {
+      prevOnMessage(ev);
+    }
+    const data = ev && ev.data;
+    if (!data) return;
+    if (data.type === "ISLAND_LIVE_ACTION" && data.state) {
+      if (typeof applyIncomingRemoteState === "function") {
+        applyIncomingRemoteState(data.state);
+      }
+      if (data.liveAction && data.liveAction.text) {
+        ISLAND_LIVE_META.lastEditorActionText = data.liveAction.text;
+        ISLAND_LIVE_META.lastEditorAt = data.liveAction.at || Date.now();
+        renderIslandSyncBanner(data.liveAction.text);
+      }
+    }
+  };
+}
     async function fetchLatestFromFirebase(isInitial = false) {
       try {
         const res = await fetch(`${getFirebaseStateUrl()}?_=${Date.now()}`, { cache: "no-store" });
