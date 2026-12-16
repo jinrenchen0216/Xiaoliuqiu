@@ -6740,7 +6740,11 @@
       const key = activeScheduleKey();
       const list = state[key] || [];
       const curIdx = list.length ? Math.min(state.currentIndex[key] || 0, list.length - 1) : 0;
-      const selIdx = selectedCardIndexMap[key];
+      const selIdx = (state.selectedCardIndex && typeof state.selectedCardIndex[key] === "number")
+  ? state.selectedCardIndex[key]
+  : selectedCardIndexMap[key];
+selectedCardIndexMap[key] = selIdx;;
+      
       const hasPreview = typeof selIdx === "number" && selIdx >= 0 && selIdx < list.length && selIdx !== curIdx;
       const targetIdx = hasPreview ? selIdx : curIdx;
       const targetStop = list[targetIdx];
@@ -6880,14 +6884,18 @@
       });
       rightActions.appendChild(editBtn);
 
-      if (isPreview) {
+     if (isPreview) {
         const backBtn = document.createElement("button");
         backBtn.type = "button";
         backBtn.className = "back-to-live-btn";
         backBtn.textContent = "↩ 回當前";
         backBtn.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (state.selectedCardIndex && typeof state.selectedCardIndex === "object") {
+            state.selectedCardIndex[key] = null;
+          }
           selectedCardIndexMap[key] = null;
+          broadcastSyncState("↩️ 已回到當前位置");
           renderSchedule();
         });
         rightActions.appendChild(backBtn);
