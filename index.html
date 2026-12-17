@@ -171,7 +171,7 @@
       color: #0f172a; border-color: #fde68a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
     }
     .ir-map-card {
-      position: relative; width: 100%; flex: 1; min-height: 230px;
+      position: relative; width: 100%; flex: 1; min-height: 235px;
       border-radius: 16px; overflow: hidden;
       border: 2px solid var(--title-chip-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       user-select: none; touch-action: none; background: #0284c7;
@@ -184,8 +184,16 @@
     .ir-route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .ir-map-badge-top {
       position: absolute; top: 8px; left: 8px; z-index: 5;
-      background: rgba(15, 23, 42, 0.78); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(15, 23, 42, 0.82); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
+    }
+    .ir-ride-time-chip {
+      position: absolute; z-index: 6; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.88); color: #fde047;
+      border: 1.5px solid #fbbf24; border-radius: 999px;
+      padding: 2px 8px; font-size: 10.5px; font-weight: 900;
+      white-space: nowrap; pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
     }
     .ir-map-edit-hint {
       position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6;
@@ -199,9 +207,9 @@
       display: flex; flex-direction: column; align-items: center; cursor: pointer;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.08); z-index: 9; }
+    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.06); z-index: 9; }
     .ir-pin.is-dragging {
-      transform: translate(-50%, -50%) scale(1.15); z-index: 15; cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.14); z-index: 15; cursor: grabbing;
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
     }
     .ir-pin-ghost-dot {
@@ -210,18 +218,42 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
     .ir-pin-num-badge {
-      min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+      padding: 0 6px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 900; line-height: 1; color: #ffffff;
+      font-weight: 900; line-height: 1; color: #ffffff;
       border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
     }
-    .ir-pin.is-current-pin .ir-pin-num-badge {
-      background: #dc2626; border-color: #fde047;
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.75), 0 4px 10px rgba(0, 0, 0, 0.45);
+
+    /* 可愛風雙載騎車圖標（貼在目前位置旁並朝下一站方向前進） */
+    @keyframes cuteRideBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-2.5px) rotate(2deg); }
     }
-    .ir-pin.is-next-pin .ir-pin-num-badge {
-      background: #0284c7; border-color: #ffffff;
-      box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.7), 0 3px 9px rgba(0, 0, 0, 0.4);
+    .ir-cute-couple-rider {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #fb7185;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 13px;
+      line-height: 1;
+      box-shadow: 0 3px 8px rgba(244, 63, 94, 0.35);
+      animation: cuteRideBob 1.1s ease-in-out infinite;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .ir-cute-couple-rider.flip-x {
+      transform: scaleX(-1);
+      animation: none;
+    }
+    .ir-cute-couple-rider.flip-x .ir-rider-inner {
+      display: inline-flex;
+      transform: scaleX(-1);
+      animation: cuteRideBob 1.1s ease-in-out infinite;
     }
 
     @keyframes irDashFlow { to { stroke-dashoffset: -12; } }
@@ -278,10 +310,19 @@
     .ir-focus-card.is-next .ir-focus-pill {
       background: #0284c7;
     }
-    .ir-focus-time {
-      font-size: 10.5px;
+    .ir-focus-times {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 3px;
+      font-size: 10px;
       font-weight: 800;
-      opacity: 0.85;
+      opacity: 0.9;
+    }
+    .ir-time-badge {
+      background: rgba(15, 23, 42, 0.08);
+      padding: 1px 5px;
+      border-radius: 6px;
     }
     .ir-focus-name {
       font-size: 13px;
@@ -322,24 +363,6 @@
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
-    .ir-stop-chip.admin-active {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
-      color: #0f172a !important;
-      border: 2px solid #ea580c !important;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
-    }
-    .ir-stop-chip.user-selected {
-      background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%) !important;
-      color: #ffffff !important;
-      border: 2px solid #14532d !important;
-      box-shadow: 0 2px 9px rgba(22, 163, 74, 0.4);
-    }
-    .ir-stop-chip.admin-active.user-selected {
-      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%) !important;
-      color: #ffffff !important;
-      border: 2.5px solid #f59e0b !important;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 3px 10px rgba(21, 128, 61, 0.4);
-    }
 
     .ir-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .ir-chip-badge {
@@ -369,11 +392,10 @@
     }
 
     .card-action-btn.nav-moto {
-      border: 1.5px solid #166534; border-radius: 8px; padding: 4px 8px;
+      border: 1.5px solid rgba(0, 0, 0, 0.22); border-radius: 8px; padding: 4px 8px;
       font-size: 11px; font-weight: 900; cursor: pointer;
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
       color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
-      gap: 3px; box-shadow: 0 2px 5px rgba(21, 128, 61, 0.25);
+      gap: 3px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     }
 
     .ir-edit-panel {
@@ -407,7 +429,7 @@
     .ir-page-order-idx { font-size: 11.5px; font-weight: 900; color: #38bdf8; min-width: 24px; }
 
     .ir-style-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .ir-style-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; min-width: 72px; }
+    .ir-style-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; min-width: 78px; }
     .style-chip-btn {
       border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
       border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
@@ -551,7 +573,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v10";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v11";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -595,6 +617,13 @@
       textColor: "#082f49",
       borderColor: "#0284c7",
       cardBgColor: "#ffffff",
+      userCardBgColor: "#16a34a",
+      adminCardBgColor: "#f59e0b",
+      navBtnText: "🏍️ 立即導航",
+      navBtnBgColor: "#15803d",
+      pinSize: 24,
+      currentPinColor: "#dc2626",
+      nextPinColor: "#0284c7",
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
         photo1: { src: "", fit: "cover" },
@@ -609,33 +638,33 @@
       ],
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", time: "11:15", x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", time: "11:45", x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "屏東縣琉球鄉大福村中正路347-2號", lat: 22.3456, lng: 120.3782 },
-          { name: "望海亭看海龜", icon: "🐢", time: "13:10", x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "望海亭", lat: 22.353576, lng: 120.373075 },
-          { name: "花瓶岩", icon: "🪨", time: "13:40", x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.38075", lat: 22.355667, lng: 120.38075 },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", time: "14:20", x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "琉冰", lat: 22.3452, lng: 120.3775 },
-          { name: "謐之境民宿入住", icon: "🏡", time: "15:00", x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", time: "15:30", x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
-          { name: "家興BBQ晚餐", icon: "🔥", time: "18:30", x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
-          { name: "逛市區・禾豐魷魚", icon: "💰", time: "20:15", x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
+          { name: "白沙尾觀光港", icon: "🚢", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
+          { name: "香村滷味麵食館", icon: "🍜", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "屏東縣琉球鄉大福村中正路347-2號", lat: 22.3456, lng: 120.3782 },
+          { name: "望海亭看海龜", icon: "🐢", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "望海亭", lat: 22.353576, lng: 120.373075 },
+          { name: "花瓶岩", icon: "🪨", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.38075", lat: 22.355667, lng: 120.38075 },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "琉冰", lat: 22.3452, lng: 120.3775 },
+          { name: "謐之境民宿入住", icon: "🏡", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
+          { name: "家興BBQ晚餐", icon: "🔥", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
+          { name: "逛市區・禾豐魷魚", icon: "💰", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", time: "08:00", x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { name: "12花浪捲採買", icon: "🎁", time: "10:15", x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "12花浪捲", lat: 22.3485, lng: 120.3765 },
-          { name: "午餐吃梨小龍", icon: "🥟", time: "11:40", x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
-          { name: "百年老榕樹", icon: "🪸", time: "12:45", x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
-          { name: "厚石魚澳", icon: "📸", time: "13:35", x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
-          { name: "海找冰吃冰", icon: "🍧", time: "14:05", x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
-          { name: "紅番石", icon: "😎", time: "14:50", x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
-          { name: "小本愛玉旗艦店", icon: "🍹", time: "15:30", x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
-          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", time: "16:20", x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", time: "17:30", x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
+          { name: "深潛／浮潛找海龜", icon: "🤿", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
+          { name: "12花浪捲採買", icon: "🎁", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "12花浪捲", lat: 22.3485, lng: 120.3765 },
+          { name: "午餐吃梨小龍", icon: "🥟", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
+          { name: "百年老榕樹", icon: "🪸", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
+          { name: "厚石魚澳", icon: "📸", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
+          { name: "海找冰吃冰", icon: "🍧", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
+          { name: "紅番石", icon: "😎", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
+          { name: "小本愛玉旗艦店", icon: "🍹", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
         ],
         day3: [
-          { name: "謐之境退房寄行李", icon: "🏡", time: "08:30", x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "澎坊免稅商店", icon: "🛍️", time: "09:40", x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
-          { name: "還機車＆提領免稅品", icon: "🔑", time: "10:50", x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "白沙尾登船返東港", icon: "🚢", time: "12:00", x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
+          { name: "謐之境退房寄行李", icon: "🏡", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { name: "澎坊免稅商店", icon: "🛍️", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
+          { name: "還機車＆提領免稅品", icon: "🔑", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
+          { name: "白沙尾登船返東港", icon: "🚢", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
@@ -646,6 +675,10 @@
       return Number.isFinite(nLat) && Number.isFinite(nLng) &&
         nLat >= 21.75 && nLat <= 25.45 &&
         nLng >= 119.25 && nLng <= 122.15;
+    }
+
+    function isHexColor(val) {
+      return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim());
     }
 
     function normalizePages(rawPages) {
@@ -690,9 +723,17 @@
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "ocean_day";
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
-      res.textColor = typeof raw.textColor === "string" && raw.textColor ? raw.textColor : "#082f49";
-      res.borderColor = typeof raw.borderColor === "string" && raw.borderColor ? raw.borderColor : "#0284c7";
-      res.cardBgColor = typeof raw.cardBgColor === "string" && raw.cardBgColor ? raw.cardBgColor : "#ffffff";
+      res.textColor = isHexColor(raw.textColor) ? raw.textColor : "#082f49";
+      res.borderColor = isHexColor(raw.borderColor) ? raw.borderColor : "#0284c7";
+      res.cardBgColor = isHexColor(raw.cardBgColor) ? raw.cardBgColor : "#ffffff";
+      res.userCardBgColor = isHexColor(raw.userCardBgColor) ? raw.userCardBgColor : "#16a34a";
+      res.adminCardBgColor = isHexColor(raw.adminCardBgColor) ? raw.adminCardBgColor : "#f59e0b";
+      res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 立即導航";
+      res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
+      const rawPinSize = Number(raw.pinSize);
+      res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 18 && rawPinSize <= 42) ? Math.round(rawPinSize) : 24;
+      res.currentPinColor = isHexColor(raw.currentPinColor) ? raw.currentPinColor : "#dc2626";
+      res.nextPinColor = isHexColor(raw.nextPinColor) ? raw.nextPinColor : "#0284c7";
       res.pages = normalizePages(raw.pages);
 
       res.photos = { photo1: { src: "", fit: "cover" }, photo2: { src: "", fit: "cover" }, photo3: { src: "", fit: "cover" }, photo4: { src: "", fit: "cover" } };
@@ -720,6 +761,8 @@
           name: String((st && st.name) || "新地點"),
           icon: String((st && st.icon) || "📍"),
           time: String((st && st.time) || ""),
+          time2: String((st && st.time2) || ""),
+          rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st.rideMinutes)) : 0,
           x: Math.max(8, Math.min(92, Number(st && st.x) || 50)),
           y: Math.max(8, Math.min(92, Number(st && st.y) || 50)),
           note: String((st && st.note) || ""),
@@ -758,7 +801,6 @@
     let editSnapshot = null;
     let pendingPinCallback = null;
 
-    /* 編輯面板各區塊收合狀態（預設展開，點選即可收起／展開） */
     const sectionCollapsed = {
       pages: false,
       io: true,
@@ -1149,7 +1191,6 @@
       }
     }
 
-    /* 照片頁面：只有已解鎖管理者且處於編輯模式時才顯示放照片控制列 */
     function renderFullPhotoPage(photoKey) {
       const container = document.getElementById("islandRouteContainer");
       container.classList.add("full-photo-mode");
@@ -1284,6 +1325,13 @@
       return group;
     }
 
+    function estimateRideMinutes(stA, stB) {
+      if (stA && Number(stA.rideMinutes) > 0) return Number(stA.rideMinutes);
+      if (!stA || !stB) return 0;
+      const dist = Math.hypot((Number(stB.x) || 50) - (Number(stA.x) || 50), (Number(stB.y) || 50) - (Number(stA.y) || 50));
+      return Math.max(2, Math.round(dist * 0.45));
+    }
+
     function renderIslandRoutePage(shouldEnsureChipVisible = false) {
       updateSyncBanner();
       updateOnlineBadge();
@@ -1322,6 +1370,13 @@
       const cardBg = cloudRouteState.cardBgColor;
       const cardText = cloudRouteState.textColor;
       const cardBorder = cloudRouteState.borderColor;
+      const userCardBg = cloudRouteState.userCardBgColor;
+      const adminCardBg = cloudRouteState.adminCardBgColor;
+      const navBtnText = cloudRouteState.navBtnText;
+      const navBtnBg = cloudRouteState.navBtnBgColor;
+      const pinSize = cloudRouteState.pinSize;
+      const curPinColor = cloudRouteState.currentPinColor;
+      const nxtPinColor = cloudRouteState.nextPinColor;
 
       const pageWrap = document.createElement("div");
       pageWrap.className = "island-route-page";
@@ -1336,9 +1391,13 @@
       canvas.className = "ir-map-canvas";
 
       const dayTitles = { day1: "Day1 路線圖", day2: "Day2 路線圖", day3: "Day3 路線圖" };
+      const rideMins = (stops[selIdx] && nextIdx >= 0 && stops[nextIdx])
+        ? estimateRideMinutes(stops[selIdx], stops[nextIdx])
+        : 0;
+
       const topBadge = document.createElement("div");
       topBadge.className = "ir-map-badge-top";
-      topBadge.textContent = `🏝️ ${dayTitles[activeDay]}｜目前第 ${selIdx + 1} 站${nextIdx >= 0 ? ` ➔ 下一站第 ${nextIdx + 1} 站` : ""}`;
+      topBadge.textContent = `🏝️ ${dayTitles[activeDay]}｜#${selIdx + 1}${nextIdx >= 0 ? ` ➔ #${nextIdx + 1}（🏍️ ${rideMins}分）` : ""}`;
       canvas.appendChild(topBadge);
 
       const dayBarInside = document.createElement("div");
@@ -1426,6 +1485,15 @@
         seg.setAttribute("stroke-linecap", "round");
         seg.setAttribute("marker-end", "url(#irArrowHeadActive)");
         routeSvg.appendChild(seg);
+
+        const midX = (Number(stops[selIdx].x) + Number(stops[nextIdx].x)) / 2;
+        const midY = (Number(stops[selIdx].y) + Number(stops[nextIdx].y)) / 2;
+        const rideChip = document.createElement("div");
+        rideChip.className = "ir-ride-time-chip";
+        rideChip.style.left = `${midX}%`;
+        rideChip.style.top = `${midY}%`;
+        rideChip.textContent = `🏍️ 騎車 ${rideMins} 分`;
+        canvas.appendChild(rideChip);
       }
       canvas.appendChild(routeSvg);
 
@@ -1516,22 +1584,29 @@
         canvas.appendChild(dEl);
       });
 
+      const shouldFlipRider = (nextIdx >= 0 && stops[nextIdx] && stops[selIdx])
+        ? (Number(stops[nextIdx].x) < Number(stops[selIdx].x))
+        : false;
+
       stops.forEach((st, idx) => {
         const isCurrentPin = (idx === selIdx);
         const isNextPin = (idx === nextIdx);
         const showNumber = isCurrentPin || isNextPin;
 
         const pin = document.createElement("div");
-        pin.className = "ir-pin" +
-          (showNumber ? " active" : "") +
-          (isCurrentPin ? " is-current-pin" : "") +
-          (isNextPin ? " is-next-pin" : "");
+        pin.className = "ir-pin" + (showNumber ? " active" : "");
         pin.style.left = `${st.x}%`;
         pin.style.top = `${st.y}%`;
         pin.title = `${idx + 1}. ${st.name}`;
 
         if (showNumber) {
-          pin.innerHTML = `<span class="ir-pin-num-badge">${idx + 1}</span>`;
+          const badgeSize = pinSize;
+          const fontPx = Math.max(10, Math.round(pinSize * 0.48));
+          const bgCol = isCurrentPin ? curPinColor : nxtPinColor;
+          const riderHtml = isCurrentPin
+            ? `<span class="ir-cute-couple-rider${shouldFlipRider ? " flip-x" : ""}"><span class="ir-rider-inner">🛵💕</span></span>`
+            : "";
+          pin.innerHTML = `${riderHtml}<span class="ir-pin-num-badge" style="min-width:${badgeSize}px; height:${badgeSize}px; font-size:${fontPx}px; background:${bgCol};">${idx + 1}</span>`;
         } else {
           pin.innerHTML = `<span class="ir-pin-ghost-dot"></span>`;
         }
@@ -1555,6 +1630,12 @@
       const curStop = stops[selIdx];
       const nextStop = nextIdx >= 0 ? stops[nextIdx] : null;
 
+      const formatTimesHtml = (stObj) => {
+        const t1 = (stObj && stObj.time) ? `<span class="ir-time-badge">🕒 ${stObj.time}</span>` : "";
+        const t2 = (stObj && stObj.time2) ? `<span class="ir-time-badge">🕓 ${stObj.time2}</span>` : "";
+        return `<div class="ir-focus-times">${t1}${t2}</div>`;
+      };
+
       if (curStop) {
         const focusGrid = document.createElement("div");
         focusGrid.className = "ir-current-next-grid";
@@ -1564,12 +1645,12 @@
         curCard.className = "ir-focus-card is-current";
         curCard.style.background = cardBg;
         curCard.style.color = cardText;
-        curCard.style.borderColor = "#dc2626";
+        curCard.style.borderColor = curPinColor;
         curCard.innerHTML = `
           <div>
             <div class="ir-focus-tag-row">
-              <span class="ir-focus-pill">目前位置 #${selIdx + 1}</span>
-              <span class="ir-focus-time">${curStop.time || ""}</span>
+              <span class="ir-focus-pill" style="background:${curPinColor};">目前位置 #${selIdx + 1}</span>
+              ${formatTimesHtml(curStop)}
             </div>
             <div class="ir-focus-name" style="margin-top:4px;">${curStop.icon} ${curStop.name}</div>
             <div class="ir-focus-note">${curStop.note || ""}</div>
@@ -1578,7 +1659,8 @@
         const curNavBtn = document.createElement("button");
         curNavBtn.type = "button";
         curNavBtn.className = "card-action-btn nav-moto";
-        curNavBtn.textContent = "🏍️ 導航目前站";
+        curNavBtn.style.background = navBtnBg;
+        curNavBtn.textContent = navBtnText;
         curNavBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(curStop));
         curCard.appendChild(curNavBtn);
         focusGrid.appendChild(curCard);
@@ -1588,12 +1670,12 @@
           nxtCard.className = "ir-focus-card is-next";
           nxtCard.style.background = cardBg;
           nxtCard.style.color = cardText;
-          nxtCard.style.borderColor = "#0284c7";
+          nxtCard.style.borderColor = nxtPinColor;
           nxtCard.innerHTML = `
             <div>
               <div class="ir-focus-tag-row">
-                <span class="ir-focus-pill">下一站 #${nextIdx + 1}</span>
-                <span class="ir-focus-time">${nextStop.time || ""}</span>
+                <span class="ir-focus-pill" style="background:${nxtPinColor};">下一站 #${nextIdx + 1}</span>
+                ${formatTimesHtml(nextStop)}
               </div>
               <div class="ir-focus-name" style="margin-top:4px;">${nextStop.icon} ${nextStop.name}</div>
               <div class="ir-focus-note">${nextStop.note || ""}</div>
@@ -1602,7 +1684,8 @@
           const nxtNavBtn = document.createElement("button");
           nxtNavBtn.type = "button";
           nxtNavBtn.className = "card-action-btn nav-moto";
-          nxtNavBtn.textContent = "🏍️ 導航下一站";
+          nxtNavBtn.style.background = navBtnBg;
+          nxtNavBtn.textContent = navBtnText;
           nxtNavBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(nextStop));
           nxtCard.appendChild(nxtNavBtn);
           focusGrid.appendChild(nxtCard);
@@ -1620,7 +1703,7 @@
       const stripHdr = document.createElement("div");
       stripHdr.className = "ir-strip-header";
       stripHdr.innerHTML = `
-        <span class="ir-strip-title">${isAdmin ? "👑 管理者同步控制" : "🟢 你的選取（綠底）｜🟠 管理者（橘底）"}</span>
+        <span class="ir-strip-title">${isAdmin ? "👑 管理者同步控制" : "🟢 你的選取｜🟠 管理者"}</span>
         <span class="ir-strip-sub">第 ${selIdx + 1} / ${stops.length} 站</span>
       `;
       stripWrap.appendChild(stripHdr);
@@ -1639,7 +1722,15 @@
           (isAdminSel ? " admin-active" : "") +
           (isUserSel ? " user-selected" : "");
 
-        if (!isAdminSel && !isUserSel) {
+        if (isUserSel) {
+          chip.style.background = userCardBg;
+          chip.style.color = "#ffffff";
+          chip.style.border = `2px solid ${userCardBg}`;
+        } else if (isAdminSel) {
+          chip.style.background = adminCardBg;
+          chip.style.color = "#0f172a";
+          chip.style.border = `2px solid ${adminCardBg}`;
+        } else {
           chip.style.background = cardBg;
           chip.style.color = cardText;
           chip.style.borderColor = cardBorder;
@@ -1647,13 +1738,14 @@
 
         if (isUserSel) activeChipEl = chip;
 
-        let statusText = st.time || "預覽";
+        const timeLabel = [st.time, st.time2].filter(Boolean).join(" / ") || "預覽";
+        let statusText = timeLabel;
         if (isUserSel && isAdminSel) {
           statusText = "🟢 你 ＋ 🟠 管理者";
         } else if (isUserSel) {
-          statusText = isAdmin ? "👑 同步中" : "🟢 你的位置";
+          statusText = isAdmin ? `👑 ${timeLabel}` : `🟢 ${timeLabel}`;
         } else if (isAdminSel) {
-          statusText = "🟠 管理者位置";
+          statusText = `🟠 ${timeLabel}`;
         }
 
         chip.innerHTML = `
@@ -1816,10 +1908,10 @@
           }
         ));
 
-        /* 3. 所有卡片顯示顏色、地圖風格與字體 */
+        /* 3. 所有卡片顏色、位置卡顏色、導航按鈕與地圖指標大小／顏色 */
         editPanel.appendChild(createCollapsibleSection(
           "style",
-          "🎨 所有卡片顯示顏色、地圖風格與字體",
+          "🎨 卡片顏色、導航按鈕與地圖指標設定",
           (body) => {
             const themeRow = document.createElement("div");
             themeRow.className = "ir-style-row";
@@ -1878,13 +1970,12 @@
 
             const customColorRow = document.createElement("div");
             customColorRow.className = "ir-style-row";
-            customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 自訂卡片</span>`;
+            customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 一般卡片</span>`;
 
             const bgPicker = document.createElement("input");
             bgPicker.type = "color";
             bgPicker.className = "color-picker-inline";
-            bgPicker.title = "卡片底色";
-            bgPicker.value = /^#[0-9a-fA-F]{6}$/.test(cloudRouteState.cardBgColor) ? cloudRouteState.cardBgColor : "#ffffff";
+            bgPicker.value = cloudRouteState.cardBgColor;
             bgPicker.addEventListener("input", () => {
               cloudRouteState.cardBgColor = bgPicker.value;
               renderIslandRoutePage();
@@ -1893,8 +1984,7 @@
             const txtPicker = document.createElement("input");
             txtPicker.type = "color";
             txtPicker.className = "color-picker-inline";
-            txtPicker.title = "卡片文字色";
-            txtPicker.value = /^#[0-9a-fA-F]{6}$/.test(cloudRouteState.textColor) ? cloudRouteState.textColor : "#082f49";
+            txtPicker.value = cloudRouteState.textColor;
             txtPicker.addEventListener("input", () => {
               cloudRouteState.textColor = txtPicker.value;
               renderIslandRoutePage();
@@ -1903,27 +1993,131 @@
             const brdPicker = document.createElement("input");
             brdPicker.type = "color";
             brdPicker.className = "color-picker-inline";
-            brdPicker.title = "卡片邊框色";
-            brdPicker.value = /^#[0-9a-fA-F]{6}$/.test(cloudRouteState.borderColor) ? cloudRouteState.borderColor : "#0284c7";
+            brdPicker.value = cloudRouteState.borderColor;
             brdPicker.addEventListener("input", () => {
               cloudRouteState.borderColor = brdPicker.value;
               renderIslandRoutePage();
             });
 
-            const bgLbl = document.createElement("span");
-            bgLbl.style.cssText = "font-size:11px; color:#cbd5e1;";
-            bgLbl.textContent = "底色";
-
-            const txtLbl = document.createElement("span");
-            txtLbl.style.cssText = "font-size:11px; color:#cbd5e1;";
-            txtLbl.textContent = "字色";
-
-            const brdLbl = document.createElement("span");
-            brdLbl.style.cssText = "font-size:11px; color:#cbd5e1;";
-            brdLbl.textContent = "邊框";
-
-            customColorRow.append(bgLbl, bgPicker, txtLbl, txtPicker, brdLbl, brdPicker);
+            customColorRow.append(
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "底色" }),
+              bgPicker,
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "字色" }),
+              txtPicker,
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "邊框" }),
+              brdPicker
+            );
             body.appendChild(customColorRow);
+
+            /* 管理者位置卡與你的位置卡顏色調整 */
+            const roleCardRow = document.createElement("div");
+            roleCardRow.className = "ir-style-row";
+            roleCardRow.innerHTML = `<span class="ir-style-lbl">🟢🟠 位置卡</span>`;
+
+            const userPicker = document.createElement("input");
+            userPicker.type = "color";
+            userPicker.className = "color-picker-inline";
+            userPicker.value = cloudRouteState.userCardBgColor;
+            userPicker.addEventListener("input", () => {
+              cloudRouteState.userCardBgColor = userPicker.value;
+              renderIslandRoutePage();
+            });
+
+            const adminPicker = document.createElement("input");
+            adminPicker.type = "color";
+            adminPicker.className = "color-picker-inline";
+            adminPicker.value = cloudRouteState.adminCardBgColor;
+            adminPicker.addEventListener("input", () => {
+              cloudRouteState.adminCardBgColor = adminPicker.value;
+              renderIslandRoutePage();
+            });
+
+            roleCardRow.append(
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#86efac;", textContent: "你的卡" }),
+              userPicker,
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#fcd34d;", textContent: "管理者卡" }),
+              adminPicker
+            );
+            body.appendChild(roleCardRow);
+
+            /* 導航按鈕顏色與文字編輯 */
+            const navEditRow = document.createElement("div");
+            navEditRow.className = "ir-style-row";
+            navEditRow.innerHTML = `<span class="ir-style-lbl">🏍️ 導航按鈕</span>`;
+
+            const navBtnTxtIn = document.createElement("input");
+            navBtnTxtIn.className = "edit-input";
+            navBtnTxtIn.style.cssText = "flex:1; min-width:110px; padding:4px 7px; font-size:12px;";
+            navBtnTxtIn.value = cloudRouteState.navBtnText;
+            navBtnTxtIn.placeholder = "按鈕文字";
+            navBtnTxtIn.addEventListener("input", () => {
+              cloudRouteState.navBtnText = navBtnTxtIn.value.trim() || "🏍️ 立即導航";
+              renderIslandRoutePage();
+            });
+
+            const navBtnBgIn = document.createElement("input");
+            navBtnBgIn.type = "color";
+            navBtnBgIn.className = "color-picker-inline";
+            navBtnBgIn.value = cloudRouteState.navBtnBgColor;
+            navBtnBgIn.addEventListener("input", () => {
+              cloudRouteState.navBtnBgColor = navBtnBgIn.value;
+              renderIslandRoutePage();
+            });
+
+            navEditRow.append(navBtnTxtIn, navBtnBgIn);
+            body.appendChild(navEditRow);
+
+            /* 地圖指標大小及顏色修改 */
+            const pinEditRow = document.createElement("div");
+            pinEditRow.className = "ir-style-row";
+            pinEditRow.innerHTML = `<span class="ir-style-lbl">📍 指標設定</span>`;
+
+            const sizeRange = document.createElement("input");
+            sizeRange.type = "range";
+            sizeRange.min = "18";
+            sizeRange.max = "38";
+            sizeRange.value = String(cloudRouteState.pinSize);
+            sizeRange.style.cssText = "width:84px; cursor:pointer;";
+
+            const sizeLbl = document.createElement("span");
+            sizeLbl.style.cssText = "font-size:11px; color:#fef08a; min-width:34px;";
+            sizeLbl.textContent = `${cloudRouteState.pinSize}px`;
+
+            sizeRange.addEventListener("input", () => {
+              cloudRouteState.pinSize = Number(sizeRange.value);
+              sizeLbl.textContent = `${cloudRouteState.pinSize}px`;
+              renderIslandRoutePage();
+            });
+
+            const curPinColIn = document.createElement("input");
+            curPinColIn.type = "color";
+            curPinColIn.className = "color-picker-inline";
+            curPinColIn.title = "目前站指標顏色";
+            curPinColIn.value = cloudRouteState.currentPinColor;
+            curPinColIn.addEventListener("input", () => {
+              cloudRouteState.currentPinColor = curPinColIn.value;
+              renderIslandRoutePage();
+            });
+
+            const nxtPinColIn = document.createElement("input");
+            nxtPinColIn.type = "color";
+            nxtPinColIn.className = "color-picker-inline";
+            nxtPinColIn.title = "下一站指標顏色";
+            nxtPinColIn.value = cloudRouteState.nextPinColor;
+            nxtPinColIn.addEventListener("input", () => {
+              cloudRouteState.nextPinColor = nxtPinColIn.value;
+              renderIslandRoutePage();
+            });
+
+            pinEditRow.append(
+              sizeRange,
+              sizeLbl,
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#fca5a5;", textContent: "現" }),
+              curPinColIn,
+              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#7dd3fc;", textContent: "下" }),
+              nxtPinColIn
+            );
+            body.appendChild(pinEditRow);
           }
         ));
 
@@ -1961,10 +2155,10 @@
           }
         ));
 
-        /* 5. 各站點編輯（每個站點也支援展開／收起） */
+        /* 5. 各站點編輯（含 2 段時間與騎車分鐘數） */
         editPanel.appendChild(createCollapsibleSection(
           "stops",
-          `📍 ${dayTitles[activeDay]} 站點、分段內容與導航定位（共 ${stops.length} 站）`,
+          `📍 ${dayTitles[activeDay]} 站點、2段時間與騎車時間（共 ${stops.length} 站）`,
           (body) => {
             stops.forEach((st, idx) => {
               const itemBox = document.createElement("div");
@@ -2044,9 +2238,6 @@
               topBar.append(titleBtn, moveBtns);
               itemBox.appendChild(topBar);
 
-              const grid2 = document.createElement("div");
-              grid2.className = "ir-grid-2";
-
               const nameIn = document.createElement("input");
               nameIn.className = "edit-input";
               nameIn.placeholder = "地點名稱";
@@ -2055,15 +2246,40 @@
                 st.name = nameIn.value;
                 titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
               });
+              stopBody.appendChild(nameIn);
 
-              const timeIn = document.createElement("input");
-              timeIn.className = "edit-input";
-              timeIn.placeholder = "時間（例：13:40）";
-              timeIn.value = st.time || "";
-              timeIn.addEventListener("input", () => { st.time = timeIn.value; });
+              /* 2 段時間輸入 */
+              const timeGrid = document.createElement("div");
+              timeGrid.className = "ir-grid-2";
 
-              grid2.append(nameIn, timeIn);
-              stopBody.appendChild(grid2);
+              const timeIn1 = document.createElement("input");
+              timeIn1.className = "edit-input";
+              timeIn1.placeholder = "第1段時間（例：13:10）";
+              timeIn1.value = st.time || "";
+              timeIn1.addEventListener("input", () => { st.time = timeIn1.value; });
+
+              const timeIn2 = document.createElement("input");
+              timeIn2.className = "edit-input";
+              timeIn2.placeholder = "第2段時間（例：13:35）";
+              timeIn2.value = st.time2 || "";
+              timeIn2.addEventListener("input", () => { st.time2 = timeIn2.value; });
+
+              timeGrid.append(timeIn1, timeIn2);
+              stopBody.appendChild(timeGrid);
+
+              /* 騎車分鐘數輸入 */
+              const rideIn = document.createElement("input");
+              rideIn.type = "number";
+              rideIn.min = "0";
+              rideIn.max = "180";
+              rideIn.className = "edit-input";
+              rideIn.placeholder = "前往下一站騎車時間（分鐘，0 表示自動估算）";
+              rideIn.value = st.rideMinutes ? String(st.rideMinutes) : "";
+              rideIn.addEventListener("input", () => {
+                const v = Number(rideIn.value);
+                st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
+              });
+              stopBody.appendChild(rideIn);
 
               const noteTa = document.createElement("textarea");
               noteTa.className = "edit-textarea";
@@ -2139,6 +2355,8 @@
                 name: `新景點 ${stops.length + 1}`,
                 icon: "📍",
                 time: "待定",
+                time2: "",
+                rideMinutes: 8,
                 x: 50,
                 y: 48,
                 note: "可拖曳地圖座標調整位置",
