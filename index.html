@@ -38,6 +38,68 @@
       display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0, 0, 0, 0.72);
     }
 
+    /* 版面風格：手繪插畫風 */
+    body.layout-hand_drawn {
+      --primary: #d97706;
+      --primary-dark: #92400e;
+      --deep-navy: #451a03;
+      --bg: #fffbeb;
+      --page-bg: repeating-linear-gradient(0deg, rgba(251, 191, 36, 0.08) 0px, rgba(251, 191, 36, 0.08) 1px, transparent 1px, transparent 22px), linear-gradient(180deg, #fef3c7 0%, #fffbeb 55%, #fef9c3 100%);
+      --shell-bg: radial-gradient(circle at 50% 0%, #b45309 0%, #451a03 65%, #1c0a00 100%);
+    }
+    body.layout-hand_drawn .ir-map-card {
+      border-style: dashed !important;
+      border-width: 3px !important;
+      border-radius: 20px !important;
+      box-shadow: 4px 5px 0px rgba(120, 53, 15, 0.25) !important;
+    }
+    body.layout-hand_drawn .ir-focus-card,
+    body.layout-hand_drawn .ir-strip-wrap {
+      border-style: dashed !important;
+      border-width: 2px !important;
+      border-radius: 16px !important;
+      box-shadow: 3px 3px 0px rgba(120, 53, 15, 0.16) !important;
+    }
+    body.layout-hand_drawn .ir-stop-chip {
+      border-style: dashed !important;
+      box-shadow: 2px 2px 0px rgba(120, 53, 15, 0.12);
+    }
+    body.layout-hand_drawn .card-action-btn.nav-moto {
+      border-radius: 999px !important;
+      box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.22) !important;
+    }
+
+    /* 版面風格：旅遊導覽風 */
+    body.layout-travel_guide {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --deep-navy: #042f2e;
+      --bg: #f0fdfa;
+      --page-bg: linear-gradient(180deg, #ccfbf1 0%, #f0fdfa 45%, #ecfeff 100%);
+      --shell-bg: radial-gradient(circle at 50% 0%, #0f766e 0%, #042f2e 65%, #021a19 100%);
+    }
+    body.layout-travel_guide .ir-map-card {
+      border-radius: 12px !important;
+      border-width: 2px !important;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.22) !important;
+    }
+    body.layout-travel_guide .ir-focus-card,
+    body.layout-travel_guide .ir-strip-wrap {
+      border-radius: 10px !important;
+      border-style: solid !important;
+      border-width: 1.5px !important;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.12) !important;
+    }
+    body.layout-travel_guide .ir-stop-chip {
+      border-style: solid !important;
+      border-radius: 8px !important;
+    }
+    body.layout-travel_guide .ir-map-badge-top {
+      background: #0f766e !important;
+      color: #ffffff !important;
+      border-color: #5eead4 !important;
+    }
+
     .topbar {
       flex-shrink: 0; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
       color: #fff; display: flex; flex-direction: column; z-index: 1000; border-bottom: 1px solid var(--deep-navy);
@@ -229,7 +291,6 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-2.5px); }
     }
-    /* 騎車圖標直接居中在目前位置座標上，並支援自動轉向 */
     .ir-rider-dir-wrap {
       display: inline-flex;
       align-items: center;
@@ -603,7 +664,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v18";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v19";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -622,14 +683,18 @@
       { id: "turtle", icon: "🛵🐢", label: "找海龜去" }
     ];
 
+    // 精簡並新增地圖風格：只保留預設，新增手繪插畫風、旅遊導覽風
     const ISLAND_MAP_THEMES = [
-      { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#fbbf24" },
-      { id: "mint_lagoon", name: "🐢 翡翠潟湖", seaBg: "linear-gradient(180deg, #0f766e 0%, #14b8a6 55%, #5eead4 100%)", islandFill: "#fef3c7", islandStroke: "#d97706", innerFill: "#a7f3d0", routeColor: "#fde047" },
-      { id: "sunset_gold", name: "🌅 夕陽暖橘", seaBg: "linear-gradient(180deg, #9a3412 0%, #ea580c 50%, #fdba74 100%)", islandFill: "#fffbeb", islandStroke: "#b45309", innerFill: "#fde68a", routeColor: "#fef08a" },
-      { id: "night_radar", name: "🌙 深夜護眼海圖", seaBg: "linear-gradient(180deg, #041312 0%, #0d3b36 55%, #115e59 100%)", islandFill: "#1e3a38", islandStroke: "#2dd4bf", innerFill: "#134e4a", routeColor: "#fbbf24" },
-      { id: "coral_rose", name: "🌺 珊瑚粉晶", seaBg: "linear-gradient(180deg, #be185d 0%, #f472b6 52%, #fbcfe8 100%)", islandFill: "#fff1f2", islandStroke: "#e11d48", innerFill: "#ffe4e6", routeColor: "#fde047" },
-      { id: "starry_violet", name: "🌌 星夜紫光", seaBg: "linear-gradient(180deg, #312e81 0%, #6366f1 52%, #c7d2fe 100%)", islandFill: "#eef2ff", islandStroke: "#4f46e5", innerFill: "#e0e7ff", routeColor: "#fbbf24" },
-      { id: "lime_breeze", name: "🍃 青檸海灣", seaBg: "linear-gradient(180deg, #15803d 0%, #4ade80 54%, #bbf7d0 100%)", islandFill: "#fef9c3", islandStroke: "#ca8a04", innerFill: "#dcfce7", routeColor: "#fef08a" }
+      { id: "ocean_day", name: "🌊 預設海洋", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#fbbf24" },
+      { id: "hand_drawn", name: "🎨 手繪插畫風", seaBg: "radial-gradient(circle at 20% 20%, #e0f2fe 0%, #bae6fd 45%, #7dd3fc 100%)", islandFill: "#fef3c7", islandStroke: "#b45309", innerFill: "#bbf7d0", routeColor: "#f97316", dashed: true },
+      { id: "travel_guide", name: "🧭 旅遊導覽風", seaBg: "linear-gradient(180deg, #99f6e4 0%, #5eead4 55%, #2dd4bf 100%)", islandFill: "#fef9c3", islandStroke: "#0f766e", innerFill: "#86efac", routeColor: "#ef4444" }
+    ];
+
+    // 版面風格選項
+    const LAYOUT_STYLE_OPTIONS = [
+      { id: "default", name: "經典預設" },
+      { id: "hand_drawn", name: "🎨 手繪插畫風" },
+      { id: "travel_guide", name: "🧭 旅遊導覽風" }
     ];
 
     const ISLAND_FONT_OPTIONS = [
@@ -655,6 +720,7 @@
       selectedStopIdx: 0,
       updatedAt: 0,
       mapTheme: "ocean_day",
+      layoutStyle: "default",
       fontFamily: "rounded",
       textColor: "#082f49",
       borderColor: "#0284c7",
@@ -715,6 +781,12 @@
         ]
       }
     };
+
+    function applyLayoutStyle(styleId) {
+      document.body.classList.remove("layout-hand_drawn", "layout-travel_guide");
+      if (styleId === "hand_drawn") document.body.classList.add("layout-hand_drawn");
+      if (styleId === "travel_guide") document.body.classList.add("layout-travel_guide");
+    }
 
     function isImageSource(val) {
       if (typeof val !== "string") return false;
@@ -831,6 +903,7 @@
       res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? Math.floor(raw.selectedStopIdx) : 0;
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "ocean_day";
+      res.layoutStyle = LAYOUT_STYLE_OPTIONS.some(l => l.id === raw.layoutStyle) ? raw.layoutStyle : "default";
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
       res.textColor = isHexColor(raw.textColor) ? raw.textColor : "#082f49";
       res.borderColor = isHexColor(raw.borderColor) ? raw.borderColor : "#0284c7";
@@ -1010,6 +1083,7 @@
           );
 
           cloudRouteState = incoming;
+          applyLayoutStyle(cloudRouteState.layoutStyle);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
           renderPageTabs();
 
@@ -1045,6 +1119,7 @@
       lastPushedAt = stamp;
       const payload = normalizeIslandRoutes({ ...nextState, updatedAt: stamp });
       cloudRouteState = payload;
+      applyLayoutStyle(cloudRouteState.layoutStyle);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
       renderPageTabs();
 
@@ -1192,6 +1267,7 @@
       if (editSnapshot) {
         try {
           cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
+          applyLayoutStyle(cloudRouteState.layoutStyle);
           viewDay = cloudRouteState.activeDay;
           viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
         } catch (e) {}
@@ -1487,29 +1563,17 @@
       return Math.max(2, Math.round(dist * 0.45));
     }
 
-    // 計算騎車圖標朝向下一站的方向（自動左右翻轉與傾斜角度）
+    // 騎車圖標只保留左右方向，依下一站 X 座標自動翻轉
     function getRiderDirectionTransform(curStop, nextStop) {
       if (!curStop || !nextStop) return "";
       const dx = Number(nextStop.x) - Number(curStop.x);
-      const dy = Number(nextStop.y) - Number(curStop.y);
-      if (Math.hypot(dx, dy) < 0.1) return "";
-      const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
-      // 預設騎車圖標朝左（Emoji 🛵 與插畫皆朝左）
-      if (dx > 0) {
-        // 往右騎：水平翻轉後，根據斜率微調角度
-        const clampedTilt = Math.max(-35, Math.min(35, Math.round(deg * 0.45)));
-        return `scaleX(-1) rotate(${-clampedTilt}deg)`;
-      } else {
-        // 往左騎：保持原向，根據斜率微調角度
-        let rel = deg > 0 ? (deg - 180) : (deg + 180);
-        const clampedTilt = Math.max(-35, Math.min(35, Math.round(rel * 0.45)));
-        return `rotate(${clampedTilt}deg)`;
-      }
+      return dx > 0 ? "scaleX(-1)" : "";
     }
 
     function renderIslandRoutePage(shouldEnsureChipVisible = false) {
       updateSyncBanner();
       updateOnlineBadge();
+      applyLayoutStyle(cloudRouteState.layoutStyle);
 
       const editBtn = document.getElementById("editToggleBtn");
       const cancelBtn = document.getElementById("cancelEditBtn");
@@ -1576,9 +1640,10 @@
         ? estimateRideMinutes(stops[selIdx], stops[nextIdx])
         : 0;
 
+      // 地圖左上標示：只顯示路程時間
       const topBadge = document.createElement("div");
       topBadge.className = "ir-map-badge-top";
-      topBadge.textContent = `🏝️ ${dayTitles[activeDay]}｜#${selIdx + 1}${nextIdx >= 0 ? ` ➔ 下・🏍️ 騎車 ${rideMins} 分` : ""}`;
+      topBadge.textContent = nextIdx >= 0 ? `下一站：騎車${rideMins}分` : "🏁 已達終點";
       canvas.appendChild(topBadge);
 
       if (mapLocked) {
@@ -1620,21 +1685,22 @@
       bgSvg.setAttribute("class", "ir-map-bg-svg");
       bgSvg.setAttribute("viewBox", "0 0 100 100");
       bgSvg.setAttribute("preserveAspectRatio", "none");
+      const dashAttr = themeObj.dashed ? 'stroke-dasharray="2.5 1.8"' : "";
       bgSvg.innerHTML = `
         <defs>
           <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="130%">
             <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#042f2e" flood-opacity="0.38"/>
           </filter>
         </defs>
-        <path d="M 6,16 Q 16,12 26,16 T 46,16" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.6" stroke-linecap="round"/>
-        <path d="M 62,84 Q 74,80 86,84 T 98,84" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.6" stroke-linecap="round"/>
-        <path d="M 10,72 Q 18,69 26,72" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.5" stroke-linecap="round"/>
+        <path d="M 6,16 Q 16,12 26,16 T 46,16" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
+        <path d="M 62,84 Q 74,80 86,84 T 98,84" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
+        <path d="M 10,72 Q 18,69 26,72" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.5" stroke-linecap="round"/>
         <path d="M 68,14 C 74,14 78,19 79,25 C 80,31 74,36 69,41 C 64,46 61,53 57,62 C 53,70 49,78 42,80 C 35,82 29,77 26,70 C 23,63 23,55 25,48 C 27,41 31,34 38,27 C 45,20 58,14 68,14 Z"
-              fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3.2" />
+              fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="3.2" />
         <path d="M 68,14 C 74,14 78,19 79,25 C 80,31 74,36 69,41 C 64,46 61,53 57,62 C 53,70 49,78 42,80 C 35,82 29,77 26,70 C 23,63 23,55 25,48 C 27,41 31,34 38,27 C 45,20 58,14 68,14 Z"
-              fill="${themeObj.islandFill}" stroke="${themeObj.islandStroke}" stroke-width="1.3" filter="url(#islandShadow)" />
+              fill="${themeObj.islandFill}" stroke="${themeObj.islandStroke}" stroke-width="1.4" ${dashAttr} filter="url(#islandShadow)" />
         <path d="M 64,21 C 68,21 71,25 71,29 C 71,34 65,38 61,43 C 56,48 53,55 49,62 C 45,68 42,72 38,72 C 34,72 31,67 30,61 C 29,55 30,48 33,42 C 36,36 42,29 49,25 C 55,22 60,21 64,21 Z"
-              fill="${themeObj.innerFill}" opacity="0.65" />
+              fill="${themeObj.innerFill}" opacity="0.7" />
       `;
       canvas.appendChild(bgSvg);
 
@@ -1776,10 +1842,8 @@
           : (isNextPin ? `下一站：${st.name}` : `${idx + 1}. ${st.name}`);
 
         if (isCurrentPin) {
-          // 目前位置：取消號碼標示，直接顯示騎車圖標並朝向路線轉向
           pin.innerHTML = `<span class="ir-rider-dir-wrap" style="transform:${riderDirTransform};"><span class="ir-cute-couple-rider">${renderRiderMarkup(riderIcon, false, riderSize)}</span></span>`;
         } else if (isNextPin) {
-          // 下一站：將號碼改為顯示「下」
           const badgeSize = Math.max(16, pinSize);
           const fontPx = Math.max(10, Math.round(badgeSize * 0.52));
           pin.innerHTML = `<span class="ir-pin-num-badge" style="min-width:${badgeSize}px; height:${badgeSize}px; font-size:${fontPx}px; background:${nxtPinColor};">下</span>`;
@@ -2067,6 +2131,7 @@
               try {
                 const parsed = JSON.parse(rawTxt);
                 cloudRouteState = normalizeIslandRoutes(parsed);
+                applyLayoutStyle(cloudRouteState.layoutStyle);
                 viewDay = cloudRouteState.activeDay;
                 viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                 renderPageTabs();
@@ -2084,7 +2149,7 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "style",
-          "🎨 地圖大小鎖定、風格、騎車圖標大小與指標設定",
+          "🎨 地圖風格、版面風格、騎車圖標與指標設定",
           (body) => {
             const mapSizeRow = document.createElement("div");
             mapSizeRow.className = "ir-style-row";
@@ -2126,6 +2191,25 @@
             mapSizeRow.append(mapHRange, mapHLbl, lockBtn);
             body.appendChild(mapSizeRow);
 
+            // 版面風格切換
+            const layoutRow = document.createElement("div");
+            layoutRow.className = "ir-style-row";
+            layoutRow.innerHTML = `<span class="ir-style-lbl">📐 版面風格</span>`;
+            LAYOUT_STYLE_OPTIONS.forEach(ls => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "style-chip-btn" + (cloudRouteState.layoutStyle === ls.id ? " active" : "");
+              b.textContent = ls.name;
+              b.addEventListener("click", () => {
+                cloudRouteState.layoutStyle = ls.id;
+                applyLayoutStyle(ls.id);
+                renderIslandRoutePage();
+              });
+              layoutRow.appendChild(b);
+            });
+            body.appendChild(layoutRow);
+
+            // 地圖風格切換（預設、手繪插畫風、旅遊導覽風）
             const themeRow = document.createElement("div");
             themeRow.className = "ir-style-row";
             themeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖風格</span>`;
@@ -2718,6 +2802,7 @@
             resetIrBtn.textContent = "↺ 還原全島路線預設圖與座標";
             resetIrBtn.addEventListener("click", () => {
               cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
+              applyLayoutStyle(cloudRouteState.layoutStyle);
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
               renderPageTabs();
@@ -2754,6 +2839,7 @@
       }
     }
 
+    applyLayoutStyle(cloudRouteState.layoutStyle);
     renderPageTabs();
     renderCurrentView();
   </script>
