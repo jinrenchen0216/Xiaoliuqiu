@@ -158,7 +158,7 @@
       flex: 1; min-height: 100%;
     }
     .ir-day-bar-inside {
-      position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 10;
+      position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 15;
       display: flex; gap: 5px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px);
       padding: 4px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -182,36 +182,60 @@
     .ir-map-canvas {
       position: relative; width: 100%; height: 100%; flex: 1; overflow: hidden;
     }
-    .ir-map-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-    .ir-route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .ir-map-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
+    .ir-map-photo-card {
+      position: absolute;
+      left: 10px;
+      bottom: 48px;
+      z-index: 3;
+      width: 96px;
+      height: 68px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      background: rgba(15, 23, 42, 0.65);
+      pointer-events: none;
+    }
+    .ir-map-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ir-route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
     .ir-map-badge-top {
-      position: absolute; top: 8px; left: 8px; z-index: 5;
+      position: absolute; top: 8px; left: 8px; z-index: 16;
       background: rgba(15, 23, 42, 0.84); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.6);
       border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
     }
     .ir-map-lock-badge {
-      position: absolute; top: 8px; right: 8px; z-index: 5;
+      position: absolute; top: 8px; right: 8px; z-index: 16;
       background: rgba(220, 38, 38, 0.88); color: #fff; border: 1px solid #fca5a5;
       border-radius: 999px; padding: 4px 9px; font-size: 10.5px; font-weight: 900;
       backdrop-filter: blur(4px); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
       pointer-events: none;
     }
     .ir-map-edit-hint {
-      position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6;
+      position: absolute; bottom: 48px; right: 10px; z-index: 16;
       background: rgba(15, 23, 42, 0.86); color: #fde047; border: 1px solid #fbbf24;
-      border-radius: 999px; padding: 3px 11px; font-size: 11px; font-weight: 900;
+      border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 900;
       white-space: nowrap; pointer-events: none;
     }
 
     .ir-pin {
-      position: absolute; transform: translate(-50%, -50%); z-index: 4;
+      position: absolute; transform: translate(-50%, -50%); z-index: 6;
       display: flex; flex-direction: column; align-items: center; cursor: pointer;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.04); z-index: 9; }
+    .ir-pin.is-next-pin { z-index: 9; }
+    .ir-pin.is-rider-pin { z-index: 12; }
+    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.04); }
+    .ir-pin.is-rider-pin:hover, .ir-pin.is-rider-pin.active { z-index: 14; }
     .ir-pin.is-dragging {
-      transform: translate(-50%, -50%) scale(1.12); z-index: 15; cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.12); z-index: 20; cursor: grabbing;
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
     }
     .ir-pin-ghost-dot {
@@ -275,7 +299,7 @@
     .ir-active-leg-line { animation: irDashFlow 0.9s linear infinite; }
 
     .ir-decor-item {
-      position: absolute; transform: translate(-50%, -50%); z-index: 3; font-size: 20px; line-height: 1;
+      position: absolute; transform: translate(-50%, -50%); z-index: 5; font-size: 20px; line-height: 1;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); user-select: none;
     }
     .ir-decor-item.editable {
@@ -357,15 +381,6 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .ir-focus-photo {
-      width: 100%;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-top: 4px;
-      display: block;
-      border: 1px solid rgba(15, 23, 42, 0.14);
-    }
 
     .ir-sec-edit-btn {
       border: 1px solid rgba(15, 23, 42, 0.22);
@@ -406,10 +421,10 @@
     }
 
     .ir-stop-chip {
-      flex-shrink: 0; width: 124px;
+      flex-shrink: 0; width: 124px; min-height: 54px;
       border: 1.5px dashed #94a3b8;
-      border-radius: 11px; padding: 6px 6px;
-      display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; cursor: pointer;
+      border-radius: 11px; padding: 7px 8px;
+      display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
@@ -428,16 +443,9 @@
     }
     .ir-chip-icon { font-size: 14px; line-height: 1; flex-shrink: 0; }
     .ir-chip-name {
-      font-size: 11.5px; font-weight: 900; line-height: 1.2; word-break: break-word;
-      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 11.5px; font-weight: 900; line-height: 1.25; word-break: break-word;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       min-width: 0;
-    }
-    .ir-chip-photo {
-      width: 100%;
-      height: 68px;
-      object-fit: cover;
-      border-radius: 7px;
-      display: block;
     }
 
     .ir-arrow-sep {
@@ -1326,7 +1334,7 @@
           if (targetStop) {
             targetStop.photo = dataUrl;
             renderIslandRoutePage();
-            showToast("🖼️ 已新增站點照片");
+            showToast("🖼️ 已新增站點照片（顯示於地圖上）");
           }
           activeStopPhotoTarget = null;
           return;
@@ -1834,8 +1842,8 @@
         const hint = document.createElement("div");
         hint.className = "ir-map-edit-hint";
         hint.textContent = mapLocked
-          ? "🔒 地圖已鎖定（無法拖曳座標與調整大小）"
-          : "🖐️ 編輯模式：可拖曳座標與裝飾";
+          ? "🔒 地圖已鎖定"
+          : "🖐️ 可拖曳座標與裝飾";
         canvas.appendChild(hint);
       }
 
@@ -1860,6 +1868,16 @@
               fill="${themeObj.innerFill}" opacity="0.7" />
       `;
       canvas.appendChild(bgSvg);
+
+      // 站點照片直接顯示於地圖上（低 z-index，不遮蔽騎車圖標與上方/下方文字列）
+      const activeStopForPhoto = stops[selIdx];
+      if (activeStopForPhoto && activeStopForPhoto.photo) {
+        const photoBox = document.createElement("div");
+        photoBox.className = "ir-map-photo-card";
+        photoBox.style.borderColor = curPinColor || "#ffffff";
+        photoBox.innerHTML = `<img src="${escapeHtmlAttr(activeStopForPhoto.photo)}" alt="${escapeHtmlAttr(activeStopForPhoto.name)}" class="ir-map-photo-img" />`;
+        canvas.appendChild(photoBox);
+      }
 
       const routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       routeSvg.setAttribute("class", "ir-route-svg");
@@ -1989,7 +2007,10 @@
         const showActive = isCurrentPin || isNextPin;
 
         const pin = document.createElement("div");
-        pin.className = "ir-pin" + (showActive ? " active" : "");
+        pin.className = "ir-pin" +
+          (showActive ? " active" : "") +
+          (isCurrentPin ? " is-rider-pin" : "") +
+          (isNextPin ? " is-next-pin" : "");
         pin.style.left = `${st.x}%`;
         pin.style.top = `${st.y}%`;
         pin.title = isCurrentPin
@@ -2070,7 +2091,6 @@
         curBody.innerHTML = `
           <div class="ir-focus-name" style="margin-top:4px;">${curStop.icon} ${curStop.name}</div>
           <div class="ir-focus-note">${curStop.note || ""}</div>
-          ${curStop.photo ? `<img src="${escapeHtmlAttr(curStop.photo)}" alt="${escapeHtmlAttr(curStop.name)}" class="ir-focus-photo" />` : ""}
         `;
 
         const curNavBtn = document.createElement("button");
@@ -2114,7 +2134,6 @@
           nxtBody.innerHTML = `
             <div class="ir-focus-name" style="margin-top:4px;">${nextStop.icon} ${nextStop.name}</div>
             <div class="ir-focus-note">${nextStop.note || ""}</div>
-            ${nextStop.photo ? `<img src="${escapeHtmlAttr(nextStop.photo)}" alt="${escapeHtmlAttr(nextStop.name)}" class="ir-focus-photo" />` : ""}
           `;
 
           const nxtNavBtn = document.createElement("button");
@@ -2217,7 +2236,6 @@
             </div>
             ${roleBadge ? `<span class="ir-chip-role">${roleBadge}</span>` : ""}
           </div>
-          ${st.photo ? `<img src="${escapeHtmlAttr(st.photo)}" alt="${escapeHtmlAttr(st.name)}" class="ir-chip-photo" />` : ""}
         `;
         chip.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -2910,7 +2928,7 @@
               stPhotoTop.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;";
               const stPhotoLbl = document.createElement("span");
               stPhotoLbl.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
-              stPhotoLbl.textContent = "🖼️ 位置卡照片";
+              stPhotoLbl.textContent = "🖼️ 站點照片（顯示於地圖上）";
 
               const stPhotoActRow = document.createElement("div");
               stPhotoActRow.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
@@ -2942,7 +2960,7 @@
               stDelPhotoBtn.addEventListener("click", () => {
                 st.photo = "";
                 renderIslandRoutePage();
-                showToast("已刪除位置卡照片");
+                showToast("已刪除站點照片");
               });
 
               stPhotoActRow.append(stPickBtn, stNoneBtn, stDelPhotoBtn);
@@ -2960,11 +2978,10 @@
 
               stPhotoBox.append(stPhotoTop, stPhotoUrlIn);
               if (st.photo) {
-                const prevImg = document.createElement("img");
-                prevImg.src = st.photo;
-                prevImg.alt = "位置卡照片預覽";
-                prevImg.style.cssText = "width:100%; max-height:76px; object-fit:cover; border-radius:6px;";
-                stPhotoBox.appendChild(prevImg);
+                const statusTag = document.createElement("div");
+                statusTag.style.cssText = "font-size:11px; color:#86efac; font-weight:800;";
+                statusTag.textContent = "✓ 已設定照片（將於地圖上顯示，位置卡不顯示）";
+                stPhotoBox.appendChild(statusTag);
               }
               stopBody.appendChild(stPhotoBox);
 
