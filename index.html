@@ -52,73 +52,41 @@
     .topbar-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .page-tab-bar {
-      display: flex;
-      gap: 4px;
-      padding: 0 8px 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      display: flex; gap: 4px; padding: 0 8px 6px; overflow-x: auto; scrollbar-width: none;
     }
     .page-tab-bar::-webkit-scrollbar { display: none; }
     .page-tab-btn {
-      flex: 1;
-      min-width: 66px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(8, 47, 73, 0.45);
-      color: #e0f2fe;
-      border-radius: 8px;
-      padding: 5px 6px;
-      font-size: 11.5px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
+      flex: 1; min-width: 66px; border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(8, 47, 73, 0.45); color: #e0f2fe; border-radius: 8px;
+      padding: 5px 6px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+      white-space: nowrap; transition: all 0.14s ease;
     }
     .page-tab-btn.active {
-      background: #fbbf24;
-      color: #0f172a;
-      border-color: #fef08a;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      background: #fbbf24; color: #0f172a; border-color: #fef08a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
     .sync-status-bar {
-      background: rgba(8, 47, 73, 0.82);
-      padding: 4px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 47, 73, 0.85); padding: 4px 10px; display: flex;
+      align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 11px; font-weight: 800; border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
     .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #e0f2fe;
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #e0f2fe;
+      max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .sync-badge.admin {
-      background: rgba(22, 163, 74, 0.35);
-      border: 1px solid #4ade80;
-      color: #dcfce7;
+      background: rgba(22, 163, 74, 0.35); border: 1px solid #4ade80; color: #dcfce7;
     }
     .sync-badge.preview {
-      background: rgba(245, 158, 11, 0.25);
-      border: 1px solid #fbbf24;
-      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.25); border: 1px solid #fbbf24; color: #fef3c7;
+    }
+    .sync-badge.error {
+      background: rgba(220, 38, 38, 0.35); border: 1px solid #fca5a5; color: #fee2e2;
     }
     .btn-follow {
-      border: 1px solid #38bdf8;
-      background: #0284c7;
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
+      border: 1px solid #38bdf8; background: #0284c7; color: #ffffff;
+      border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
 
     .btn-sm {
@@ -138,22 +106,12 @@
       background-color: var(--bg); background-image: var(--page-bg);
     }
     .info-page.full-photo-mode {
-      padding: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      padding: 0; overflow: hidden; display: flex; flex-direction: column;
     }
 
     .full-photo-page {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      flex: 1;
-      background: #082f49;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      position: relative; width: 100%; height: 100%; flex: 1;
+      background: #082f49; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .full-photo-img { width: 100%; height: 100%; display: block; }
     .full-photo-img.fit-cover { object-fit: cover; }
@@ -486,7 +444,7 @@
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v3";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v4";
 
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
@@ -638,10 +596,10 @@
 
     let cloudRouteState = loadCachedRoutes();
     let lastPushedAt = 0;
+    let lastSyncError = "";
 
-    // 獨立維護目前選中的天數與站點索引，確保點擊位置卡不會被洗回第 1 站
     let viewDay = cloudRouteState.activeDay;
-    let viewStopIdx = cloudRouteState.selectedStopIdx;
+    let viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
     let isPreviewDiverged = false;
 
     let isAdmin = false;
@@ -681,10 +639,10 @@
         firebaseReady = true;
 
         onValue(routeRef, (snapshot) => {
+          lastSyncError = "";
           const val = snapshot.val();
           if (val) {
             const incoming = normalizeIslandRoutes(val);
-            // 若是自己剛剛寫入的回音且索引一致，避免重複覆蓋導致畫面跳動
             const isSelfEcho = (incoming.updatedAt && incoming.updatedAt === lastPushedAt);
             const targetChanged = (
               incoming.activeDay !== cloudRouteState.activeDay ||
@@ -697,11 +655,11 @@
             if (!isEditMode && !isSelfEcho) {
               if (isAdmin) {
                 viewDay = cloudRouteState.activeDay;
-                viewStopIdx = cloudRouteState.selectedStopIdx;
+                viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                 isPreviewDiverged = false;
               } else if (!isPreviewDiverged || targetChanged) {
                 viewDay = cloudRouteState.activeDay;
-                viewStopIdx = cloudRouteState.selectedStopIdx;
+                viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                 isPreviewDiverged = false;
               }
               renderCurrentView();
@@ -712,12 +670,13 @@
           updateSyncBanner();
         }, (err) => {
           console.error("Firebase 讀取失敗:", err);
-          firebaseReady = false;
+          lastSyncError = `讀取失敗：${err.code || err.message || "權限不足"}`;
           updateSyncBanner();
         });
       } catch (err) {
         console.error("Firebase 初始化異常:", err);
         firebaseReady = false;
+        lastSyncError = `初始化失敗：${err.message || "設定錯誤"}`;
       }
     }
 
@@ -731,13 +690,18 @@
       if (firebaseReady && routeRef) {
         try {
           await set(routeRef, payload);
+          lastSyncError = "";
+          updateSyncBanner();
           if (toastText) showToast(toastText);
         } catch (err) {
           console.error("Firebase 寫入失敗:", err);
-          showToast("⚠️ 雲端同步失敗，請檢查 Firebase Database 規則或網路");
+          lastSyncError = `寫入失敗（${err.code || "PERMISSION_DENIED"}）`;
+          updateSyncBanner();
+          showToast(`⚠️ 雲端同步失敗：${err.code || "請檢查 Firebase 規則"}`);
         }
       } else {
-        if (toastText) showToast(`${toastText}（未設定 Firebase 金鑰，僅本機暫存）`);
+        updateSyncBanner();
+        if (toastText) showToast(`${toastText}（未設定 Firebase 金鑰，仍在本機模式）`);
       }
     }
 
@@ -747,24 +711,31 @@
       const adminBtn = document.getElementById("adminRoleBtn");
       const editBtn = document.getElementById("editToggleBtn");
 
-      if (isAdmin) {
+      if (lastSyncError) {
+        badge.className = "sync-badge error";
+        badge.textContent = `❌ ${lastSyncError}`;
+      } else if (isAdmin) {
         badge.className = "sync-badge admin";
         badge.textContent = firebaseReady
-          ? "👑 管理者即時同步中（全員可見）"
-          : "👑 管理者模式（⚠️ 未設定 Firebase 金鑰）";
+          ? "👑 管理者雲端同步中（全員可見）"
+          : "👑 管理者本機模式（未填 Firebase 金鑰）";
+      } else {
+        badge.className = "sync-badge preview";
+        if (!firebaseReady) {
+          badge.textContent = "👀 預覽模式（未填 Firebase 金鑰）";
+        } else if (isPreviewDiverged) {
+          badge.textContent = "👀 個人自由預覽中（不影響他人）";
+        } else {
+          badge.textContent = "📡 已連線 Firebase・同步管理者位置";
+        }
+      }
+
+      if (isAdmin) {
         followBtn.style.display = "none";
         adminBtn.textContent = "🔓 已解鎖管理者";
         adminBtn.classList.add("unlocked");
         editBtn.classList.add("visible");
       } else {
-        badge.className = "sync-badge preview";
-        if (!firebaseReady) {
-          badge.textContent = "👀 預覽模式（⚠️ 未設定 Firebase 金鑰）";
-        } else if (isPreviewDiverged) {
-          badge.textContent = "👀 個人自由預覽中（不影響他人）";
-        } else {
-          badge.textContent = "📡 已同步管理者當前目的地";
-        }
         followBtn.style.display = isPreviewDiverged ? "inline-block" : "none";
         adminBtn.textContent = "🔐 管理者控制";
         adminBtn.classList.remove("unlocked");
@@ -775,7 +746,7 @@
     document.getElementById("followLeaderBtn").addEventListener("click", () => {
       isPreviewDiverged = false;
       viewDay = cloudRouteState.activeDay;
-      viewStopIdx = cloudRouteState.selectedStopIdx;
+      viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
       renderCurrentView();
       showToast("🔄 已同步回管理者當前目的地");
     });
@@ -785,7 +756,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 2300);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function openPinModal(desc, onSuccess) {
@@ -823,7 +794,7 @@
         isAdmin = false;
         isPreviewDiverged = false;
         viewDay = cloudRouteState.activeDay;
-        viewStopIdx = cloudRouteState.selectedStopIdx;
+        viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
         renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
@@ -831,7 +802,7 @@
           isAdmin = true;
           isPreviewDiverged = false;
           viewDay = cloudRouteState.activeDay;
-          viewStopIdx = cloudRouteState.selectedStopIdx;
+          viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
           renderCurrentView();
           showToast("👑 已解鎖管理者權限，點擊位置卡將即時同步給所有人");
         });
@@ -861,7 +832,7 @@
         try {
           cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
           viewDay = cloudRouteState.activeDay;
-          viewStopIdx = cloudRouteState.selectedStopIdx;
+          viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
         } catch (e) {}
       }
       isEditMode = false;
@@ -936,17 +907,17 @@
     }
 
     function handleSelectStop(idx) {
+      const targetIdx = Number(idx);
       const stops = cloudRouteState.days[viewDay] || [];
-      if (idx < 0 || idx >= stops.length) return;
+      if (!Number.isInteger(targetIdx) || targetIdx < 0 || targetIdx >= stops.length) return;
 
-      // 明確更新本地檢視索引，確保點擊後停留在該站點而不回第 1 站
-      viewStopIdx = idx;
+      viewStopIdx = targetIdx;
 
       if (isAdmin) {
         cloudRouteState.activeDay = viewDay;
-        cloudRouteState.selectedStopIdx = idx;
+        cloudRouteState.selectedStopIdx = targetIdx;
         isPreviewDiverged = false;
-        const st = stops[idx];
+        const st = stops[targetIdx];
         if (!isEditMode) {
           pushCloudState(cloudRouteState, st ? `📡 已將「${st.name}」同步給所有人` : "📡 已同步目的地");
         }
@@ -1076,8 +1047,9 @@
 
       const activeDay = ["day1", "day2", "day3"].includes(viewDay) ? viewDay : "day1";
       const stops = cloudRouteState.days[activeDay] || [];
+      const numericViewIdx = Number(viewStopIdx);
       const selIdx = stops.length > 0
-        ? Math.min(Math.max(0, Number.isInteger(viewStopIdx) ? viewStopIdx : 0), stops.length - 1)
+        ? Math.min(Math.max(0, Number.isFinite(numericViewIdx) ? Math.floor(numericViewIdx) : 0), stops.length - 1)
         : 0;
       viewStopIdx = selIdx;
 
@@ -1091,7 +1063,6 @@
       pageWrap.className = "island-route-page";
       pageWrap.style.fontFamily = fontCss;
 
-      // 1. 小琉球全島地圖卡片
       const mapCard = document.createElement("div");
       mapCard.className = "ir-map-card";
       mapCard.style.background = themeObj.seaBg;
@@ -1399,7 +1370,6 @@
       mapCard.appendChild(canvas);
       pageWrap.appendChild(mapCard);
 
-      // 2. 選中站點詳情與機車導航快捷卡
       const curStop = stops[selIdx];
       if (curStop) {
         const detailCard = document.createElement("div");
@@ -1427,7 +1397,6 @@
         pageWrap.appendChild(detailCard);
       }
 
-      // 3. 底下位置卡橫向排列
       const stripWrap = document.createElement("div");
       stripWrap.className = "ir-strip-wrap";
       stripWrap.style.borderColor = cloudRouteState.borderColor;
@@ -1476,7 +1445,6 @@
       stripWrap.appendChild(hScroll);
       pageWrap.appendChild(stripWrap);
 
-      // 4. 管理者編輯模式面板
       if (isAdmin && isEditMode) {
         const editPanel = document.createElement("div");
         editPanel.className = "ir-edit-panel";
@@ -1714,7 +1682,7 @@
         resetIrBtn.addEventListener("click", () => {
           cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
           viewDay = cloudRouteState.activeDay;
-          viewStopIdx = cloudRouteState.selectedStopIdx;
+          viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
           renderIslandRoutePage();
           showToast("已還原全島路線預設圖（點擊「完成並同步」即更新至雲端）");
         });
