@@ -142,7 +142,6 @@
       padding: 0; overflow: hidden; display: flex; flex-direction: column;
     }
 
-    /* 照片 1~4 最多 3 張滑動與外框樣式 */
     .full-photo-page {
       position: relative; width: 100%; height: 100%; flex: 1;
       background: #082f49; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
@@ -230,7 +229,6 @@
       border: 1px solid #94a3b8; font-size: 12px; background: #ffffff; color: #0f172a;
     }
 
-    /* 地圖區塊上的照片放大覆蓋層 */
     .ir-map-photo-overlay {
       position: absolute;
       inset: 0;
@@ -653,19 +651,6 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
     .style-chip-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
-    .rider-opt-pill {
-      display: inline-flex; align-items: center; gap: 3px;
-      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 7px; padding: 2px 4px;
-    }
-    .rider-opt-pill.active {
-      background: #0284c7; border-color: #38bdf8;
-    }
-    .rider-del-x {
-      border: none; background: transparent; color: #fca5a5; font-size: 12px;
-      font-weight: 900; cursor: pointer; padding: 0 3px; line-height: 1;
-    }
-    .rider-del-x:hover { color: #f87171; }
 
     .color-picker-inline {
       width: 34px; height: 26px; padding: 0; border: 1px solid #94a3b8;
@@ -771,7 +756,6 @@
 
     <div class="info-page" id="islandRouteContainer"></div>
     <input type="file" id="photoFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.svg,.bmp,.ico,.tif,.tiff" style="display:none;" />
-    <input type="file" id="riderFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.svg,.bmp,.ico,.tif,.tiff" style="display:none;" />
   </div>
 
   <div class="toast" id="toastMsg">已儲存</div>
@@ -807,7 +791,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v34";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v35";
 
     const SUPPORTED_IMAGE_EXTS = [
       "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
@@ -821,32 +805,6 @@
       { id: "photo2", title: "🖼️ 照片 2" },
       { id: "photo3", title: "🖼️ 照片 3" },
       { id: "photo4", title: "🖼️ 照片 4" }
-    ];
-
-    const DEFAULT_RIDER_LIST = [
-      { id: "heart", icon: "🛵💕", label: "愛心雙載" },
-      { id: "couple", icon: "🛵💑", label: "情侶雙載" },
-      { id: "speed", icon: "🏍️💨", label: "輕快奔馳" },
-      { id: "palm", icon: "🛵🌴", label: "海島兜風" },
-      { id: "sparkle", icon: "🛵✨", label: "閃亮出發" },
-      { id: "turtle", icon: "🛵🐢", label: "找海龜去" }
-    ];
-
-    const DEFAULT_MAP_THEME = {
-      id: "ocean_day",
-      name: "🌊 預設海洋",
-      seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)",
-      islandFill: "#fde68a",
-      islandStroke: "#f59e0b",
-      innerFill: "#86efac",
-      routeColor: "#fbbf24"
-    };
-
-    const ROUTE_LINE_STYLES = [
-      { id: "dashed", label: "虛線", dash: "3 2.5", animate: true },
-      { id: "solid", label: "實線", dash: "", animate: false },
-      { id: "dotted", label: "點線", dash: "0.8 2.2", animate: true },
-      { id: "dashdot", label: "長短線", dash: "5 2 1 2", animate: true }
     ];
 
     const ISLAND_FONT_OPTIONS = [
@@ -869,27 +827,15 @@
       selectedStopIdx: 0,
       updatedAt: 0,
       showEditBtn: true,
-      routeLineStyle: "dashed",
-      routeLineWidth: 1.5,
-      routeLineColor: "",
       fontFamily: "rounded",
       textColor: "#082f49",
       borderColor: "#0284c7",
       stopCardBorderColor: "#0284c7",
-      cardBgColor: "transparent",
-      userCardBgColor: "transparent",
-      adminCardBgColor: "transparent",
       navBtnText: "🏍️ 機車導航",
       navBtnBgColor: "#15803d",
-      pinSize: 19,
-      currentPinColor: "#dc2626",
-      nextPinColor: "#0284c7",
-      riderIcon: "🛵💕",
-      riderSize: 28,
       mapHeight: 320,
       mapLocked: false,
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
-      riderOptions: JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
         photo1: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
@@ -897,11 +843,6 @@
         photo3: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
         photo4: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" }
       },
-      decors: [
-        { id: "d1", icon: "🐢", x: 18, y: 22 },
-        { id: "d2", icon: "🚢", x: 84, y: 20 },
-        { id: "d3", icon: "🌴", x: 82, y: 68 }
-      ],
       days: {
         day1: [
           { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
@@ -969,51 +910,8 @@
       return s;
     }
 
-    function isImageSource(val) {
-      if (typeof val !== "string") return false;
-      const s = normalizeImageUrl(val).toLowerCase();
-      if (!s) return false;
-      if (s.startsWith("data:image/") || s.startsWith("blob:")) return true;
-      const cleanPath = s.split("?")[0].split("#")[0];
-      const ext = cleanPath.includes(".") ? cleanPath.split(".").pop() : "";
-      if (SUPPORTED_IMAGE_EXTS.includes(ext)) return true;
-      return s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/") || s.startsWith("./") || s.startsWith("../");
-    }
-
     function escapeHtmlAttr(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function renderRiderMarkup(iconVal, isThumb = false, sizePx = 28) {
-      const val = normalizeImageUrl(String(iconVal || "🛵💕"));
-      if (isImageSource(val) && (val.startsWith("data:image/") || val.startsWith("http://") || val.startsWith("https://") || val.startsWith("blob:") || val.startsWith("/") || val.startsWith("./"))) {
-        const cls = isThumb ? "rider-opt-thumb" : "rider-custom-img";
-        const styleAttr = isThumb ? "" : `style="height:${sizePx}px; max-width:${Math.round(sizePx * 1.4)}px;"`;
-        return `<img src="${escapeHtmlAttr(val)}" alt="騎車圖標" class="${cls}" ${styleAttr} referrerpolicy="no-referrer" />`;
-      }
-      const fs = isThumb ? 15 : Math.max(12, Math.round(sizePx * 0.72));
-      return `<span style="font-size:${fs}px;">${escapeHtmlAttr(val)}</span>`;
-    }
-
-    function buildRiderOptionButtonContent(opt) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "style-chip-btn" + (cloudRouteState.riderIcon === opt.icon ? " active" : "");
-      btn.style.padding = "3px 7px";
-      const normIcon = normalizeImageUrl(opt.icon);
-      if (normIcon.startsWith("data:image/") || normIcon.startsWith("http://") || normIcon.startsWith("https://") || normIcon.startsWith("blob:") || normIcon.startsWith("/") || normIcon.startsWith("./")) {
-        const img = document.createElement("img");
-        img.src = normIcon;
-        img.alt = opt.label || "自訂圖標";
-        img.className = "rider-opt-thumb";
-        img.referrerPolicy = "no-referrer";
-        const lbl = document.createElement("span");
-        lbl.textContent = opt.label || "自訂圖標";
-        btn.append(img, lbl);
-      } else {
-        btn.textContent = `${opt.icon} ${opt.label}`;
-      }
-      return btn;
     }
 
     function parseLatLngPair(raw) {
@@ -1031,7 +929,6 @@
       return parseLatLngPair(`${lat},${lng}`) !== null;
     }
 
-    // 地圖百分比 (x, y) 與小琉球經緯度換算（拖曳調整座標時同步更新經緯度）
     function mapPercentToLatLng(xPct, yPct) {
       const x = Math.max(0, Math.min(100, Number(xPct) || 50));
       const y = Math.max(0, Math.min(100, Number(yPct) || 50));
@@ -1060,28 +957,6 @@
         }
       });
       return out;
-    }
-
-    function normalizeRiderOptions(rawList) {
-      const list = [];
-      const seen = new Set();
-      if (Array.isArray(rawList)) {
-        rawList.forEach((item, idx) => {
-          const iconStr = typeof item === "string" ? item.trim() : (item && typeof item.icon === "string" ? item.icon.trim() : "");
-          if (iconStr && !seen.has(iconStr)) {
-            seen.add(iconStr);
-            const labelStr = (item && typeof item.label === "string" && item.label.trim())
-              ? item.label.trim()
-              : (isImageSource(iconStr) ? "自訂圖片" : "自訂款式");
-            const idStr = (item && typeof item.id === "string" && item.id.trim()) ? item.id.trim() : `r_${idx}_${Date.now()}`;
-            list.push({ id: idStr, icon: iconStr, label: labelStr });
-          }
-        });
-      }
-      if (list.length === 0) {
-        return JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST));
-      }
-      return list;
     }
 
     function normalizePages(rawPages) {
@@ -1143,38 +1018,16 @@
       res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? Math.floor(raw.selectedStopIdx) : 0;
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.showEditBtn = typeof raw.showEditBtn === "boolean" ? raw.showEditBtn : true;
-      res.routeLineStyle = ROUTE_LINE_STYLES.some(s => s.id === raw.routeLineStyle) ? raw.routeLineStyle : "dashed";
-      const rawLineWidth = Number(raw.routeLineWidth);
-      res.routeLineWidth = (Number.isFinite(rawLineWidth) && rawLineWidth >= 0.8 && rawLineWidth <= 5) ? Number(rawLineWidth.toFixed(1)) : 1.5;
-      res.routeLineColor = isHexColor(raw.routeLineColor) ? raw.routeLineColor : "";
       res.blockStyles = normalizeBlockStyles(raw.blockStyles);
-
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
       res.textColor = isHexColor(raw.textColor) ? raw.textColor : "#082f49";
       res.borderColor = isHexColor(raw.borderColor) ? raw.borderColor : "#0284c7";
       res.stopCardBorderColor = isHexColor(raw.stopCardBorderColor) ? raw.stopCardBorderColor : res.borderColor;
-      res.cardBgColor = "transparent";
-      res.userCardBgColor = "transparent";
-      res.adminCardBgColor = "transparent";
       res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 機車導航";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
-      const rawPinSize = Number(raw.pinSize);
-      res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 14 && rawPinSize <= 42) ? Math.round(rawPinSize) : 19;
-      res.currentPinColor = isHexColor(raw.currentPinColor) ? raw.currentPinColor : "#dc2626";
-      res.nextPinColor = isHexColor(raw.nextPinColor) ? raw.nextPinColor : "#0284c7";
-
-      const rawRiderSize = Number(raw.riderSize);
-      res.riderSize = (Number.isFinite(rawRiderSize) && rawRiderSize >= 14 && rawRiderSize <= 80) ? Math.round(rawRiderSize) : 28;
       const rawMapHeight = Number(raw.mapHeight);
       res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 320;
       res.mapLocked = Boolean(raw.mapLocked);
-
-      res.riderOptions = normalizeRiderOptions(raw.riderOptions);
-      const rawRiderIcon = typeof raw.riderIcon === "string" ? raw.riderIcon.trim() : "";
-      res.riderIcon = rawRiderIcon || res.riderOptions[0].icon;
-      if (!res.riderOptions.some(r => r.icon === res.riderIcon)) {
-        res.riderOptions.unshift({ id: `r_${Date.now()}`, icon: res.riderIcon, label: isImageSource(res.riderIcon) ? "自訂圖片" : "目前款式" });
-      }
       res.pages = normalizePages(raw.pages);
 
       res.photos = {
@@ -1183,13 +1036,6 @@
         photo3: normalizePhotoPageCfg(raw.photos && raw.photos.photo3),
         photo4: normalizePhotoPageCfg(raw.photos && raw.photos.photo4)
       };
-
-      res.decors = Array.isArray(raw.decors) ? raw.decors.map((d, i) => ({
-        id: (d && d.id) || `dec_${i}_${Date.now()}`,
-        icon: (d && d.icon) || "🐢",
-        x: Math.max(6, Math.min(94, Number(d && d.x) || 20)),
-        y: Math.max(6, Math.min(94, Number(d && d.y) || 20))
-      })) : def.decors;
 
       res.days = { day1: [], day2: [], day3: [] };
       ["day1", "day2", "day3"].forEach(dk => {
@@ -1257,7 +1103,6 @@
       pages: false,
       io: true,
       style: false,
-      decor: false,
       stops: false
     };
     const stopItemCollapsed = {};
@@ -1629,39 +1474,6 @@
       };
       reader.readAsDataURL(file);
       photoFileInput.value = "";
-    });
-
-    const riderFileInput = document.getElementById("riderFileInput");
-    riderFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const rawDataUrl = String(reader.result || "");
-        if (!rawDataUrl) return;
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 160;
-          const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-          const w = Math.max(1, Math.round((img.width || 1) * ratio));
-          const h = Math.max(1, Math.round((img.height || 1) * ratio));
-          const cvs = document.createElement("canvas");
-          cvs.width = w;
-          cvs.height = h;
-          const ctx = cvs.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          const shrunkUrl = cvs.toDataURL("image/png");
-          if (!cloudRouteState.riderOptions.some(r => r.icon === shrunkUrl)) {
-            cloudRouteState.riderOptions.push({ id: `r_${Date.now()}`, icon: shrunkUrl, label: "上傳圖標" });
-          }
-          cloudRouteState.riderIcon = shrunkUrl;
-          renderIslandRoutePage();
-          showToast("🛵 已新增並套用騎車圖片圖標");
-        };
-        img.src = rawDataUrl;
-      };
-      reader.readAsDataURL(file);
-      riderFileInput.value = "";
     });
 
     function resolveDestinationLatLng(stop) {
@@ -2157,6 +1969,7 @@
       container.innerHTML = "";
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
 
+      const dayTitles = { day1: "3/19 Day1", day2: "3/20 Day2", day3: "3/21 Day3" };
       const activeDay = ["day1", "day2", "day3"].includes(viewDay) ? viewDay : "day1";
       const stops = cloudRouteState.days[activeDay] || [];
       const numericViewIdx = Number(viewStopIdx);
@@ -2169,10 +1982,6 @@
       const nextIdx = (stops.length > 1 && selIdx < stops.length - 1) ? selIdx + 1 : -1;
       const adminSameDay = (cloudRouteState.activeDay === activeDay);
       const adminStopIdx = adminSameDay ? Math.min(Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0), Math.max(0, stops.length - 1)) : -1;
-
-      const lineStyleObj = ROUTE_LINE_STYLES.find(s => s.id === cloudRouteState.routeLineStyle) || ROUTE_LINE_STYLES[0];
-      const lineColorFinal = cloudRouteState.routeLineColor || DEFAULT_MAP_THEME.routeColor || "#fbbf24";
-      const lineWidthFinal = cloudRouteState.routeLineWidth || 1.5;
 
       const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === cloudRouteState.fontFamily) || ISLAND_FONT_OPTIONS[0];
       const fontCss = fontObj.css;
