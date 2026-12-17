@@ -178,6 +178,64 @@
       border: 1px solid #94a3b8; font-size: 12px; background: #ffffff; color: #0f172a;
     }
 
+    /* 地圖區塊上的照片放大覆蓋層 */
+    .ir-map-photo-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(4, 21, 36, 0.92);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      cursor: zoom-out;
+    }
+    .ir-map-photo-overlay.open {
+      display: flex;
+    }
+    .ir-map-photo-overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .ir-map-photo-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 31;
+    }
+    .ir-map-photo-caption {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f0f9ff;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      font-size: 11.5px;
+      font-weight: 800;
+      max-width: calc(100% - 20px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
     .island-route-page {
       display: flex; flex-direction: column; gap: 8px;
       flex: 1; min-height: 100%;
@@ -431,6 +489,7 @@
       object-fit: cover;
       border-radius: 6px;
       display: block;
+      cursor: zoom-in;
     }
     .ir-chip-photo-empty {
       width: 100%;
@@ -863,14 +922,12 @@
 
       if (s.startsWith("data:image/") || s.startsWith("blob:")) return s;
 
-      // 自動轉換 GitHub blob 網頁連結為 raw.githubusercontent.com 直連圖檔網址
       const ghBlobMatch = s.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
       if (ghBlobMatch) {
         const [, owner, repo, rest] = ghBlobMatch;
         return `https://raw.githubusercontent.com/${owner}/${repo}/${rest}`;
       }
 
-      // 自動轉換 Google Drive 分享連結為直連圖片網址
       const gDriveFileMatch = s.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (gDriveFileMatch && gDriveFileMatch[1]) {
         return `https://drive.google.com/uc?export=view&id=${gDriveFileMatch[1]}`;
@@ -880,7 +937,6 @@
         return `https://drive.google.com/uc?export=view&id=${gDriveOpenMatch[1]}`;
       }
 
-      // 自動轉換 Dropbox 分享連結為直連圖片網址
       if (/https?:\/\/(www\.)?dropbox\.com\//.test(s)) {
         if (/[?&]dl=0\b/.test(s)) {
           s = s.replace(/([?&])dl=0\b/, "$1raw=1");
@@ -890,7 +946,6 @@
         return s;
       }
 
-      // 若未填協定但看起來像網域/路徑，補上 https://
       if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s) && !s.startsWith("/") && !s.startsWith("./") && !s.startsWith("../")) {
         if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/|$)/.test(s)) {
           return `https://${s}`;
@@ -2142,6 +2197,37 @@
         canvas.appendChild(pin);
       });
 
+      // 建立地圖區塊上的照片放大覆蓋層
+      const mapPhotoOverlay = document.createElement("div");
+      mapPhotoOverlay.className = "ir-map-photo-overlay";
+
+      const overlayImg = document.createElement("img");
+      overlayImg.referrerPolicy = "no-referrer";
+
+      const overlayCloseBtn = document.createElement("button");
+      overlayCloseBtn.type = "button";
+      overlayCloseBtn.className = "ir-map-photo-close";
+      overlayCloseBtn.textContent = "✕";
+
+      const overlayCaption = document.createElement("div");
+      overlayCaption.className = "ir-map-photo-caption";
+
+      const closeMapOverlay = (ev) => {
+        if (ev) ev.stopPropagation();
+        mapPhotoOverlay.classList.remove("open");
+      };
+      overlayCloseBtn.addEventListener("click", closeMapOverlay);
+      mapPhotoOverlay.addEventListener("click", closeMapOverlay);
+
+      mapPhotoOverlay.append(overlayImg, overlayCloseBtn, overlayCaption);
+      canvas.appendChild(mapPhotoOverlay);
+
+      const openPhotoOnMap = (src, title) => {
+        overlayImg.src = src;
+        overlayCaption.textContent = title || "站點照片";
+        mapPhotoOverlay.classList.add("open");
+      };
+
       mapCard.appendChild(canvas);
       pageWrap.appendChild(mapCard);
 
@@ -2243,6 +2329,10 @@
             img.src = src;
             img.alt = `${st.name} 照片 ${pIdx + 1}`;
             img.referrerPolicy = "no-referrer";
+            img.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              openPhotoOnMap(src, `#${idx + 1} ${st.name}（照片 ${pIdx + 1}）`);
+            });
             img.addEventListener("error", () => {
               const fallback = document.createElement("div");
               fallback.className = "ir-chip-photo-empty";
