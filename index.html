@@ -299,6 +299,32 @@
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
     }
 
+    /* 路線連接的會閃爍小點 */
+    @keyframes irDotBlink {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9), 0 0 8px rgba(251, 191, 36, 0.95);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.38);
+        opacity: 0.35;
+        box-shadow: 0 0 0 6px rgba(251, 191, 36, 0), 0 0 12px rgba(255, 255, 255, 0.9);
+      }
+    }
+    .ir-blink-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 11;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      animation: irDotBlink 1.15s ease-in-out infinite;
+    }
+
     @keyframes cuteRideBob {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-2.5px); }
@@ -2144,8 +2170,11 @@
       routeSvg.setAttribute("viewBox", "0 0 100 100");
       routeSvg.setAttribute("preserveAspectRatio", "none");
 
+      let blinkDotPos = null;
+
       if (scene.mode === "taiwan_to_xlq_boat") {
         const boatPath = "M 22,28 Q 48,46 66,70";
+        blinkDotPos = { x: 66, y: 70 };
         const bgCurve = document.createElementNS("http://www.w3.org/2000/svg", "path");
         bgCurve.setAttribute("d", boatPath);
         bgCurve.setAttribute("fill", "none");
@@ -2165,6 +2194,7 @@
         fgCurve.setAttribute("stroke-linecap", "round");
         routeSvg.appendChild(fgCurve);
       } else if (stops[selIdx] && nextIdx >= 0 && stops[nextIdx]) {
+        blinkDotPos = { x: Number(stops[nextIdx].x), y: Number(stops[nextIdx].y) };
         const bgSeg = document.createElementNS("http://www.w3.org/2000/svg", "line");
         bgSeg.setAttribute("x1", String(stops[selIdx].x));
         bgSeg.setAttribute("y1", String(stops[selIdx].y));
@@ -2189,6 +2219,20 @@
         routeSvg.appendChild(seg);
       }
       canvas.appendChild(routeSvg);
+
+      // 路線連接的會閃爍小點
+      if (blinkDotPos) {
+        const blinkDot = document.createElement("div");
+        blinkDot.className = "ir-blink-dot";
+        blinkDot.style.left = `${blinkDotPos.x}%`;
+        blinkDot.style.top = `${blinkDotPos.y}%`;
+        blinkDot.title = nextIdx >= 0 && stops[nextIdx] ? `連接點：${stops[nextIdx].name}` : "路線連接點";
+        blinkDot.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (nextIdx >= 0) handleSelectStop(nextIdx, true);
+        });
+        canvas.appendChild(blinkDot);
+      }
 
       const attachMapDrag = (el, getPos, setPos, onTap) => {
         let dragging = false;
@@ -2281,7 +2325,6 @@
         ? getRiderDirectionTransform(stops[selIdx], stops[nextIdx])
         : "";
 
-      // 只顯示目前站點的移動圖標（移除小點與「下」標示）
       if (stops[selIdx]) {
         const st = stops[selIdx];
         const pin = document.createElement("div");
