@@ -406,47 +406,37 @@
     }
 
     .ir-stop-chip {
-      flex-shrink: 0; width: 118px;
+      flex-shrink: 0; width: 124px;
       border: 1.5px dashed #94a3b8;
-      border-radius: 11px; padding: 7px 8px;
-      display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer;
+      border-radius: 11px; padding: 6px 6px;
+      display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
 
     .ir-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-    .ir-chip-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 900; background: #64748b; color: #f8fafc;
-    }
-    .ir-stop-chip.admin-active .ir-chip-badge {
-      background: #9a3412; color: #fffbeb;
-    }
-    .ir-stop-chip.user-selected .ir-chip-badge {
-      background: #14532d; color: #dcfce7;
-    }
     .ir-chip-role {
-      font-size: 9.5px; font-weight: 900; white-space: nowrap;
+      font-size: 9.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
     }
 
     .ir-chip-main-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
+      flex: 1;
     }
-    .ir-chip-icon { font-size: 16px; line-height: 1; flex-shrink: 0; }
+    .ir-chip-icon { font-size: 14px; line-height: 1; flex-shrink: 0; }
     .ir-chip-name {
-      font-size: 12px; font-weight: 900; line-height: 1.25; word-break: break-word;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 11.5px; font-weight: 900; line-height: 1.2; word-break: break-word;
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
       min-width: 0;
     }
     .ir-chip-photo {
       width: 100%;
-      height: 36px;
+      height: 68px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 7px;
       display: block;
     }
 
@@ -673,7 +663,6 @@
       { id: "turtle", icon: "🛵🐢", label: "找海龜去" }
     ];
 
-    // 固定預設海洋主題
     const DEFAULT_MAP_THEME = {
       id: "ocean_day",
       name: "🌊 預設海洋",
@@ -780,7 +769,7 @@
           { name: "謐之境退房寄行李", icon: "🏡", photo: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
           { name: "澎坊免稅商店", icon: "🛍️", photo: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
           { name: "還機車＆提領免稅品", icon: "🔑", photo: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "白沙尾登船返東港", icon: "🚢", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
@@ -1002,7 +991,7 @@
 
     let currentTab = "route";
     let activeUploadPhotoKey = "photo1";
-    let activeStopPhotoTarget = null; // { dayKey, stopIdx }
+    let activeStopPhotoTarget = null;
 
     let cloudRouteState = loadCachedRoutes();
     let lastPushedAt = 0;
@@ -1015,7 +1004,7 @@
 
     let isAdmin = false;
     let isEditMode = false;
-    let activeBlockCustomKey = null; // "current" | "next" | "strip" | null
+    let activeBlockCustomKey = null;
     let editSnapshot = null;
     let pendingPinCallback = null;
 
@@ -1646,7 +1635,6 @@
       hdr.append(title, closeBtn);
       box.appendChild(hdr);
 
-      // 字體
       const fRow = document.createElement("div");
       fRow.className = "ir-style-row";
       fRow.innerHTML = `<span class="ir-style-lbl">🔤 字體</span>`;
@@ -1665,7 +1653,6 @@
       });
       box.appendChild(fRow);
 
-      // 文字顏色 & 背景顏色 & 背景文字顏色
       const cRow = document.createElement("div");
       cRow.className = "ir-style-row";
       cRow.innerHTML = `<span class="ir-style-lbl">🎨 顏色</span>`;
@@ -1707,7 +1694,6 @@
       );
       box.appendChild(cRow);
 
-      // 區塊圖標
       const iRow = document.createElement("div");
       iRow.className = "ir-style-row";
       iRow.innerHTML = `<span class="ir-style-lbl">✨ 圖標</span>`;
@@ -2225,12 +2211,11 @@
 
         chip.innerHTML = `
           <div class="ir-chip-top">
-            <span class="ir-chip-badge">${idx + 1}</span>
+            <div class="ir-chip-main-row">
+              <span class="ir-chip-icon">${st.icon}</span>
+              <span class="ir-chip-name">${st.name}</span>
+            </div>
             ${roleBadge ? `<span class="ir-chip-role">${roleBadge}</span>` : ""}
-          </div>
-          <div class="ir-chip-main-row">
-            <span class="ir-chip-icon">${st.icon}</span>
-            <span class="ir-chip-name">${st.name}</span>
           </div>
           ${st.photo ? `<img src="${escapeHtmlAttr(st.photo)}" alt="${escapeHtmlAttr(st.name)}" class="ir-chip-photo" />` : ""}
         `;
@@ -2918,7 +2903,6 @@
               });
               stopBody.appendChild(nameIn);
 
-              // 位置卡照片設定（可選無、可新增、刪除）
               const stPhotoBox = document.createElement("div");
               stPhotoBox.style.cssText = "display:flex; flex-direction:column; gap:5px; background:rgba(255,255,255,0.05); padding:6px 7px; border-radius:8px;";
 
