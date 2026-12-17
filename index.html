@@ -184,17 +184,9 @@
     .ir-route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
     .ir-map-badge-top {
       position: absolute; top: 8px; left: 8px; z-index: 5;
-      background: rgba(15, 23, 42, 0.82); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.55);
-      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
-    }
-    /* 底色透明、無框路程時間 */
-    .ir-ride-time-chip {
-      position: absolute; z-index: 6; transform: translate(-50%, -50%);
-      background: transparent; border: none; box-shadow: none;
-      color: #ffffff;
-      padding: 1px 4px; font-size: 11px; font-weight: 900;
-      white-space: nowrap; pointer-events: none;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.84); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.6);
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
     .ir-map-edit-hint {
       position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6;
@@ -208,41 +200,41 @@
       display: flex; flex-direction: column; align-items: center; cursor: pointer;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.06); z-index: 9; }
+    .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.04); z-index: 9; }
     .ir-pin.is-dragging {
-      transform: translate(-50%, -50%) scale(1.14); z-index: 15; cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.12); z-index: 15; cursor: grabbing;
       filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
     }
     .ir-pin-ghost-dot {
-      width: 10px; height: 10px; border-radius: 50%;
+      width: 9px; height: 9px; border-radius: 50%;
       background: rgba(15, 23, 42, 0.45); border: 1.5px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
+    /* 點與點（目前與下一站）圖標縮小顯示 */
     .ir-pin-num-badge {
-      padding: 0 6px; border-radius: 999px;
+      padding: 0 4px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
       font-weight: 900; line-height: 1; color: #ffffff;
-      border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+      border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
     }
 
     @keyframes cuteRideBob {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-2.5px) rotate(2deg); }
+      50% { transform: translateY(-2px) rotate(2deg); }
     }
-    /* 底色透明、無框騎車圖標 */
     .ir-cute-couple-rider {
       position: absolute;
-      bottom: calc(100% + 3px);
+      bottom: calc(100% + 2px);
       display: inline-flex;
       align-items: center;
       gap: 1px;
       background: transparent;
       border: none;
       box-shadow: none;
-      padding: 0 2px;
-      font-size: 15px;
+      padding: 0 1px;
+      font-size: 12px;
       line-height: 1;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
       animation: cuteRideBob 1.1s ease-in-out infinite;
       pointer-events: none;
       white-space: nowrap;
@@ -488,7 +480,7 @@
     .mini-btn.sky { background: #e0f2fe; border-color: #0284c7; color: #075985; }
     .mini-btn.del { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
 
-    .ir-icon-picker { display: flex; flex-wrap: wrap; gap: 4px; }
+    .ir-icon-picker { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .ir-icon-opt {
       border: 1px solid #cbd5e1; background: #ffffff; border-radius: 7px;
       padding: 3px 6px; font-size: 15px; cursor: pointer;
@@ -588,7 +580,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v14";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v15";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -608,10 +600,13 @@
     ];
 
     const ISLAND_MAP_THEMES = [
-      { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
-      { id: "mint_lagoon", name: "🐢 翡翠潟湖", seaBg: "linear-gradient(180deg, #0f766e 0%, #14b8a6 55%, #5eead4 100%)", islandFill: "#fef3c7", islandStroke: "#d97706", innerFill: "#a7f3d0", routeColor: "#f97316" },
-      { id: "sunset_gold", name: "🌅 夕陽暖橘", seaBg: "linear-gradient(180deg, #9a3412 0%, #ea580c 50%, #fdba74 100%)", islandFill: "#fffbeb", islandStroke: "#b45309", innerFill: "#fde68a", routeColor: "#dc2626" },
-      { id: "night_radar", name: "🌙 深夜護眼海圖", seaBg: "linear-gradient(180deg, #041312 0%, #0d3b36 55%, #115e59 100%)", islandFill: "#1e3a38", islandStroke: "#2dd4bf", innerFill: "#134e4a", routeColor: "#fbbf24" }
+      { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#fbbf24" },
+      { id: "mint_lagoon", name: "🐢 翡翠潟湖", seaBg: "linear-gradient(180deg, #0f766e 0%, #14b8a6 55%, #5eead4 100%)", islandFill: "#fef3c7", islandStroke: "#d97706", innerFill: "#a7f3d0", routeColor: "#fde047" },
+      { id: "sunset_gold", name: "🌅 夕陽暖橘", seaBg: "linear-gradient(180deg, #9a3412 0%, #ea580c 50%, #fdba74 100%)", islandFill: "#fffbeb", islandStroke: "#b45309", innerFill: "#fde68a", routeColor: "#fef08a" },
+      { id: "night_radar", name: "🌙 深夜護眼海圖", seaBg: "linear-gradient(180deg, #041312 0%, #0d3b36 55%, #115e59 100%)", islandFill: "#1e3a38", islandStroke: "#2dd4bf", innerFill: "#134e4a", routeColor: "#fbbf24" },
+      { id: "coral_rose", name: "🌺 珊瑚粉晶", seaBg: "linear-gradient(180deg, #be185d 0%, #f472b6 52%, #fbcfe8 100%)", islandFill: "#fff1f2", islandStroke: "#e11d48", innerFill: "#ffe4e6", routeColor: "#fde047" },
+      { id: "starry_violet", name: "🌌 星夜紫光", seaBg: "linear-gradient(180deg, #312e81 0%, #6366f1 52%, #c7d2fe 100%)", islandFill: "#eef2ff", islandStroke: "#4f46e5", innerFill: "#e0e7ff", routeColor: "#fbbf24" },
+      { id: "lime_breeze", name: "🍃 青檸海灣", seaBg: "linear-gradient(180deg, #15803d 0%, #4ade80 54%, #bbf7d0 100%)", islandFill: "#fef9c3", islandStroke: "#ca8a04", innerFill: "#dcfce7", routeColor: "#fef08a" }
     ];
 
     const ISLAND_FONT_OPTIONS = [
@@ -645,7 +640,7 @@
       adminCardBgColor: "#f59e0b",
       navBtnText: "🏍️ 立即導航",
       navBtnBgColor: "#15803d",
-      pinSize: 24,
+      pinSize: 19,
       currentPinColor: "#dc2626",
       nextPinColor: "#0284c7",
       riderIcon: "🛵💕",
@@ -777,7 +772,7 @@
       res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 立即導航";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
       const rawPinSize = Number(raw.pinSize);
-      res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 18 && rawPinSize <= 42) ? Math.round(rawPinSize) : 24;
+      res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 14 && rawPinSize <= 42) ? Math.round(rawPinSize) : 19;
       res.currentPinColor = isHexColor(raw.currentPinColor) ? raw.currentPinColor : "#dc2626";
       res.nextPinColor = isHexColor(raw.nextPinColor) ? raw.nextPinColor : "#0284c7";
       res.riderOptions = normalizeRiderOptions(raw.riderOptions);
@@ -1089,7 +1084,7 @@
         renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
-        openPinModal("請輸入管理者密碼，解鎖後您切換的目的地與編輯內容將即時同步給所有人：", () => {
+        openPinModal("請輸入管理者密碼，解鎖後您切換的目的地與編輯內容將即時同步給所有人。", () => {
           isAdmin = true;
           isPreviewDiverged = false;
           viewDay = cloudRouteState.activeDay;
@@ -1426,7 +1421,7 @@
       const adminCardBg = cloudRouteState.adminCardBgColor;
       const navBtnText = cloudRouteState.navBtnText;
       const navBtnBg = cloudRouteState.navBtnBgColor;
-      const pinSize = cloudRouteState.pinSize;
+      const pinSize = Math.max(14, Math.min(26, cloudRouteState.pinSize));
       const curPinColor = cloudRouteState.currentPinColor;
       const nxtPinColor = cloudRouteState.nextPinColor;
       const riderIcon = cloudRouteState.riderIcon || "🛵💕";
@@ -1450,7 +1445,7 @@
 
       const topBadge = document.createElement("div");
       topBadge.className = "ir-map-badge-top";
-      topBadge.textContent = `🏝️ ${dayTitles[activeDay]}｜#${selIdx + 1}${nextIdx >= 0 ? ` ➔ #${nextIdx + 1}（🏍️ ${rideMins}分）` : ""}`;
+      topBadge.textContent = `🏝️ ${dayTitles[activeDay]}｜#${selIdx + 1}${nextIdx >= 0 ? ` ➔ #${nextIdx + 1}・🏍️ 騎車 ${rideMins} 分` : ""}`;
       canvas.appendChild(topBadge);
 
       const dayBarInside = document.createElement("div");
@@ -1507,13 +1502,7 @@
       routeSvg.setAttribute("preserveAspectRatio", "none");
 
       if (stops[selIdx] && nextIdx >= 0 && stops[nextIdx]) {
-        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-        defs.innerHTML = `
-          <marker id="irArrowHeadActive" markerWidth="5" markerHeight="5" refX="3.6" refY="2.5" orient="auto">
-            <polygon points="0 0, 5 2.5, 0 5" fill="#fbbf24" />
-          </marker>
-        `;
-        routeSvg.appendChild(defs);
+        const lineCol = themeObj.routeColor || "#fbbf24";
 
         const bgSeg = document.createElementNS("http://www.w3.org/2000/svg", "line");
         bgSeg.setAttribute("x1", String(stops[selIdx].x));
@@ -1521,7 +1510,7 @@
         bgSeg.setAttribute("x2", String(stops[nextIdx].x));
         bgSeg.setAttribute("y2", String(stops[nextIdx].y));
         bgSeg.setAttribute("stroke", "#ffffff");
-        bgSeg.setAttribute("stroke-width", "2.2");
+        bgSeg.setAttribute("stroke-width", "2.1");
         bgSeg.setAttribute("stroke-linecap", "round");
         bgSeg.setAttribute("opacity", "0.85");
         routeSvg.appendChild(bgSeg);
@@ -1532,21 +1521,11 @@
         seg.setAttribute("x2", String(stops[nextIdx].x));
         seg.setAttribute("y2", String(stops[nextIdx].y));
         seg.setAttribute("class", "ir-active-leg-line");
-        seg.setAttribute("stroke", "#fbbf24");
-        seg.setAttribute("stroke-width", "1.6");
+        seg.setAttribute("stroke", lineCol);
+        seg.setAttribute("stroke-width", "1.5");
         seg.setAttribute("stroke-dasharray", "3 2.5");
         seg.setAttribute("stroke-linecap", "round");
-        seg.setAttribute("marker-end", "url(#irArrowHeadActive)");
         routeSvg.appendChild(seg);
-
-        const midX = (Number(stops[selIdx].x) + Number(stops[nextIdx].x)) / 2;
-        const midY = (Number(stops[selIdx].y) + Number(stops[nextIdx].y)) / 2;
-        const rideChip = document.createElement("div");
-        rideChip.className = "ir-ride-time-chip";
-        rideChip.style.left = `${midX}%`;
-        rideChip.style.top = `${midY}%`;
-        rideChip.textContent = `🏍️ 騎車 ${rideMins} 分`;
-        canvas.appendChild(rideChip);
       }
       canvas.appendChild(routeSvg);
 
@@ -1653,8 +1632,8 @@
         pin.title = `${idx + 1}. ${st.name}`;
 
         if (showNumber) {
-          const badgeSize = pinSize;
-          const fontPx = Math.max(10, Math.round(pinSize * 0.48));
+          const badgeSize = isCurrentPin ? pinSize : Math.max(13, pinSize - 2);
+          const fontPx = Math.max(9, Math.round(badgeSize * 0.46));
           const bgCol = isCurrentPin ? curPinColor : nxtPinColor;
           const riderHtml = isCurrentPin
             ? `<span class="ir-cute-couple-rider${shouldFlipRider ? " flip-x" : ""}"><span class="ir-rider-inner">${riderIcon}</span></span>`
@@ -1961,8 +1940,24 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "style",
-          "🎨 卡片顏色、騎車圖標、導航按鈕與指標設定",
+          "🎨 地圖風格、卡片顏色、騎車圖標與指標設定",
           (body) => {
+            const themeRow = document.createElement("div");
+            themeRow.className = "ir-style-row";
+            themeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖風格</span>`;
+            ISLAND_MAP_THEMES.forEach(tm => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "style-chip-btn" + (cloudRouteState.mapTheme === tm.id ? " active" : "");
+              b.textContent = tm.name;
+              b.addEventListener("click", () => {
+                cloudRouteState.mapTheme = tm.id;
+                renderIslandRoutePage();
+              });
+              themeRow.appendChild(b);
+            });
+            body.appendChild(themeRow);
+
             const riderBlock = document.createElement("div");
             riderBlock.style.cssText = "display:flex; flex-direction:column; gap:6px;";
 
@@ -2044,22 +2039,6 @@
             addRiderRow.append(newRiderIconIn, newRiderLabelIn, addRiderBtn);
             riderBlock.append(riderRow, addRiderRow);
             body.appendChild(riderBlock);
-
-            const themeRow = document.createElement("div");
-            themeRow.className = "ir-style-row";
-            themeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 海域配色</span>`;
-            ISLAND_MAP_THEMES.forEach(tm => {
-              const b = document.createElement("button");
-              b.type = "button";
-              b.className = "style-chip-btn" + (cloudRouteState.mapTheme === tm.id ? " active" : "");
-              b.textContent = tm.name;
-              b.addEventListener("click", () => {
-                cloudRouteState.mapTheme = tm.id;
-                renderIslandRoutePage();
-              });
-              themeRow.appendChild(b);
-            });
-            body.appendChild(themeRow);
 
             const fontRow = document.createElement("div");
             fontRow.className = "ir-style-row";
@@ -2203,14 +2182,14 @@
 
             const sizeRange = document.createElement("input");
             sizeRange.type = "range";
-            sizeRange.min = "18";
-            sizeRange.max = "38";
-            sizeRange.value = String(cloudRouteState.pinSize);
+            sizeRange.min = "14";
+            sizeRange.max = "26";
+            sizeRange.value = String(pinSize);
             sizeRange.style.cssText = "width:84px; cursor:pointer;";
 
             const sizeLbl = document.createElement("span");
             sizeLbl.style.cssText = "font-size:11px; color:#fef08a; min-width:34px;";
-            sizeLbl.textContent = `${cloudRouteState.pinSize}px`;
+            sizeLbl.textContent = `${pinSize}px`;
 
             sizeRange.addEventListener("input", () => {
               cloudRouteState.pinSize = Number(sizeRange.value);
@@ -2465,6 +2444,31 @@
                 });
                 iconPicker.appendChild(ib);
               });
+
+              const customIconIn = document.createElement("input");
+              customIconIn.className = "edit-input";
+              customIconIn.style.cssText = "width:76px; padding:3px 6px; font-size:12px;";
+              customIconIn.placeholder = "新圖標";
+
+              const addCustomIconBtn = document.createElement("button");
+              addCustomIconBtn.type = "button";
+              addCustomIconBtn.className = "mini-btn sky";
+              addCustomIconBtn.textContent = "＋圖標";
+              addCustomIconBtn.addEventListener("click", () => {
+                const val = customIconIn.value.trim();
+                if (!val) {
+                  showToast("請先輸入圖標");
+                  return;
+                }
+                if (!ISLAND_PIN_ICONS.includes(val)) {
+                  ISLAND_PIN_ICONS.push(val);
+                }
+                st.icon = val;
+                renderIslandRoutePage();
+                showToast(`已新增並套用圖標 ${val}`);
+              });
+
+              iconPicker.append(customIconIn, addCustomIconBtn);
               stopBody.appendChild(iconPicker);
 
               itemBox.appendChild(stopBody);
