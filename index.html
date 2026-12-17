@@ -256,12 +256,11 @@
       flex-shrink: 0; width: 118px; background: var(--title-chip-bg);
       border: 1.5px solid var(--title-chip-border); border-radius: 11px; padding: 7px 8px;
       display: flex; flex-direction: column; gap: 4px; cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; position: relative;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease; position: relative;
     }
     .ir-stop-chip.active {
       border: 2.5px solid #fbbf24;
       box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 4px 12px rgba(0, 0, 0, 0.18);
-      transform: translateY(-2px);
     }
     .ir-chip-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .ir-chip-badge {
@@ -444,7 +443,7 @@
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v5";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v6";
 
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
@@ -1028,7 +1027,7 @@
       container.appendChild(wrap);
     }
 
-    function renderIslandRoutePage(shouldScrollChip = false) {
+    function renderIslandRoutePage(shouldEnsureChipVisible = false) {
       updateSyncBanner();
 
       const editBtn = document.getElementById("editToggleBtn");
@@ -1038,6 +1037,9 @@
       cancelBtn.classList.toggle("show", isEditMode);
 
       const container = document.getElementById("islandRouteContainer");
+      const prevHScroll = container.querySelector(".ir-h-scroll");
+      const savedScrollLeft = prevHScroll ? prevHScroll.scrollLeft : 0;
+
       container.classList.remove("full-photo-mode");
       container.innerHTML = "";
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
@@ -1695,10 +1697,16 @@
 
       container.appendChild(pageWrap);
 
-      if (shouldScrollChip && activeChipEl) {
-        requestAnimationFrame(() => {
-          activeChipEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        });
+      // 立即還原原本的橫向捲軸位置，避免從 0（第 1 張卡）開始滑動
+      hScroll.scrollLeft = savedScrollLeft;
+
+      if (shouldEnsureChipVisible && activeChipEl) {
+        const containerRect = hScroll.getBoundingClientRect();
+        const chipRect = activeChipEl.getBoundingClientRect();
+        if (chipRect.left < containerRect.left || chipRect.right > containerRect.right) {
+          const targetLeft = activeChipEl.offsetLeft - (hScroll.clientWidth - activeChipEl.clientWidth) / 2;
+          hScroll.scrollTo({ left: Math.max(0, targetLeft), behavior: "auto" });
+        }
       }
     }
 
