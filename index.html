@@ -444,7 +444,7 @@
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v4";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v5";
 
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
@@ -537,7 +537,7 @@
       if (!raw || typeof raw !== "object") return def;
       const res = Object.assign(def, raw);
       res.activeDay = ["day1", "day2", "day3"].includes(raw.activeDay) ? raw.activeDay : "day1";
-      res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? raw.selectedStopIdx : 0;
+      res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? Math.floor(raw.selectedStopIdx) : 0;
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "ocean_day";
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
@@ -714,16 +714,16 @@
       } else if (isAdmin) {
         badge.className = "sync-badge admin";
         badge.textContent = firebaseReady
-          ? "👑 管理者雲端同步中（全員可見）"
-          : "👑 管理者本機模式";
+          ? `👑 同步中・目前第 ${viewStopIdx + 1} 站`
+          : `👑 本機・目前第 ${viewStopIdx + 1} 站`;
       } else {
         badge.className = "sync-badge preview";
         if (!firebaseReady) {
-          badge.textContent = "👀 預覽模式（本機）";
+          badge.textContent = `👀 預覽・第 ${viewStopIdx + 1} 站`;
         } else if (isPreviewDiverged) {
-          badge.textContent = "👀 個人自由預覽中（不影響他人）";
+          badge.textContent = `👀 自由預覽・第 ${viewStopIdx + 1} 站`;
         } else {
-          badge.textContent = "📡 已連線 Firebase・同步管理者位置";
+          badge.textContent = `📡 已同步・第 ${viewStopIdx + 1} 站`;
         }
       }
 
@@ -916,12 +916,12 @@
         isPreviewDiverged = false;
         const st = stops[targetIdx];
         if (!isEditMode) {
-          pushCloudState(cloudRouteState, st ? `📡 已將「${st.name}」同步給所有人` : "📡 已同步目的地");
+          pushCloudState(cloudRouteState, st ? `📡 第 ${targetIdx + 1} 站「${st.name}」已同步` : `📡 已同步第 ${targetIdx + 1} 站`);
         }
-        renderIslandRoutePage();
+        renderIslandRoutePage(true);
       } else {
         isPreviewDiverged = (viewDay !== cloudRouteState.activeDay || viewStopIdx !== cloudRouteState.selectedStopIdx);
-        renderIslandRoutePage();
+        renderIslandRoutePage(true);
       }
     }
 
@@ -1028,7 +1028,7 @@
       container.appendChild(wrap);
     }
 
-    function renderIslandRoutePage() {
+    function renderIslandRoutePage(shouldScrollChip = false) {
       updateSyncBanner();
 
       const editBtn = document.getElementById("editToggleBtn");
@@ -1049,6 +1049,7 @@
         ? Math.min(Math.max(0, Number.isFinite(numericViewIdx) ? Math.floor(numericViewIdx) : 0), stops.length - 1)
         : 0;
       viewStopIdx = selIdx;
+      updateSyncBanner();
 
       const nextIdx = (stops.length > 1 && selIdx < stops.length - 1) ? selIdx + 1 : -1;
 
@@ -1071,7 +1072,7 @@
       const dayTitles = { day1: "Day1 路線圖", day2: "Day2 路線圖", day3: "Day3 路線圖" };
       const topBadge = document.createElement("div");
       topBadge.className = "ir-map-badge-top";
-      topBadge.textContent = `🏝️ 小琉球全島｜${dayTitles[activeDay]}（共 ${stops.length} 站）`;
+      topBadge.textContent = `🏝️ 小琉球全島｜${dayTitles[activeDay]}（第 ${selIdx + 1}/${stops.length} 站）`;
       canvas.appendChild(topBadge);
 
       const dayBarInside = document.createElement("div");
@@ -1409,6 +1410,8 @@
       const hScroll = document.createElement("div");
       hScroll.className = "ir-h-scroll";
 
+      let activeChipEl = null;
+
       stops.forEach((st, idx) => {
         const isSel = idx === selIdx;
         const chip = document.createElement("div");
@@ -1416,6 +1419,8 @@
         chip.style.background = cloudRouteState.cardBgColor;
         chip.style.borderColor = isSel ? "#fbbf24" : cloudRouteState.borderColor;
         chip.style.color = cloudRouteState.textColor;
+
+        if (isSel) activeChipEl = chip;
 
         chip.innerHTML = `
           <div class="ir-chip-top">
@@ -1689,6 +1694,12 @@
       }
 
       container.appendChild(pageWrap);
+
+      if (shouldScrollChip && activeChipEl) {
+        requestAnimationFrame(() => {
+          activeChipEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+      }
     }
 
     function renderCurrentView() {
