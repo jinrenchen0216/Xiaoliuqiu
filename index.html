@@ -812,7 +812,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v29";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v30";
 
     const SUPPORTED_IMAGE_EXTS = [
       "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
@@ -1964,6 +1964,89 @@
       return box;
     }
 
+    // 依目前選取站次取得對應地圖場景（第1站：台灣開車；第2站：台灣開船到小琉球；第3站起：小琉球小島原圖＋原騎車圖標）
+    function getMapSceneForStop(stopIndex) {
+      if (stopIndex === 0) {
+        return {
+          mode: "taiwan_drive",
+          badgeLabel: "🇹🇼 台灣開車地圖・第 1 站",
+          seaBg: "linear-gradient(180deg, #0369a1 0%, #0ea5e9 55%, #7dd3fc 100%)",
+          svgInner: `
+            <defs>
+              <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#042f2e" flood-opacity="0.38"/>
+              </filter>
+            </defs>
+            <path d="M 8,18 Q 18,14 28,18" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
+            <path d="M 66,80 Q 78,76 92,80" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
+            <!-- 台灣本島輪廓 -->
+            <path d="M 52,12 C 58,15 62,22 61,30 C 60,38 56,46 53,55 C 50,64 47,74 41,82 C 37,85 34,82 34,76 C 34,67 37,57 39,47 C 41,37 42,26 45,18 C 47,14 50,11 52,12 Z"
+                  fill="#fde68a" stroke="#f59e0b" stroke-width="1.3" filter="url(#islandShadow)" />
+            <!-- 中央山脈綠意 -->
+            <path d="M 50,20 C 52,32 49,46 45,60 C 43,67 40,73 38,76"
+                  fill="none" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round" opacity="0.65" />
+            <!-- 台灣公路示意線 -->
+            <path d="M 48,18 C 45,30 43,45 41,62 C 40,68 38,73 37,77"
+                  fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="2.2 1.8" opacity="0.85" />
+            <text x="64" y="25" fill="#ffffff" font-size="4.2" font-weight="900" opacity="0.9">台灣本島</text>
+          `
+        };
+      }
+
+      if (stopIndex === 1) {
+        return {
+          mode: "taiwan_to_xlq_boat",
+          badgeLabel: "🚢 開船前往小琉球・第 2 站",
+          seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 55%, #bae6fd 100%)",
+          svgInner: `
+            <defs>
+              <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#042f2e" flood-opacity="0.38"/>
+              </filter>
+            </defs>
+            <!-- 左上：台灣西南海岸（東港／高雄方向） -->
+            <path d="M 10,8 L 36,8 C 34,18 30,28 24,37 C 19,43 13,46 10,45 Z"
+                  fill="#fde68a" stroke="#f59e0b" stroke-width="1.2" filter="url(#islandShadow)" />
+            <path d="M 12,12 L 29,12 C 27,20 24,28 19,35 C 16,38 13,40 12,40 Z"
+                  fill="#86efac" opacity="0.65" />
+            <text x="14" y="24" fill="#082f49" font-size="3.8" font-weight="900">台灣本島</text>
+
+            <!-- 航線海浪 -->
+            <path d="M 34,54 Q 44,50 54,54 T 74,54" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.65" stroke-linecap="round"/>
+
+            <!-- 右下：小琉球小島輪廓 -->
+            <path d="M 74,56 C 79,56 82,60 83,65 C 84,70 79,74 75,78 C 71,82 68,87 64,91 C 59,93 55,89 53,84 C 51,78 52,72 54,67 C 56,62 60,58 66,56 Z"
+                  fill="#fde68a" stroke="#f59e0b" stroke-width="1.2" filter="url(#islandShadow)" />
+            <path d="M 72,61 C 75,61 77,64 77,68 C 77,72 73,75 70,79 C 67,82 65,85 62,85 C 59,85 57,81 56,77 C 56,72 57,68 60,64 Z"
+                  fill="#86efac" opacity="0.7" />
+            <text x="64" y="96.5" fill="#ffffff" font-size="3.8" font-weight="900">小琉球</text>
+          `
+        };
+      }
+
+      return {
+        mode: "xlq_island",
+        badgeLabel: null,
+        seaBg: DEFAULT_MAP_THEME.seaBg,
+        svgInner: `
+          <defs>
+            <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#042f2e" flood-opacity="0.38"/>
+            </filter>
+          </defs>
+          <path d="M 6,16 Q 16,12 26,16 T 46,16" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
+          <path d="M 62,84 Q 74,80 86,84 T 98,84" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
+          <path d="M 10,72 Q 18,69 26,72" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.5" stroke-linecap="round"/>
+          <path d="M 68,14 C 74,14 78,19 79,25 C 80,31 74,36 69,41 C 64,46 61,53 57,62 C 53,70 49,78 42,80 C 35,82 29,77 26,70 C 23,63 23,55 25,48 C 27,41 31,34 38,27 C 45,20 58,14 68,14 Z"
+                fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="3.2" />
+          <path d="M 68,14 C 74,14 78,19 79,25 C 80,31 74,36 69,41 C 64,46 61,53 57,62 C 53,70 49,78 42,80 C 35,82 29,77 26,70 C 23,63 23,55 25,48 C 27,41 31,34 38,27 C 45,20 58,14 68,14 Z"
+                fill="${DEFAULT_MAP_THEME.islandFill}" stroke="${DEFAULT_MAP_THEME.islandStroke}" stroke-width="1.4" filter="url(#islandShadow)" />
+          <path d="M 64,21 C 68,21 71,25 71,29 C 71,34 65,38 61,43 C 56,48 53,55 49,62 C 45,68 42,72 38,72 C 34,72 31,67 30,61 C 29,55 30,48 33,42 C 36,36 42,29 49,25 C 55,22 60,21 64,21 Z"
+                fill="${DEFAULT_MAP_THEME.innerFill}" opacity="0.7" />
+        `
+      };
+    }
+
     function renderIslandRoutePage(shouldEnsureChipVisible = true) {
       updateSyncBanner();
       updateOnlineBadge();
@@ -1992,9 +2075,9 @@
       const adminSameDay = (cloudRouteState.activeDay === activeDay);
       const adminStopIdx = adminSameDay ? Math.min(Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0), Math.max(0, stops.length - 1)) : -1;
 
-      const themeObj = DEFAULT_MAP_THEME;
+      const scene = getMapSceneForStop(selIdx);
       const lineStyleObj = ROUTE_LINE_STYLES.find(s => s.id === cloudRouteState.routeLineStyle) || ROUTE_LINE_STYLES[0];
-      const lineColorFinal = cloudRouteState.routeLineColor || themeObj.routeColor || "#fbbf24";
+      const lineColorFinal = cloudRouteState.routeLineColor || DEFAULT_MAP_THEME.routeColor || "#fbbf24";
       const lineWidthFinal = cloudRouteState.routeLineWidth || 1.5;
 
       const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === cloudRouteState.fontFamily) || ISLAND_FONT_OPTIONS[0];
@@ -2006,7 +2089,7 @@
       const navBtnBg = cloudRouteState.navBtnBgColor;
       const pinSize = Math.max(14, Math.min(26, cloudRouteState.pinSize));
       const nxtPinColor = cloudRouteState.nextPinColor;
-      const riderIcon = cloudRouteState.riderIcon || "🛵💕";
+      const riderIcon = selIdx === 0 ? "🚗" : (selIdx === 1 ? "🚢" : (cloudRouteState.riderIcon || "🛵💕"));
       const riderSize = cloudRouteState.riderSize || 28;
       const mapHeight = cloudRouteState.mapHeight || 320;
       const mapLocked = Boolean(cloudRouteState.mapLocked);
@@ -2018,7 +2101,7 @@
 
       const mapCard = document.createElement("div");
       mapCard.className = "ir-map-card";
-      mapCard.style.background = themeObj.seaBg;
+      mapCard.style.background = scene.seaBg;
       mapCard.style.borderColor = cardBorder;
       mapCard.style.height = `${mapHeight}px`;
 
@@ -2032,7 +2115,11 @@
 
       const topBadge = document.createElement("div");
       topBadge.className = "ir-map-badge-top";
-      topBadge.textContent = nextIdx >= 0 ? `下一站：騎車${rideMins}分` : "🏁 已達終點";
+      if (scene.badgeLabel) {
+        topBadge.textContent = nextIdx >= 0 ? `${scene.badgeLabel}・下一站${rideMins}分` : scene.badgeLabel;
+      } else {
+        topBadge.textContent = nextIdx >= 0 ? `下一站：騎車${rideMins}分` : "🏁 已達終點";
+      }
       canvas.appendChild(topBadge);
 
       if (mapLocked) {
@@ -2072,22 +2159,7 @@
       bgSvg.setAttribute("class", "ir-map-bg-svg");
       bgSvg.setAttribute("viewBox", "0 0 100 100");
       bgSvg.setAttribute("preserveAspectRatio", "none");
-      bgSvg.innerHTML = `
-        <defs>
-          <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#042f2e" flood-opacity="0.38"/>
-          </filter>
-        </defs>
-        <path d="M 6,16 Q 16,12 26,16 T 46,16" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
-        <path d="M 62,84 Q 74,80 86,84 T 98,84" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.6" stroke-linecap="round"/>
-        <path d="M 10,72 Q 18,69 26,72" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.5" stroke-linecap="round"/>
-        <path d="M 68,14 C 74,14 78,19 79,25 C 80,31 74,36 69,41 C 64,46 61,53 57,62 C 53,70 49,78 42,80 C 35,82 29,77 26,70 C 23,63 23,55 25,48 C 27,41 31,34 38,27 C 45,20 58,14 68,14 Z"
-              fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="3.2" />
-        <path d="M 68,14 C 74,14 78,19 79,25 C 80,31 74,36 69,41 C 64,46 61,53 57,62 C 53,70 49,78 42,80 C 35,82 29,77 26,70 C 23,63 23,55 25,48 C 27,41 31,34 38,27 C 45,20 58,14 68,14 Z"
-              fill="${themeObj.islandFill}" stroke="${themeObj.islandStroke}" stroke-width="1.4" filter="url(#islandShadow)" />
-        <path d="M 64,21 C 68,21 71,25 71,29 C 71,34 65,38 61,43 C 56,48 53,55 49,62 C 45,68 42,72 38,72 C 34,72 31,67 30,61 C 29,55 30,48 33,42 C 36,36 42,29 49,25 C 55,22 60,21 64,21 Z"
-              fill="${themeObj.innerFill}" opacity="0.7" />
-      `;
+      bgSvg.innerHTML = scene.svgInner;
       canvas.appendChild(bgSvg);
 
       const routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -2095,7 +2167,28 @@
       routeSvg.setAttribute("viewBox", "0 0 100 100");
       routeSvg.setAttribute("preserveAspectRatio", "none");
 
-      if (stops[selIdx] && nextIdx >= 0 && stops[nextIdx]) {
+      if (scene.mode === "taiwan_to_xlq_boat") {
+        // 第 2 站：台灣西南海岸（東港）開船到小琉球航線
+        const boatPath = "M 22,28 Q 48,46 66,70";
+        const bgCurve = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        bgCurve.setAttribute("d", boatPath);
+        bgCurve.setAttribute("fill", "none");
+        bgCurve.setAttribute("stroke", "#ffffff");
+        bgCurve.setAttribute("stroke-width", String((lineWidthFinal + 0.8).toFixed(1)));
+        bgCurve.setAttribute("stroke-linecap", "round");
+        bgCurve.setAttribute("opacity", "0.85");
+        routeSvg.appendChild(bgCurve);
+
+        const fgCurve = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        fgCurve.setAttribute("d", boatPath);
+        fgCurve.setAttribute("fill", "none");
+        if (lineStyleObj.animate) fgCurve.setAttribute("class", "ir-active-leg-line");
+        fgCurve.setAttribute("stroke", lineColorFinal);
+        fgCurve.setAttribute("stroke-width", String(lineWidthFinal));
+        if (lineStyleObj.dash) fgCurve.setAttribute("stroke-dasharray", lineStyleObj.dash);
+        fgCurve.setAttribute("stroke-linecap", "round");
+        routeSvg.appendChild(fgCurve);
+      } else if (stops[selIdx] && nextIdx >= 0 && stops[nextIdx]) {
         const bgSeg = document.createElementNS("http://www.w3.org/2000/svg", "line");
         bgSeg.setAttribute("x1", String(stops[selIdx].x));
         bgSeg.setAttribute("y1", String(stops[selIdx].y));
@@ -2222,8 +2315,19 @@
           (showActive ? " active" : "") +
           (isCurrentPin ? " is-rider-pin" : "") +
           (isNextPin ? " is-next-pin" : "");
-        pin.style.left = `${st.x}%`;
-        pin.style.top = `${st.y}%`;
+
+        let pinX = st.x;
+        let pinY = st.y;
+        if (scene.mode === "taiwan_drive" && isCurrentPin) {
+          pinX = 46;
+          pinY = 38;
+        } else if (scene.mode === "taiwan_to_xlq_boat" && isCurrentPin) {
+          pinX = 48;
+          pinY = 47;
+        }
+
+        pin.style.left = `${pinX}%`;
+        pin.style.top = `${pinY}%`;
         pin.title = isCurrentPin
           ? `目前位置：${st.name}`
           : (isNextPin ? `下一站：${st.name}` : `${idx + 1}. ${st.name}`);
