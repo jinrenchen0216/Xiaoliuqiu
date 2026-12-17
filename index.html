@@ -229,19 +229,20 @@
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
       50% { transform: translateY(-2.5px) rotate(2deg); }
     }
+    /* 底色透明、無框騎車圖標 */
     .ir-cute-couple-rider {
       position: absolute;
-      bottom: calc(100% + 4px);
+      bottom: calc(100% + 3px);
       display: inline-flex;
       align-items: center;
       gap: 1px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 2px solid #fb7185;
-      border-radius: 999px;
-      padding: 2px 6px;
-      font-size: 13px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0 2px;
+      font-size: 15px;
       line-height: 1;
-      box-shadow: 0 3px 8px rgba(244, 63, 94, 0.35);
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
       animation: cuteRideBob 1.1s ease-in-out infinite;
       pointer-events: none;
       white-space: nowrap;
@@ -559,7 +560,7 @@
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
       <div class="modal-title">🔒 管理者身份驗證</div>
-      <div class="modal-desc" id="pinModalDesc">請輸入管理者密碼（3701），解鎖後您切換的目的地與編輯內容將即時同步給所有人。</div>
+      <div class="modal-desc" id="pinModalDesc">請輸入管理者密碼，解鎖後您切換的目的地與編輯內容將即時同步給所有人。</div>
       <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" autocomplete="off" />
       <div class="pin-err" id="pinError"></div>
       <div class="modal-btns">
@@ -587,7 +588,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v13";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v14";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -1088,7 +1089,7 @@
         renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
-        openPinModal("請輸入管理者密碼（3701），解鎖後您切換的目的地與編輯內容將即時同步給所有人：", () => {
+        openPinModal("請輸入管理者密碼，解鎖後您切換的目的地與編輯內容將即時同步給所有人：", () => {
           isAdmin = true;
           isPreviewDiverged = false;
           viewDay = cloudRouteState.activeDay;
@@ -1962,7 +1963,6 @@
           "style",
           "🎨 卡片顏色、騎車圖標、導航按鈕與指標設定",
           (body) => {
-            /* 騎車圖標更換、新增、刪除 */
             const riderBlock = document.createElement("div");
             riderBlock.style.cssText = "display:flex; flex-direction:column; gap:6px;";
 
