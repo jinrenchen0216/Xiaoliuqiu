@@ -187,13 +187,14 @@
       background: rgba(15, 23, 42, 0.82); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
     }
+    /* 底色透明、無框路程時間 */
     .ir-ride-time-chip {
       position: absolute; z-index: 6; transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.88); color: #fde047;
-      border: 1.5px solid #fbbf24; border-radius: 999px;
-      padding: 2px 8px; font-size: 10.5px; font-weight: 900;
+      background: transparent; border: none; box-shadow: none;
+      color: #ffffff;
+      padding: 1px 4px; font-size: 11px; font-weight: 900;
       white-space: nowrap; pointer-events: none;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(15, 23, 42, 0.75);
     }
     .ir-map-edit-hint {
       position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6;
@@ -224,7 +225,6 @@
       border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
     }
 
-    /* 可愛風雙載騎車圖標（貼在目前位置旁並朝下一站方向前進） */
     @keyframes cuteRideBob {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
       50% { transform: translateY(-2.5px) rotate(2deg); }
@@ -435,6 +435,20 @@
       border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .style-chip-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    .rider-opt-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px; padding: 2px 4px;
+    }
+    .rider-opt-pill.active {
+      background: #0284c7; border-color: #38bdf8;
+    }
+    .rider-del-x {
+      border: none; background: transparent; color: #fca5a5; font-size: 12px;
+      font-weight: 900; cursor: pointer; padding: 0 3px; line-height: 1;
+    }
+    .rider-del-x:hover { color: #f87171; }
+
     .swatch-btn {
       width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #94a3b8; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; padding: 0;
@@ -573,7 +587,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v11";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v13";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -581,6 +595,15 @@
       { id: "photo2", title: "🖼️ 照片 2" },
       { id: "photo3", title: "🖼️ 照片 3" },
       { id: "photo4", title: "🖼️ 照片 4" }
+    ];
+
+    const DEFAULT_RIDER_LIST = [
+      { id: "heart", icon: "🛵💕", label: "愛心雙載" },
+      { id: "couple", icon: "🛵💑", label: "情侶雙載" },
+      { id: "speed", icon: "🏍️💨", label: "輕快奔馳" },
+      { id: "palm", icon: "🛵🌴", label: "海島兜風" },
+      { id: "sparkle", icon: "🛵✨", label: "閃亮出發" },
+      { id: "turtle", icon: "🛵🐢", label: "找海龜去" }
     ];
 
     const ISLAND_MAP_THEMES = [
@@ -624,6 +647,8 @@
       pinSize: 24,
       currentPinColor: "#dc2626",
       nextPinColor: "#0284c7",
+      riderIcon: "🛵💕",
+      riderOptions: JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
         photo1: { src: "", fit: "cover" },
@@ -681,6 +706,26 @@
       return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim());
     }
 
+    function normalizeRiderOptions(rawList) {
+      const list = [];
+      const seen = new Set();
+      if (Array.isArray(rawList)) {
+        rawList.forEach((item, idx) => {
+          const iconStr = typeof item === "string" ? item.trim() : (item && typeof item.icon === "string" ? item.icon.trim() : "");
+          if (iconStr && !seen.has(iconStr)) {
+            seen.add(iconStr);
+            const labelStr = (item && typeof item.label === "string" && item.label.trim()) ? item.label.trim() : "自訂款式";
+            const idStr = (item && typeof item.id === "string" && item.id.trim()) ? item.id.trim() : `r_${idx}_${iconStr}`;
+            list.push({ id: idStr, icon: iconStr, label: labelStr });
+          }
+        });
+      }
+      if (list.length === 0) {
+        return JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST));
+      }
+      return list;
+    }
+
     function normalizePages(rawPages) {
       const validIds = DEFAULT_PAGES.map(p => p.id);
       const map = {};
@@ -734,6 +779,12 @@
       res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 18 && rawPinSize <= 42) ? Math.round(rawPinSize) : 24;
       res.currentPinColor = isHexColor(raw.currentPinColor) ? raw.currentPinColor : "#dc2626";
       res.nextPinColor = isHexColor(raw.nextPinColor) ? raw.nextPinColor : "#0284c7";
+      res.riderOptions = normalizeRiderOptions(raw.riderOptions);
+      const rawRiderIcon = typeof raw.riderIcon === "string" ? raw.riderIcon.trim() : "";
+      res.riderIcon = rawRiderIcon || res.riderOptions[0].icon;
+      if (!res.riderOptions.some(r => r.icon === res.riderIcon)) {
+        res.riderOptions.unshift({ id: `r_${Date.now()}`, icon: res.riderIcon, label: "目前款式" });
+      }
       res.pages = normalizePages(raw.pages);
 
       res.photos = { photo1: { src: "", fit: "cover" }, photo2: { src: "", fit: "cover" }, photo3: { src: "", fit: "cover" }, photo4: { src: "", fit: "cover" } };
@@ -1377,6 +1428,7 @@
       const pinSize = cloudRouteState.pinSize;
       const curPinColor = cloudRouteState.currentPinColor;
       const nxtPinColor = cloudRouteState.nextPinColor;
+      const riderIcon = cloudRouteState.riderIcon || "🛵💕";
 
       const pageWrap = document.createElement("div");
       pageWrap.className = "island-route-page";
@@ -1604,7 +1656,7 @@
           const fontPx = Math.max(10, Math.round(pinSize * 0.48));
           const bgCol = isCurrentPin ? curPinColor : nxtPinColor;
           const riderHtml = isCurrentPin
-            ? `<span class="ir-cute-couple-rider${shouldFlipRider ? " flip-x" : ""}"><span class="ir-rider-inner">🛵💕</span></span>`
+            ? `<span class="ir-cute-couple-rider${shouldFlipRider ? " flip-x" : ""}"><span class="ir-rider-inner">${riderIcon}</span></span>`
             : "";
           pin.innerHTML = `${riderHtml}<span class="ir-pin-num-badge" style="min-width:${badgeSize}px; height:${badgeSize}px; font-size:${fontPx}px; background:${bgCol};">${idx + 1}</span>`;
         } else {
@@ -1778,7 +1830,6 @@
         const editPanel = document.createElement("div");
         editPanel.className = "ir-edit-panel";
 
-        /* 1. 每個頁面改名稱與移動位置 */
         editPanel.appendChild(createCollapsibleSection(
           "pages",
           "📑 頁面名稱與位置排序（全島路線／照片 1～4）",
@@ -1832,7 +1883,6 @@
           }
         ));
 
-        /* 2. 路線資料匯入／匯出 */
         editPanel.appendChild(createCollapsibleSection(
           "io",
           "📦 路線資料匯入／匯出（JSON 備份與還原）",
@@ -1908,11 +1958,93 @@
           }
         ));
 
-        /* 3. 所有卡片顏色、位置卡顏色、導航按鈕與地圖指標大小／顏色 */
         editPanel.appendChild(createCollapsibleSection(
           "style",
-          "🎨 卡片顏色、導航按鈕與地圖指標設定",
+          "🎨 卡片顏色、騎車圖標、導航按鈕與指標設定",
           (body) => {
+            /* 騎車圖標更換、新增、刪除 */
+            const riderBlock = document.createElement("div");
+            riderBlock.style.cssText = "display:flex; flex-direction:column; gap:6px;";
+
+            const riderRow = document.createElement("div");
+            riderRow.className = "ir-style-row";
+            riderRow.innerHTML = `<span class="ir-style-lbl">🛵 騎車圖標</span>`;
+
+            (cloudRouteState.riderOptions || []).forEach((opt, rIdx) => {
+              const isSel = cloudRouteState.riderIcon === opt.icon;
+              const pill = document.createElement("div");
+              pill.className = "rider-opt-pill" + (isSel ? " active" : "");
+
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "style-chip-btn" + (isSel ? " active" : "");
+              b.style.padding = "3px 7px";
+              b.textContent = `${opt.icon} ${opt.label}`;
+              b.addEventListener("click", () => {
+                cloudRouteState.riderIcon = opt.icon;
+                renderIslandRoutePage();
+              });
+
+              pill.appendChild(b);
+
+              if ((cloudRouteState.riderOptions || []).length > 1) {
+                const delRBtn = document.createElement("button");
+                delRBtn.type = "button";
+                delRBtn.className = "rider-del-x";
+                delRBtn.title = "刪除此騎車圖標";
+                delRBtn.textContent = "×";
+                delRBtn.addEventListener("click", (ev) => {
+                  ev.stopPropagation();
+                  const removedIcon = opt.icon;
+                  cloudRouteState.riderOptions.splice(rIdx, 1);
+                  if (cloudRouteState.riderIcon === removedIcon) {
+                    cloudRouteState.riderIcon = cloudRouteState.riderOptions[0].icon;
+                  }
+                  renderIslandRoutePage();
+                  showToast(`已刪除「${removedIcon}」`);
+                });
+                pill.appendChild(delRBtn);
+              }
+
+              riderRow.appendChild(pill);
+            });
+
+            const addRiderRow = document.createElement("div");
+            addRiderRow.style.cssText = "display:flex; gap:5px; align-items:center;";
+
+            const newRiderIconIn = document.createElement("input");
+            newRiderIconIn.className = "edit-input";
+            newRiderIconIn.style.cssText = "width:92px; padding:4px 7px; font-size:12px;";
+            newRiderIconIn.placeholder = "圖標（例:🛵🌈）";
+
+            const newRiderLabelIn = document.createElement("input");
+            newRiderLabelIn.className = "edit-input";
+            newRiderLabelIn.style.cssText = "flex:1; min-width:80px; padding:4px 7px; font-size:12px;";
+            newRiderLabelIn.placeholder = "名稱（選填）";
+
+            const addRiderBtn = document.createElement("button");
+            addRiderBtn.type = "button";
+            addRiderBtn.className = "mini-btn sky";
+            addRiderBtn.textContent = "＋新增";
+            addRiderBtn.addEventListener("click", () => {
+              const iconVal = newRiderIconIn.value.trim();
+              if (!iconVal) {
+                showToast("請先輸入騎車圖標（例如 🛵🌈）");
+                return;
+              }
+              const labelVal = newRiderLabelIn.value.trim() || "自訂款式";
+              if (!cloudRouteState.riderOptions.some(r => r.icon === iconVal)) {
+                cloudRouteState.riderOptions.push({ id: `r_${Date.now()}`, icon: iconVal, label: labelVal });
+              }
+              cloudRouteState.riderIcon = iconVal;
+              renderIslandRoutePage();
+              showToast(`已新增並套用 ${iconVal}`);
+            });
+
+            addRiderRow.append(newRiderIconIn, newRiderLabelIn, addRiderBtn);
+            riderBlock.append(riderRow, addRiderRow);
+            body.appendChild(riderBlock);
+
             const themeRow = document.createElement("div");
             themeRow.className = "ir-style-row";
             themeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 海域配色</span>`;
@@ -2009,7 +2141,6 @@
             );
             body.appendChild(customColorRow);
 
-            /* 管理者位置卡與你的位置卡顏色調整 */
             const roleCardRow = document.createElement("div");
             roleCardRow.className = "ir-style-row";
             roleCardRow.innerHTML = `<span class="ir-style-lbl">🟢🟠 位置卡</span>`;
@@ -2040,7 +2171,6 @@
             );
             body.appendChild(roleCardRow);
 
-            /* 導航按鈕顏色與文字編輯 */
             const navEditRow = document.createElement("div");
             navEditRow.className = "ir-style-row";
             navEditRow.innerHTML = `<span class="ir-style-lbl">🏍️ 導航按鈕</span>`;
@@ -2067,7 +2197,6 @@
             navEditRow.append(navBtnTxtIn, navBtnBgIn);
             body.appendChild(navEditRow);
 
-            /* 地圖指標大小及顏色修改 */
             const pinEditRow = document.createElement("div");
             pinEditRow.className = "ir-style-row";
             pinEditRow.innerHTML = `<span class="ir-style-lbl">📍 指標設定</span>`;
@@ -2121,7 +2250,6 @@
           }
         ));
 
-        /* 4. 地圖裝飾小圖 */
         editPanel.appendChild(createCollapsibleSection(
           "decor",
           "✨ 地圖裝飾小圖（可直接拖曳到海面任意位置）",
@@ -2155,7 +2283,6 @@
           }
         ));
 
-        /* 5. 各站點編輯（含 2 段時間與騎車分鐘數） */
         editPanel.appendChild(createCollapsibleSection(
           "stops",
           `📍 ${dayTitles[activeDay]} 站點、2段時間與騎車時間（共 ${stops.length} 站）`,
@@ -2248,7 +2375,6 @@
               });
               stopBody.appendChild(nameIn);
 
-              /* 2 段時間輸入 */
               const timeGrid = document.createElement("div");
               timeGrid.className = "ir-grid-2";
 
@@ -2267,7 +2393,6 @@
               timeGrid.append(timeIn1, timeIn2);
               stopBody.appendChild(timeGrid);
 
-              /* 騎車分鐘數輸入 */
               const rideIn = document.createElement("input");
               rideIn.type = "number";
               rideIn.min = "0";
