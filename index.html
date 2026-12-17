@@ -158,7 +158,7 @@
     }
     .full-photo-empty-icon { font-size: 44px; }
     .full-photo-empty-title { font-size: 16px; font-weight: 900; color: #ffffff; }
-    .full-photo-empty-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; max-width: 300px; }
+    .full-photo-empty-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; max-width: 300px; word-break: break-all; }
 
     .photo-ctrl-bar {
       position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 20;
@@ -345,7 +345,6 @@
       gap: 7px;
     }
 
-    /* 移除下方位置卡顯示底色（透明底色，保留邊框與文字） */
     .ir-strip-wrap {
       background: transparent;
       border: 1.5px solid var(--border);
@@ -446,6 +445,9 @@
       font-size: 10px;
       font-weight: 800;
       opacity: 0.85;
+      padding: 2px;
+      text-align: center;
+      word-break: break-all;
     }
 
     .ir-chip-right-info {
@@ -689,8 +691,8 @@
     </header>
 
     <div class="info-page" id="islandRouteContainer"></div>
-    <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
-    <input type="file" id="riderFileInput" accept="image/*" style="display:none;" />
+    <input type="file" id="photoFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.svg,.bmp,.ico,.tif,.tiff" style="display:none;" />
+    <input type="file" id="riderFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.svg,.bmp,.ico,.tif,.tiff" style="display:none;" />
   </div>
 
   <div class="toast" id="toastMsg">已儲存</div>
@@ -726,7 +728,13 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v26";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v27";
+
+    const SUPPORTED_IMAGE_EXTS = [
+      "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
+      "avif", "heic", "heif", "svg", "svgz", "bmp", "dib",
+      "ico", "cur", "tif", "tiff"
+    ];
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -769,20 +777,11 @@
       { id: "mono", label: "等寬", css: '"JetBrains Mono", ui-monospace, "Cascadia Mono", "Noto Sans TC", monospace' }
     ];
 
-    const ISLAND_COLOR_SWATCHES = [
-      { label: "深海藍", text: "#082f49", border: "#0284c7", bg: "#ffffff" },
-      { label: "警示紅", text: "#991b1b", border: "#dc2626", bg: "#fff1f2" },
-      { label: "琥珀橘", text: "#92400e", border: "#d97706", bg: "#fffbeb" },
-      { label: "海龜綠", text: "#065f46", border: "#059669", bg: "#ecfdf5" },
-      { label: "星耀紫", text: "#5b21b6", border: "#7c3aed", bg: "#f5f3ff" },
-      { label: "深夜金", text: "#fef08a", border: "#fbbf24", bg: "#0f2926" }
-    ];
-
     const ISLAND_PIN_ICONS = ["🚢", "🍜", "🐢", "🪨", "🥨", "🏡", "🚤", "🛶", "🔥", "💰", "🤿", "🥽", "🎁", "🥟", "🪸", "📸", "🍧", "😎", "🍹", "🏖️", "🍝", "🛍️", "🦐", "🛵", "📍", "⭐", "❤️", "🌴"];
 
     const DEFAULT_BLOCK_STYLES = {
-      current: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#082f49", icon: "📍" },
-      next: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#082f49", icon: "➡️" },
+      current: { fontFamily: "rounded", textColor: "#082f49", bgColor: "transparent", bgTextColor: "#082f49", icon: "📍" },
+      next: { fontFamily: "rounded", textColor: "#082f49", bgColor: "transparent", bgTextColor: "#082f49", icon: "➡️" },
       strip: { fontFamily: "rounded", textColor: "#082f49", bgColor: "transparent", bgTextColor: "#082f49", icon: "📌" }
     };
 
@@ -798,9 +797,9 @@
       textColor: "#082f49",
       borderColor: "#0284c7",
       stopCardBorderColor: "#0284c7",
-      cardBgColor: "#ffffff",
-      userCardBgColor: "#16a34a",
-      adminCardBgColor: "#f59e0b",
+      cardBgColor: "transparent",
+      userCardBgColor: "transparent",
+      adminCardBgColor: "transparent",
       navBtnText: "🏍️ 立即導航",
       navBtnBgColor: "#15803d",
       pinSize: 19,
@@ -857,15 +856,56 @@
       }
     };
 
+    function normalizeImageUrl(rawUrl) {
+      if (typeof rawUrl !== "string") return "";
+      let s = rawUrl.trim();
+      if (!s) return "";
+
+      if (s.startsWith("data:image/") || s.startsWith("blob:")) return s;
+
+      // 自動轉換 Google Drive 分享連結為直連圖片網址
+      const gDriveFileMatch = s.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (gDriveFileMatch && gDriveFileMatch[1]) {
+        return `https://drive.google.com/uc?export=view&id=${gDriveFileMatch[1]}`;
+      }
+      const gDriveOpenMatch = s.match(/https?:\/\/drive\.google\.com\/open\?.*?id=([a-zA-Z0-9_-]+)/);
+      if (gDriveOpenMatch && gDriveOpenMatch[1]) {
+        return `https://drive.google.com/uc?export=view&id=${gDriveOpenMatch[1]}`;
+      }
+
+      // 自動轉換 Dropbox 分享連結為直連圖片網址
+      if (/https?:\/\/(www\.)?dropbox\.com\//.test(s)) {
+        if (/[?&]dl=0\b/.test(s)) {
+          s = s.replace(/([?&])dl=0\b/, "$1raw=1");
+        } else if (!/[?&]raw=1\b/.test(s)) {
+          s += (s.includes("?") ? "&" : "?") + "raw=1";
+        }
+        return s;
+      }
+
+      // 若未填協定但看起來像網域/路徑，補上 https://
+      if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s) && !s.startsWith("/") && !s.startsWith("./") && !s.startsWith("../")) {
+        if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/|$)/.test(s)) {
+          return `https://${s}`;
+        }
+      }
+
+      return s;
+    }
+
     function hasPhotoValue(val) {
-      if (typeof val !== "string") return false;
-      return val.trim().length > 0;
+      return typeof val === "string" && normalizeImageUrl(val).length > 0;
     }
 
     function isImageSource(val) {
       if (typeof val !== "string") return false;
-      const s = val.trim();
-      return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("blob:") || s.startsWith("/") || s.startsWith("./");
+      const s = normalizeImageUrl(val).toLowerCase();
+      if (!s) return false;
+      if (s.startsWith("data:image/") || s.startsWith("blob:")) return true;
+      const cleanPath = s.split("?")[0].split("#")[0];
+      const ext = cleanPath.includes(".") ? cleanPath.split(".").pop() : "";
+      if (SUPPORTED_IMAGE_EXTS.includes(ext)) return true;
+      return s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/") || s.startsWith("./") || s.startsWith("../");
     }
 
     function escapeHtmlAttr(str) {
@@ -873,11 +913,11 @@
     }
 
     function renderRiderMarkup(iconVal, isThumb = false, sizePx = 28) {
-      const val = String(iconVal || "🛵💕").trim();
-      if (isImageSource(val)) {
+      const val = normalizeImageUrl(String(iconVal || "🛵💕"));
+      if (isImageSource(val) && (val.startsWith("data:image/") || val.startsWith("http://") || val.startsWith("https://") || val.startsWith("blob:") || val.startsWith("/") || val.startsWith("./"))) {
         const cls = isThumb ? "rider-opt-thumb" : "rider-custom-img";
         const styleAttr = isThumb ? "" : `style="height:${sizePx}px; max-width:${Math.round(sizePx * 1.4)}px;"`;
-        return `<img src="${escapeHtmlAttr(val)}" alt="騎車圖標" class="${cls}" ${styleAttr} />`;
+        return `<img src="${escapeHtmlAttr(val)}" alt="騎車圖標" class="${cls}" ${styleAttr} referrerpolicy="no-referrer" />`;
       }
       const fs = isThumb ? 15 : Math.max(12, Math.round(sizePx * 0.72));
       return `<span style="font-size:${fs}px;">${escapeHtmlAttr(val)}</span>`;
@@ -888,11 +928,13 @@
       btn.type = "button";
       btn.className = "style-chip-btn" + (cloudRouteState.riderIcon === opt.icon ? " active" : "");
       btn.style.padding = "3px 7px";
-      if (isImageSource(opt.icon)) {
+      const normIcon = normalizeImageUrl(opt.icon);
+      if (normIcon.startsWith("data:image/") || normIcon.startsWith("http://") || normIcon.startsWith("https://") || normIcon.startsWith("blob:") || normIcon.startsWith("/") || normIcon.startsWith("./")) {
         const img = document.createElement("img");
-        img.src = opt.icon;
+        img.src = normIcon;
         img.alt = opt.label || "自訂圖標";
         img.className = "rider-opt-thumb";
+        img.referrerPolicy = "no-referrer";
         const lbl = document.createElement("span");
         lbl.textContent = opt.label || "自訂圖標";
         btn.append(img, lbl);
@@ -1034,7 +1076,7 @@
         const p = raw.photos && raw.photos[pk];
         if (p && typeof p === "object") {
           res.photos[pk] = {
-            src: typeof p.src === "string" ? p.src.trim() : "",
+            src: typeof p.src === "string" ? normalizeImageUrl(p.src) : "",
             fit: p.fit === "contain" ? "contain" : "cover"
           };
         }
@@ -1053,8 +1095,8 @@
         res.days[dk] = srcArr.map(st => ({
           name: String((st && st.name) || "新地點"),
           icon: String((st && st.icon) || "📍"),
-          photo: (st && typeof st.photo === "string") ? st.photo.trim() : "",
-          photo2: (st && typeof st.photo2 === "string") ? st.photo2.trim() : "",
+          photo: (st && typeof st.photo === "string") ? normalizeImageUrl(st.photo) : "",
+          photo2: (st && typeof st.photo2 === "string") ? normalizeImageUrl(st.photo2) : "",
           time: String((st && st.time) || ""),
           time2: String((st && st.time2) || ""),
           rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
@@ -1568,17 +1610,30 @@
 
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
       const photoCfg = cloudRouteState.photos[photoKey] || { src: "", fit: "cover" };
+      const resolvedSrc = normalizeImageUrl(photoCfg.src);
       const pageTitle = getPageTitle(photoKey);
       const canEditPhoto = (isAdmin && isEditMode);
 
       const wrap = document.createElement("div");
       wrap.className = "full-photo-page";
 
-      if (photoCfg.src) {
+      if (resolvedSrc) {
         const img = document.createElement("img");
         img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
-        img.src = photoCfg.src;
+        img.src = resolvedSrc;
         img.alt = pageTitle;
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => {
+          img.remove();
+          const errBox = document.createElement("div");
+          errBox.className = "full-photo-empty";
+          errBox.innerHTML = `
+            <div class="full-photo-empty-icon">⚠️</div>
+            <div class="full-photo-empty-title">圖片無法載入</div>
+            <div class="full-photo-empty-desc">請確認網址為公開直連圖片（支援 jpg、png、webp、gif、avif、svg、heic 等），或來源網站未阻擋跨網域顯示。<br/>網址：${escapeHtmlAttr(resolvedSrc)}</div>
+          `;
+          wrap.insertBefore(errBox, wrap.firstChild);
+        });
         wrap.appendChild(img);
       } else {
         const empty = document.createElement("div");
@@ -1641,7 +1696,7 @@
         const urlInput = document.createElement("input");
         urlInput.type = "url";
         urlInput.className = "photo-url-input";
-        urlInput.placeholder = "或貼上圖片網址（https://...）";
+        urlInput.placeholder = "貼上圖片網址（支援 jpg/png/webp/gif/avif/svg/heic 等）";
         urlInput.value = photoCfg.src && !photoCfg.src.startsWith("data:") ? photoCfg.src : "";
 
         const applyUrlBtn = document.createElement("button");
@@ -1649,7 +1704,7 @@
         applyUrlBtn.className = "photo-btn primary";
         applyUrlBtn.textContent = "套用網址";
         applyUrlBtn.addEventListener("click", () => {
-          const val = urlInput.value.trim();
+          const val = normalizeImageUrl(urlInput.value);
           if (!val) { showToast("請先輸入圖片網址"); return; }
           cloudRouteState.photos[photoKey].src = val;
           pushCloudState(cloudRouteState, `🖼️ 已同步${pageTitle}網址`);
@@ -2154,7 +2209,9 @@
         const isUserSel = (idx === selIdx);
         const isAdminSel = (!isAdmin && idx === adminStopIdx);
 
-        const validPhotos = [st.photo, st.photo2].filter(src => hasPhotoValue(src));
+        const validPhotos = [st.photo, st.photo2]
+          .map(src => normalizeImageUrl(src))
+          .filter(src => src.length > 0);
         const hasTwo = validPhotos.length === 2;
 
         const chip = document.createElement("div");
@@ -2176,11 +2233,14 @@
           validPhotos.forEach((src, pIdx) => {
             const img = document.createElement("img");
             img.className = "ir-chip-photo-img";
-            img.src = src.trim();
+            img.src = src;
             img.alt = `${st.name} 照片 ${pIdx + 1}`;
             img.referrerPolicy = "no-referrer";
             img.addEventListener("error", () => {
-              img.style.display = "none";
+              const fallback = document.createElement("div");
+              fallback.className = "ir-chip-photo-empty";
+              fallback.innerHTML = `<span>⚠️ 無法顯示</span><span>請換直連圖檔</span>`;
+              img.replaceWith(fallback);
             });
             photoBox.appendChild(img);
           });
@@ -2604,7 +2664,7 @@
             const newRiderIconIn = document.createElement("input");
             newRiderIconIn.className = "edit-input";
             newRiderIconIn.style.cssText = "flex:1; min-width:110px; padding:4px 7px; font-size:12px;";
-            newRiderIconIn.placeholder = "Emoji 或圖片網址（https://...）";
+            newRiderIconIn.placeholder = "Emoji 或圖片網址（jpg/png/webp/svg 等）";
 
             const newRiderLabelIn = document.createElement("input");
             newRiderLabelIn.className = "edit-input";
@@ -2616,7 +2676,7 @@
             addRiderBtn.className = "mini-btn sky";
             addRiderBtn.textContent = "＋新增";
             addRiderBtn.addEventListener("click", () => {
-              const iconVal = newRiderIconIn.value.trim();
+              const iconVal = normalizeImageUrl(newRiderIconIn.value);
               if (!iconVal) {
                 showToast("請輸入 Emoji 或圖片網址，或點「📁 選圖」");
                 return;
@@ -2920,21 +2980,21 @@
                 const urlIn = document.createElement("input");
                 urlIn.className = "edit-input";
                 urlIn.style.cssText = "padding:4px 7px; font-size:12px;";
-                urlIn.placeholder = `${slotLabel}網址（https://...）或留空`;
+                urlIn.placeholder = `${slotLabel}網址（jpg/png/webp/gif/avif/svg/heic 等）`;
                 urlIn.value = st[slotKey] && !st[slotKey].startsWith("data:") ? st[slotKey] : "";
                 urlIn.addEventListener("input", () => {
-                  st[slotKey] = urlIn.value.trim();
+                  st[slotKey] = normalizeImageUrl(urlIn.value);
                 });
                 urlIn.addEventListener("change", () => {
-                  st[slotKey] = urlIn.value.trim();
+                  st[slotKey] = normalizeImageUrl(urlIn.value);
                   renderIslandRoutePage();
                 });
 
                 box.append(top, urlIn);
                 if (st[slotKey]) {
                   const stTag = document.createElement("div");
-                  stTag.style.cssText = "font-size:10.5px; color:#86efac; font-weight:800;";
-                  stTag.textContent = `✓ ${slotLabel}已設定`;
+                  stTag.style.cssText = "font-size:10.5px; color:#86efac; font-weight:800; word-break:break-all;";
+                  stTag.textContent = `✓ 已套用：${st[slotKey].startsWith("data:") ? "本機圖片" : st[slotKey]}`;
                   box.appendChild(stTag);
                 }
                 return box;
