@@ -47,7 +47,13 @@
     }
     .topbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
     .sub-view-name {
-      font-size: 14px; color: #ffffff; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 13.5px; color: #ffffff; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .online-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+      background: rgba(15, 23, 42, 0.45); color: #bbf7d0; border: 1px solid rgba(187, 247, 208, 0.45);
+      white-space: nowrap;
     }
     .topbar-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
@@ -145,7 +151,6 @@
       border: 1px solid #94a3b8; font-size: 12px; background: #ffffff; color: #0f172a;
     }
 
-    /* 滿版延伸的路線頁 */
     .island-route-page {
       display: flex; flex-direction: column; gap: 8px;
       flex: 1; min-height: 100%;
@@ -189,7 +194,6 @@
       white-space: nowrap; pointer-events: none;
     }
 
-    /* 地圖點位：只顯示目前與下一站號碼，其他站點不顯示號碼 */
     .ir-pin {
       position: absolute; transform: translate(-50%, -50%); z-index: 4;
       display: flex; flex-direction: column; align-items: center; cursor: pointer;
@@ -233,7 +237,6 @@
     }
     .ir-decor-item.editable:active { cursor: grabbing; }
 
-    /* 下方固定區：目前位置 ＆ 下一站位置卡 */
     .ir-bottom-dock {
       flex-shrink: 0;
       display: flex;
@@ -258,14 +261,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       min-width: 0;
     }
-    .ir-focus-card.is-current {
-      border-color: #dc2626;
-      background: #fffbeb;
-    }
-    .ir-focus-card.is-next {
-      border-color: #0284c7;
-      background: #f0f9ff;
-    }
     .ir-focus-tag-row {
       display: flex;
       align-items: center;
@@ -286,12 +281,11 @@
     .ir-focus-time {
       font-size: 10.5px;
       font-weight: 800;
-      color: var(--muted);
+      opacity: 0.85;
     }
     .ir-focus-name {
       font-size: 13px;
       font-weight: 900;
-      color: var(--title-text);
       line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
@@ -299,8 +293,8 @@
     }
     .ir-focus-note {
       font-size: 11px;
-      color: var(--muted);
       line-height: 1.35;
+      opacity: 0.88;
       white-space: pre-line;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -313,21 +307,15 @@
       border-radius: 13px; padding: 7px 9px 8px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     }
     .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-    .ir-strip-title { font-size: 11.5px; font-weight: 900; color: var(--title-text); }
-    .ir-strip-sub { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .ir-strip-title { font-size: 11.5px; font-weight: 900; }
+    .ir-strip-sub { font-size: 11px; font-weight: 800; opacity: 0.85; }
     .ir-h-scroll {
       display: flex; align-items: stretch; gap: 6px; overflow-x: auto;
       padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
     }
 
-    /* 位置卡顏色規則：
-       1. 管理者同步站點（若被看到）：橘色底色
-       2. 一般者點擊選中站點：綠色底色
-       3. 未選中站點：淺灰預覽底色 */
     .ir-stop-chip {
       flex-shrink: 0; width: 112px;
-      background: #f1f5f9;
-      color: #334155;
       border: 1.5px dashed #94a3b8;
       border-radius: 11px; padding: 6px 8px;
       display: flex; flex-direction: column; gap: 3px; cursor: pointer;
@@ -335,21 +323,21 @@
       position: relative;
     }
     .ir-stop-chip.admin-active {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #0f172a;
-      border: 2px solid #ea580c;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+      color: #0f172a !important;
+      border: 2px solid #ea580c !important;
       box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
     }
     .ir-stop-chip.user-selected {
-      background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
-      color: #ffffff;
-      border: 2px solid #14532d;
+      background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%) !important;
+      color: #ffffff !important;
+      border: 2px solid #14532d !important;
       box-shadow: 0 2px 9px rgba(22, 163, 74, 0.4);
     }
     .ir-stop-chip.admin-active.user-selected {
-      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
-      color: #ffffff;
-      border: 2.5px solid #f59e0b;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%) !important;
+      color: #ffffff !important;
+      border: 2.5px solid #f59e0b !important;
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 3px 10px rgba(21, 128, 61, 0.4);
     }
 
@@ -397,7 +385,7 @@
       padding: 5px 9px; border-radius: 8px; border-left: 4px solid #fbbf24;
     }
     .ir-style-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .ir-style-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; min-width: 64px; }
+    .ir-style-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; min-width: 72px; }
     .style-chip-btn {
       border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
       border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
@@ -408,6 +396,10 @@
       display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; padding: 0;
     }
     .swatch-btn.selected { box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #fbbf24; }
+    .color-picker-inline {
+      width: 34px; height: 26px; padding: 0; border: 1px solid #94a3b8;
+      border-radius: 6px; background: transparent; cursor: pointer;
+    }
 
     .ir-stop-edit-item {
       background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -480,6 +472,7 @@
       <div class="topbar-ctrl-row">
         <div class="topbar-left">
           <div class="sub-view-name" id="topViewTitle">🗺️ 小琉球全島路線圖</div>
+          <span class="online-pill" id="onlineCountBadge" title="目前線上連線人數">👥 線上 1 人</span>
         </div>
         <div class="topbar-right">
           <button class="btn-sm btn-cancel-edit" id="cancelEditBtn" title="放棄本次修改並復原">↩️ 取消</button>
@@ -523,7 +516,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBLJn39czBITz2GIIIIqGqFyoSF-sQnBlE",
@@ -537,8 +530,9 @@
     };
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
+    const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v8";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v9";
 
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 湛藍海洋（預設）", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#ef4444" },
@@ -691,6 +685,7 @@
     let cloudRouteState = loadCachedRoutes();
     let lastPushedAt = 0;
     let lastSyncError = "";
+    let onlineCount = 1;
 
     let viewDay = cloudRouteState.activeDay;
     let viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
@@ -720,6 +715,11 @@
       });
     });
 
+    function updateOnlineBadge() {
+      const el = document.getElementById("onlineCountBadge");
+      if (el) el.textContent = `👥 線上 ${Math.max(1, onlineCount)} 人`;
+    }
+
     let db = null;
     let routeRef = null;
     let firebaseReady = false;
@@ -729,6 +729,31 @@
       db = getDatabase(app);
       routeRef = ref(db, FIREBASE_PATH);
       firebaseReady = true;
+
+      const clientId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      const myPresenceRef = ref(db, `${PRESENCE_ROOT}/${clientId}`);
+      const allPresenceRef = ref(db, PRESENCE_ROOT);
+
+      set(myPresenceRef, { onlineAt: Date.now() }).catch(() => {});
+      onDisconnect(myPresenceRef).remove().catch(() => {});
+      window.addEventListener("beforeunload", () => {
+        remove(myPresenceRef).catch(() => {});
+      });
+
+      onValue(allPresenceRef, (snap) => {
+        const data = snap.val();
+        if (data && typeof data === "object") {
+          const now = Date.now();
+          const activeKeys = Object.keys(data).filter(k => {
+            const item = data[k];
+            return item && (!item.onlineAt || (now - Number(item.onlineAt)) < 1000 * 60 * 60 * 12);
+          });
+          onlineCount = Math.max(1, activeKeys.length);
+        } else {
+          onlineCount = 1;
+        }
+        updateOnlineBadge();
+      });
 
       onValue(routeRef, (snapshot) => {
         lastSyncError = "";
@@ -1072,6 +1097,9 @@
 
       const ctrlBar = document.createElement("div");
       ctrlBar.className = "photo-ctrl-bar";
+      ctrlBar.style.background = cloudRouteState.cardBgColor;
+      ctrlBar.style.borderColor = cloudRouteState.borderColor;
+      ctrlBar.style.color = cloudRouteState.textColor;
 
       const row1 = document.createElement("div");
       row1.className = "photo-ctrl-row";
@@ -1088,6 +1116,8 @@
       const fitBtn = document.createElement("button");
       fitBtn.type = "button";
       fitBtn.className = "photo-btn";
+      fitBtn.style.color = cloudRouteState.textColor;
+      fitBtn.style.borderColor = cloudRouteState.borderColor;
       fitBtn.textContent = photoCfg.fit === "contain" ? "📐 目前：完整顯示" : "⛶ 目前：填滿全螢幕";
       fitBtn.addEventListener("click", () => {
         cloudRouteState.photos[photoKey].fit = photoCfg.fit === "contain" ? "cover" : "contain";
@@ -1147,6 +1177,7 @@
 
     function renderIslandRoutePage(shouldEnsureChipVisible = false) {
       updateSyncBanner();
+      updateOnlineBadge();
 
       const editBtn = document.getElementById("editToggleBtn");
       const cancelBtn = document.getElementById("cancelEditBtn");
@@ -1179,15 +1210,18 @@
       const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === cloudRouteState.fontFamily) || ISLAND_FONT_OPTIONS[0];
       const fontCss = fontObj.css;
 
+      const cardBg = cloudRouteState.cardBgColor;
+      const cardText = cloudRouteState.textColor;
+      const cardBorder = cloudRouteState.borderColor;
+
       const pageWrap = document.createElement("div");
       pageWrap.className = "island-route-page";
       pageWrap.style.fontFamily = fontCss;
 
-      /* 上方延伸滿版的地圖卡片 */
       const mapCard = document.createElement("div");
       mapCard.className = "ir-map-card";
       mapCard.style.background = themeObj.seaBg;
-      mapCard.style.borderColor = cloudRouteState.borderColor;
+      mapCard.style.borderColor = cardBorder;
 
       const canvas = document.createElement("div");
       canvas.className = "ir-map-canvas";
@@ -1246,7 +1280,6 @@
       `;
       canvas.appendChild(bgSvg);
 
-      /* 地圖只顯示「目前位置 ➔ 下一站」路線 */
       const routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       routeSvg.setAttribute("class", "ir-route-svg");
       routeSvg.setAttribute("viewBox", "0 0 100 100");
@@ -1374,7 +1407,6 @@
         canvas.appendChild(dEl);
       });
 
-      /* 地圖只顯示「目前位置」與「下一站」號碼，其他站點不顯示號碼 */
       stops.forEach((st, idx) => {
         const isCurrentPin = (idx === selIdx);
         const isNextPin = (idx === nextIdx);
@@ -1408,7 +1440,6 @@
       mapCard.appendChild(canvas);
       pageWrap.appendChild(mapCard);
 
-      /* 下方固定區：目前位置與下一站位置卡 + 橫向位置卡列 */
       const bottomDock = document.createElement("div");
       bottomDock.className = "ir-bottom-dock";
 
@@ -1422,6 +1453,9 @@
 
         const curCard = document.createElement("div");
         curCard.className = "ir-focus-card is-current";
+        curCard.style.background = cardBg;
+        curCard.style.color = cardText;
+        curCard.style.borderColor = "#dc2626";
         curCard.innerHTML = `
           <div>
             <div class="ir-focus-tag-row">
@@ -1443,6 +1477,9 @@
         if (nextStop) {
           const nxtCard = document.createElement("div");
           nxtCard.className = "ir-focus-card is-next";
+          nxtCard.style.background = cardBg;
+          nxtCard.style.color = cardText;
+          nxtCard.style.borderColor = "#0284c7";
           nxtCard.innerHTML = `
             <div>
               <div class="ir-focus-tag-row">
@@ -1467,7 +1504,9 @@
 
       const stripWrap = document.createElement("div");
       stripWrap.className = "ir-strip-wrap";
-      stripWrap.style.borderColor = cloudRouteState.borderColor;
+      stripWrap.style.background = cardBg;
+      stripWrap.style.color = cardText;
+      stripWrap.style.borderColor = cardBorder;
 
       const stripHdr = document.createElement("div");
       stripHdr.className = "ir-strip-header";
@@ -1490,6 +1529,12 @@
         chip.className = "ir-stop-chip" +
           (isAdminSel ? " admin-active" : "") +
           (isUserSel ? " user-selected" : "");
+
+        if (!isAdminSel && !isUserSel) {
+          chip.style.background = cardBg;
+          chip.style.color = cardText;
+          chip.style.borderColor = cardBorder;
+        }
 
         if (isUserSel) activeChipEl = chip;
 
@@ -1611,7 +1656,7 @@
 
         const styleSec = document.createElement("div");
         styleSec.className = "ir-edit-sec-title";
-        styleSec.textContent = "🎨 全島路線地圖風格、字體與配色";
+        styleSec.textContent = "🎨 所有卡片顯示顏色、地圖風格與字體";
         editPanel.appendChild(styleSec);
 
         const themeRow = document.createElement("div");
@@ -1649,7 +1694,7 @@
 
         const colorRow = document.createElement("div");
         colorRow.className = "ir-style-row";
-        colorRow.innerHTML = `<span class="ir-style-lbl">🖌️ 卡片配色</span>`;
+        colorRow.innerHTML = `<span class="ir-style-lbl">🖌️ 預設組合</span>`;
         ISLAND_COLOR_SWATCHES.forEach(sw => {
           const b = document.createElement("button");
           b.type = "button";
@@ -1668,6 +1713,55 @@
           colorRow.appendChild(b);
         });
         editPanel.appendChild(colorRow);
+
+        const customColorRow = document.createElement("div");
+        customColorRow.className = "ir-style-row";
+        customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 自訂卡片</span>`;
+
+        const bgPicker = document.createElement("input");
+        bgPicker.type = "color";
+        bgPicker.className = "color-picker-inline";
+        bgPicker.title = "卡片底色";
+        bgPicker.value = /^#[0-9a-fA-F]{6}$/.test(cloudRouteState.cardBgColor) ? cloudRouteState.cardBgColor : "#ffffff";
+        bgPicker.addEventListener("input", () => {
+          cloudRouteState.cardBgColor = bgPicker.value;
+          renderIslandRoutePage();
+        });
+
+        const txtPicker = document.createElement("input");
+        txtPicker.type = "color";
+        txtPicker.className = "color-picker-inline";
+        txtPicker.title = "卡片文字色";
+        txtPicker.value = /^#[0-9a-fA-F]{6}$/.test(cloudRouteState.textColor) ? cloudRouteState.textColor : "#082f49";
+        txtPicker.addEventListener("input", () => {
+          cloudRouteState.textColor = txtPicker.value;
+          renderIslandRoutePage();
+        });
+
+        const brdPicker = document.createElement("input");
+        brdPicker.type = "color";
+        brdPicker.className = "color-picker-inline";
+        brdPicker.title = "卡片邊框色";
+        brdPicker.value = /^#[0-9a-fA-F]{6}$/.test(cloudRouteState.borderColor) ? cloudRouteState.borderColor : "#0284c7";
+        brdPicker.addEventListener("input", () => {
+          cloudRouteState.borderColor = brdPicker.value;
+          renderIslandRoutePage();
+        });
+
+        const bgLbl = document.createElement("span");
+        bgLbl.style.cssText = "font-size:11px; color:#cbd5e1;";
+        bgLbl.textContent = "底色";
+
+        const txtLbl = document.createElement("span");
+        txtLbl.style.cssText = "font-size:11px; color:#cbd5e1;";
+        txtLbl.textContent = "字色";
+
+        const brdLbl = document.createElement("span");
+        brdLbl.style.cssText = "font-size:11px; color:#cbd5e1;";
+        brdLbl.textContent = "邊框";
+
+        customColorRow.append(bgLbl, bgPicker, txtLbl, txtPicker, brdLbl, brdPicker);
+        editPanel.appendChild(customColorRow);
 
         const decorSec = document.createElement("div");
         decorSec.className = "ir-edit-sec-title";
