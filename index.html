@@ -134,7 +134,7 @@
     .btn-edit.active { background: #16a34a; border-color: #16a34a; color: #fff; }
 
     .info-page {
-      flex: 1; overflow-y: auto; padding: 8px 10px 10px; -webkit-overflow-scrolling: touch;
+      flex: 1; overflow-y: auto; padding: 8px 10px 16px; -webkit-overflow-scrolling: touch;
       background-color: var(--bg); background-image: var(--page-bg);
       display: flex; flex-direction: column;
     }
@@ -288,7 +288,7 @@
 
     .island-route-page {
       display: flex; flex-direction: column; gap: 8px;
-      flex: 1; min-height: 100%;
+      width: 100%;
     }
     .ir-day-bar-inside {
       position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 15;
@@ -360,15 +360,6 @@
       background: rgba(15, 23, 42, 0.9); color: #fde047; border: 1.5px solid #fbbf24;
       border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 900;
       white-space: nowrap; pointer-events: none;
-    }
-
-    .rider-opt-thumb {
-      height: 18px;
-      width: auto;
-      max-width: 24px;
-      object-fit: contain;
-      vertical-align: middle;
-      display: inline-block;
     }
 
     .ir-bottom-dock {
@@ -616,6 +607,12 @@
     .ir-edit-panel {
       background: #0f172a; color: #f8fafc; border: 2px solid #fbbf24;
       border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
+      flex-shrink: 0;
+    }
+    .ir-edit-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid #fbbf24;
+      border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 900; color: #fef08a;
     }
     .ir-sec-group {
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -706,6 +703,12 @@
       background: #fef2f2; color: #b91c1c; font-size: 12.5px; font-weight: 900; cursor: pointer;
     }
 
+    .render-error-box {
+      margin: 12px; padding: 14px; border-radius: 12px;
+      background: #fef2f2; border: 2px solid #ef4444; color: #991b1b;
+      font-size: 12.5px; line-height: 1.5; word-break: break-word;
+    }
+
     .toast {
       position: fixed; top: 104px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.95); color: #fff; padding: 8px 16px; border-radius: 20px;
@@ -791,13 +794,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v35";
-
-    const SUPPORTED_IMAGE_EXTS = [
-      "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
-      "avif", "heic", "heif", "svg", "svgz", "bmp", "dib",
-      "ico", "cur", "tif", "tiff"
-    ];
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v36";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -1077,6 +1074,18 @@
         if (raw) return normalizeIslandRoutes(JSON.parse(raw));
       } catch (e) {}
       return normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
+    }
+
+    function showRenderError(container, err) {
+      container.classList.remove("full-photo-mode");
+      container.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "render-error-box";
+      box.innerHTML = `
+        <div style="font-weight:900; font-size:14px; margin-bottom:6px;">⚠️ 畫面渲染發生錯誤</div>
+        <div>${escapeHtmlAttr(err && (err.stack || err.message || String(err)))}</div>
+      `;
+      container.appendChild(box);
     }
 
     let currentTab = "route";
@@ -1396,6 +1405,11 @@
           const el = document.getElementById(`stop_edit_item_${viewDay}_${targetIdx}`);
           if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
+      } else {
+        requestAnimationFrame(() => {
+          const panel = document.querySelector(".ir-edit-panel");
+          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       }
     }
 
@@ -1586,246 +1600,250 @@
     }
 
     function renderFullPhotoPage(photoKey) {
-      updateSyncBanner();
-      updateOnlineBadge();
-
-      const editBtn = document.getElementById("editToggleBtn");
-      const cancelBtn = document.getElementById("cancelEditBtn");
-      if (isAdmin && cloudRouteState.showEditBtn) {
-        editBtn.classList.add("visible");
-        editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯照片";
-        editBtn.classList.toggle("active", isEditMode);
-        cancelBtn.classList.toggle("show", isEditMode);
-      } else {
-        editBtn.classList.remove("visible");
-        cancelBtn.classList.remove("show");
-      }
-
       const container = document.getElementById("islandRouteContainer");
-      container.classList.add("full-photo-mode");
-      container.innerHTML = "";
+      try {
+        updateSyncBanner();
+        updateOnlineBadge();
 
-      cloudRouteState = normalizeIslandRoutes(cloudRouteState);
-      const photoCfg = normalizePhotoPageCfg(cloudRouteState.photos[photoKey]);
-      cloudRouteState.photos[photoKey] = photoCfg;
-
-      const validSlides = photoCfg.slides
-        .map((rawSrc, slotIdx) => ({ src: normalizeImageUrl(rawSrc), slotIdx }))
-        .filter(item => item.src.length > 0);
-
-      const pageTitle = getPageTitle(photoKey);
-      const canEditPhoto = (isAdmin && isEditMode);
-      const borderCol = isHexColor(photoCfg.borderColor) ? photoCfg.borderColor : "#38bdf8";
-
-      const wrap = document.createElement("div");
-      wrap.className = "full-photo-page";
-
-      if (validSlides.length > 0) {
-        let activeSlide = 0;
-
-        const stage = document.createElement("div");
-        stage.className = "photo-carousel-stage";
-
-        const dotsBar = document.createElement("div");
-        dotsBar.className = "photo-dots-bar";
-
-        const prevArrow = document.createElement("button");
-        prevArrow.type = "button";
-        prevArrow.className = "slide-arrow-hint prev";
-        prevArrow.title = "滑動往上一張照片";
-        prevArrow.textContent = "‹";
-
-        const nextArrow = document.createElement("button");
-        nextArrow.type = "button";
-        nextArrow.className = "slide-arrow-hint next";
-        nextArrow.title = "滑動往下一張照片";
-        nextArrow.textContent = "›";
-
-        const updateSlideUi = (idx) => {
-          activeSlide = Math.max(0, Math.min(validSlides.length - 1, idx));
-          dotsBar.querySelectorAll(".photo-dot-btn").forEach((d, i) => {
-            d.classList.toggle("active", i === activeSlide);
-          });
-          if (validSlides.length > 1) {
-            prevArrow.style.display = activeSlide > 0 ? "inline-flex" : "none";
-            nextArrow.style.display = activeSlide < validSlides.length - 1 ? "inline-flex" : "none";
-          } else {
-            prevArrow.style.display = "none";
-            nextArrow.style.display = "none";
-          }
-        };
-
-        const goToSlide = (idx) => {
-          const clamped = Math.max(0, Math.min(validSlides.length - 1, idx));
-          const w = stage.clientWidth || 1;
-          stage.scrollTo({ left: clamped * w, behavior: "smooth" });
-          updateSlideUi(clamped);
-        };
-
-        validSlides.forEach((item, sIdx) => {
-          const slide = document.createElement("div");
-          slide.className = "photo-slide-item";
-
-          const frame = document.createElement("div");
-          frame.className = "photo-slide-frame";
-          frame.style.borderColor = borderCol;
-
-          const img = document.createElement("img");
-          img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
-          img.src = item.src;
-          img.alt = `${pageTitle} 第 ${sIdx + 1} 張`;
-          img.referrerPolicy = "no-referrer";
-          img.addEventListener("error", () => {
-            frame.innerHTML = `
-              <div class="full-photo-empty">
-                <div class="full-photo-empty-icon">⚠️</div>
-                <div class="full-photo-empty-title">第 ${sIdx + 1} 張圖片無法載入</div>
-                <div class="full-photo-empty-desc">${escapeHtmlAttr(item.src)}</div>
-              </div>
-            `;
-          });
-
-          frame.appendChild(img);
-          slide.appendChild(frame);
-          stage.appendChild(slide);
-
-          const dot = document.createElement("button");
-          dot.type = "button";
-          dot.className = "photo-dot-btn" + (sIdx === 0 ? " active" : "");
-          dot.title = `第 ${sIdx + 1} 張`;
-          dot.addEventListener("click", () => goToSlide(sIdx));
-          dotsBar.appendChild(dot);
-        });
-
-        stage.addEventListener("scroll", () => {
-          const w = stage.clientWidth || 1;
-          const idx = Math.max(0, Math.min(validSlides.length - 1, Math.round(stage.scrollLeft / w)));
-          if (idx !== activeSlide) updateSlideUi(idx);
-        }, { passive: true });
-
-        prevArrow.addEventListener("click", () => goToSlide(activeSlide - 1));
-        nextArrow.addEventListener("click", () => goToSlide(activeSlide + 1));
-
-        updateSlideUi(0);
-        wrap.append(stage, dotsBar, prevArrow, nextArrow);
-      } else {
-        const empty = document.createElement("div");
-        empty.className = "full-photo-empty";
-        empty.innerHTML = `
-          <div class="full-photo-empty-icon">🖼️</div>
-          <div class="full-photo-empty-title">${escapeHtmlAttr(pageTitle)}</div>
-          <div class="full-photo-empty-desc">${canEditPhoto ? "下方最多可放入 3 張照片（選圖或輸入網址），並可設定外框顏色。" : "目前尚未設定照片。"}</div>
-        `;
-        wrap.appendChild(empty);
-      }
-
-      if (canEditPhoto) {
-        const ctrlBar = document.createElement("div");
-        ctrlBar.className = "photo-ctrl-bar";
-        ctrlBar.style.borderColor = borderCol;
-
-        const topOptRow = document.createElement("div");
-        topOptRow.className = "photo-ctrl-row";
-
-        const fitBtn = document.createElement("button");
-        fitBtn.type = "button";
-        fitBtn.className = "photo-btn";
-        fitBtn.textContent = photoCfg.fit === "contain" ? "📐 完整顯示" : "⛶ 填滿全螢幕";
-        fitBtn.addEventListener("click", () => {
-          photoCfg.fit = photoCfg.fit === "contain" ? "cover" : "contain";
-          renderFullPhotoPage(photoKey);
-        });
-
-        const brdLbl = document.createElement("span");
-        brdLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#fef08a;";
-        brdLbl.textContent = "外框色：";
-
-        const brdPicker = document.createElement("input");
-        brdPicker.type = "color";
-        brdPicker.className = "color-picker-inline";
-        brdPicker.value = borderCol;
-        brdPicker.addEventListener("input", () => {
-          photoCfg.borderColor = brdPicker.value;
-          renderFullPhotoPage(photoKey);
-        });
-
-        const clearAllBtn = document.createElement("button");
-        clearAllBtn.type = "button";
-        clearAllBtn.className = "photo-btn danger";
-        clearAllBtn.textContent = "🗑️ 全部刪除";
-        clearAllBtn.addEventListener("click", () => {
-          photoCfg.slides = ["", "", ""];
-          renderFullPhotoPage(photoKey);
-          showToast(`已刪除${pageTitle}所有照片`);
-        });
-
-        topOptRow.append(fitBtn, brdLbl, brdPicker, clearAllBtn);
-        ctrlBar.appendChild(topOptRow);
-
-        for (let s = 0; s < 3; s++) {
-          const slotBox = document.createElement("div");
-          slotBox.className = "photo-slot-box";
-
-          const slotTop = document.createElement("div");
-          slotTop.className = "photo-ctrl-row";
-
-          const slotTag = document.createElement("span");
-          slotTag.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
-          slotTag.textContent = `第 ${s + 1} 張照片`;
-
-          const pickBtn = document.createElement("button");
-          pickBtn.type = "button";
-          pickBtn.className = "photo-btn primary";
-          pickBtn.textContent = photoCfg.slides[s] ? "🔄 修改選圖" : "📁 選擇照片";
-          pickBtn.addEventListener("click", () => {
-            activeStopPhotoTarget = null;
-            activeUploadPhotoKey = photoKey;
-            activeUploadSlideIdx = s;
-            photoFileInput.click();
-          });
-
-          const delOneBtn = document.createElement("button");
-          delOneBtn.type = "button";
-          delOneBtn.className = "photo-btn danger";
-          delOneBtn.textContent = "🗑️ 刪除";
-          delOneBtn.disabled = !photoCfg.slides[s];
-          delOneBtn.addEventListener("click", () => {
-            photoCfg.slides[s] = "";
-            renderFullPhotoPage(photoKey);
-            showToast(`已刪除${pageTitle}第 ${s + 1} 張照片`);
-          });
-
-          slotTop.append(slotTag, pickBtn, delOneBtn);
-
-          const slotUrlRow = document.createElement("div");
-          slotUrlRow.className = "photo-ctrl-row";
-
-          const urlInput = document.createElement("input");
-          urlInput.type = "url";
-          urlInput.className = "photo-url-input";
-          urlInput.placeholder = `第 ${s + 1} 張網址（或修改後點套用）`;
-          urlInput.value = photoCfg.slides[s] && !photoCfg.slides[s].startsWith("data:") ? photoCfg.slides[s] : "";
-
-          const applyBtn = document.createElement("button");
-          applyBtn.type = "button";
-          applyBtn.className = "photo-btn primary";
-          applyBtn.textContent = "套用修改";
-          applyBtn.addEventListener("click", () => {
-            const val = normalizeImageUrl(urlInput.value);
-            photoCfg.slides[s] = val;
-            renderFullPhotoPage(photoKey);
-            showToast(val ? `已更新第 ${s + 1} 張照片` : `已清空第 ${s + 1} 張照片`);
-          });
-
-          slotUrlRow.append(urlInput, applyBtn);
-          slotBox.append(slotTop, slotUrlRow);
-          ctrlBar.appendChild(slotBox);
+        const editBtn = document.getElementById("editToggleBtn");
+        const cancelBtn = document.getElementById("cancelEditBtn");
+        if (isAdmin && cloudRouteState.showEditBtn) {
+          editBtn.classList.add("visible");
+          editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯照片";
+          editBtn.classList.toggle("active", isEditMode);
+          cancelBtn.classList.toggle("show", isEditMode);
+        } else {
+          editBtn.classList.remove("visible");
+          cancelBtn.classList.remove("show");
         }
 
-        wrap.appendChild(ctrlBar);
-      }
+        container.classList.add("full-photo-mode");
+        container.innerHTML = "";
 
-      container.appendChild(wrap);
+        cloudRouteState = normalizeIslandRoutes(cloudRouteState);
+        const photoCfg = normalizePhotoPageCfg(cloudRouteState.photos[photoKey]);
+        cloudRouteState.photos[photoKey] = photoCfg;
+
+        const validSlides = photoCfg.slides
+          .map((rawSrc, slotIdx) => ({ src: normalizeImageUrl(rawSrc), slotIdx }))
+          .filter(item => item.src.length > 0);
+
+        const pageTitle = getPageTitle(photoKey);
+        const canEditPhoto = (isAdmin && isEditMode);
+        const borderCol = isHexColor(photoCfg.borderColor) ? photoCfg.borderColor : "#38bdf8";
+
+        const wrap = document.createElement("div");
+        wrap.className = "full-photo-page";
+
+        if (validSlides.length > 0) {
+          let activeSlide = 0;
+
+          const stage = document.createElement("div");
+          stage.className = "photo-carousel-stage";
+
+          const dotsBar = document.createElement("div");
+          dotsBar.className = "photo-dots-bar";
+
+          const prevArrow = document.createElement("button");
+          prevArrow.type = "button";
+          prevArrow.className = "slide-arrow-hint prev";
+          prevArrow.title = "滑動往上一張照片";
+          prevArrow.textContent = "‹";
+
+          const nextArrow = document.createElement("button");
+          nextArrow.type = "button";
+          nextArrow.className = "slide-arrow-hint next";
+          nextArrow.title = "滑動往下一張照片";
+          nextArrow.textContent = "›";
+
+          const updateSlideUi = (idx) => {
+            activeSlide = Math.max(0, Math.min(validSlides.length - 1, idx));
+            dotsBar.querySelectorAll(".photo-dot-btn").forEach((d, i) => {
+              d.classList.toggle("active", i === activeSlide);
+            });
+            if (validSlides.length > 1) {
+              prevArrow.style.display = activeSlide > 0 ? "inline-flex" : "none";
+              nextArrow.style.display = activeSlide < validSlides.length - 1 ? "inline-flex" : "none";
+            } else {
+              prevArrow.style.display = "none";
+              nextArrow.style.display = "none";
+            }
+          };
+
+          const goToSlide = (idx) => {
+            const clamped = Math.max(0, Math.min(validSlides.length - 1, idx));
+            const w = stage.clientWidth || 1;
+            stage.scrollTo({ left: clamped * w, behavior: "smooth" });
+            updateSlideUi(clamped);
+          };
+
+          validSlides.forEach((item, sIdx) => {
+            const slide = document.createElement("div");
+            slide.className = "photo-slide-item";
+
+            const frame = document.createElement("div");
+            frame.className = "photo-slide-frame";
+            frame.style.borderColor = borderCol;
+
+            const img = document.createElement("img");
+            img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
+            img.src = item.src;
+            img.alt = `${pageTitle} 第 ${sIdx + 1} 張`;
+            img.referrerPolicy = "no-referrer";
+            img.addEventListener("error", () => {
+              frame.innerHTML = `
+                <div class="full-photo-empty">
+                  <div class="full-photo-empty-icon">⚠️</div>
+                  <div class="full-photo-empty-title">第 ${sIdx + 1} 張圖片無法載入</div>
+                  <div class="full-photo-empty-desc">${escapeHtmlAttr(item.src)}</div>
+                </div>
+              `;
+            });
+
+            frame.appendChild(img);
+            slide.appendChild(frame);
+            stage.appendChild(slide);
+
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "photo-dot-btn" + (sIdx === 0 ? " active" : "");
+            dot.title = `第 ${sIdx + 1} 張`;
+            dot.addEventListener("click", () => goToSlide(sIdx));
+            dotsBar.appendChild(dot);
+          });
+
+          stage.addEventListener("scroll", () => {
+            const w = stage.clientWidth || 1;
+            const idx = Math.max(0, Math.min(validSlides.length - 1, Math.round(stage.scrollLeft / w)));
+            if (idx !== activeSlide) updateSlideUi(idx);
+          }, { passive: true });
+
+          prevArrow.addEventListener("click", () => goToSlide(activeSlide - 1));
+          nextArrow.addEventListener("click", () => goToSlide(activeSlide + 1));
+
+          updateSlideUi(0);
+          wrap.append(stage, dotsBar, prevArrow, nextArrow);
+        } else {
+          const empty = document.createElement("div");
+          empty.className = "full-photo-empty";
+          empty.innerHTML = `
+            <div class="full-photo-empty-icon">🖼️</div>
+            <div class="full-photo-empty-title">${escapeHtmlAttr(pageTitle)}</div>
+            <div class="full-photo-empty-desc">${canEditPhoto ? "下方最多可放入 3 張照片（選圖或輸入網址），並可設定外框顏色。" : "目前尚未設定照片。"}</div>
+          `;
+          wrap.appendChild(empty);
+        }
+
+        if (canEditPhoto) {
+          const ctrlBar = document.createElement("div");
+          ctrlBar.className = "photo-ctrl-bar";
+          ctrlBar.style.borderColor = borderCol;
+
+          const topOptRow = document.createElement("div");
+          topOptRow.className = "photo-ctrl-row";
+
+          const fitBtn = document.createElement("button");
+          fitBtn.type = "button";
+          fitBtn.className = "photo-btn";
+          fitBtn.textContent = photoCfg.fit === "contain" ? "📐 完整顯示" : "⛶ 填滿全螢幕";
+          fitBtn.addEventListener("click", () => {
+            photoCfg.fit = photoCfg.fit === "contain" ? "cover" : "contain";
+            renderFullPhotoPage(photoKey);
+          });
+
+          const brdLbl = document.createElement("span");
+          brdLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#fef08a;";
+          brdLbl.textContent = "外框色：";
+
+          const brdPicker = document.createElement("input");
+          brdPicker.type = "color";
+          brdPicker.className = "color-picker-inline";
+          brdPicker.value = borderCol;
+          brdPicker.addEventListener("input", () => {
+            photoCfg.borderColor = brdPicker.value;
+            renderFullPhotoPage(photoKey);
+          });
+
+          const clearAllBtn = document.createElement("button");
+          clearAllBtn.type = "button";
+          clearAllBtn.className = "photo-btn danger";
+          clearAllBtn.textContent = "🗑️ 全部刪除";
+          clearAllBtn.addEventListener("click", () => {
+            photoCfg.slides = ["", "", ""];
+            renderFullPhotoPage(photoKey);
+            showToast(`已刪除${pageTitle}所有照片`);
+          });
+
+          topOptRow.append(fitBtn, brdLbl, brdPicker, clearAllBtn);
+          ctrlBar.appendChild(topOptRow);
+
+          for (let s = 0; s < 3; s++) {
+            const slotBox = document.createElement("div");
+            slotBox.className = "photo-slot-box";
+
+            const slotTop = document.createElement("div");
+            slotTop.className = "photo-ctrl-row";
+
+            const slotTag = document.createElement("span");
+            slotTag.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
+            slotTag.textContent = `第 ${s + 1} 張照片`;
+
+            const pickBtn = document.createElement("button");
+            pickBtn.type = "button";
+            pickBtn.className = "photo-btn primary";
+            pickBtn.textContent = photoCfg.slides[s] ? "🔄 修改選圖" : "📁 選擇照片";
+            pickBtn.addEventListener("click", () => {
+              activeStopPhotoTarget = null;
+              activeUploadPhotoKey = photoKey;
+              activeUploadSlideIdx = s;
+              photoFileInput.click();
+            });
+
+            const delOneBtn = document.createElement("button");
+            delOneBtn.type = "button";
+            delOneBtn.className = "photo-btn danger";
+            delOneBtn.textContent = "🗑️ 刪除";
+            delOneBtn.disabled = !photoCfg.slides[s];
+            delOneBtn.addEventListener("click", () => {
+              photoCfg.slides[s] = "";
+              renderFullPhotoPage(photoKey);
+              showToast(`已刪除${pageTitle}第 ${s + 1} 張照片`);
+            });
+
+            slotTop.append(slotTag, pickBtn, delOneBtn);
+
+            const slotUrlRow = document.createElement("div");
+            slotUrlRow.className = "photo-ctrl-row";
+
+            const urlInput = document.createElement("input");
+            urlInput.type = "url";
+            urlInput.className = "photo-url-input";
+            urlInput.placeholder = `第 ${s + 1} 張網址（或修改後點套用）`;
+            urlInput.value = photoCfg.slides[s] && !photoCfg.slides[s].startsWith("data:") ? photoCfg.slides[s] : "";
+
+            const applyBtn = document.createElement("button");
+            applyBtn.type = "button";
+            applyBtn.className = "photo-btn primary";
+            applyBtn.textContent = "套用修改";
+            applyBtn.addEventListener("click", () => {
+              const val = normalizeImageUrl(urlInput.value);
+              photoCfg.slides[s] = val;
+              renderFullPhotoPage(photoKey);
+              showToast(val ? `已更新第 ${s + 1} 張照片` : `已清空第 ${s + 1} 張照片`);
+            });
+
+            slotUrlRow.append(urlInput, applyBtn);
+            slotBox.append(slotTop, slotUrlRow);
+            ctrlBar.appendChild(slotBox);
+          }
+
+          wrap.appendChild(ctrlBar);
+        }
+
+        container.appendChild(wrap);
+      } catch (err) {
+        showRenderError(container, err);
+      }
     }
 
     function createCollapsibleSection(secKey, titleText, buildBodyFn) {
@@ -1955,1122 +1973,1134 @@
     }
 
     function renderIslandRoutePage(shouldEnsureChipVisible = true) {
-      updateSyncBanner();
-      updateOnlineBadge();
-
-      const editBtn = document.getElementById("editToggleBtn");
-      const cancelBtn = document.getElementById("cancelEditBtn");
-      editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯路線";
-      editBtn.classList.toggle("active", isEditMode);
-      cancelBtn.classList.toggle("show", isEditMode);
-
       const container = document.getElementById("islandRouteContainer");
-      container.classList.remove("full-photo-mode");
-      container.innerHTML = "";
-      cloudRouteState = normalizeIslandRoutes(cloudRouteState);
+      try {
+        updateSyncBanner();
+        updateOnlineBadge();
 
-      const dayTitles = { day1: "3/19 Day1", day2: "3/20 Day2", day3: "3/21 Day3" };
-      const activeDay = ["day1", "day2", "day3"].includes(viewDay) ? viewDay : "day1";
-      const stops = cloudRouteState.days[activeDay] || [];
-      const numericViewIdx = Number(viewStopIdx);
-      const selIdx = stops.length > 0
-        ? Math.min(Math.max(0, Number.isFinite(numericViewIdx) ? Math.floor(numericViewIdx) : 0), stops.length - 1)
-        : 0;
-      viewStopIdx = selIdx;
-      updateSyncBanner();
+        const editBtn = document.getElementById("editToggleBtn");
+        const cancelBtn = document.getElementById("cancelEditBtn");
+        editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯路線";
+        editBtn.classList.toggle("active", isEditMode);
+        cancelBtn.classList.toggle("show", isEditMode);
 
-      const nextIdx = (stops.length > 1 && selIdx < stops.length - 1) ? selIdx + 1 : -1;
-      const adminSameDay = (cloudRouteState.activeDay === activeDay);
-      const adminStopIdx = adminSameDay ? Math.min(Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0), Math.max(0, stops.length - 1)) : -1;
+        container.classList.remove("full-photo-mode");
+        container.innerHTML = "";
+        cloudRouteState = normalizeIslandRoutes(cloudRouteState);
 
-      const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === cloudRouteState.fontFamily) || ISLAND_FONT_OPTIONS[0];
-      const fontCss = fontObj.css;
+        const dayTitles = { day1: "3/19 Day1", day2: "3/20 Day2", day3: "3/21 Day3" };
+        const activeDay = ["day1", "day2", "day3"].includes(viewDay) ? viewDay : "day1";
+        const stops = cloudRouteState.days[activeDay] || [];
+        const numericViewIdx = Number(viewStopIdx);
+        const selIdx = stops.length > 0
+          ? Math.min(Math.max(0, Number.isFinite(numericViewIdx) ? Math.floor(numericViewIdx) : 0), stops.length - 1)
+          : 0;
+        viewStopIdx = selIdx;
+        updateSyncBanner();
 
-      const cardBorder = cloudRouteState.borderColor;
-      const stopCardBorder = cloudRouteState.stopCardBorderColor || cardBorder;
-      const navBtnText = cloudRouteState.navBtnText;
-      const navBtnBg = cloudRouteState.navBtnBgColor;
-      const mapHeight = cloudRouteState.mapHeight || 320;
-      const mapLocked = Boolean(cloudRouteState.mapLocked);
-      const canDragOnMap = isEditMode && !mapLocked;
+        const nextIdx = (stops.length > 1 && selIdx < stops.length - 1) ? selIdx + 1 : -1;
+        const adminSameDay = (cloudRouteState.activeDay === activeDay);
+        const adminStopIdx = adminSameDay ? Math.min(Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0), Math.max(0, stops.length - 1)) : -1;
 
-      const curStop = stops[selIdx] || null;
-      const destPair = curStop ? resolveDestinationLatLng(curStop) : { lat: 22.3522, lng: 120.3818 };
+        const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === cloudRouteState.fontFamily) || ISLAND_FONT_OPTIONS[0];
+        const fontCss = fontObj.css;
 
-      const pageWrap = document.createElement("div");
-      pageWrap.className = "island-route-page";
-      pageWrap.style.fontFamily = fontCss;
+        const cardBorder = cloudRouteState.borderColor;
+        const stopCardBorder = cloudRouteState.stopCardBorderColor || cardBorder;
+        const navBtnText = cloudRouteState.navBtnText;
+        const navBtnBg = cloudRouteState.navBtnBgColor;
+        const mapHeight = cloudRouteState.mapHeight || 320;
+        const mapLocked = Boolean(cloudRouteState.mapLocked);
+        const canDragOnMap = isEditMode && !mapLocked;
 
-      const mapCard = document.createElement("div");
-      mapCard.className = "ir-map-card";
-      mapCard.style.borderColor = cardBorder;
-      mapCard.style.height = `${mapHeight}px`;
+        const curStop = stops[selIdx] || null;
+        const destPair = curStop ? resolveDestinationLatLng(curStop) : { lat: 22.3522, lng: 120.3818 };
 
-      const canvas = document.createElement("div");
-      canvas.className = "ir-map-canvas";
+        const pageWrap = document.createElement("div");
+        pageWrap.className = "island-route-page";
+        pageWrap.style.fontFamily = fontCss;
 
-      const gmapIframe = document.createElement("iframe");
-      gmapIframe.className = "ir-gmap-iframe";
-      gmapIframe.src = buildGoogleEmbedMapUrl(destPair);
-      gmapIframe.loading = "lazy";
-      gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
-      gmapIframe.title = curStop ? `Google 地圖・${curStop.name}` : "Google 地圖";
-      canvas.appendChild(gmapIframe);
+        const mapCard = document.createElement("div");
+        mapCard.className = "ir-map-card";
+        mapCard.style.borderColor = cardBorder;
+        mapCard.style.height = `${mapHeight}px`;
 
-      const rideMins = (curStop && nextIdx >= 0 && stops[nextIdx])
-        ? estimateRideMinutes(curStop, stops[nextIdx])
-        : 0;
+        const canvas = document.createElement("div");
+        canvas.className = "ir-map-canvas";
 
-      const topBadge = document.createElement("div");
-      topBadge.className = "ir-map-badge-top";
-      const coordLabel = destPair ? `${destPair.lat}, ${destPair.lng}` : "";
-      topBadge.textContent = nextIdx >= 0
-        ? `🗺️ ${coordLabel}・下一站${rideMins}分`
-        : `🗺️ ${coordLabel}・已達終點`;
-      canvas.appendChild(topBadge);
+        const gmapIframe = document.createElement("iframe");
+        gmapIframe.className = "ir-gmap-iframe";
+        gmapIframe.src = buildGoogleEmbedMapUrl(destPair);
+        gmapIframe.loading = "lazy";
+        gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
+        gmapIframe.title = curStop ? `Google 地圖・${curStop.name}` : "Google 地圖";
+        canvas.appendChild(gmapIframe);
 
-      if (mapLocked) {
-        const lockBadge = document.createElement("div");
-        lockBadge.className = "ir-map-lock-badge";
-        lockBadge.textContent = "🔒 已鎖定";
-        canvas.appendChild(lockBadge);
-      }
+        const rideMins = (curStop && nextIdx >= 0 && stops[nextIdx])
+          ? estimateRideMinutes(curStop, stops[nextIdx])
+          : 0;
 
-      const dayBarInside = document.createElement("div");
-      dayBarInside.className = "ir-day-bar-inside";
-      [
-        { id: "day1", label: "3/19 Day1" },
-        { id: "day2", label: "3/20 Day2" },
-        { id: "day3", label: "3/21 Day3" }
-      ].forEach(d => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "ir-day-btn" + (activeDay === d.id ? " active" : "");
-        b.textContent = d.label;
-        b.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          handleSelectDay(d.id);
+        const topBadge = document.createElement("div");
+        topBadge.className = "ir-map-badge-top";
+        const coordLabel = destPair ? `${destPair.lat}, ${destPair.lng}` : "";
+        topBadge.textContent = nextIdx >= 0
+          ? `🗺️ ${coordLabel}・下一站${rideMins}分`
+          : `🗺️ ${coordLabel}・已達終點`;
+        canvas.appendChild(topBadge);
+
+        if (mapLocked) {
+          const lockBadge = document.createElement("div");
+          lockBadge.className = "ir-map-lock-badge";
+          lockBadge.textContent = "🔒 已鎖定";
+          canvas.appendChild(lockBadge);
+        }
+
+        const dayBarInside = document.createElement("div");
+        dayBarInside.className = "ir-day-bar-inside";
+        [
+          { id: "day1", label: "3/19 Day1" },
+          { id: "day2", label: "3/20 Day2" },
+          { id: "day3", label: "3/21 Day3" }
+        ].forEach(d => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ir-day-btn" + (activeDay === d.id ? " active" : "");
+          b.textContent = d.label;
+          b.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            handleSelectDay(d.id);
+          });
+          dayBarInside.appendChild(b);
         });
-        dayBarInside.appendChild(b);
-      });
-      canvas.appendChild(dayBarInside);
+        canvas.appendChild(dayBarInside);
 
-      if (canDragOnMap && curStop) {
-        const dragLayer = document.createElement("div");
-        dragLayer.className = "ir-map-drag-layer";
+        if (canDragOnMap && curStop) {
+          const dragLayer = document.createElement("div");
+          dragLayer.className = "ir-map-drag-layer";
 
-        const dragPin = document.createElement("div");
-        dragPin.className = "ir-map-drag-pin";
-        dragPin.style.left = `${curStop.x}%`;
-        dragPin.style.top = `${curStop.y}%`;
-        dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name} (${destPair.lat}, ${destPair.lng})`;
-        dragLayer.appendChild(dragPin);
+          const dragPin = document.createElement("div");
+          dragPin.className = "ir-map-drag-pin";
+          dragPin.style.left = `${curStop.x}%`;
+          dragPin.style.top = `${curStop.y}%`;
+          dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name} (${destPair.lat}, ${destPair.lng})`;
+          dragLayer.appendChild(dragPin);
 
-        let isDraggingPin = false;
-        const applyPointerToStop = (clientX, clientY, commitToast = false) => {
-          const rect = dragLayer.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          const nx = Math.max(8, Math.min(92, Number((((clientX - rect.left) / rect.width) * 100).toFixed(1))));
-          const ny = Math.max(12, Math.min(86, Number((((clientY - rect.top) / rect.height) * 100).toFixed(1))));
-          const coord = mapPercentToLatLng(nx, ny);
-          curStop.x = nx;
-          curStop.y = ny;
-          curStop.lat = coord.lat;
-          curStop.lng = coord.lng;
-          curStop.navQuery = `${coord.lat}, ${coord.lng}`;
-          dragPin.style.left = `${nx}%`;
-          dragPin.style.top = `${ny}%`;
-          dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name} (${coord.lat}, ${coord.lng})`;
-          topBadge.textContent = nextIdx >= 0
-            ? `🗺️ ${coord.lat}, ${coord.lng}・下一站${rideMins}分`
-            : `🗺️ ${coord.lat}, ${coord.lng}・已達終點`;
-          if (commitToast) {
-            gmapIframe.src = buildGoogleEmbedMapUrl(coord);
-            showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
+          let isDraggingPin = false;
+          const applyPointerToStop = (clientX, clientY, commitToast = false) => {
+            const rect = dragLayer.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = Math.max(8, Math.min(92, Number((((clientX - rect.left) / rect.width) * 100).toFixed(1))));
+            const ny = Math.max(12, Math.min(86, Number((((clientY - rect.top) / rect.height) * 100).toFixed(1))));
+            const coord = mapPercentToLatLng(nx, ny);
+            curStop.x = nx;
+            curStop.y = ny;
+            curStop.lat = coord.lat;
+            curStop.lng = coord.lng;
+            curStop.navQuery = `${coord.lat}, ${coord.lng}`;
+            dragPin.style.left = `${nx}%`;
+            dragPin.style.top = `${ny}%`;
+            dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name} (${coord.lat}, ${coord.lng})`;
+            topBadge.textContent = nextIdx >= 0
+              ? `🗺️ ${coord.lat}, ${coord.lng}・下一站${rideMins}分`
+              : `🗺️ ${coord.lat}, ${coord.lng}・已達終點`;
+            if (commitToast) {
+              gmapIframe.src = buildGoogleEmbedMapUrl(coord);
+              showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
+            }
+          };
+
+          dragLayer.addEventListener("pointerdown", (ev) => {
+            ev.stopPropagation();
+            isDraggingPin = true;
+            dragLayer.setPointerCapture(ev.pointerId);
+            applyPointerToStop(ev.clientX, ev.clientY, false);
+          });
+          dragLayer.addEventListener("pointermove", (ev) => {
+            if (!isDraggingPin) return;
+            applyPointerToStop(ev.clientX, ev.clientY, false);
+          });
+          dragLayer.addEventListener("pointerup", (ev) => {
+            if (!isDraggingPin) return;
+            isDraggingPin = false;
+            applyPointerToStop(ev.clientX, ev.clientY, true);
+            renderIslandRoutePage();
+          });
+
+          canvas.appendChild(dragLayer);
+        }
+
+        if (isEditMode) {
+          const hint = document.createElement("div");
+          hint.className = "ir-map-edit-hint";
+          hint.textContent = mapLocked
+            ? "🔒 地圖已鎖定"
+            : `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
+          canvas.appendChild(hint);
+        }
+
+        const mapPhotoOverlay = document.createElement("div");
+        mapPhotoOverlay.className = "ir-map-photo-overlay";
+
+        const overlayImg = document.createElement("img");
+        overlayImg.referrerPolicy = "no-referrer";
+
+        const overlayCloseBtn = document.createElement("button");
+        overlayCloseBtn.type = "button";
+        overlayCloseBtn.className = "ir-map-photo-close";
+        overlayCloseBtn.textContent = "✕";
+
+        const overlayCaption = document.createElement("div");
+        overlayCaption.className = "ir-map-photo-caption";
+
+        const closeMapOverlay = (ev) => {
+          if (ev) ev.stopPropagation();
+          mapPhotoOverlay.classList.remove("open");
+        };
+        overlayCloseBtn.addEventListener("click", closeMapOverlay);
+        mapPhotoOverlay.addEventListener("click", closeMapOverlay);
+
+        mapPhotoOverlay.append(overlayImg, overlayCloseBtn, overlayCaption);
+        canvas.appendChild(mapPhotoOverlay);
+
+        const openPhotoOnMap = (src, title) => {
+          overlayImg.src = src;
+          overlayCaption.textContent = title || "站點照片";
+          mapPhotoOverlay.classList.add("open");
+        };
+
+        mapCard.appendChild(canvas);
+        pageWrap.appendChild(mapCard);
+
+        const bottomDock = document.createElement("div");
+        bottomDock.className = "ir-bottom-dock";
+
+        const strBlk = cloudRouteState.blockStyles.strip;
+        const getFontCss = (fid) => (ISLAND_FONT_OPTIONS.find(f => f.id === fid) || ISLAND_FONT_OPTIONS[0]).css;
+
+        const stripWrap = document.createElement("div");
+        stripWrap.className = "ir-strip-wrap";
+        stripWrap.style.background = "transparent";
+        stripWrap.style.color = strBlk.textColor;
+        stripWrap.style.fontFamily = getFontCss(strBlk.fontFamily);
+        stripWrap.style.borderColor = cardBorder;
+
+        const stripHdr = document.createElement("div");
+        stripHdr.className = "ir-strip-header";
+        const stripTitleSpan = document.createElement("span");
+        stripTitleSpan.className = "ir-strip-title";
+        stripTitleSpan.textContent = `${strBlk.icon || "📌"} ${isAdmin ? "管理者同步控制" : "🟢 你的選取｜🟠 管理者"}`;
+
+        const stripRightDiv = document.createElement("div");
+        stripRightDiv.className = "ir-strip-right";
+
+        const prevStepBtn = document.createElement("button");
+        prevStepBtn.type = "button";
+        prevStepBtn.className = "ir-step-nav-btn";
+        prevStepBtn.textContent = "◀ 上一站";
+        prevStepBtn.disabled = selIdx <= 0;
+        prevStepBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (selIdx > 0) handleSelectStop(selIdx - 1, true);
+        });
+
+        const stripSubSpan = document.createElement("span");
+        stripSubSpan.className = "ir-strip-sub";
+        stripSubSpan.textContent = `${selIdx + 1} / ${stops.length}`;
+
+        const nextStepBtn = document.createElement("button");
+        nextStepBtn.type = "button";
+        nextStepBtn.className = "ir-step-nav-btn";
+        nextStepBtn.textContent = "下一站 ▶";
+        nextStepBtn.disabled = selIdx >= stops.length - 1;
+        nextStepBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (selIdx < stops.length - 1) handleSelectStop(selIdx + 1, true);
+        });
+
+        stripRightDiv.append(prevStepBtn, stripSubSpan, nextStepBtn);
+
+        if (isAdmin && isEditMode) {
+          const sEditBtn = document.createElement("button");
+          sEditBtn.type = "button";
+          sEditBtn.className = "ir-sec-edit-btn";
+          sEditBtn.textContent = "🎨 區塊";
+          sEditBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            activeBlockCustomKey = activeBlockCustomKey === "strip" ? null : "strip";
+            renderIslandRoutePage();
+          });
+          stripRightDiv.appendChild(sEditBtn);
+        }
+
+        stripHdr.append(stripTitleSpan, stripRightDiv);
+        stripWrap.appendChild(stripHdr);
+
+        const hScroll = document.createElement("div");
+        hScroll.className = "ir-h-scroll";
+
+        stops.forEach((st, idx) => {
+          const isUserSel = (idx === selIdx);
+          const isAdminSel = (!isAdmin && idx === adminStopIdx);
+
+          const validPhotos = [st.photo, st.photo2]
+            .map(src => normalizeImageUrl(src))
+            .filter(src => src.length > 0);
+          const hasTwo = validPhotos.length === 2;
+
+          const chip = document.createElement("div");
+          chip.className = "ir-stop-chip" +
+            (isAdminSel ? " admin-active" : "") +
+            (isUserSel ? " user-selected" : "");
+
+          chip.style.borderColor = isUserSel ? "#0284c7" : (isAdminSel ? "#d97706" : stopCardBorder);
+          chip.style.background = "transparent";
+          chip.style.color = strBlk.textColor;
+
+          const leftMedia = document.createElement("div");
+          leftMedia.className = "ir-chip-left-media";
+
+          const photoBox = document.createElement("div");
+          photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
+
+          if (validPhotos.length > 0) {
+            validPhotos.forEach((src, pIdx) => {
+              const img = document.createElement("img");
+              img.className = "ir-chip-photo-img";
+              img.src = src;
+              img.alt = `${st.name} 照片 ${pIdx + 1}`;
+              img.referrerPolicy = "no-referrer";
+              img.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                openPhotoOnMap(src, `#${idx + 1} ${st.name}（照片 ${pIdx + 1}）`);
+              });
+              img.addEventListener("error", () => {
+                const fallback = document.createElement("div");
+                fallback.className = "ir-chip-photo-empty";
+                fallback.innerHTML = `<span>⚠️ 無法顯示</span><span>請檢查直連網址</span>`;
+                img.replaceWith(fallback);
+              });
+              photoBox.appendChild(img);
+            });
+          } else {
+            const empty = document.createElement("div");
+            empty.className = "ir-chip-photo-empty";
+            empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon)}</span><span>無照片</span>`;
+            photoBox.appendChild(empty);
+          }
+
+          const chipNavBtn = document.createElement("button");
+          chipNavBtn.type = "button";
+          chipNavBtn.className = "card-action-btn nav-moto";
+          chipNavBtn.style.background = navBtnBg;
+          chipNavBtn.textContent = navBtnText;
+          chipNavBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openGoogleMotorbikeNavigation(st);
+          });
+
+          leftMedia.append(photoBox, chipNavBtn);
+
+          let roleBadge = "";
+          if (isUserSel && isAdminSel) roleBadge = "🟢+🟠";
+          else if (isUserSel) roleBadge = isAdmin ? "👑" : "🟢 你";
+          else if (isAdminSel) roleBadge = "🟠 管理者";
+
+          const timeParts = [];
+          if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
+          if (st.time2) timeParts.push(`<span class="ir-chip-time-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`);
+
+          const rightInfo = document.createElement("div");
+          rightInfo.className = "ir-chip-right-info";
+
+          const topRow = document.createElement("div");
+          topRow.className = "ir-chip-top";
+
+          const mainRow = document.createElement("div");
+          mainRow.className = "ir-chip-main-row";
+          mainRow.innerHTML = `
+            <span class="ir-chip-icon">${escapeHtmlAttr(st.icon)}</span>
+            <span class="ir-chip-name">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
+          `;
+
+          const topRight = document.createElement("div");
+          topRight.className = "ir-chip-top-right";
+          if (roleBadge) {
+            const rSpan = document.createElement("span");
+            rSpan.className = "ir-chip-role";
+            rSpan.textContent = roleBadge;
+            topRight.appendChild(rSpan);
+          }
+
+          if (isAdmin && cloudRouteState.showEditBtn) {
+            const cardEditBtn = document.createElement("button");
+            cardEditBtn.type = "button";
+            cardEditBtn.className = "ir-chip-edit-btn";
+            cardEditBtn.textContent = "✏️ 編輯";
+            cardEditBtn.title = `編輯第 ${idx + 1} 站「${st.name}」`;
+            cardEditBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              enterEditModeAndFocusStop(idx);
+            });
+            topRight.appendChild(cardEditBtn);
+          }
+
+          topRow.append(mainRow, topRight);
+          rightInfo.appendChild(topRow);
+
+          if (timeParts.length) {
+            const metaRow = document.createElement("div");
+            metaRow.className = "ir-chip-meta-row";
+            metaRow.style.marginTop = "4px";
+            metaRow.innerHTML = timeParts.join("");
+            rightInfo.appendChild(metaRow);
+          }
+
+          if (st.note) {
+            const noteDiv = document.createElement("div");
+            noteDiv.className = "ir-chip-note";
+            noteDiv.style.marginTop = "5px";
+            noteDiv.textContent = st.note;
+            rightInfo.appendChild(noteDiv);
+          }
+
+          chip.append(leftMedia, rightInfo);
+          chip.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            handleSelectStop(idx, true);
+          });
+          hScroll.appendChild(chip);
+        });
+
+        let ignoreNextScroll = false;
+        let snapTimer = null;
+
+        const alignToSelected = () => {
+          const w = hScroll.clientWidth || 0;
+          if (w > 0) {
+            ignoreNextScroll = true;
+            hScroll.scrollLeft = selIdx * w;
+            requestAnimationFrame(() => {
+              ignoreNextScroll = false;
+            });
           }
         };
 
-        dragLayer.addEventListener("pointerdown", (ev) => {
-          ev.stopPropagation();
-          isDraggingPin = true;
-          dragLayer.setPointerCapture(ev.pointerId);
-          applyPointerToStop(ev.clientX, ev.clientY, false);
-        });
-        dragLayer.addEventListener("pointermove", (ev) => {
-          if (!isDraggingPin) return;
-          applyPointerToStop(ev.clientX, ev.clientY, false);
-        });
-        dragLayer.addEventListener("pointerup", (ev) => {
-          if (!isDraggingPin) return;
-          isDraggingPin = false;
-          applyPointerToStop(ev.clientX, ev.clientY, true);
-          renderIslandRoutePage();
-        });
+        hScroll.addEventListener("scroll", () => {
+          if (ignoreNextScroll) return;
+          clearTimeout(snapTimer);
+          snapTimer = setTimeout(() => {
+            const itemW = hScroll.clientWidth || 1;
+            const snappedIdx = Math.max(0, Math.min(stops.length - 1, Math.round(hScroll.scrollLeft / itemW)));
+            if (snappedIdx !== selIdx) {
+              handleSelectStop(snappedIdx, true);
+            }
+          }, 80);
+        }, { passive: true });
 
-        canvas.appendChild(dragLayer);
-      }
+        stripWrap.appendChild(hScroll);
 
-      if (isEditMode) {
-        const hint = document.createElement("div");
-        hint.className = "ir-map-edit-hint";
-        hint.textContent = mapLocked
-          ? "🔒 地圖已鎖定"
-          : `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
-        canvas.appendChild(hint);
-      }
-
-      const mapPhotoOverlay = document.createElement("div");
-      mapPhotoOverlay.className = "ir-map-photo-overlay";
-
-      const overlayImg = document.createElement("img");
-      overlayImg.referrerPolicy = "no-referrer";
-
-      const overlayCloseBtn = document.createElement("button");
-      overlayCloseBtn.type = "button";
-      overlayCloseBtn.className = "ir-map-photo-close";
-      overlayCloseBtn.textContent = "✕";
-
-      const overlayCaption = document.createElement("div");
-      overlayCaption.className = "ir-map-photo-caption";
-
-      const closeMapOverlay = (ev) => {
-        if (ev) ev.stopPropagation();
-        mapPhotoOverlay.classList.remove("open");
-      };
-      overlayCloseBtn.addEventListener("click", closeMapOverlay);
-      mapPhotoOverlay.addEventListener("click", closeMapOverlay);
-
-      mapPhotoOverlay.append(overlayImg, overlayCloseBtn, overlayCaption);
-      canvas.appendChild(mapPhotoOverlay);
-
-      const openPhotoOnMap = (src, title) => {
-        overlayImg.src = src;
-        overlayCaption.textContent = title || "站點照片";
-        mapPhotoOverlay.classList.add("open");
-      };
-
-      mapCard.appendChild(canvas);
-      pageWrap.appendChild(mapCard);
-
-      const bottomDock = document.createElement("div");
-      bottomDock.className = "ir-bottom-dock";
-
-      const strBlk = cloudRouteState.blockStyles.strip;
-      const getFontCss = (fid) => (ISLAND_FONT_OPTIONS.find(f => f.id === fid) || ISLAND_FONT_OPTIONS[0]).css;
-
-      const stripWrap = document.createElement("div");
-      stripWrap.className = "ir-strip-wrap";
-      stripWrap.style.background = "transparent";
-      stripWrap.style.color = strBlk.textColor;
-      stripWrap.style.fontFamily = getFontCss(strBlk.fontFamily);
-      stripWrap.style.borderColor = cardBorder;
-
-      const stripHdr = document.createElement("div");
-      stripHdr.className = "ir-strip-header";
-      const stripTitleSpan = document.createElement("span");
-      stripTitleSpan.className = "ir-strip-title";
-      stripTitleSpan.textContent = `${strBlk.icon || "📌"} ${isAdmin ? "管理者同步控制" : "🟢 你的選取｜🟠 管理者"}`;
-
-      const stripRightDiv = document.createElement("div");
-      stripRightDiv.className = "ir-strip-right";
-
-      const prevStepBtn = document.createElement("button");
-      prevStepBtn.type = "button";
-      prevStepBtn.className = "ir-step-nav-btn";
-      prevStepBtn.textContent = "◀ 上一站";
-      prevStepBtn.disabled = selIdx <= 0;
-      prevStepBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (selIdx > 0) handleSelectStop(selIdx - 1, true);
-      });
-
-      const stripSubSpan = document.createElement("span");
-      stripSubSpan.className = "ir-strip-sub";
-      stripSubSpan.textContent = `${selIdx + 1} / ${stops.length}`;
-
-      const nextStepBtn = document.createElement("button");
-      nextStepBtn.type = "button";
-      nextStepBtn.className = "ir-step-nav-btn";
-      nextStepBtn.textContent = "下一站 ▶";
-      nextStepBtn.disabled = selIdx >= stops.length - 1;
-      nextStepBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (selIdx < stops.length - 1) handleSelectStop(selIdx + 1, true);
-      });
-
-      stripRightDiv.append(prevStepBtn, stripSubSpan, nextStepBtn);
-
-      if (isAdmin && isEditMode) {
-        const sEditBtn = document.createElement("button");
-        sEditBtn.type = "button";
-        sEditBtn.className = "ir-sec-edit-btn";
-        sEditBtn.textContent = "🎨 區塊";
-        sEditBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          activeBlockCustomKey = activeBlockCustomKey === "strip" ? null : "strip";
-          renderIslandRoutePage();
-        });
-        stripRightDiv.appendChild(sEditBtn);
-      }
-
-      stripHdr.append(stripTitleSpan, stripRightDiv);
-      stripWrap.appendChild(stripHdr);
-
-      const hScroll = document.createElement("div");
-      hScroll.className = "ir-h-scroll";
-
-      stops.forEach((st, idx) => {
-        const isUserSel = (idx === selIdx);
-        const isAdminSel = (!isAdmin && idx === adminStopIdx);
-
-        const validPhotos = [st.photo, st.photo2]
-          .map(src => normalizeImageUrl(src))
-          .filter(src => src.length > 0);
-        const hasTwo = validPhotos.length === 2;
-
-        const chip = document.createElement("div");
-        chip.className = "ir-stop-chip" +
-          (isAdminSel ? " admin-active" : "") +
-          (isUserSel ? " user-selected" : "");
-
-        chip.style.borderColor = isUserSel ? "#0284c7" : (isAdminSel ? "#d97706" : stopCardBorder);
-        chip.style.background = "transparent";
-        chip.style.color = strBlk.textColor;
-
-        const leftMedia = document.createElement("div");
-        leftMedia.className = "ir-chip-left-media";
-
-        const photoBox = document.createElement("div");
-        photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
-
-        if (validPhotos.length > 0) {
-          validPhotos.forEach((src, pIdx) => {
-            const img = document.createElement("img");
-            img.className = "ir-chip-photo-img";
-            img.src = src;
-            img.alt = `${st.name} 照片 ${pIdx + 1}`;
-            img.referrerPolicy = "no-referrer";
-            img.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              openPhotoOnMap(src, `#${idx + 1} ${st.name}（照片 ${pIdx + 1}）`);
-            });
-            img.addEventListener("error", () => {
-              const fallback = document.createElement("div");
-              fallback.className = "ir-chip-photo-empty";
-              fallback.innerHTML = `<span>⚠️ 無法顯示</span><span>請檢查直連網址</span>`;
-              img.replaceWith(fallback);
-            });
-            photoBox.appendChild(img);
-          });
-        } else {
-          const empty = document.createElement("div");
-          empty.className = "ir-chip-photo-empty";
-          empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon)}</span><span>無照片</span>`;
-          photoBox.appendChild(empty);
-        }
-
-        const chipNavBtn = document.createElement("button");
-        chipNavBtn.type = "button";
-        chipNavBtn.className = "card-action-btn nav-moto";
-        chipNavBtn.style.background = navBtnBg;
-        chipNavBtn.textContent = navBtnText;
-        chipNavBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          openGoogleMotorbikeNavigation(st);
-        });
-
-        leftMedia.append(photoBox, chipNavBtn);
-
-        let roleBadge = "";
-        if (isUserSel && isAdminSel) roleBadge = "🟢+🟠";
-        else if (isUserSel) roleBadge = isAdmin ? "👑" : "🟢 你";
-        else if (isAdminSel) roleBadge = "🟠 管理者";
-
-        const timeParts = [];
-        if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
-        if (st.time2) timeParts.push(`<span class="ir-chip-time-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`);
-
-        const rightInfo = document.createElement("div");
-        rightInfo.className = "ir-chip-right-info";
-
-        const topRow = document.createElement("div");
-        topRow.className = "ir-chip-top";
-
-        const mainRow = document.createElement("div");
-        mainRow.className = "ir-chip-main-row";
-        mainRow.innerHTML = `
-          <span class="ir-chip-icon">${escapeHtmlAttr(st.icon)}</span>
-          <span class="ir-chip-name">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
-        `;
-
-        const topRight = document.createElement("div");
-        topRight.className = "ir-chip-top-right";
-        if (roleBadge) {
-          const rSpan = document.createElement("span");
-          rSpan.className = "ir-chip-role";
-          rSpan.textContent = roleBadge;
-          topRight.appendChild(rSpan);
-        }
-
-        if (isAdmin && cloudRouteState.showEditBtn) {
-          const cardEditBtn = document.createElement("button");
-          cardEditBtn.type = "button";
-          cardEditBtn.className = "ir-chip-edit-btn";
-          cardEditBtn.textContent = "✏️ 編輯";
-          cardEditBtn.title = `編輯第 ${idx + 1} 站「${st.name}」`;
-          cardEditBtn.addEventListener("click", (ev) => {
+        const pageNumBar = document.createElement("div");
+        pageNumBar.className = "ir-page-num-bar";
+        const pageCount = Math.max(8, stops.length);
+        for (let p = 1; p <= pageCount; p++) {
+          const targetIdx = p - 1;
+          const pBtn = document.createElement("button");
+          pBtn.type = "button";
+          pBtn.className = "ir-page-num-btn" + (targetIdx === selIdx ? " active" : "");
+          pBtn.textContent = `${p}`;
+          pBtn.disabled = targetIdx >= stops.length;
+          pBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            enterEditModeAndFocusStop(idx);
+            if (targetIdx < stops.length) {
+              handleSelectStop(targetIdx, true);
+            }
           });
-          topRight.appendChild(cardEditBtn);
+          pageNumBar.appendChild(pBtn);
+        }
+        stripWrap.appendChild(pageNumBar);
+
+        bottomDock.appendChild(stripWrap);
+
+        if (isAdmin && isEditMode && activeBlockCustomKey === "strip") {
+          bottomDock.appendChild(buildBlockCustomizerBox("strip", "下方位置卡列"));
         }
 
-        topRow.append(mainRow, topRight);
-        rightInfo.appendChild(topRow);
+        pageWrap.appendChild(bottomDock);
 
-        if (timeParts.length) {
-          const metaRow = document.createElement("div");
-          metaRow.className = "ir-chip-meta-row";
-          metaRow.style.marginTop = "4px";
-          metaRow.innerHTML = timeParts.join("");
-          rightInfo.appendChild(metaRow);
-        }
+        if (isAdmin && isEditMode) {
+          const editPanel = document.createElement("div");
+          editPanel.className = "ir-edit-panel";
 
-        if (st.note) {
-          const noteDiv = document.createElement("div");
-          noteDiv.className = "ir-chip-note";
-          noteDiv.style.marginTop = "5px";
-          noteDiv.textContent = st.note;
-          rightInfo.appendChild(noteDiv);
-        }
+          const editBanner = document.createElement("div");
+          editBanner.className = "ir-edit-banner";
+          editBanner.innerHTML = `<span>✏️ 路線編輯模式（${dayTitles[activeDay]}）</span><span>按上方「✅ 完成並同步」儲存</span>`;
+          editPanel.appendChild(editBanner);
 
-        chip.append(leftMedia, rightInfo);
-        chip.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          handleSelectStop(idx, true);
-        });
-        hScroll.appendChild(chip);
-      });
+          editPanel.appendChild(createCollapsibleSection(
+            "pages",
+            "📑 頁面名稱與位置排序（全島路線／照片 1～4）",
+            (body) => {
+              const pages = cloudRouteState.pages || DEFAULT_PAGES;
+              pages.forEach((pg, pIdx) => {
+                const row = document.createElement("div");
+                row.className = "ir-page-order-row";
 
-      let ignoreNextScroll = false;
-      let snapTimer = null;
+                const idxSpan = document.createElement("span");
+                idxSpan.className = "ir-page-order-idx";
+                idxSpan.textContent = `#${pIdx + 1}`;
 
-      const alignToSelected = () => {
-        const w = hScroll.clientWidth || 0;
-        if (w > 0) {
-          ignoreNextScroll = true;
-          hScroll.scrollLeft = selIdx * w;
-          requestAnimationFrame(() => {
-            ignoreNextScroll = false;
-          });
-        }
-      };
+                const nameInput = document.createElement("input");
+                nameInput.className = "edit-input";
+                nameInput.style.flex = "1";
+                nameInput.value = pg.title;
+                nameInput.placeholder = "輸入分頁名稱";
+                nameInput.addEventListener("input", () => {
+                  pg.title = nameInput.value.trim() || DEFAULT_PAGES.find(d => d.id === pg.id)?.title || pg.id;
+                  renderPageTabs();
+                });
 
-      hScroll.addEventListener("scroll", () => {
-        if (ignoreNextScroll) return;
-        clearTimeout(snapTimer);
-        snapTimer = setTimeout(() => {
-          const itemW = hScroll.clientWidth || 1;
-          const snappedIdx = Math.max(0, Math.min(stops.length - 1, Math.round(hScroll.scrollLeft / itemW)));
-          if (snappedIdx !== selIdx) {
-            handleSelectStop(snappedIdx, true);
-          }
-        }, 80);
-      }, { passive: true });
+                const upPBtn = document.createElement("button");
+                upPBtn.type = "button";
+                upPBtn.className = "mini-btn";
+                upPBtn.textContent = "⬆";
+                upPBtn.disabled = pIdx === 0;
+                upPBtn.addEventListener("click", () => {
+                  if (pIdx <= 0) return;
+                  [pages[pIdx - 1], pages[pIdx]] = [pages[pIdx], pages[pIdx - 1]];
+                  renderPageTabs();
+                  renderIslandRoutePage();
+                });
 
-      stripWrap.appendChild(hScroll);
+                const downPBtn = document.createElement("button");
+                downPBtn.type = "button";
+                downPBtn.className = "mini-btn";
+                downPBtn.textContent = "⬇";
+                downPBtn.disabled = pIdx >= pages.length - 1;
+                downPBtn.addEventListener("click", () => {
+                  if (pIdx >= pages.length - 1) return;
+                  [pages[pIdx + 1], pages[pIdx]] = [pages[pIdx], pages[pIdx + 1]];
+                  renderPageTabs();
+                  renderIslandRoutePage();
+                });
 
-      const pageNumBar = document.createElement("div");
-      pageNumBar.className = "ir-page-num-bar";
-      const pageCount = Math.max(8, stops.length);
-      for (let p = 1; p <= pageCount; p++) {
-        const targetIdx = p - 1;
-        const pBtn = document.createElement("button");
-        pBtn.type = "button";
-        pBtn.className = "ir-page-num-btn" + (targetIdx === selIdx ? " active" : "");
-        pBtn.textContent = `${p}`;
-        pBtn.disabled = targetIdx >= stops.length;
-        pBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (targetIdx < stops.length) {
-            handleSelectStop(targetIdx, true);
-          }
-        });
-        pageNumBar.appendChild(pBtn);
-      }
-      stripWrap.appendChild(pageNumBar);
-
-      bottomDock.appendChild(stripWrap);
-
-      if (isAdmin && isEditMode && activeBlockCustomKey === "strip") {
-        bottomDock.appendChild(buildBlockCustomizerBox("strip", "下方位置卡列"));
-      }
-
-      pageWrap.appendChild(bottomDock);
-
-      if (isAdmin && isEditMode) {
-        const editPanel = document.createElement("div");
-        editPanel.className = "ir-edit-panel";
-
-        editPanel.appendChild(createCollapsibleSection(
-          "pages",
-          "📑 頁面名稱與位置排序（全島路線／照片 1～4）",
-          (body) => {
-            const pages = cloudRouteState.pages || DEFAULT_PAGES;
-            pages.forEach((pg, pIdx) => {
-              const row = document.createElement("div");
-              row.className = "ir-page-order-row";
-
-              const idxSpan = document.createElement("span");
-              idxSpan.className = "ir-page-order-idx";
-              idxSpan.textContent = `#${pIdx + 1}`;
-
-              const nameInput = document.createElement("input");
-              nameInput.className = "edit-input";
-              nameInput.style.flex = "1";
-              nameInput.value = pg.title;
-              nameInput.placeholder = "輸入分頁名稱";
-              nameInput.addEventListener("input", () => {
-                pg.title = nameInput.value.trim() || DEFAULT_PAGES.find(d => d.id === pg.id)?.title || pg.id;
-                renderPageTabs();
+                row.append(idxSpan, nameInput, upPBtn, downPBtn);
+                body.appendChild(row);
               });
+            }
+          ));
 
-              const upPBtn = document.createElement("button");
-              upPBtn.type = "button";
-              upPBtn.className = "mini-btn";
-              upPBtn.textContent = "⬆";
-              upPBtn.disabled = pIdx === 0;
-              upPBtn.addEventListener("click", () => {
-                if (pIdx <= 0) return;
-                [pages[pIdx - 1], pages[pIdx]] = [pages[pIdx], pages[pIdx - 1]];
-                renderPageTabs();
-                renderIslandRoutePage();
-              });
+          editPanel.appendChild(createCollapsibleSection(
+            "io",
+            "📦 路線資料匯入／匯出（JSON 備份與還原）",
+            (body) => {
+              const ioBtnRow = document.createElement("div");
+              ioBtnRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
 
-              const downPBtn = document.createElement("button");
-              downPBtn.type = "button";
-              downPBtn.className = "mini-btn";
-              downPBtn.textContent = "⬇";
-              downPBtn.disabled = pIdx >= pages.length - 1;
-              downPBtn.addEventListener("click", () => {
-                if (pIdx >= pages.length - 1) return;
-                [pages[pIdx + 1], pages[pIdx]] = [pages[pIdx], pages[pIdx + 1]];
-                renderPageTabs();
-                renderIslandRoutePage();
-              });
+              const ioTextarea = document.createElement("textarea");
+              ioTextarea.className = "edit-textarea";
+              ioTextarea.placeholder = "點擊「匯出 JSON」產生資料，或貼上先前匯出的 JSON 字串後點「匯入 JSON」";
 
-              row.append(idxSpan, nameInput, upPBtn, downPBtn);
-              body.appendChild(row);
-            });
-          }
-        ));
-
-        editPanel.appendChild(createCollapsibleSection(
-          "io",
-          "📦 路線資料匯入／匯出（JSON 備份與還原）",
-          (body) => {
-            const ioBtnRow = document.createElement("div");
-            ioBtnRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
-
-            const ioTextarea = document.createElement("textarea");
-            ioTextarea.className = "edit-textarea";
-            ioTextarea.placeholder = "點擊「匯出 JSON」產生資料，或貼上先前匯出的 JSON 字串後點「匯入 JSON」";
-
-            const exportCopyBtn = document.createElement("button");
-            exportCopyBtn.type = "button";
-            exportCopyBtn.className = "mini-btn sky";
-            exportCopyBtn.textContent = "📤 匯出並複製 JSON";
-            exportCopyBtn.addEventListener("click", async () => {
-              const jsonStr = JSON.stringify(cloudRouteState, null, 2);
-              ioTextarea.value = jsonStr;
-              try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                  await navigator.clipboard.writeText(jsonStr);
-                  showToast("📤 已匯出 JSON 並複製到剪貼簿");
-                } else {
+              const exportCopyBtn = document.createElement("button");
+              exportCopyBtn.type = "button";
+              exportCopyBtn.className = "mini-btn sky";
+              exportCopyBtn.textContent = "📤 匯出並複製 JSON";
+              exportCopyBtn.addEventListener("click", async () => {
+                const jsonStr = JSON.stringify(cloudRouteState, null, 2);
+                ioTextarea.value = jsonStr;
+                try {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(jsonStr);
+                    showToast("📤 已匯出 JSON 並複製到剪貼簿");
+                  } else {
+                    showToast("📤 已產生 JSON，可手動複製");
+                  }
+                } catch (e) {
                   showToast("📤 已產生 JSON，可手動複製");
                 }
-              } catch (e) {
-                showToast("📤 已產生 JSON，可手動複製");
-              }
-            });
+              });
 
-            const exportDlBtn = document.createElement("button");
-            exportDlBtn.type = "button";
-            exportDlBtn.className = "mini-btn pin";
-            exportDlBtn.textContent = "💾 下載 .json 檔";
-            exportDlBtn.addEventListener("click", () => {
-              const jsonStr = JSON.stringify(cloudRouteState, null, 2);
-              ioTextarea.value = jsonStr;
-              const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = `xiaoliuqiu-route-${activeDay}.json`;
-              a.click();
-              URL.revokeObjectURL(url);
-              showToast("💾 已下載路線 JSON 檔");
-            });
+              const exportDlBtn = document.createElement("button");
+              exportDlBtn.type = "button";
+              exportDlBtn.className = "mini-btn pin";
+              exportDlBtn.textContent = "💾 下載 .json 檔";
+              exportDlBtn.addEventListener("click", () => {
+                const jsonStr = JSON.stringify(cloudRouteState, null, 2);
+                ioTextarea.value = jsonStr;
+                const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `xiaoliuqiu-route-${activeDay}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("💾 已下載路線 JSON 檔");
+              });
 
-            const importBtn = document.createElement("button");
-            importBtn.type = "button";
-            importBtn.className = "mini-btn nav";
-            importBtn.textContent = "📥 匯入上方 JSON";
-            importBtn.addEventListener("click", () => {
-              const rawTxt = ioTextarea.value.trim();
-              if (!rawTxt) {
-                showToast("⚠️ 請先在下方貼上 JSON 內容");
-                return;
-              }
-              try {
-                const parsed = JSON.parse(rawTxt);
-                cloudRouteState = normalizeIslandRoutes(parsed);
+              const importBtn = document.createElement("button");
+              importBtn.type = "button";
+              importBtn.className = "mini-btn nav";
+              importBtn.textContent = "📥 匯入上方 JSON";
+              importBtn.addEventListener("click", () => {
+                const rawTxt = ioTextarea.value.trim();
+                if (!rawTxt) {
+                  showToast("⚠️ 請先在下方貼上 JSON 內容");
+                  return;
+                }
+                try {
+                  const parsed = JSON.parse(rawTxt);
+                  cloudRouteState = normalizeIslandRoutes(parsed);
+                  viewDay = cloudRouteState.activeDay;
+                  viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+                  renderPageTabs();
+                  renderIslandRoutePage();
+                  showToast("📥 已匯入路線資料，按「完成並同步」即上雲");
+                } catch (err) {
+                  showToast("❌ JSON 格式有誤，請檢查括號與引號");
+                }
+              });
+
+              ioBtnRow.append(exportCopyBtn, exportDlBtn, importBtn);
+              body.append(ioBtnRow, ioTextarea);
+            }
+          ));
+
+          editPanel.appendChild(createCollapsibleSection(
+            "style",
+            "🎨 地圖高度、字體顏色與導航按鈕設定",
+            (body) => {
+              const mapSizeRow = document.createElement("div");
+              mapSizeRow.className = "ir-style-row";
+              mapSizeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖高度</span>`;
+
+              const mapHRange = document.createElement("input");
+              mapHRange.type = "range";
+              mapHRange.min = "160";
+              mapHRange.max = "650";
+              mapHRange.step = "10";
+              mapHRange.value = String(mapHeight);
+              mapHRange.disabled = mapLocked;
+              mapHRange.style.cssText = "width:120px; cursor:pointer;";
+
+              const mapHLbl = document.createElement("span");
+              mapHLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
+              mapHLbl.textContent = `${mapHeight}px`;
+
+              mapHRange.addEventListener("input", () => {
+                const v = Number(mapHRange.value);
+                cloudRouteState.mapHeight = v;
+                mapHLbl.textContent = `${v}px`;
+                mapCard.style.height = `${v}px`;
+              });
+
+              const lockBtn = document.createElement("button");
+              lockBtn.type = "button";
+              lockBtn.className = "style-chip-btn" + (mapLocked ? " active" : "");
+              lockBtn.style.background = mapLocked ? "#dc2626" : "#f1f5f9";
+              lockBtn.style.color = mapLocked ? "#ffffff" : "#0f172a";
+              lockBtn.style.borderColor = mapLocked ? "#fca5a5" : "#cbd5e1";
+              lockBtn.textContent = mapLocked ? "🔒 已鎖定地圖" : "🔓 未鎖定地圖";
+              lockBtn.addEventListener("click", () => {
+                cloudRouteState.mapLocked = !cloudRouteState.mapLocked;
+                renderIslandRoutePage();
+                showToast(cloudRouteState.mapLocked ? "🔒 已鎖定地圖大小與座標位置" : "🔓 已解鎖地圖，可調整高度與拖曳座標");
+              });
+
+              mapSizeRow.append(mapHRange, mapHLbl, lockBtn);
+              body.appendChild(mapSizeRow);
+
+              const fontRow = document.createElement("div");
+              fontRow.className = "ir-style-row";
+              fontRow.innerHTML = `<span class="ir-style-lbl">🔤 路線字體</span>`;
+              ISLAND_FONT_OPTIONS.forEach(fn => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "style-chip-btn" + (cloudRouteState.fontFamily === fn.id ? " active" : "");
+                b.textContent = fn.label;
+                b.style.fontFamily = fn.css;
+                b.addEventListener("click", () => {
+                  cloudRouteState.fontFamily = fn.id;
+                  renderIslandRoutePage();
+                });
+                fontRow.appendChild(b);
+              });
+              body.appendChild(fontRow);
+
+              const customColorRow = document.createElement("div");
+              customColorRow.className = "ir-style-row";
+              customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 文字與框線</span>`;
+
+              const txtPicker = document.createElement("input");
+              txtPicker.type = "color";
+              txtPicker.className = "color-picker-inline";
+              txtPicker.value = cloudRouteState.textColor;
+              txtPicker.addEventListener("input", () => {
+                cloudRouteState.textColor = txtPicker.value;
+                cloudRouteState.blockStyles.strip.textColor = txtPicker.value;
+                renderIslandRoutePage();
+              });
+
+              const brdPicker = document.createElement("input");
+              brdPicker.type = "color";
+              brdPicker.className = "color-picker-inline";
+              brdPicker.value = cloudRouteState.borderColor;
+              brdPicker.addEventListener("input", () => {
+                cloudRouteState.borderColor = brdPicker.value;
+                cloudRouteState.stopCardBorderColor = brdPicker.value;
+                renderIslandRoutePage();
+              });
+
+              const txtLbl = document.createElement("span");
+              txtLbl.style.cssText = "font-size:11px;color:#cbd5e1;";
+              txtLbl.textContent = "字色";
+
+              const brdLbl = document.createElement("span");
+              brdLbl.style.cssText = "font-size:11px;color:#cbd5e1;";
+              brdLbl.textContent = "外框";
+
+              customColorRow.append(txtLbl, txtPicker, brdLbl, brdPicker);
+              body.appendChild(customColorRow);
+
+              const navEditRow = document.createElement("div");
+              navEditRow.className = "ir-style-row";
+              navEditRow.innerHTML = `<span class="ir-style-lbl">🏍️ 導航按鈕</span>`;
+
+              const navBtnTxtIn = document.createElement("input");
+              navBtnTxtIn.className = "edit-input";
+              navBtnTxtIn.style.cssText = "flex:1; min-width:110px; padding:4px 7px; font-size:12px;";
+              navBtnTxtIn.value = cloudRouteState.navBtnText;
+              navBtnTxtIn.placeholder = "按鈕文字";
+              navBtnTxtIn.addEventListener("input", () => {
+                cloudRouteState.navBtnText = navBtnTxtIn.value.trim() || "🏍️ 機車導航";
+                renderIslandRoutePage();
+              });
+
+              const navBtnBgIn = document.createElement("input");
+              navBtnBgIn.type = "color";
+              navBtnBgIn.className = "color-picker-inline";
+              navBtnBgIn.value = cloudRouteState.navBtnBgColor;
+              navBtnBgIn.addEventListener("input", () => {
+                cloudRouteState.navBtnBgColor = navBtnBgIn.value;
+                renderIslandRoutePage();
+              });
+
+              navEditRow.append(navBtnTxtIn, navBtnBgIn);
+              body.appendChild(navEditRow);
+            }
+          ));
+
+          editPanel.appendChild(createCollapsibleSection(
+            "stops",
+            `📍 ${dayTitles[activeDay]} 位置卡編輯、拖曳座標與經緯度導航（共 ${stops.length} 站）`,
+            (body) => {
+              stops.forEach((st, idx) => {
+                const itemBox = document.createElement("div");
+                itemBox.id = `stop_edit_item_${activeDay}_${idx}`;
+                itemBox.className = "ir-stop-edit-item" + (idx === selIdx ? " active-edit" : "");
+                const isItemCollapsed = !!stopItemCollapsed[`${activeDay}_${idx}`];
+
+                const topBar = document.createElement("div");
+                topBar.className = "ir-stop-edit-top";
+
+                const titleBtn = document.createElement("button");
+                titleBtn.type = "button";
+                titleBtn.style.cssText = "border:none; background:transparent; color:#fef08a; font-size:12.5px; font-weight:900; cursor:pointer; padding:2px 4px; text-align:left;";
+                titleBtn.textContent = `${isItemCollapsed ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
+
+                const stopBody = document.createElement("div");
+                stopBody.className = "ir-stop-body" + (isItemCollapsed ? " collapsed" : "");
+
+                titleBtn.addEventListener("click", () => {
+                  const nextCol = !stopItemCollapsed[`${activeDay}_${idx}`];
+                  stopItemCollapsed[`${activeDay}_${idx}`] = nextCol;
+                  stopBody.classList.toggle("collapsed", nextCol);
+                  titleBtn.textContent = `${nextCol ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
+                });
+
+                const moveBtns = document.createElement("div");
+                moveBtns.style.cssText = "display:flex; gap:4px;";
+
+                const focusBtn = document.createElement("button");
+                focusBtn.type = "button";
+                focusBtn.className = "mini-btn pin";
+                focusBtn.textContent = "🎯 拖曳此站";
+                focusBtn.addEventListener("click", () => {
+                  viewStopIdx = idx;
+                  cloudRouteState.selectedStopIdx = idx;
+                  renderIslandRoutePage(true);
+                  showToast(`🎯 已選取第 ${idx + 1} 站「${st.name}」，可於地圖上拖曳調整座標`);
+                });
+
+                const upBtn = document.createElement("button");
+                upBtn.type = "button";
+                upBtn.className = "mini-btn";
+                upBtn.textContent = "⬆";
+                upBtn.disabled = idx === 0;
+                upBtn.addEventListener("click", () => {
+                  if (idx <= 0) return;
+                  const nextPos = moveStopToIndex(stops, idx, idx - 1);
+                  viewStopIdx = nextPos;
+                  cloudRouteState.selectedStopIdx = nextPos;
+                  renderIslandRoutePage(true);
+                });
+
+                const downBtn = document.createElement("button");
+                downBtn.type = "button";
+                downBtn.className = "mini-btn";
+                downBtn.textContent = "⬇";
+                downBtn.disabled = idx >= stops.length - 1;
+                downBtn.addEventListener("click", () => {
+                  if (idx >= stops.length - 1) return;
+                  const nextPos = moveStopToIndex(stops, idx, idx + 1);
+                  viewStopIdx = nextPos;
+                  cloudRouteState.selectedStopIdx = nextPos;
+                  renderIslandRoutePage(true);
+                });
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "mini-btn del";
+                delBtn.textContent = "🗑️ 刪除";
+                delBtn.addEventListener("click", () => {
+                  stops.splice(idx, 1);
+                  const nextValid = Math.max(0, Math.min(selIdx, stops.length - 1));
+                  viewStopIdx = nextValid;
+                  cloudRouteState.selectedStopIdx = nextValid;
+                  renderIslandRoutePage();
+                });
+
+                moveBtns.append(focusBtn, upBtn, downBtn, delBtn);
+                topBar.append(titleBtn, moveBtns);
+                itemBox.appendChild(topBar);
+
+                const moveTargetBar = document.createElement("div");
+                moveTargetBar.className = "ir-stop-move-bar";
+
+                const moveLbl = document.createElement("span");
+                moveLbl.textContent = "↕️ 指定排序至第";
+
+                const targetPosInput = document.createElement("input");
+                targetPosInput.type = "number";
+                targetPosInput.min = "1";
+                targetPosInput.max = String(stops.length);
+                targetPosInput.value = String(idx + 1);
+                targetPosInput.className = "edit-input";
+                targetPosInput.style.cssText = "width:56px; padding:3px 6px; font-size:12px; text-align:center;";
+
+                const targetPosSelect = document.createElement("select");
+                targetPosSelect.className = "edit-input";
+                targetPosSelect.style.cssText = "flex:1; min-width:110px; padding:3px 6px; font-size:12px;";
+                for (let pos = 1; pos <= stops.length; pos++) {
+                  const opt = document.createElement("option");
+                  opt.value = String(pos);
+                  const otherName = stops[pos - 1] ? stops[pos - 1].name : "";
+                  opt.textContent = pos === idx + 1 ? `目前：第 ${pos} 站` : `第 ${pos} 站（${otherName}）`;
+                  if (pos === idx + 1) opt.selected = true;
+                  targetPosSelect.appendChild(opt);
+                }
+                targetPosSelect.addEventListener("change", () => {
+                  targetPosInput.value = targetPosSelect.value;
+                });
+
+                const applyMoveBtn = document.createElement("button");
+                applyMoveBtn.type = "button";
+                applyMoveBtn.className = "mini-btn sky";
+                applyMoveBtn.textContent = "移動";
+                applyMoveBtn.disabled = stops.length <= 1;
+
+                const doApplyMove = () => {
+                  const rawTarget = parseInt(targetPosInput.value, 10);
+                  if (!Number.isFinite(rawTarget) || rawTarget < 1 || rawTarget > stops.length) {
+                    showToast(`請輸入 1 到 ${stops.length} 之間的站次編號`);
+                    return;
+                  }
+                  const nextPos = moveStopToIndex(stops, idx, rawTarget - 1);
+                  viewStopIdx = nextPos;
+                  cloudRouteState.selectedStopIdx = nextPos;
+                  stopItemCollapsed[`${activeDay}_${nextPos}`] = false;
+                  renderIslandRoutePage(true);
+                  showToast(`↕️ 已將「${st.name}」移至第 ${nextPos + 1} 站`);
+                };
+
+                applyMoveBtn.addEventListener("click", doApplyMove);
+                targetPosInput.addEventListener("keydown", (ev) => {
+                  if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    doApplyMove();
+                  }
+                });
+
+                moveTargetBar.append(moveLbl, targetPosInput, document.createTextNode("站"), targetPosSelect, applyMoveBtn);
+                stopBody.appendChild(moveTargetBar);
+
+                const nameIn = document.createElement("input");
+                nameIn.className = "edit-input";
+                nameIn.placeholder = "地點名稱";
+                nameIn.value = st.name || "";
+                nameIn.addEventListener("input", () => {
+                  st.name = nameIn.value;
+                  titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
+                });
+                stopBody.appendChild(nameIn);
+
+                const buildSinglePhotoEditor = (slotKey, slotLabel) => {
+                  const box = document.createElement("div");
+                  box.style.cssText = "display:flex; flex-direction:column; gap:5px; background:rgba(255,255,255,0.05); padding:6px 7px; border-radius:8px;";
+
+                  const top = document.createElement("div");
+                  top.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;";
+                  const lbl = document.createElement("span");
+                  lbl.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
+                  lbl.textContent = `🖼️ ${slotLabel}`;
+
+                  const actRow = document.createElement("div");
+                  actRow.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
+
+                  const pickBtn = document.createElement("button");
+                  pickBtn.type = "button";
+                  pickBtn.className = "mini-btn sky";
+                  pickBtn.textContent = "＋選圖";
+                  pickBtn.addEventListener("click", () => {
+                    activeStopPhotoTarget = { dayKey: activeDay, stopIdx: idx, slot: slotKey };
+                    photoFileInput.click();
+                  });
+
+                  const delPBtn = document.createElement("button");
+                  delPBtn.type = "button";
+                  delPBtn.className = "mini-btn del";
+                  delPBtn.textContent = "🗑️ 清除";
+                  delPBtn.disabled = !st[slotKey];
+                  delPBtn.addEventListener("click", () => {
+                    st[slotKey] = "";
+                    renderIslandRoutePage();
+                    showToast(`已清除${slotLabel}`);
+                  });
+
+                  actRow.append(pickBtn, delPBtn);
+                  top.append(lbl, actRow);
+
+                  const urlIn = document.createElement("input");
+                  urlIn.className = "edit-input";
+                  urlIn.style.cssText = "padding:4px 7px; font-size:12px;";
+                  urlIn.placeholder = `${slotLabel}網址（支援 GitHub 連結 / jpg / png / webp 等）`;
+                  urlIn.value = st[slotKey] && !st[slotKey].startsWith("data:") ? st[slotKey] : "";
+                  urlIn.addEventListener("input", () => {
+                    st[slotKey] = normalizeImageUrl(urlIn.value);
+                  });
+                  urlIn.addEventListener("change", () => {
+                    st[slotKey] = normalizeImageUrl(urlIn.value);
+                    renderIslandRoutePage();
+                  });
+
+                  box.append(top, urlIn);
+                  if (st[slotKey]) {
+                    const stTag = document.createElement("div");
+                    stTag.style.cssText = "font-size:10.5px; color:#86efac; font-weight:800; word-break:break-all;";
+                    stTag.textContent = `✓ 已套用：${st[slotKey].startsWith("data:") ? "本機圖片" : st[slotKey]}`;
+                    box.appendChild(stTag);
+                  }
+                  return box;
+                };
+
+                stopBody.append(
+                  buildSinglePhotoEditor("photo", "站點照片 1"),
+                  buildSinglePhotoEditor("photo2", "站點照片 2")
+                );
+
+                const timeGrid = document.createElement("div");
+                timeGrid.className = "ir-grid-2";
+
+                const timeIn1 = document.createElement("input");
+                timeIn1.className = "edit-input";
+                timeIn1.placeholder = "第1段時間（例：13:10）";
+                timeIn1.value = st.time || "";
+                timeIn1.addEventListener("input", () => { st.time = timeIn1.value; });
+
+                const timeIn2 = document.createElement("input");
+                timeIn2.className = "edit-input";
+                timeIn2.placeholder = "第2段時間（例：13:35）";
+                timeIn2.value = st.time2 || "";
+                timeIn2.addEventListener("input", () => { st.time2 = timeIn2.value; });
+
+                timeGrid.append(timeIn1, timeIn2);
+                stopBody.appendChild(timeGrid);
+
+                const rideIn = document.createElement("input");
+                rideIn.type = "number";
+                rideIn.min = "0";
+                rideIn.max = "180";
+                rideIn.className = "edit-input";
+                rideIn.placeholder = "前往下一站騎車時間（分鐘，0 表示自動估算）";
+                rideIn.value = st.rideMinutes ? String(st.rideMinutes) : "";
+                rideIn.addEventListener("input", () => {
+                  const v = Number(rideIn.value);
+                  st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
+                });
+                stopBody.appendChild(rideIn);
+
+                const noteTa = document.createElement("textarea");
+                noteTa.className = "edit-textarea";
+                noteTa.placeholder = "可按 Enter 換行分段撰寫備註、集合提醒或注意事項...";
+                noteTa.value = st.note || "";
+                noteTa.addEventListener("input", () => { st.note = noteTa.value; });
+                stopBody.appendChild(noteTa);
+
+                const coordInfoRow = document.createElement("div");
+                coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
+                const curDestPair = resolveDestinationLatLng(st);
+                coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
+                stopBody.appendChild(coordInfoRow);
+
+                const navIn = document.createElement("input");
+                navIn.className = "edit-input";
+                navIn.placeholder = "導航與地圖經緯度（例：22.355667, 120.380750）";
+                navIn.value = st.navQuery || (curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "");
+                navIn.addEventListener("input", () => {
+                  st.navQuery = navIn.value;
+                  const parsed = parseLatLngPair(navIn.value);
+                  if (parsed) {
+                    st.lat = parsed.lat;
+                    st.lng = parsed.lng;
+                    coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${parsed.lat}, ${parsed.lng}`;
+                  }
+                });
+                navIn.addEventListener("change", () => {
+                  const parsed = parseLatLngPair(navIn.value);
+                  if (parsed) {
+                    st.lat = parsed.lat;
+                    st.lng = parsed.lng;
+                    st.navQuery = `${parsed.lat}, ${parsed.lng}`;
+                    if (idx === selIdx) {
+                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed);
+                    }
+                  }
+                });
+                stopBody.appendChild(navIn);
+
+                const navCtrlRow = document.createElement("div");
+                navCtrlRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center;";
+
+                const gpsBtn = document.createElement("button");
+                gpsBtn.type = "button";
+                gpsBtn.className = "mini-btn sky";
+                gpsBtn.textContent = "📍 定位目前經緯度";
+                gpsBtn.addEventListener("click", () => {
+                  locateCurrentPositionForStop(st, () => {
+                    navIn.value = st.navQuery;
+                    coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${st.lat}, ${st.lng}`;
+                    if (idx === selIdx) {
+                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng });
+                    }
+                  });
+                });
+
+                const testNavBtn = document.createElement("button");
+                testNavBtn.type = "button";
+                testNavBtn.className = "mini-btn nav";
+                testNavBtn.textContent = "🏍️ 機車導航測試";
+                testNavBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(st));
+
+                navCtrlRow.append(gpsBtn, testNavBtn);
+                stopBody.appendChild(navCtrlRow);
+
+                const iconPicker = document.createElement("div");
+                iconPicker.className = "ir-icon-picker";
+                ISLAND_PIN_ICONS.forEach(ic => {
+                  const ib = document.createElement("button");
+                  ib.type = "button";
+                  ib.className = "ir-icon-opt" + (st.icon === ic ? " selected" : "");
+                  ib.textContent = ic;
+                  ib.addEventListener("click", () => {
+                    st.icon = ic;
+                    renderIslandRoutePage();
+                  });
+                  iconPicker.appendChild(ib);
+                });
+
+                const customIconIn = document.createElement("input");
+                customIconIn.className = "edit-input";
+                customIconIn.style.cssText = "width:76px; padding:3px 6px; font-size:12px;";
+                customIconIn.placeholder = "新圖標";
+
+                const addCustomIconBtn = document.createElement("button");
+                addCustomIconBtn.type = "button";
+                addCustomIconBtn.className = "mini-btn sky";
+                addCustomIconBtn.textContent = "＋圖標";
+                addCustomIconBtn.addEventListener("click", () => {
+                  const val = customIconIn.value.trim();
+                  if (!val) {
+                    showToast("請先輸入圖標");
+                    return;
+                  }
+                  if (!ISLAND_PIN_ICONS.includes(val)) {
+                    ISLAND_PIN_ICONS.push(val);
+                  }
+                  st.icon = val;
+                  renderIslandRoutePage();
+                  showToast(`已新增並套用圖標 ${val}`);
+                });
+
+                iconPicker.append(customIconIn, addCustomIconBtn);
+                stopBody.appendChild(iconPicker);
+
+                itemBox.appendChild(stopBody);
+                body.appendChild(itemBox);
+              });
+
+              const addStopBtn = document.createElement("button");
+              addStopBtn.type = "button";
+              addStopBtn.className = "add-item-btn";
+              addStopBtn.textContent = `＋ 新增 ${dayTitles[activeDay]} 路線座標點`;
+              addStopBtn.addEventListener("click", () => {
+                const defCoord = mapPercentToLatLng(50, 48);
+                stops.push({
+                  name: `新景點 ${stops.length + 1}`,
+                  icon: "📍",
+                  photo: "",
+                  photo2: "",
+                  time: "待定",
+                  time2: "",
+                  rideMinutes: 8,
+                  x: 50,
+                  y: 48,
+                  note: "可拖曳地圖座標調整位置",
+                  navQuery: `${defCoord.lat}, ${defCoord.lng}`,
+                  lat: defCoord.lat,
+                  lng: defCoord.lng
+                });
+                viewStopIdx = stops.length - 1;
+                cloudRouteState.selectedStopIdx = stops.length - 1;
+                renderIslandRoutePage(true);
+                showToast("✅ 已新增路線座標點");
+              });
+              body.appendChild(addStopBtn);
+
+              const resetIrBtn = document.createElement("button");
+              resetIrBtn.type = "button";
+              resetIrBtn.className = "reset-default-btn";
+              resetIrBtn.textContent = "↺ 還原全島路線預設圖與座標";
+              resetIrBtn.addEventListener("click", () => {
+                cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
                 viewDay = cloudRouteState.activeDay;
                 viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                 renderPageTabs();
                 renderIslandRoutePage();
-                showToast("📥 已匯入路線資料，按「完成並同步」即上雲");
-              } catch (err) {
-                showToast("❌ JSON 格式有誤，請檢查括號與引號");
-              }
-            });
-
-            ioBtnRow.append(exportCopyBtn, exportDlBtn, importBtn);
-            body.append(ioBtnRow, ioTextarea);
-          }
-        ));
-
-        editPanel.appendChild(createCollapsibleSection(
-          "style",
-          "🎨 地圖高度、字體顏色與導航按鈕設定",
-          (body) => {
-            const mapSizeRow = document.createElement("div");
-            mapSizeRow.className = "ir-style-row";
-            mapSizeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖高度</span>`;
-
-            const mapHRange = document.createElement("input");
-            mapHRange.type = "range";
-            mapHRange.min = "160";
-            mapHRange.max = "650";
-            mapHRange.step = "10";
-            mapHRange.value = String(mapHeight);
-            mapHRange.disabled = mapLocked;
-            mapHRange.style.cssText = "width:120px; cursor:pointer;";
-
-            const mapHLbl = document.createElement("span");
-            mapHLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
-            mapHLbl.textContent = `${mapHeight}px`;
-
-            mapHRange.addEventListener("input", () => {
-              const v = Number(mapHRange.value);
-              cloudRouteState.mapHeight = v;
-              mapHLbl.textContent = `${v}px`;
-              mapCard.style.height = `${v}px`;
-            });
-
-            const lockBtn = document.createElement("button");
-            lockBtn.type = "button";
-            lockBtn.className = "style-chip-btn" + (mapLocked ? " active" : "");
-            lockBtn.style.background = mapLocked ? "#dc2626" : "#f1f5f9";
-            lockBtn.style.color = mapLocked ? "#ffffff" : "#0f172a";
-            lockBtn.style.borderColor = mapLocked ? "#fca5a5" : "#cbd5e1";
-            lockBtn.textContent = mapLocked ? "🔒 已鎖定地圖" : "🔓 未鎖定地圖";
-            lockBtn.addEventListener("click", () => {
-              cloudRouteState.mapLocked = !cloudRouteState.mapLocked;
-              renderIslandRoutePage();
-              showToast(cloudRouteState.mapLocked ? "🔒 已鎖定地圖大小與座標位置" : "🔓 已解鎖地圖，可調整高度與拖曳座標");
-            });
-
-            mapSizeRow.append(mapHRange, mapHLbl, lockBtn);
-            body.appendChild(mapSizeRow);
-
-            const fontRow = document.createElement("div");
-            fontRow.className = "ir-style-row";
-            fontRow.innerHTML = `<span class="ir-style-lbl">🔤 路線字體</span>`;
-            ISLAND_FONT_OPTIONS.forEach(fn => {
-              const b = document.createElement("button");
-              b.type = "button";
-              b.className = "style-chip-btn" + (cloudRouteState.fontFamily === fn.id ? " active" : "");
-              b.textContent = fn.label;
-              b.style.fontFamily = fn.css;
-              b.addEventListener("click", () => {
-                cloudRouteState.fontFamily = fn.id;
-                renderIslandRoutePage();
+                showToast("已還原全島路線預設圖（點擊「完成並同步」即更新至雲端）");
               });
-              fontRow.appendChild(b);
-            });
-            body.appendChild(fontRow);
+              body.appendChild(resetIrBtn);
+            }
+          ));
 
-            const customColorRow = document.createElement("div");
-            customColorRow.className = "ir-style-row";
-            customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 文字與框線</span>`;
+          pageWrap.appendChild(editPanel);
+        }
 
-            const txtPicker = document.createElement("input");
-            txtPicker.type = "color";
-            txtPicker.className = "color-picker-inline";
-            txtPicker.value = cloudRouteState.textColor;
-            txtPicker.addEventListener("input", () => {
-              cloudRouteState.textColor = txtPicker.value;
-              cloudRouteState.blockStyles.strip.textColor = txtPicker.value;
-              renderIslandRoutePage();
-            });
+        container.appendChild(pageWrap);
 
-            const brdPicker = document.createElement("input");
-            brdPicker.type = "color";
-            brdPicker.className = "color-picker-inline";
-            brdPicker.value = cloudRouteState.borderColor;
-            brdPicker.addEventListener("input", () => {
-              cloudRouteState.borderColor = brdPicker.value;
-              cloudRouteState.stopCardBorderColor = brdPicker.value;
-              renderIslandRoutePage();
-            });
-
-            customColorRow.append(
-              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "字色" }),
-              txtPicker,
-              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "外框" }),
-              brdPicker
-            );
-            body.appendChild(customColorRow);
-
-            const navEditRow = document.createElement("div");
-            navEditRow.className = "ir-style-row";
-            navEditRow.innerHTML = `<span class="ir-style-lbl">🏍️ 導航按鈕</span>`;
-
-            const navBtnTxtIn = document.createElement("input");
-            navBtnTxtIn.className = "edit-input";
-            navBtnTxtIn.style.cssText = "flex:1; min-width:110px; padding:4px 7px; font-size:12px;";
-            navBtnTxtIn.value = cloudRouteState.navBtnText;
-            navBtnTxtIn.placeholder = "按鈕文字";
-            navBtnTxtIn.addEventListener("input", () => {
-              cloudRouteState.navBtnText = navBtnTxtIn.value.trim() || "🏍️ 機車導航";
-              renderIslandRoutePage();
-            });
-
-            const navBtnBgIn = document.createElement("input");
-            navBtnBgIn.type = "color";
-            navBtnBgIn.className = "color-picker-inline";
-            navBtnBgIn.value = cloudRouteState.navBtnBgColor;
-            navBtnBgIn.addEventListener("input", () => {
-              cloudRouteState.navBtnBgColor = navBtnBgIn.value;
-              renderIslandRoutePage();
-            });
-
-            navEditRow.append(navBtnTxtIn, navBtnBgIn);
-            body.appendChild(navEditRow);
-          }
-        ));
-
-        editPanel.appendChild(createCollapsibleSection(
-          "stops",
-          `📍 ${dayTitles[activeDay]} 位置卡編輯、拖曳座標與經緯度導航（共 ${stops.length} 站）`,
-          (body) => {
-            stops.forEach((st, idx) => {
-              const itemBox = document.createElement("div");
-              itemBox.id = `stop_edit_item_${activeDay}_${idx}`;
-              itemBox.className = "ir-stop-edit-item" + (idx === selIdx ? " active-edit" : "");
-              const isItemCollapsed = !!stopItemCollapsed[`${activeDay}_${idx}`];
-
-              const topBar = document.createElement("div");
-              topBar.className = "ir-stop-edit-top";
-
-              const titleBtn = document.createElement("button");
-              titleBtn.type = "button";
-              titleBtn.style.cssText = "border:none; background:transparent; color:#fef08a; font-size:12.5px; font-weight:900; cursor:pointer; padding:2px 4px; text-align:left;";
-              titleBtn.textContent = `${isItemCollapsed ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
-
-              const stopBody = document.createElement("div");
-              stopBody.className = "ir-stop-body" + (isItemCollapsed ? " collapsed" : "");
-
-              titleBtn.addEventListener("click", () => {
-                const nextCol = !stopItemCollapsed[`${activeDay}_${idx}`];
-                stopItemCollapsed[`${activeDay}_${idx}`] = nextCol;
-                stopBody.classList.toggle("collapsed", nextCol);
-                titleBtn.textContent = `${nextCol ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
-              });
-
-              const moveBtns = document.createElement("div");
-              moveBtns.style.cssText = "display:flex; gap:4px;";
-
-              const focusBtn = document.createElement("button");
-              focusBtn.type = "button";
-              focusBtn.className = "mini-btn pin";
-              focusBtn.textContent = "🎯 拖曳此站";
-              focusBtn.addEventListener("click", () => {
-                viewStopIdx = idx;
-                cloudRouteState.selectedStopIdx = idx;
-                renderIslandRoutePage(true);
-                showToast(`🎯 已選取第 ${idx + 1} 站「${st.name}」，可於地圖上拖曳調整座標`);
-              });
-
-              const upBtn = document.createElement("button");
-              upBtn.type = "button";
-              upBtn.className = "mini-btn";
-              upBtn.textContent = "⬆";
-              upBtn.disabled = idx === 0;
-              upBtn.addEventListener("click", () => {
-                if (idx <= 0) return;
-                const nextPos = moveStopToIndex(stops, idx, idx - 1);
-                viewStopIdx = nextPos;
-                cloudRouteState.selectedStopIdx = nextPos;
-                renderIslandRoutePage(true);
-              });
-
-              const downBtn = document.createElement("button");
-              downBtn.type = "button";
-              downBtn.className = "mini-btn";
-              downBtn.textContent = "⬇";
-              downBtn.disabled = idx >= stops.length - 1;
-              downBtn.addEventListener("click", () => {
-                if (idx >= stops.length - 1) return;
-                const nextPos = moveStopToIndex(stops, idx, idx + 1);
-                viewStopIdx = nextPos;
-                cloudRouteState.selectedStopIdx = nextPos;
-                renderIslandRoutePage(true);
-              });
-
-              const delBtn = document.createElement("button");
-              delBtn.type = "button";
-              delBtn.className = "mini-btn del";
-              delBtn.textContent = "🗑️ 刪除";
-              delBtn.addEventListener("click", () => {
-                stops.splice(idx, 1);
-                const nextValid = Math.max(0, Math.min(selIdx, stops.length - 1));
-                viewStopIdx = nextValid;
-                cloudRouteState.selectedStopIdx = nextValid;
-                renderIslandRoutePage();
-              });
-
-              moveBtns.append(focusBtn, upBtn, downBtn, delBtn);
-              topBar.append(titleBtn, moveBtns);
-              itemBox.appendChild(topBar);
-
-              const moveTargetBar = document.createElement("div");
-              moveTargetBar.className = "ir-stop-move-bar";
-
-              const moveLbl = document.createElement("span");
-              moveLbl.textContent = "↕️ 指定排序至第";
-
-              const targetPosInput = document.createElement("input");
-              targetPosInput.type = "number";
-              targetPosInput.min = "1";
-              targetPosInput.max = String(stops.length);
-              targetPosInput.value = String(idx + 1);
-              targetPosInput.className = "edit-input";
-              targetPosInput.style.cssText = "width:56px; padding:3px 6px; font-size:12px; text-align:center;";
-
-              const targetPosSelect = document.createElement("select");
-              targetPosSelect.className = "edit-input";
-              targetPosSelect.style.cssText = "flex:1; min-width:110px; padding:3px 6px; font-size:12px;";
-              for (let pos = 1; pos <= stops.length; pos++) {
-                const opt = document.createElement("option");
-                opt.value = String(pos);
-                const otherName = stops[pos - 1] ? stops[pos - 1].name : "";
-                opt.textContent = pos === idx + 1 ? `目前：第 ${pos} 站` : `第 ${pos} 站（${otherName}）`;
-                if (pos === idx + 1) opt.selected = true;
-                targetPosSelect.appendChild(opt);
-              }
-              targetPosSelect.addEventListener("change", () => {
-                targetPosInput.value = targetPosSelect.value;
-              });
-
-              const applyMoveBtn = document.createElement("button");
-              applyMoveBtn.type = "button";
-              applyMoveBtn.className = "mini-btn sky";
-              applyMoveBtn.textContent = "移動";
-              applyMoveBtn.disabled = stops.length <= 1;
-
-              const doApplyMove = () => {
-                const rawTarget = parseInt(targetPosInput.value, 10);
-                if (!Number.isFinite(rawTarget) || rawTarget < 1 || rawTarget > stops.length) {
-                  showToast(`請輸入 1 到 ${stops.length} 之間的站次編號`);
-                  return;
-                }
-                const nextPos = moveStopToIndex(stops, idx, rawTarget - 1);
-                viewStopIdx = nextPos;
-                cloudRouteState.selectedStopIdx = nextPos;
-                stopItemCollapsed[`${activeDay}_${nextPos}`] = false;
-                renderIslandRoutePage(true);
-                showToast(`↕️ 已將「${st.name}」移至第 ${nextPos + 1} 站`);
-              };
-
-              applyMoveBtn.addEventListener("click", doApplyMove);
-              targetPosInput.addEventListener("keydown", (ev) => {
-                if (ev.key === "Enter") {
-                  ev.preventDefault();
-                  doApplyMove();
-                }
-              });
-
-              moveTargetBar.append(moveLbl, targetPosInput, document.createTextNode("站"), targetPosSelect, applyMoveBtn);
-              stopBody.appendChild(moveTargetBar);
-
-              const nameIn = document.createElement("input");
-              nameIn.className = "edit-input";
-              nameIn.placeholder = "地點名稱";
-              nameIn.value = st.name || "";
-              nameIn.addEventListener("input", () => {
-                st.name = nameIn.value;
-                titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▸" : "▾"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
-              });
-              stopBody.appendChild(nameIn);
-
-              const buildSinglePhotoEditor = (slotKey, slotLabel) => {
-                const box = document.createElement("div");
-                box.style.cssText = "display:flex; flex-direction:column; gap:5px; background:rgba(255,255,255,0.05); padding:6px 7px; border-radius:8px;";
-
-                const top = document.createElement("div");
-                top.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;";
-                const lbl = document.createElement("span");
-                lbl.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
-                lbl.textContent = `🖼️ ${slotLabel}`;
-
-                const actRow = document.createElement("div");
-                actRow.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
-
-                const pickBtn = document.createElement("button");
-                pickBtn.type = "button";
-                pickBtn.className = "mini-btn sky";
-                pickBtn.textContent = "＋選圖";
-                pickBtn.addEventListener("click", () => {
-                  activeStopPhotoTarget = { dayKey: activeDay, stopIdx: idx, slot: slotKey };
-                  photoFileInput.click();
-                });
-
-                const delPBtn = document.createElement("button");
-                delPBtn.type = "button";
-                delPBtn.className = "mini-btn del";
-                delPBtn.textContent = "🗑️ 清除";
-                delPBtn.disabled = !st[slotKey];
-                delPBtn.addEventListener("click", () => {
-                  st[slotKey] = "";
-                  renderIslandRoutePage();
-                  showToast(`已清除${slotLabel}`);
-                });
-
-                actRow.append(pickBtn, delPBtn);
-                top.append(lbl, actRow);
-
-                const urlIn = document.createElement("input");
-                urlIn.className = "edit-input";
-                urlIn.style.cssText = "padding:4px 7px; font-size:12px;";
-                urlIn.placeholder = `${slotLabel}網址（支援 GitHub 連結 / jpg / png / webp 等）`;
-                urlIn.value = st[slotKey] && !st[slotKey].startsWith("data:") ? st[slotKey] : "";
-                urlIn.addEventListener("input", () => {
-                  st[slotKey] = normalizeImageUrl(urlIn.value);
-                });
-                urlIn.addEventListener("change", () => {
-                  st[slotKey] = normalizeImageUrl(urlIn.value);
-                  renderIslandRoutePage();
-                });
-
-                box.append(top, urlIn);
-                if (st[slotKey]) {
-                  const stTag = document.createElement("div");
-                  stTag.style.cssText = "font-size:10.5px; color:#86efac; font-weight:800; word-break:break-all;";
-                  stTag.textContent = `✓ 已套用：${st[slotKey].startsWith("data:") ? "本機圖片" : st[slotKey]}`;
-                  box.appendChild(stTag);
-                }
-                return box;
-              };
-
-              stopBody.append(
-                buildSinglePhotoEditor("photo", "站點照片 1"),
-                buildSinglePhotoEditor("photo2", "站點照片 2")
-              );
-
-              const timeGrid = document.createElement("div");
-              timeGrid.className = "ir-grid-2";
-
-              const timeIn1 = document.createElement("input");
-              timeIn1.className = "edit-input";
-              timeIn1.placeholder = "第1段時間（例：13:10）";
-              timeIn1.value = st.time || "";
-              timeIn1.addEventListener("input", () => { st.time = timeIn1.value; });
-
-              const timeIn2 = document.createElement("input");
-              timeIn2.className = "edit-input";
-              timeIn2.placeholder = "第2段時間（例：13:35）";
-              timeIn2.value = st.time2 || "";
-              timeIn2.addEventListener("input", () => { st.time2 = timeIn2.value; });
-
-              timeGrid.append(timeIn1, timeIn2);
-              stopBody.appendChild(timeGrid);
-
-              const rideIn = document.createElement("input");
-              rideIn.type = "number";
-              rideIn.min = "0";
-              rideIn.max = "180";
-              rideIn.className = "edit-input";
-              rideIn.placeholder = "前往下一站騎車時間（分鐘，0 表示自動估算）";
-              rideIn.value = st.rideMinutes ? String(st.rideMinutes) : "";
-              rideIn.addEventListener("input", () => {
-                const v = Number(rideIn.value);
-                st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
-              });
-              stopBody.appendChild(rideIn);
-
-              const noteTa = document.createElement("textarea");
-              noteTa.className = "edit-textarea";
-              noteTa.placeholder = "可按 Enter 換行分段撰寫備註、集合提醒或注意事項...";
-              noteTa.value = st.note || "";
-              noteTa.addEventListener("input", () => { st.note = noteTa.value; });
-              stopBody.appendChild(noteTa);
-
-              const coordInfoRow = document.createElement("div");
-              coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
-              const curDestPair = resolveDestinationLatLng(st);
-              coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
-              stopBody.appendChild(coordInfoRow);
-
-              const navIn = document.createElement("input");
-              navIn.className = "edit-input";
-              navIn.placeholder = "導航與地圖經緯度（例：22.355667, 120.380750）";
-              navIn.value = st.navQuery || (curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "");
-              navIn.addEventListener("input", () => {
-                st.navQuery = navIn.value;
-                const parsed = parseLatLngPair(navIn.value);
-                if (parsed) {
-                  st.lat = parsed.lat;
-                  st.lng = parsed.lng;
-                  coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${parsed.lat}, ${parsed.lng}`;
-                }
-              });
-              navIn.addEventListener("change", () => {
-                const parsed = parseLatLngPair(navIn.value);
-                if (parsed) {
-                  st.lat = parsed.lat;
-                  st.lng = parsed.lng;
-                  st.navQuery = `${parsed.lat}, ${parsed.lng}`;
-                  if (idx === selIdx) {
-                    gmapIframe.src = buildGoogleEmbedMapUrl(parsed);
-                  }
-                }
-              });
-              stopBody.appendChild(navIn);
-
-              const navCtrlRow = document.createElement("div");
-              navCtrlRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center;";
-
-              const gpsBtn = document.createElement("button");
-              gpsBtn.type = "button";
-              gpsBtn.className = "mini-btn sky";
-              gpsBtn.textContent = "📍 定位目前經緯度";
-              gpsBtn.addEventListener("click", () => {
-                locateCurrentPositionForStop(st, () => {
-                  navIn.value = st.navQuery;
-                  coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${st.lat}, ${st.lng}`;
-                  if (idx === selIdx) {
-                    gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng });
-                  }
-                });
-              });
-
-              const testNavBtn = document.createElement("button");
-              testNavBtn.type = "button";
-              testNavBtn.className = "mini-btn nav";
-              testNavBtn.textContent = "🏍️ 機車導航測試";
-              testNavBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(st));
-
-              navCtrlRow.append(gpsBtn, testNavBtn);
-              stopBody.appendChild(navCtrlRow);
-
-              const iconPicker = document.createElement("div");
-              iconPicker.className = "ir-icon-picker";
-              ISLAND_PIN_ICONS.forEach(ic => {
-                const ib = document.createElement("button");
-                ib.type = "button";
-                ib.className = "ir-icon-opt" + (st.icon === ic ? " selected" : "");
-                ib.textContent = ic;
-                ib.addEventListener("click", () => {
-                  st.icon = ic;
-                  renderIslandRoutePage();
-                });
-                iconPicker.appendChild(ib);
-              });
-
-              const customIconIn = document.createElement("input");
-              customIconIn.className = "edit-input";
-              customIconIn.style.cssText = "width:76px; padding:3px 6px; font-size:12px;";
-              customIconIn.placeholder = "新圖標";
-
-              const addCustomIconBtn = document.createElement("button");
-              addCustomIconBtn.type = "button";
-              addCustomIconBtn.className = "mini-btn sky";
-              addCustomIconBtn.textContent = "＋圖標";
-              addCustomIconBtn.addEventListener("click", () => {
-                const val = customIconIn.value.trim();
-                if (!val) {
-                  showToast("請先輸入圖標");
-                  return;
-                }
-                if (!ISLAND_PIN_ICONS.includes(val)) {
-                  ISLAND_PIN_ICONS.push(val);
-                }
-                st.icon = val;
-                renderIslandRoutePage();
-                showToast(`已新增並套用圖標 ${val}`);
-              });
-
-              iconPicker.append(customIconIn, addCustomIconBtn);
-              stopBody.appendChild(iconPicker);
-
-              itemBox.appendChild(stopBody);
-              body.appendChild(itemBox);
-            });
-
-            const addStopBtn = document.createElement("button");
-            addStopBtn.type = "button";
-            addStopBtn.className = "add-item-btn";
-            addStopBtn.textContent = `＋ 新增 ${dayTitles[activeDay]} 路線座標點`;
-            addStopBtn.addEventListener("click", () => {
-              const defCoord = mapPercentToLatLng(50, 48);
-              stops.push({
-                name: `新景點 ${stops.length + 1}`,
-                icon: "📍",
-                photo: "",
-                photo2: "",
-                time: "待定",
-                time2: "",
-                rideMinutes: 8,
-                x: 50,
-                y: 48,
-                note: "可拖曳地圖座標調整位置",
-                navQuery: `${defCoord.lat}, ${defCoord.lng}`,
-                lat: defCoord.lat,
-                lng: defCoord.lng
-              });
-              viewStopIdx = stops.length - 1;
-              cloudRouteState.selectedStopIdx = stops.length - 1;
-              renderIslandRoutePage(true);
-              showToast("✅ 已新增路線座標點");
-            });
-            body.appendChild(addStopBtn);
-
-            const resetIrBtn = document.createElement("button");
-            resetIrBtn.type = "button";
-            resetIrBtn.className = "reset-default-btn";
-            resetIrBtn.textContent = "↺ 還原全島路線預設圖與座標";
-            resetIrBtn.addEventListener("click", () => {
-              cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
-              viewDay = cloudRouteState.activeDay;
-              viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-              renderPageTabs();
-              renderIslandRoutePage();
-              showToast("已還原全島路線預設圖（點擊「完成並同步」即更新至雲端）");
-            });
-            body.appendChild(resetIrBtn);
-          }
-        ));
-
-        pageWrap.appendChild(editPanel);
-      }
-
-      container.appendChild(pageWrap);
-
-      if (shouldEnsureChipVisible) {
-        alignToSelected();
-        requestAnimationFrame(alignToSelected);
+        if (shouldEnsureChipVisible) {
+          alignToSelected();
+          requestAnimationFrame(alignToSelected);
+        }
+      } catch (err) {
+        showRenderError(container, err);
       }
     }
 
