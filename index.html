@@ -38,7 +38,6 @@
       display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0, 0, 0, 0.72);
     }
 
-    /* 版面頂部三層分隔區分顏色 */
     .topbar {
       flex-shrink: 0;
       background: #06283d;
@@ -143,13 +142,62 @@
       padding: 0; overflow: hidden; display: flex; flex-direction: column;
     }
 
+    /* 照片 1~4 最多 3 張滑動與外框樣式 */
     .full-photo-page {
       position: relative; width: 100%; height: 100%; flex: 1;
-      background: #082f49; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      background: #082f49; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .photo-carousel-stage {
+      position: relative; width: 100%; flex: 1; display: flex;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .photo-carousel-stage::-webkit-scrollbar { display: none; }
+    .photo-slide-item {
+      flex: 0 0 100%; width: 100%; height: 100%;
+      scroll-snap-align: start; scroll-snap-stop: always;
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px; position: relative;
+    }
+    .photo-slide-frame {
+      width: 100%; height: 100%; border-radius: 14px; overflow: hidden;
+      border-width: 4px; border-style: solid;
+      background: rgba(15, 23, 42, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      display: flex; align-items: center; justify-content: center;
     }
     .full-photo-img { width: 100%; height: 100%; display: block; }
     .full-photo-img.fit-cover { object-fit: cover; }
     .full-photo-img.fit-contain { object-fit: contain; background: #041524; }
+
+    .slide-arrow-hint {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 22;
+      width: 36px; height: 46px; border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(15, 23, 42, 0.82); color: #fef08a;
+      font-size: 22px; font-weight: 900; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      animation: arrowPulseHint 1.5s ease-in-out infinite;
+    }
+    .slide-arrow-hint.next { right: 16px; }
+    .slide-arrow-hint.prev { left: 16px; }
+    @keyframes arrowPulseHint {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.55; }
+    }
+
+    .photo-dots-bar {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 22;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.82); padding: 4px 11px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 11px; font-weight: 900;
+    }
+    .photo-dot-btn {
+      width: 9px; height: 9px; border-radius: 50%; border: none; padding: 0;
+      background: rgba(255, 255, 255, 0.35); cursor: pointer;
+    }
+    .photo-dot-btn.active { background: #fbbf24; transform: scale(1.25); }
 
     .full-photo-empty {
       width: 100%; height: 100%; padding: 24px;
@@ -161,20 +209,24 @@
     .full-photo-empty-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; max-width: 300px; word-break: break-all; }
 
     .photo-ctrl-bar {
-      position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 20;
-      display: flex; flex-direction: column; gap: 6px;
-      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 14px; padding: 8px 10px;
+      position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 25;
+      display: flex; flex-direction: column; gap: 6px; max-height: 58%; overflow-y: auto;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      border: 1.5px solid #fbbf24; border-radius: 14px; padding: 8px 10px; color: #ffffff;
     }
     .photo-ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .photo-slot-box {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px;
+    }
     .photo-btn {
       border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.14);
-      color: #ffffff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      color: #ffffff; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .photo-btn.primary { background: #0284c7; border-color: #38bdf8; }
     .photo-btn.danger { background: rgba(220, 38, 38, 0.75); border-color: #fca5a5; }
     .photo-url-input {
-      flex: 1; min-width: 140px; padding: 6px 9px; border-radius: 8px;
+      flex: 1; min-width: 140px; padding: 5px 8px; border-radius: 8px;
       border: 1px solid #94a3b8; font-size: 12px; background: #ffffff; color: #0f172a;
     }
 
@@ -283,7 +335,7 @@
     }
     .ir-map-edit-hint {
       position: absolute; bottom: 48px; right: 10px; z-index: 16;
-      background: rgba(15, 23, 42, 0.86); color: #fde047; border: 1px solid #fbbf24;
+      background: rgba(15, 23, 42, 0.88); color: #fde047; border: 1.5px solid #fbbf24;
       border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 900;
       white-space: nowrap; pointer-events: none;
     }
@@ -294,12 +346,17 @@
       transition: transform 0.14s ease, filter 0.14s ease;
     }
     .ir-pin:hover, .ir-pin.active { transform: translate(-50%, -50%) scale(1.04); z-index: 14; }
+    .ir-pin.editable-target {
+      outline: 2px dashed #fde047;
+      outline-offset: 3px;
+      border-radius: 999px;
+      cursor: grab;
+    }
     .ir-pin.is-dragging {
-      transform: translate(-50%, -50%) scale(1.12); z-index: 20; cursor: grabbing;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+      transform: translate(-50%, -50%) scale(1.14); z-index: 20; cursor: grabbing;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
     }
 
-    /* 路線連接的會閃爍小點 */
     @keyframes irDotBlink {
       0%, 100% {
         transform: translate(-50%, -50%) scale(1);
@@ -377,8 +434,8 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); user-select: none;
     }
     .ir-decor-item.editable {
-      cursor: grab; background: rgba(255, 255, 255, 0.25);
-      border: 1.5px dashed #fde047; border-radius: 50%; padding: 3px;
+      cursor: grab; background: rgba(15, 23, 42, 0.35);
+      border: 1.5px dashed #fde047; border-radius: 50%; padding: 3px; z-index: 13;
     }
     .ir-decor-item.editable:active { cursor: grabbing; }
 
@@ -403,7 +460,6 @@
     }
     .ir-sec-edit-btn:hover { background: rgba(251, 191, 36, 0.25); }
 
-    /* 每張位置卡上的獨立編輯按鈕 */
     .ir-chip-edit-btn {
       border: 1px solid rgba(2, 132, 199, 0.55);
       background: rgba(255, 255, 255, 0.85);
@@ -589,7 +645,6 @@
       opacity: 0.96;
     }
 
-    /* 位置卡下方頁數跳轉列（1.2.3.4.5.6.7.8） */
     .ir-page-num-bar {
       display: flex;
       align-items: center;
@@ -678,11 +733,6 @@
     }
     .rider-del-x:hover { color: #f87171; }
 
-    .swatch-btn {
-      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #94a3b8; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; padding: 0;
-    }
-    .swatch-btn.selected { box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #fbbf24; }
     .color-picker-inline {
       width: 34px; height: 26px; padding: 0; border: 1px solid #94a3b8;
       border-radius: 6px; background: transparent; cursor: pointer;
@@ -823,7 +873,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v31";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v33";
 
     const SUPPORTED_IMAGE_EXTS = [
       "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
@@ -895,7 +945,7 @@
       cardBgColor: "transparent",
       userCardBgColor: "transparent",
       adminCardBgColor: "transparent",
-      navBtnText: "🏍️ 立即導航",
+      navBtnText: "🏍️ 機車導航",
       navBtnBgColor: "#15803d",
       pinSize: 19,
       currentPinColor: "#dc2626",
@@ -908,10 +958,10 @@
       riderOptions: JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
-        photo1: { src: "", fit: "cover" },
-        photo2: { src: "", fit: "cover" },
-        photo3: { src: "", fit: "cover" },
-        photo4: { src: "", fit: "cover" }
+        photo1: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
+        photo2: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
+        photo3: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
+        photo4: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" }
       },
       decors: [
         { id: "d1", icon: "🐢", x: 18, y: 22 },
@@ -920,11 +970,11 @@
       ],
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "屏東縣琉球鄉大福村中正路347-2號", lat: 22.3456, lng: 120.3782 },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "望海亭", lat: 22.353576, lng: 120.373075 },
-          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.38075", lat: 22.355667, lng: 120.38075 },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "琉冰", lat: 22.3452, lng: 120.3775 },
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075 },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
           { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
           { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
           { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
@@ -932,7 +982,7 @@
         ],
         day2: [
           { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "12花浪捲", lat: 22.3485, lng: 120.3765 },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765 },
           { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
           { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
           { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
@@ -945,8 +995,8 @@
         day3: [
           { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
           { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
-          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
@@ -955,15 +1005,12 @@
       if (typeof rawUrl !== "string") return "";
       let s = rawUrl.trim();
       if (!s) return "";
-
       if (s.startsWith("data:image/") || s.startsWith("blob:")) return s;
-
       const ghBlobMatch = s.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
       if (ghBlobMatch) {
         const [, owner, repo, rest] = ghBlobMatch;
         return `https://raw.githubusercontent.com/${owner}/${repo}/${rest}`;
       }
-
       const gDriveFileMatch = s.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (gDriveFileMatch && gDriveFileMatch[1]) {
         return `https://drive.google.com/uc?export=view&id=${gDriveFileMatch[1]}`;
@@ -972,7 +1019,6 @@
       if (gDriveOpenMatch && gDriveOpenMatch[1]) {
         return `https://drive.google.com/uc?export=view&id=${gDriveOpenMatch[1]}`;
       }
-
       if (/https?:\/\/(www\.)?dropbox\.com\//.test(s)) {
         if (/[?&]dl=0\b/.test(s)) {
           s = s.replace(/([?&])dl=0\b/, "$1raw=1");
@@ -981,13 +1027,11 @@
         }
         return s;
       }
-
       if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s) && !s.startsWith("/") && !s.startsWith("./") && !s.startsWith("../")) {
         if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/|$)/.test(s)) {
           return `https://${s}`;
         }
       }
-
       return s;
     }
 
@@ -1038,12 +1082,28 @@
       return btn;
     }
 
-    function isValidTaiwanCoord(lat, lng) {
-      const nLat = Number(lat);
-      const nLng = Number(lng);
-      return Number.isFinite(nLat) && Number.isFinite(nLng) &&
-        nLat >= 21.75 && nLat <= 25.45 &&
-        nLng >= 119.25 && nLng <= 122.15;
+    function parseLatLngPair(raw) {
+      if (!raw) return null;
+      const m = String(raw).match(/(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+      if (!m) return null;
+      const lat = Number(m[1]);
+      const lng = Number(m[2]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+      return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+    }
+
+    function isValidCoord(lat, lng) {
+      return parseLatLngPair(`${lat},${lng}`) !== null;
+    }
+
+    // 地圖百分比 (x, y) 與小琉球經緯度換算（拖曳地圖座標時同步更新經緯度）
+    function mapPercentToLatLng(xPct, yPct) {
+      const x = Math.max(0, Math.min(100, Number(xPct) || 50));
+      const y = Math.max(0, Math.min(100, Number(yPct) || 50));
+      const lng = 120.348 + (x / 100) * (120.395 - 120.348);
+      const lat = 22.362 - (y / 100) * (22.362 - 22.318);
+      return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
     }
 
     function isHexColor(val) {
@@ -1123,6 +1183,24 @@
       return ordered;
     }
 
+    function normalizePhotoPageCfg(p) {
+      const slides = ["", "", ""];
+      if (p && typeof p === "object") {
+        if (Array.isArray(p.slides)) {
+          for (let i = 0; i < 3; i++) {
+            slides[i] = typeof p.slides[i] === "string" ? normalizeImageUrl(p.slides[i]) : "";
+          }
+        } else if (typeof p.src === "string") {
+          slides[0] = normalizeImageUrl(p.src);
+        }
+      }
+      return {
+        slides,
+        fit: (p && p.fit === "contain") ? "contain" : "cover",
+        borderColor: (p && isHexColor(p.borderColor)) ? p.borderColor : "#38bdf8"
+      };
+    }
+
     function normalizeIslandRoutes(raw) {
       const def = JSON.parse(JSON.stringify(DEFAULT_ISLAND_ROUTES));
       if (!raw || typeof raw !== "object") return def;
@@ -1144,7 +1222,7 @@
       res.cardBgColor = "transparent";
       res.userCardBgColor = "transparent";
       res.adminCardBgColor = "transparent";
-      res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 立即導航";
+      res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 機車導航";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
       const rawPinSize = Number(raw.pinSize);
       res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 14 && rawPinSize <= 42) ? Math.round(rawPinSize) : 19;
@@ -1165,16 +1243,12 @@
       }
       res.pages = normalizePages(raw.pages);
 
-      res.photos = { photo1: { src: "", fit: "cover" }, photo2: { src: "", fit: "cover" }, photo3: { src: "", fit: "cover" }, photo4: { src: "", fit: "cover" } };
-      ["photo1", "photo2", "photo3", "photo4"].forEach(pk => {
-        const p = raw.photos && raw.photos[pk];
-        if (p && typeof p === "object") {
-          res.photos[pk] = {
-            src: typeof p.src === "string" ? normalizeImageUrl(p.src) : "",
-            fit: p.fit === "contain" ? "contain" : "cover"
-          };
-        }
-      });
+      res.photos = {
+        photo1: normalizePhotoPageCfg(raw.photos && raw.photos.photo1),
+        photo2: normalizePhotoPageCfg(raw.photos && raw.photos.photo2),
+        photo3: normalizePhotoPageCfg(raw.photos && raw.photos.photo3),
+        photo4: normalizePhotoPageCfg(raw.photos && raw.photos.photo4)
+      };
 
       res.decors = Array.isArray(raw.decors) ? raw.decors.map((d, i) => ({
         id: (d && d.id) || `dec_${i}_${Date.now()}`,
@@ -1186,21 +1260,31 @@
       res.days = { day1: [], day2: [], day3: [] };
       ["day1", "day2", "day3"].forEach(dk => {
         const srcArr = (raw.days && Array.isArray(raw.days[dk])) ? raw.days[dk] : def.days[dk];
-        res.days[dk] = srcArr.map(st => ({
-          name: String((st && st.name) || "新地點"),
-          icon: String((st && st.icon) || "📍"),
-          photo: (st && typeof st.photo === "string") ? normalizeImageUrl(st.photo) : "",
-          photo2: (st && typeof st.photo2 === "string") ? normalizeImageUrl(st.photo2) : "",
-          time: String((st && st.time) || ""),
-          time2: String((st && st.time2) || ""),
-          rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
-          x: Math.max(8, Math.min(92, Number(st && st.x) || 50)),
-          y: Math.max(8, Math.min(92, Number(st && st.y) || 50)),
-          note: String((st && st.note) || ""),
-          navQuery: String((st && st.navQuery) || (st && st.name) || ""),
-          lat: st && isValidTaiwanCoord(st.lat, st.lng) ? Number(st.lat) : null,
-          lng: st && isValidTaiwanCoord(st.lat, st.lng) ? Number(st.lng) : null
-        }));
+        res.days[dk] = srcArr.map(st => {
+          const x = Math.max(8, Math.min(92, Number(st && st.x) || 50));
+          const y = Math.max(8, Math.min(92, Number(st && st.y) || 50));
+          const parsedFromQuery = parseLatLngPair(st && st.navQuery);
+          const hasExplicitCoord = st && isValidCoord(st.lat, st.lng);
+          const coord = hasExplicitCoord
+            ? { lat: Number(Number(st.lat).toFixed(6)), lng: Number(Number(st.lng).toFixed(6)) }
+            : (parsedFromQuery || mapPercentToLatLng(x, y));
+
+          return {
+            name: String((st && st.name) || "新地點"),
+            icon: String((st && st.icon) || "📍"),
+            photo: (st && typeof st.photo === "string") ? normalizeImageUrl(st.photo) : "",
+            photo2: (st && typeof st.photo2 === "string") ? normalizeImageUrl(st.photo2) : "",
+            time: String((st && st.time) || ""),
+            time2: String((st && st.time2) || ""),
+            rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
+            x,
+            y,
+            note: String((st && st.note) || ""),
+            navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
+            lat: coord.lat,
+            lng: coord.lng
+          };
+        });
       });
       const curList = res.days[res.activeDay] || [];
       if (res.selectedStopIdx >= curList.length) res.selectedStopIdx = Math.max(0, curList.length - 1);
@@ -1217,6 +1301,7 @@
 
     let currentTab = "route";
     let activeUploadPhotoKey = "photo1";
+    let activeUploadSlideIdx = 0;
     let activeStopPhotoTarget = null;
 
     let cloudRouteState = loadCachedRoutes();
@@ -1238,7 +1323,7 @@
       pages: false,
       io: true,
       style: false,
-      decor: true,
+      decor: false,
       stops: false
     };
     const stopItemCollapsed = {};
@@ -1538,7 +1623,13 @@
     document.getElementById("editToggleBtn").addEventListener("click", () => {
       if (!isAdmin) return;
       if (!isEditMode) {
-        enterEditModeAndFocusStop(null);
+        if (currentTab === "route") {
+          enterEditModeAndFocusStop(null);
+        } else {
+          editSnapshot = JSON.stringify(cloudRouteState);
+          isEditMode = true;
+          renderCurrentView();
+        }
         showToast("✏️ 已進入編輯模式");
       } else {
         isEditMode = false;
@@ -1591,15 +1682,14 @@
           activeStopPhotoTarget = null;
           return;
         }
-        cloudRouteState.photos[activeUploadPhotoKey] = {
-          src: dataUrl,
-          fit: (cloudRouteState.photos[activeUploadPhotoKey] && cloudRouteState.photos[activeUploadPhotoKey].fit) || "cover"
-        };
+        const cfg = normalizePhotoPageCfg(cloudRouteState.photos[activeUploadPhotoKey]);
+        cfg.slides[activeUploadSlideIdx] = dataUrl;
+        cloudRouteState.photos[activeUploadPhotoKey] = cfg;
         if (isAdmin) {
-          pushCloudState(cloudRouteState, `🖼️ 已更新並同步${getPageTitle(activeUploadPhotoKey)}`);
+          pushCloudState(cloudRouteState, `🖼️ 已更新並同步${getPageTitle(activeUploadPhotoKey)}第 ${activeUploadSlideIdx + 1} 張`);
         } else {
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (err) {}
-          showToast(`🖼️ 已載入${getPageTitle(activeUploadPhotoKey)}（本機預覽）`);
+          showToast(`🖼️ 已載入${getPageTitle(activeUploadPhotoKey)}第 ${activeUploadSlideIdx + 1} 張（本機預覽）`);
         }
         renderCurrentView();
       };
@@ -1640,21 +1730,37 @@
       riderFileInput.value = "";
     });
 
+    function resolveDestinationLatLng(stop) {
+      if (!stop) return null;
+      const fromQuery = parseLatLngPair(stop.navQuery);
+      if (fromQuery) return fromQuery;
+      if (isValidCoord(stop.lat, stop.lng)) {
+        return { lat: Number(Number(stop.lat).toFixed(6)), lng: Number(Number(stop.lng).toFixed(6)) };
+      }
+      return mapPercentToLatLng(stop.x, stop.y);
+    }
+
     function openGoogleMotorbikeNavigation(stop) {
       if (!stop) return;
-      const destParam = isValidTaiwanCoord(stop.lat, stop.lng)
-        ? `${stop.lat},${stop.lng}`
-        : ((stop.navQuery || "").trim() || stop.name || "小琉球");
-      const destLabel = stop.name || "目的地";
-      const launchUrl = (originParam) => {
-        const origPart = originParam ? `&origin=${encodeURIComponent(originParam)}` : "";
-        const url = `https://www.google.com/maps/dir/?api=1${origPart}&destination=${encodeURIComponent(destParam)}&travelmode=motorcycling&dir_action=navigate`;
+      const destPair = resolveDestinationLatLng(stop);
+      if (!destPair) return;
+      const destCoordStr = `${destPair.lat},${destPair.lng}`;
+      const destLabel = stop.name || destCoordStr;
+
+      const launchUrl = (originCoordStr) => {
+        const origPart = originCoordStr ? `&origin=${encodeURIComponent(originCoordStr)}` : "";
+        const url = `https://www.google.com/maps/dir/?api=1${origPart}&destination=${encodeURIComponent(destCoordStr)}&travelmode=motorcycling&dir_action=navigate`;
         window.open(url, "_blank", "noopener");
       };
+
       if (navigator.geolocation) {
-        showToast(`🏍️ 定位目前位置，前往「${destLabel}」...`);
+        showToast(`🏍️ 機車導航至「${destLabel}」(${destCoordStr})...`);
         navigator.geolocation.getCurrentPosition(
-          (pos) => launchUrl(`${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`),
+          (pos) => {
+            const oLat = pos.coords.latitude.toFixed(6);
+            const oLng = pos.coords.longitude.toFixed(6);
+            launchUrl(`${oLat},${oLng}`);
+          },
           () => launchUrl(""),
           { enableHighAccuracy: true, timeout: 4000, maximumAge: 10000 }
         );
@@ -1668,7 +1774,7 @@
         showToast("⚠️ 目前裝置不支援 GPS 定位");
         return;
       }
-      showToast("📡 正在取得目前 GPS 座標...");
+      showToast("📡 正在取得目前 GPS 經緯度...");
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = Number(pos.coords.latitude.toFixed(6));
@@ -1676,7 +1782,7 @@
           stop.lat = lat;
           stop.lng = lng;
           stop.navQuery = `${lat}, ${lng}`;
-          showToast(`📍 已定位座標：${lat}, ${lng}`);
+          showToast(`📍 已定位經緯度：${lat}, ${lng}`);
           if (typeof onDone === "function") onDone();
         },
         (err) => {
@@ -1728,44 +1834,135 @@
     }
 
     function renderFullPhotoPage(photoKey) {
+      updateSyncBanner();
+      updateOnlineBadge();
+
+      const editBtn = document.getElementById("editToggleBtn");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+      if (isAdmin && cloudRouteState.showEditBtn) {
+        editBtn.classList.add("visible");
+        editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯照片";
+        editBtn.classList.toggle("active", isEditMode);
+        cancelBtn.classList.toggle("show", isEditMode);
+      } else {
+        editBtn.classList.remove("visible");
+        cancelBtn.classList.remove("show");
+      }
+
       const container = document.getElementById("islandRouteContainer");
       container.classList.add("full-photo-mode");
       container.innerHTML = "";
 
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
-      const photoCfg = cloudRouteState.photos[photoKey] || { src: "", fit: "cover" };
-      const resolvedSrc = normalizeImageUrl(photoCfg.src);
+      const photoCfg = normalizePhotoPageCfg(cloudRouteState.photos[photoKey]);
+      cloudRouteState.photos[photoKey] = photoCfg;
+
+      const validSlides = photoCfg.slides
+        .map((rawSrc, slotIdx) => ({ src: normalizeImageUrl(rawSrc), slotIdx }))
+        .filter(item => item.src.length > 0);
+
       const pageTitle = getPageTitle(photoKey);
       const canEditPhoto = (isAdmin && isEditMode);
+      const borderCol = isHexColor(photoCfg.borderColor) ? photoCfg.borderColor : "#38bdf8";
 
       const wrap = document.createElement("div");
       wrap.className = "full-photo-page";
 
-      if (resolvedSrc) {
-        const img = document.createElement("img");
-        img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
-        img.src = resolvedSrc;
-        img.alt = pageTitle;
-        img.referrerPolicy = "no-referrer";
-        img.addEventListener("error", () => {
-          img.remove();
-          const errBox = document.createElement("div");
-          errBox.className = "full-photo-empty";
-          errBox.innerHTML = `
-            <div class="full-photo-empty-icon">⚠️</div>
-            <div class="full-photo-empty-title">圖片無法載入</div>
-            <div class="full-photo-empty-desc">請確認儲存庫為公開（Public）、檔案路徑與大小寫正確，且為直連圖檔網址。<br/>嘗試網址：${escapeHtmlAttr(resolvedSrc)}</div>
-          `;
-          wrap.insertBefore(errBox, wrap.firstChild);
+      if (validSlides.length > 0) {
+        let activeSlide = 0;
+
+        const stage = document.createElement("div");
+        stage.className = "photo-carousel-stage";
+
+        const dotsBar = document.createElement("div");
+        dotsBar.className = "photo-dots-bar";
+
+        const prevArrow = document.createElement("button");
+        prevArrow.type = "button";
+        prevArrow.className = "slide-arrow-hint prev";
+        prevArrow.title = "滑動往上一張照片";
+        prevArrow.textContent = "‹";
+
+        const nextArrow = document.createElement("button");
+        nextArrow.type = "button";
+        nextArrow.className = "slide-arrow-hint next";
+        nextArrow.title = "滑動往下一張照片";
+        nextArrow.textContent = "›";
+
+        const updateSlideUi = (idx) => {
+          activeSlide = Math.max(0, Math.min(validSlides.length - 1, idx));
+          dotsBar.querySelectorAll(".photo-dot-btn").forEach((d, i) => {
+            d.classList.toggle("active", i === activeSlide);
+          });
+          if (validSlides.length > 1) {
+            prevArrow.style.display = activeSlide > 0 ? "inline-flex" : "none";
+            nextArrow.style.display = activeSlide < validSlides.length - 1 ? "inline-flex" : "none";
+          } else {
+            prevArrow.style.display = "none";
+            nextArrow.style.display = "none";
+          }
+        };
+
+        const goToSlide = (idx) => {
+          const clamped = Math.max(0, Math.min(validSlides.length - 1, idx));
+          const w = stage.clientWidth || 1;
+          stage.scrollTo({ left: clamped * w, behavior: "smooth" });
+          updateSlideUi(clamped);
+        };
+
+        validSlides.forEach((item, sIdx) => {
+          const slide = document.createElement("div");
+          slide.className = "photo-slide-item";
+
+          const frame = document.createElement("div");
+          frame.className = "photo-slide-frame";
+          frame.style.borderColor = borderCol;
+
+          const img = document.createElement("img");
+          img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
+          img.src = item.src;
+          img.alt = `${pageTitle} 第 ${sIdx + 1} 張`;
+          img.referrerPolicy = "no-referrer";
+          img.addEventListener("error", () => {
+            frame.innerHTML = `
+              <div class="full-photo-empty">
+                <div class="full-photo-empty-icon">⚠️</div>
+                <div class="full-photo-empty-title">第 ${sIdx + 1} 張圖片無法載入</div>
+                <div class="full-photo-empty-desc">${escapeHtmlAttr(item.src)}</div>
+              </div>
+            `;
+          });
+
+          frame.appendChild(img);
+          slide.appendChild(frame);
+          stage.appendChild(slide);
+
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "photo-dot-btn" + (sIdx === 0 ? " active" : "");
+          dot.title = `第 ${sIdx + 1} 張`;
+          dot.addEventListener("click", () => goToSlide(sIdx));
+          dotsBar.appendChild(dot);
         });
-        wrap.appendChild(img);
+
+        stage.addEventListener("scroll", () => {
+          const w = stage.clientWidth || 1;
+          const idx = Math.max(0, Math.min(validSlides.length - 1, Math.round(stage.scrollLeft / w)));
+          if (idx !== activeSlide) updateSlideUi(idx);
+        }, { passive: true });
+
+        prevArrow.addEventListener("click", () => goToSlide(activeSlide - 1));
+        nextArrow.addEventListener("click", () => goToSlide(activeSlide + 1));
+
+        updateSlideUi(0);
+        wrap.append(stage, dotsBar, prevArrow, nextArrow);
       } else {
         const empty = document.createElement("div");
         empty.className = "full-photo-empty";
         empty.innerHTML = `
           <div class="full-photo-empty-icon">🖼️</div>
-          <div class="full-photo-empty-title">${pageTitle}</div>
-          <div class="full-photo-empty-desc">${canEditPhoto ? "下方可選擇本機照片或貼上圖片網址。" : "目前尚未設定照片。"}</div>
+          <div class="full-photo-empty-title">${escapeHtmlAttr(pageTitle)}</div>
+          <div class="full-photo-empty-desc">${canEditPhoto ? "下方最多可放入 3 張照片（選圖或輸入網址），並可設定外框顏色。" : "目前尚未設定照片。"}</div>
         `;
         wrap.appendChild(empty);
       }
@@ -1773,70 +1970,106 @@
       if (canEditPhoto) {
         const ctrlBar = document.createElement("div");
         ctrlBar.className = "photo-ctrl-bar";
-        ctrlBar.style.background = "rgba(15, 23, 42, 0.9)";
-        ctrlBar.style.borderColor = cloudRouteState.borderColor;
-        ctrlBar.style.color = "#ffffff";
+        ctrlBar.style.borderColor = borderCol;
 
-        const row1 = document.createElement("div");
-        row1.className = "photo-ctrl-row";
-
-        const pickBtn = document.createElement("button");
-        pickBtn.type = "button";
-        pickBtn.className = "photo-btn primary";
-        pickBtn.textContent = "📁 選擇照片";
-        pickBtn.addEventListener("click", () => {
-          activeStopPhotoTarget = null;
-          activeUploadPhotoKey = photoKey;
-          photoFileInput.click();
-        });
+        const topOptRow = document.createElement("div");
+        topOptRow.className = "photo-ctrl-row";
 
         const fitBtn = document.createElement("button");
         fitBtn.type = "button";
         fitBtn.className = "photo-btn";
-        fitBtn.style.color = "#ffffff";
-        fitBtn.style.borderColor = cloudRouteState.borderColor;
-        fitBtn.textContent = photoCfg.fit === "contain" ? "📐 目前：完整顯示" : "⛶ 目前：填滿全螢幕";
+        fitBtn.textContent = photoCfg.fit === "contain" ? "📐 完整顯示" : "⛶ 填滿全螢幕";
         fitBtn.addEventListener("click", () => {
-          cloudRouteState.photos[photoKey].fit = photoCfg.fit === "contain" ? "cover" : "contain";
-          pushCloudState(cloudRouteState);
+          photoCfg.fit = photoCfg.fit === "contain" ? "cover" : "contain";
           renderFullPhotoPage(photoKey);
         });
 
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "photo-btn danger";
-        clearBtn.textContent = "🗑️ 清除";
-        clearBtn.addEventListener("click", () => {
-          cloudRouteState.photos[photoKey].src = "";
-          pushCloudState(cloudRouteState, "已清除照片並同步");
+        const brdLbl = document.createElement("span");
+        brdLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#fef08a;";
+        brdLbl.textContent = "外框色：";
+
+        const brdPicker = document.createElement("input");
+        brdPicker.type = "color";
+        brdPicker.className = "color-picker-inline";
+        brdPicker.value = borderCol;
+        brdPicker.addEventListener("input", () => {
+          photoCfg.borderColor = brdPicker.value;
           renderFullPhotoPage(photoKey);
         });
 
-        row1.append(pickBtn, fitBtn, clearBtn);
-
-        const row2 = document.createElement("div");
-        row2.className = "photo-ctrl-row";
-
-        const urlInput = document.createElement("input");
-        urlInput.type = "url";
-        urlInput.className = "photo-url-input";
-        urlInput.placeholder = "貼上圖片網址（支援 GitHub 連結 / jpg / png / webp 等）";
-        urlInput.value = photoCfg.src && !photoCfg.src.startsWith("data:") ? photoCfg.src : "";
-
-        const applyUrlBtn = document.createElement("button");
-        applyUrlBtn.type = "button";
-        applyUrlBtn.className = "photo-btn primary";
-        applyUrlBtn.textContent = "套用網址";
-        applyUrlBtn.addEventListener("click", () => {
-          const val = normalizeImageUrl(urlInput.value);
-          if (!val) { showToast("請先輸入圖片網址"); return; }
-          cloudRouteState.photos[photoKey].src = val;
-          pushCloudState(cloudRouteState, `🖼️ 已同步${pageTitle}網址`);
+        const clearAllBtn = document.createElement("button");
+        clearAllBtn.type = "button";
+        clearAllBtn.className = "photo-btn danger";
+        clearAllBtn.textContent = "🗑️ 全部刪除";
+        clearAllBtn.addEventListener("click", () => {
+          photoCfg.slides = ["", "", ""];
           renderFullPhotoPage(photoKey);
+          showToast(`已刪除${pageTitle}所有照片`);
         });
 
-        row2.append(urlInput, applyUrlBtn);
-        ctrlBar.append(row1, row2);
+        topOptRow.append(fitBtn, brdLbl, brdPicker, clearAllBtn);
+        ctrlBar.appendChild(topOptRow);
+
+        for (let s = 0; s < 3; s++) {
+          const slotBox = document.createElement("div");
+          slotBox.className = "photo-slot-box";
+
+          const slotTop = document.createElement("div");
+          slotTop.className = "photo-ctrl-row";
+
+          const slotTag = document.createElement("span");
+          slotTag.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
+          slotTag.textContent = `第 ${s + 1} 張照片`;
+
+          const pickBtn = document.createElement("button");
+          pickBtn.type = "button";
+          pickBtn.className = "photo-btn primary";
+          pickBtn.textContent = photoCfg.slides[s] ? "🔄 修改選圖" : "📁 選擇照片";
+          pickBtn.addEventListener("click", () => {
+            activeStopPhotoTarget = null;
+            activeUploadPhotoKey = photoKey;
+            activeUploadSlideIdx = s;
+            photoFileInput.click();
+          });
+
+          const delOneBtn = document.createElement("button");
+          delOneBtn.type = "button";
+          delOneBtn.className = "photo-btn danger";
+          delOneBtn.textContent = "🗑️ 刪除";
+          delOneBtn.disabled = !photoCfg.slides[s];
+          delOneBtn.addEventListener("click", () => {
+            photoCfg.slides[s] = "";
+            renderFullPhotoPage(photoKey);
+            showToast(`已刪除${pageTitle}第 ${s + 1} 張照片`);
+          });
+
+          slotTop.append(slotTag, pickBtn, delOneBtn);
+
+          const slotUrlRow = document.createElement("div");
+          slotUrlRow.className = "photo-ctrl-row";
+
+          const urlInput = document.createElement("input");
+          urlInput.type = "url";
+          urlInput.className = "photo-url-input";
+          urlInput.placeholder = `第 ${s + 1} 張網址（或修改後點套用）`;
+          urlInput.value = photoCfg.slides[s] && !photoCfg.slides[s].startsWith("data:") ? photoCfg.slides[s] : "";
+
+          const applyBtn = document.createElement("button");
+          applyBtn.type = "button";
+          applyBtn.className = "photo-btn primary";
+          applyBtn.textContent = "套用修改";
+          applyBtn.addEventListener("click", () => {
+            const val = normalizeImageUrl(urlInput.value);
+            photoCfg.slides[s] = val;
+            renderFullPhotoPage(photoKey);
+            showToast(val ? `已更新第 ${s + 1} 張照片` : `已清空第 ${s + 1} 張照片`);
+          });
+
+          slotUrlRow.append(urlInput, applyBtn);
+          slotBox.append(slotTop, slotUrlRow);
+          ctrlBar.appendChild(slotBox);
+        }
+
         wrap.appendChild(ctrlBar);
       }
 
@@ -1975,7 +2208,6 @@
       return box;
     }
 
-    // 只有 DAY1 第一站與第二站地圖不同，其他都是小琉球小島地圖
     function getMapSceneForStop(dayKey, stopIndex) {
       if (dayKey === "day1" && stopIndex === 0) {
         return {
@@ -2152,9 +2384,12 @@
       canvas.appendChild(dayBarInside);
 
       if (isEditMode) {
+        const curStopForHint = stops[selIdx];
         const hint = document.createElement("div");
         hint.className = "ir-map-edit-hint";
-        hint.textContent = mapLocked ? "🔒 地圖已鎖定" : "🖐️ 可拖曳座標與裝飾";
+        hint.textContent = mapLocked
+          ? "🔒 地圖已鎖定"
+          : `🖐️ 拖曳「${curStopForHint ? curStopForHint.name : "站點"}」座標與裝飾`;
         canvas.appendChild(hint);
       }
 
@@ -2220,7 +2455,6 @@
       }
       canvas.appendChild(routeSvg);
 
-      // 路線連接的會閃爍小點
       if (blinkDotPos) {
         const blinkDot = document.createElement("div");
         blinkDot.className = "ir-blink-dot";
@@ -2234,7 +2468,7 @@
         canvas.appendChild(blinkDot);
       }
 
-      const attachMapDrag = (el, getPos, setPos, onTap) => {
+      const attachMapDrag = (el, getPos, setPos, onTap, onDragEnd) => {
         let dragging = false;
         let moved = false;
         let startX = 0, startY = 0, origX = 0, origY = 0;
@@ -2271,7 +2505,11 @@
             dragging = false;
             el.classList.remove("is-dragging");
             if (moved) {
-              renderIslandRoutePage();
+              if (typeof onDragEnd === "function") {
+                onDragEnd();
+              } else {
+                renderIslandRoutePage();
+              }
               return;
             }
           }
@@ -2312,11 +2550,16 @@
         dEl.style.left = `${dec.x}%`;
         dEl.style.top = `${dec.y}%`;
         dEl.textContent = dec.icon;
+        dEl.title = canDragOnMap ? `拖曳移動裝飾 ${dec.icon}` : dec.icon;
         attachMapDrag(
           dEl,
           () => ({ x: dec.x, y: dec.y }),
           (nx, ny) => { dec.x = nx; dec.y = ny; },
-          null
+          null,
+          () => {
+            renderIslandRoutePage();
+            showToast(`✨ 已更新裝飾 ${dec.icon} 位置 (${dec.x}%, ${dec.y}%)`);
+          }
         );
         canvas.appendChild(dEl);
       });
@@ -2328,34 +2571,46 @@
       if (stops[selIdx]) {
         const st = stops[selIdx];
         const pin = document.createElement("div");
-        pin.className = "ir-pin active";
+        pin.className = "ir-pin active" + (canDragOnMap ? " editable-target" : "");
 
         let pinX = st.x;
         let pinY = st.y;
-        if (scene.mode === "taiwan_drive") {
-          pinX = 46;
-          pinY = 38;
-        } else if (scene.mode === "taiwan_to_xlq_boat") {
-          pinX = 48;
-          pinY = 47;
+        if (!canDragOnMap) {
+          if (scene.mode === "taiwan_drive") {
+            pinX = 46;
+            pinY = 38;
+          } else if (scene.mode === "taiwan_to_xlq_boat") {
+            pinX = 48;
+            pinY = 47;
+          }
         }
 
         pin.style.left = `${pinX}%`;
         pin.style.top = `${pinY}%`;
-        pin.title = `目前位置：${st.name}`;
+        pin.title = canDragOnMap ? `拖曳調整「${st.name}」座標` : `目前位置：${st.name}`;
         pin.innerHTML = `<span class="ir-rider-dir-wrap" style="transform:${riderDirTransform};"><span class="ir-cute-couple-rider">${renderRiderMarkup(riderIcon, false, riderSize)}</span></span>`;
 
         attachMapDrag(
           pin,
           () => ({ x: st.x, y: st.y }),
-          (nx, ny) => { st.x = nx; st.y = ny; },
-          () => handleSelectStop(selIdx, true)
+          (nx, ny) => {
+            st.x = nx;
+            st.y = ny;
+            const c = mapPercentToLatLng(nx, ny);
+            st.lat = c.lat;
+            st.lng = c.lng;
+            st.navQuery = `${c.lat}, ${c.lng}`;
+          },
+          () => handleSelectStop(selIdx, true),
+          () => {
+            renderIslandRoutePage();
+            showToast(`📍 已更新「${st.name}」座標 (${st.x}%, ${st.y}%)・${st.lat}, ${st.lng}`);
+          }
         );
 
         canvas.appendChild(pin);
       }
 
-      // 建立地圖區塊上的照片放大覆蓋層
       const mapPhotoOverlay = document.createElement("div");
       mapPhotoOverlay.className = "ir-map-photo-overlay";
 
@@ -2617,7 +2872,6 @@
 
       stripWrap.appendChild(hScroll);
 
-      // 位置卡下方新增頁數跳轉列（1.2.3.4.5.6.7.8）
       const pageNumBar = document.createElement("div");
       pageNumBar.className = "ir-page-num-bar";
       const pageCount = Math.max(8, stops.length);
@@ -3052,7 +3306,7 @@
             navBtnTxtIn.value = cloudRouteState.navBtnText;
             navBtnTxtIn.placeholder = "按鈕文字";
             navBtnTxtIn.addEventListener("input", () => {
-              cloudRouteState.navBtnText = navBtnTxtIn.value.trim() || "🏍️ 立即導航";
+              cloudRouteState.navBtnText = navBtnTxtIn.value.trim() || "🏍️ 機車導航";
               renderIslandRoutePage();
             });
 
@@ -3105,7 +3359,7 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "stops",
-          `📍 ${dayTitles[activeDay]} 站點、排序、雙照片與騎車時間（共 ${stops.length} 站）`,
+          `📍 ${dayTitles[activeDay]} 位置卡編輯、拖曳座標與經緯度導航（共 ${stops.length} 站）`,
           (body) => {
             stops.forEach((st, idx) => {
               const itemBox = document.createElement("div");
@@ -3137,11 +3391,12 @@
               const focusBtn = document.createElement("button");
               focusBtn.type = "button";
               focusBtn.className = "mini-btn pin";
-              focusBtn.textContent = "🎯 檢視";
+              focusBtn.textContent = "🎯 拖曳此站";
               focusBtn.addEventListener("click", () => {
                 viewStopIdx = idx;
                 cloudRouteState.selectedStopIdx = idx;
                 renderIslandRoutePage(true);
+                showToast(`🎯 已選取第 ${idx + 1} 站「${st.name}」，可於地圖上拖曳座標`);
               });
 
               const upBtn = document.createElement("button");
@@ -3186,7 +3441,6 @@
               topBar.append(titleBtn, moveBtns);
               itemBox.appendChild(topBar);
 
-              // 指定移動排序列：可直接輸入目標站次（1 ~ N）或點選下拉指定
               const moveTargetBar = document.createElement("div");
               moveTargetBar.className = "ir-stop-move-bar";
 
@@ -3359,19 +3613,22 @@
               noteTa.addEventListener("input", () => { st.note = noteTa.value; });
               stopBody.appendChild(noteTa);
 
+              const coordInfoRow = document.createElement("div");
+              coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
+              const curDestPair = resolveDestinationLatLng(st);
+              coordInfoRow.textContent = `📌 地圖座標：(${st.x}%, ${st.y}%)・Google 導航經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
+              stopBody.appendChild(coordInfoRow);
+
               const navIn = document.createElement("input");
               navIn.className = "edit-input";
-              navIn.placeholder = "導航定位關鍵字或經緯度（例：22.355667, 120.38075 或 花瓶岩）";
-              navIn.value = st.navQuery || "";
+              navIn.placeholder = "導航經緯度（例：22.355667, 120.380750）";
+              navIn.value = st.navQuery || (curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "");
               navIn.addEventListener("input", () => {
                 st.navQuery = navIn.value;
-                const parts = navIn.value.split(",").map(s => Number(s.trim()));
-                if (parts.length === 2 && isValidTaiwanCoord(parts[0], parts[1])) {
-                  st.lat = parts[0];
-                  st.lng = parts[1];
-                } else if (!navIn.value.includes(",")) {
-                  st.lat = null;
-                  st.lng = null;
+                const parsed = parseLatLngPair(navIn.value);
+                if (parsed) {
+                  st.lat = parsed.lat;
+                  st.lng = parsed.lng;
                 }
               });
               stopBody.appendChild(navIn);
@@ -3382,17 +3639,18 @@
               const gpsBtn = document.createElement("button");
               gpsBtn.type = "button";
               gpsBtn.className = "mini-btn sky";
-              gpsBtn.textContent = "📍 定位目前座標";
+              gpsBtn.textContent = "📍 定位目前經緯度";
               gpsBtn.addEventListener("click", () => {
                 locateCurrentPositionForStop(st, () => {
                   navIn.value = st.navQuery;
+                  coordInfoRow.textContent = `📌 地圖座標：(${st.x}%, ${st.y}%)・Google 導航經緯度：${st.lat}, ${st.lng}`;
                 });
               });
 
               const testNavBtn = document.createElement("button");
               testNavBtn.type = "button";
               testNavBtn.className = "mini-btn nav";
-              testNavBtn.textContent = "🏍️ 測試導航";
+              testNavBtn.textContent = "🏍️ 機車導航測試";
               testNavBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(st));
 
               navCtrlRow.append(gpsBtn, testNavBtn);
@@ -3447,6 +3705,7 @@
             addStopBtn.className = "add-item-btn";
             addStopBtn.textContent = `＋ 新增 ${dayTitles[activeDay]} 路線座標點`;
             addStopBtn.addEventListener("click", () => {
+              const defCoord = mapPercentToLatLng(50, 48);
               stops.push({
                 name: `新景點 ${stops.length + 1}`,
                 icon: "📍",
@@ -3458,9 +3717,9 @@
                 x: 50,
                 y: 48,
                 note: "可拖曳地圖座標調整位置",
-                navQuery: "小琉球",
-                lat: null,
-                lng: null
+                navQuery: `${defCoord.lat}, ${defCoord.lng}`,
+                lat: defCoord.lat,
+                lng: defCoord.lng
               });
               viewStopIdx = stops.length - 1;
               cloudRouteState.selectedStopIdx = stops.length - 1;
