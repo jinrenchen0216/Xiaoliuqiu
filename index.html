@@ -38,12 +38,26 @@
       display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0, 0, 0, 0.72);
     }
 
+    /* 版面頂部三層分隔區分顏色 */
     .topbar {
-      flex-shrink: 0; background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-      color: #fff; display: flex; flex-direction: column; z-index: 1000; border-bottom: 1px solid var(--deep-navy);
+      flex-shrink: 0;
+      background: #06283d;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      border-bottom: 2px solid #0284c7;
+      box-shadow: 0 3px 12px rgba(2, 132, 199, 0.28);
     }
     .topbar-ctrl-row {
-      height: 42px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      min-height: 44px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: linear-gradient(135deg, #075985 0%, #0369a1 100%);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.35);
     }
     .topbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
     .sub-view-name {
@@ -52,33 +66,44 @@
     .online-pill {
       flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
       padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
-      background: rgba(15, 23, 42, 0.45); color: #bbf7d0; border: 1px solid rgba(187, 247, 208, 0.45);
+      background: rgba(6, 78, 59, 0.72); color: #bbf7d0; border: 1px solid rgba(134, 239, 172, 0.55);
       white-space: nowrap;
     }
     .topbar-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
     .page-tab-bar {
-      display: flex; gap: 4px; padding: 0 8px 5px; overflow-x: auto; scrollbar-width: none;
+      display: flex;
+      gap: 5px;
+      padding: 6px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: #0c4a6e;
+      border-bottom: 1px solid rgba(186, 230, 253, 0.25);
     }
     .page-tab-bar::-webkit-scrollbar { display: none; }
     .page-tab-btn {
-      flex: 1; min-width: 66px; border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(8, 47, 73, 0.45); color: #e0f2fe; border-radius: 8px;
+      flex: 1; min-width: 66px; border: 1px solid rgba(186, 230, 253, 0.28);
+      background: rgba(7, 89, 133, 0.65); color: #e0f2fe; border-radius: 8px;
       padding: 4px 6px; font-size: 11px; font-weight: 900; cursor: pointer;
       white-space: nowrap; transition: all 0.14s ease;
     }
     .page-tab-btn.active {
-      background: #fbbf24; color: #0f172a; border-color: #fef08a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      background: #fbbf24; color: #0f172a; border-color: #fef08a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
     }
 
     .sync-status-bar {
-      background: rgba(8, 47, 73, 0.85); padding: 3px 10px; display: flex;
-      align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 11px; font-weight: 800; border-top: 1px solid rgba(255, 255, 255, 0.16);
+      background: #082f49;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
     }
     .sync-badge {
       display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-      border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #e0f2fe;
+      border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #e0f2fe;
       max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .sync-badge.admin {
@@ -341,14 +366,12 @@
     }
     .ir-step-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    /* 下方位置卡列：單張放大顯示、滑動一次一張 */
     .ir-h-scroll {
       display: flex;
       align-items: stretch;
       gap: 0;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      scroll-behavior: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
@@ -372,7 +395,6 @@
       position: relative;
     }
 
-    /* 位置卡左側：照片 + 下方導航按鈕 */
     .ir-chip-left-media {
       flex: 0 0 128px;
       width: 128px;
@@ -420,7 +442,6 @@
       opacity: 0.85;
     }
 
-    /* 位置卡右側：站點資訊與細項 */
     .ir-chip-right-info {
       flex: 1;
       min-width: 0;
@@ -585,7 +606,7 @@
     }
 
     .toast {
-      position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 104px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.95); color: #fff; padding: 8px 16px; border-radius: 20px;
       font-size: 13px; font-weight: 700; z-index: 4100; opacity: 0; pointer-events: none;
       transition: opacity 0.2s; max-width: 90%; text-align: center; border: 1px solid rgba(251, 191, 36, 0.55);
@@ -670,7 +691,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v24";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v25";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -1497,11 +1518,7 @@
         isPreviewDiverged = (viewDay !== cloudRouteState.activeDay || viewStopIdx !== cloudRouteState.selectedStopIdx);
       }
 
-      if (shouldSnapScroll || dayChanged) {
-        renderIslandRoutePage(true);
-      } else {
-        renderIslandRoutePage(false);
-      }
+      renderIslandRoutePage(shouldSnapScroll || dayChanged);
     }
 
     function renderFullPhotoPage(photoKey) {
@@ -1764,7 +1781,7 @@
       return box;
     }
 
-    function renderIslandRoutePage(shouldEnsureChipVisible = false) {
+    function renderIslandRoutePage(shouldEnsureChipVisible = true) {
       updateSyncBanner();
       updateOnlineBadge();
 
@@ -2117,7 +2134,6 @@
       stripHdr.append(stripTitleSpan, stripRightDiv);
       stripWrap.appendChild(stripHdr);
 
-      // 下方位置卡列：單張放大顯示、左側照片＋下方導航、右側站點資訊、自訂外框顏色
       const hScroll = document.createElement("div");
       hScroll.className = "ir-h-scroll";
 
@@ -2212,16 +2228,30 @@
         hScroll.appendChild(chip);
       });
 
+      let ignoreNextScroll = false;
       let snapTimer = null;
+
+      const alignToSelected = () => {
+        const w = hScroll.clientWidth || 0;
+        if (w > 0) {
+          ignoreNextScroll = true;
+          hScroll.scrollLeft = selIdx * w;
+          requestAnimationFrame(() => {
+            ignoreNextScroll = false;
+          });
+        }
+      };
+
       hScroll.addEventListener("scroll", () => {
+        if (ignoreNextScroll) return;
         clearTimeout(snapTimer);
         snapTimer = setTimeout(() => {
           const itemW = hScroll.clientWidth || 1;
           const snappedIdx = Math.max(0, Math.min(stops.length - 1, Math.round(hScroll.scrollLeft / itemW)));
           if (snappedIdx !== selIdx) {
-            handleSelectStop(snappedIdx, false);
+            handleSelectStop(snappedIdx, true);
           }
-        }, 70);
+        }, 80);
       }, { passive: true });
 
       stripWrap.appendChild(hScroll);
@@ -2661,7 +2691,6 @@
             );
             body.appendChild(customColorRow);
 
-            // 位置卡外框顏色與角色底色
             const roleCardRow = document.createElement("div");
             roleCardRow.className = "ir-style-row";
             roleCardRow.innerHTML = `<span class="ir-style-lbl">🟢🟠 位置卡</span>`;
@@ -3127,13 +3156,6 @@
       }
 
       container.appendChild(pageWrap);
-
-      const alignToSelected = () => {
-        const w = hScroll.clientWidth || 0;
-        if (w > 0) {
-          hScroll.scrollLeft = selIdx * w;
-        }
-      };
 
       if (shouldEnsureChipVisible) {
         alignToSelected();
