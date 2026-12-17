@@ -392,6 +392,25 @@
     }
     .ir-sec-edit-btn:hover { background: rgba(251, 191, 36, 0.25); }
 
+    /* 每張位置卡上的獨立編輯按鈕 */
+    .ir-chip-edit-btn {
+      border: 1px solid rgba(2, 132, 199, 0.55);
+      background: rgba(255, 255, 255, 0.85);
+      color: #075985;
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+    .ir-chip-edit-btn:hover {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #d97706;
+    }
+
     .ir-block-custom-box {
       background: #1e293b;
       color: #f8fafc;
@@ -519,6 +538,7 @@
     }
 
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+    .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-chip-role {
       font-size: 10.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
     }
@@ -663,6 +683,11 @@
     }
     .ir-stop-edit-item.active-edit { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
     .ir-stop-edit-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .ir-stop-move-bar {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.05); padding: 5px 7px; border-radius: 8px;
+      font-size: 11.5px; color: #e2e8f0; font-weight: 800;
+    }
     .ir-stop-body { display: flex; flex-direction: column; gap: 7px; }
     .ir-stop-body.collapsed { display: none; }
 
@@ -787,7 +812,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v28";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v29";
 
     const SUPPORTED_IMAGE_EXTS = [
       "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
@@ -953,10 +978,6 @@
       }
 
       return s;
-    }
-
-    function hasPhotoValue(val) {
-      return typeof val === "string" && normalizeImageUrl(val).length > 0;
     }
 
     function isImageSource(val) {
@@ -1210,6 +1231,16 @@
       stops: false
     };
     const stopItemCollapsed = {};
+
+    function moveStopToIndex(stops, fromIdx, toIdx) {
+      if (!Array.isArray(stops) || stops.length <= 1) return fromIdx;
+      const clampedFrom = Math.max(0, Math.min(stops.length - 1, Number(fromIdx)));
+      const clampedTo = Math.max(0, Math.min(stops.length - 1, Number(toIdx)));
+      if (clampedFrom === clampedTo) return clampedFrom;
+      const [movedItem] = stops.splice(clampedFrom, 1);
+      stops.splice(clampedTo, 0, movedItem);
+      return clampedTo;
+    }
 
     function getPageTitle(pageId) {
       const found = (cloudRouteState.pages || DEFAULT_PAGES).find(p => p.id === pageId);
@@ -1471,12 +1502,32 @@
       }
     });
 
-    document.getElementById("editToggleBtn").addEventListener("click", () => {
+    function enterEditModeAndFocusStop(targetIdx = null) {
       if (!isAdmin) return;
       if (!isEditMode) {
         editSnapshot = JSON.stringify(cloudRouteState);
         isEditMode = true;
-        renderCurrentView();
+      }
+      sectionCollapsed.stops = false;
+      if (typeof targetIdx === "number" && targetIdx >= 0) {
+        viewStopIdx = targetIdx;
+        cloudRouteState.activeDay = viewDay;
+        cloudRouteState.selectedStopIdx = targetIdx;
+        stopItemCollapsed[`${viewDay}_${targetIdx}`] = false;
+      }
+      renderIslandRoutePage(true);
+      if (typeof targetIdx === "number" && targetIdx >= 0) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`stop_edit_item_${viewDay}_${targetIdx}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+    }
+
+    document.getElementById("editToggleBtn").addEventListener("click", () => {
+      if (!isAdmin) return;
+      if (!isEditMode) {
+        enterEditModeAndFocusStop(null);
         showToast("✏️ 已進入編輯模式");
       } else {
         isEditMode = false;
@@ -2371,19 +2422,57 @@
 
         const rightInfo = document.createElement("div");
         rightInfo.className = "ir-chip-right-info";
-        rightInfo.innerHTML = `
-          <div>
-            <div class="ir-chip-top">
-              <div class="ir-chip-main-row">
-                <span class="ir-chip-icon">${escapeHtmlAttr(st.icon)}</span>
-                <span class="ir-chip-name">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
-              </div>
-              ${roleBadge ? `<span class="ir-chip-role">${roleBadge}</span>` : ""}
-            </div>
-            ${timeParts.length ? `<div class="ir-chip-meta-row" style="margin-top:4px;">${timeParts.join("")}</div>` : ""}
-            ${st.note ? `<div class="ir-chip-note" style="margin-top:5px;">${escapeHtmlAttr(st.note)}</div>` : ""}
-          </div>
+
+        const topRow = document.createElement("div");
+        topRow.className = "ir-chip-top";
+
+        const mainRow = document.createElement("div");
+        mainRow.className = "ir-chip-main-row";
+        mainRow.innerHTML = `
+          <span class="ir-chip-icon">${escapeHtmlAttr(st.icon)}</span>
+          <span class="ir-chip-name">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
         `;
+
+        const topRight = document.createElement("div");
+        topRight.className = "ir-chip-top-right";
+        if (roleBadge) {
+          const rSpan = document.createElement("span");
+          rSpan.className = "ir-chip-role";
+          rSpan.textContent = roleBadge;
+          topRight.appendChild(rSpan);
+        }
+
+        if (isAdmin && cloudRouteState.showEditBtn) {
+          const cardEditBtn = document.createElement("button");
+          cardEditBtn.type = "button";
+          cardEditBtn.className = "ir-chip-edit-btn";
+          cardEditBtn.textContent = "✏️ 編輯";
+          cardEditBtn.title = `編輯第 ${idx + 1} 站「${st.name}」`;
+          cardEditBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            enterEditModeAndFocusStop(idx);
+          });
+          topRight.appendChild(cardEditBtn);
+        }
+
+        topRow.append(mainRow, topRight);
+        rightInfo.appendChild(topRow);
+
+        if (timeParts.length) {
+          const metaRow = document.createElement("div");
+          metaRow.className = "ir-chip-meta-row";
+          metaRow.style.marginTop = "4px";
+          metaRow.innerHTML = timeParts.join("");
+          rightInfo.appendChild(metaRow);
+        }
+
+        if (st.note) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "ir-chip-note";
+          noteDiv.style.marginTop = "5px";
+          noteDiv.textContent = st.note;
+          rightInfo.appendChild(noteDiv);
+        }
 
         chip.append(leftMedia, rightInfo);
         chip.addEventListener("click", (ev) => {
@@ -2948,10 +3037,11 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "stops",
-          `📍 ${dayTitles[activeDay]} 站點、雙照片與騎車時間（共 ${stops.length} 站）`,
+          `📍 ${dayTitles[activeDay]} 站點、排序、雙照片與騎車時間（共 ${stops.length} 站）`,
           (body) => {
             stops.forEach((st, idx) => {
               const itemBox = document.createElement("div");
+              itemBox.id = `stop_edit_item_${activeDay}_${idx}`;
               itemBox.className = "ir-stop-edit-item" + (idx === selIdx ? " active-edit" : "");
               const isItemCollapsed = !!stopItemCollapsed[`${activeDay}_${idx}`];
 
@@ -2993,10 +3083,10 @@
               upBtn.disabled = idx === 0;
               upBtn.addEventListener("click", () => {
                 if (idx <= 0) return;
-                [stops[idx - 1], stops[idx]] = [stops[idx], stops[idx - 1]];
-                viewStopIdx = idx - 1;
-                cloudRouteState.selectedStopIdx = idx - 1;
-                renderIslandRoutePage();
+                const nextPos = moveStopToIndex(stops, idx, idx - 1);
+                viewStopIdx = nextPos;
+                cloudRouteState.selectedStopIdx = nextPos;
+                renderIslandRoutePage(true);
               });
 
               const downBtn = document.createElement("button");
@@ -3006,10 +3096,10 @@
               downBtn.disabled = idx >= stops.length - 1;
               downBtn.addEventListener("click", () => {
                 if (idx >= stops.length - 1) return;
-                [stops[idx + 1], stops[idx]] = [stops[idx], stops[idx + 1]];
-                viewStopIdx = idx + 1;
-                cloudRouteState.selectedStopIdx = idx + 1;
-                renderIslandRoutePage();
+                const nextPos = moveStopToIndex(stops, idx, idx + 1);
+                viewStopIdx = nextPos;
+                cloudRouteState.selectedStopIdx = nextPos;
+                renderIslandRoutePage(true);
               });
 
               const delBtn = document.createElement("button");
@@ -3027,6 +3117,67 @@
               moveBtns.append(focusBtn, upBtn, downBtn, delBtn);
               topBar.append(titleBtn, moveBtns);
               itemBox.appendChild(topBar);
+
+              // 指定移動排序列：可直接輸入目標站次（1 ~ N）或點選下拉指定
+              const moveTargetBar = document.createElement("div");
+              moveTargetBar.className = "ir-stop-move-bar";
+
+              const moveLbl = document.createElement("span");
+              moveLbl.textContent = "↕️ 指定排序至第";
+
+              const targetPosInput = document.createElement("input");
+              targetPosInput.type = "number";
+              targetPosInput.min = "1";
+              targetPosInput.max = String(stops.length);
+              targetPosInput.value = String(idx + 1);
+              targetPosInput.className = "edit-input";
+              targetPosInput.style.cssText = "width:56px; padding:3px 6px; font-size:12px; text-align:center;";
+
+              const targetPosSelect = document.createElement("select");
+              targetPosSelect.className = "edit-input";
+              targetPosSelect.style.cssText = "flex:1; min-width:110px; padding:3px 6px; font-size:12px;";
+              for (let pos = 1; pos <= stops.length; pos++) {
+                const opt = document.createElement("option");
+                opt.value = String(pos);
+                const otherName = stops[pos - 1] ? stops[pos - 1].name : "";
+                opt.textContent = pos === idx + 1 ? `目前：第 ${pos} 站` : `第 ${pos} 站（${otherName}）`;
+                if (pos === idx + 1) opt.selected = true;
+                targetPosSelect.appendChild(opt);
+              }
+              targetPosSelect.addEventListener("change", () => {
+                targetPosInput.value = targetPosSelect.value;
+              });
+
+              const applyMoveBtn = document.createElement("button");
+              applyMoveBtn.type = "button";
+              applyMoveBtn.className = "mini-btn sky";
+              applyMoveBtn.textContent = "移動";
+              applyMoveBtn.disabled = stops.length <= 1;
+
+              const doApplyMove = () => {
+                const rawTarget = parseInt(targetPosInput.value, 10);
+                if (!Number.isFinite(rawTarget) || rawTarget < 1 || rawTarget > stops.length) {
+                  showToast(`請輸入 1 到 ${stops.length} 之間的站次編號`);
+                  return;
+                }
+                const nextPos = moveStopToIndex(stops, idx, rawTarget - 1);
+                viewStopIdx = nextPos;
+                cloudRouteState.selectedStopIdx = nextPos;
+                stopItemCollapsed[`${activeDay}_${nextPos}`] = false;
+                renderIslandRoutePage(true);
+                showToast(`↕️ 已將「${st.name}」移至第 ${nextPos + 1} 站`);
+              };
+
+              applyMoveBtn.addEventListener("click", doApplyMove);
+              targetPosInput.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") {
+                  ev.preventDefault();
+                  doApplyMove();
+                }
+              });
+
+              moveTargetBar.append(moveLbl, targetPosInput, document.createTextNode("站"), targetPosSelect, applyMoveBtn);
+              stopBody.appendChild(moveTargetBar);
 
               const nameIn = document.createElement("input");
               nameIn.className = "edit-input";
