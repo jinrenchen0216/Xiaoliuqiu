@@ -171,7 +171,7 @@
       color: #0f172a; border-color: #fde68a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
     }
     .ir-map-card {
-      position: relative; width: 100%; flex: 1; min-height: 235px;
+      position: relative; width: 100%; flex-shrink: 0; min-height: 200px;
       border-radius: 16px; overflow: hidden;
       border: 2px solid var(--title-chip-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       user-select: none; touch-action: none; background: #0284c7;
@@ -187,6 +187,13 @@
       background: rgba(15, 23, 42, 0.84); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.6);
       border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+    .ir-map-lock-badge {
+      position: absolute; top: 8px; right: 8px; z-index: 5;
+      background: rgba(220, 38, 38, 0.88); color: #fff; border: 1px solid #fca5a5;
+      border-radius: 999px; padding: 4px 9px; font-size: 10.5px; font-weight: 900;
+      backdrop-filter: blur(4px); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
     }
     .ir-map-edit-hint {
       position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 6;
@@ -221,7 +228,6 @@
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
       50% { transform: translateY(-2px) rotate(2deg); }
     }
-    /* 透明底色無框騎車圖標（支援 Emoji 與自訂圖片） */
     .ir-cute-couple-rider {
       position: absolute;
       bottom: calc(100% + 2px);
@@ -233,7 +239,6 @@
       border: none !important;
       box-shadow: none !important;
       padding: 0 !important;
-      font-size: 13px;
       line-height: 1;
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.42));
       animation: cuteRideBob 1.1s ease-in-out infinite;
@@ -241,9 +246,7 @@
       white-space: nowrap;
     }
     .ir-cute-couple-rider img.rider-custom-img {
-      height: 28px;
       width: auto;
-      max-width: 36px;
       object-fit: contain;
       display: block;
       background: transparent;
@@ -602,7 +605,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v16";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v17";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -666,6 +669,9 @@
       currentPinColor: "#dc2626",
       nextPinColor: "#0284c7",
       riderIcon: "🛵💕",
+      riderSize: 28,
+      mapHeight: 340,
+      mapLocked: false,
       riderOptions: JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
@@ -722,13 +728,15 @@
       return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function renderRiderMarkup(iconVal, isThumb = false) {
+    function renderRiderMarkup(iconVal, isThumb = false, sizePx = 28) {
       const val = String(iconVal || "🛵💕").trim();
       if (isImageSource(val)) {
         const cls = isThumb ? "rider-opt-thumb" : "rider-custom-img";
-        return `<img src="${escapeHtmlAttr(val)}" alt="騎車圖標" class="${cls}" />`;
+        const styleAttr = isThumb ? "" : `style="height:${sizePx}px; max-width:${Math.round(sizePx * 1.4)}px;"`;
+        return `<img src="${escapeHtmlAttr(val)}" alt="騎車圖標" class="${cls}" ${styleAttr} />`;
       }
-      return `<span>${escapeHtmlAttr(val)}</span>`;
+      const fs = isThumb ? 15 : Math.max(12, Math.round(sizePx * 0.72));
+      return `<span style="font-size:${fs}px;">${escapeHtmlAttr(val)}</span>`;
     }
 
     function buildRiderOptionButtonContent(opt) {
@@ -837,6 +845,13 @@
       res.pinSize = (Number.isFinite(rawPinSize) && rawPinSize >= 14 && rawPinSize <= 42) ? Math.round(rawPinSize) : 19;
       res.currentPinColor = isHexColor(raw.currentPinColor) ? raw.currentPinColor : "#dc2626";
       res.nextPinColor = isHexColor(raw.nextPinColor) ? raw.nextPinColor : "#0284c7";
+
+      const rawRiderSize = Number(raw.riderSize);
+      res.riderSize = (Number.isFinite(rawRiderSize) && rawRiderSize >= 14 && rawRiderSize <= 80) ? Math.round(rawRiderSize) : 28;
+      const rawMapHeight = Number(raw.mapHeight);
+      res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 200 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 340;
+      res.mapLocked = Boolean(raw.mapLocked);
+
       res.riderOptions = normalizeRiderOptions(raw.riderOptions);
       const rawRiderIcon = typeof raw.riderIcon === "string" ? raw.riderIcon.trim() : "";
       res.riderIcon = rawRiderIcon || res.riderOptions[0].icon;
@@ -871,7 +886,7 @@
           icon: String((st && st.icon) || "📍"),
           time: String((st && st.time) || ""),
           time2: String((st && st.time2) || ""),
-          rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st.rideMinutes)) : 0,
+          rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
           x: Math.max(8, Math.min(92, Number(st && st.x) || 50)),
           y: Math.max(8, Math.min(92, Number(st && st.y) || 50)),
           note: String((st && st.note) || ""),
@@ -1224,7 +1239,7 @@
         if (!rawDataUrl) return;
         const img = new Image();
         img.onload = () => {
-          const maxDim = 128;
+          const maxDim = 160;
           const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
           const w = Math.max(1, Math.round((img.width || 1) * ratio));
           const h = Math.max(1, Math.round((img.height || 1) * ratio));
@@ -1520,6 +1535,10 @@
       const curPinColor = cloudRouteState.currentPinColor;
       const nxtPinColor = cloudRouteState.nextPinColor;
       const riderIcon = cloudRouteState.riderIcon || "🛵💕";
+      const riderSize = cloudRouteState.riderSize || 28;
+      const mapHeight = cloudRouteState.mapHeight || 340;
+      const mapLocked = Boolean(cloudRouteState.mapLocked);
+      const canDragOnMap = isEditMode && !mapLocked;
 
       const pageWrap = document.createElement("div");
       pageWrap.className = "island-route-page";
@@ -1529,6 +1548,7 @@
       mapCard.className = "ir-map-card";
       mapCard.style.background = themeObj.seaBg;
       mapCard.style.borderColor = cardBorder;
+      mapCard.style.height = `${mapHeight}px`;
 
       const canvas = document.createElement("div");
       canvas.className = "ir-map-canvas";
@@ -1542,6 +1562,13 @@
       topBadge.className = "ir-map-badge-top";
       topBadge.textContent = `🏝️ ${dayTitles[activeDay]}｜#${selIdx + 1}${nextIdx >= 0 ? ` ➔ #${nextIdx + 1}・🏍️ 騎車 ${rideMins} 分` : ""}`;
       canvas.appendChild(topBadge);
+
+      if (mapLocked) {
+        const lockBadge = document.createElement("div");
+        lockBadge.className = "ir-map-lock-badge";
+        lockBadge.textContent = "🔒 已鎖定";
+        canvas.appendChild(lockBadge);
+      }
 
       const dayBarInside = document.createElement("div");
       dayBarInside.className = "ir-day-bar-inside";
@@ -1565,7 +1592,9 @@
       if (isEditMode) {
         const hint = document.createElement("div");
         hint.className = "ir-map-edit-hint";
-        hint.textContent = "🖐️ 編輯模式：可拖曳座標與裝飾";
+        hint.textContent = mapLocked
+          ? "🔒 地圖已鎖定（無法拖曳座標與調整大小）"
+          : "🖐️ 編輯模式：可拖曳座標與裝飾";
         canvas.appendChild(hint);
       }
 
@@ -1636,14 +1665,14 @@
           const p = getPos();
           origX = p.x;
           origY = p.y;
-          if (isEditMode) {
+          if (canDragOnMap) {
             dragging = true;
             el.classList.add("is-dragging");
           }
         };
 
         const onMove = (clientX, clientY) => {
-          if (!dragging || !isEditMode) return;
+          if (!dragging || !canDragOnMap) return;
           const rect = canvas.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
           const dx = clientX - startX;
@@ -1698,7 +1727,7 @@
 
       (cloudRouteState.decors || []).forEach((dec) => {
         const dEl = document.createElement("div");
-        dEl.className = "ir-decor-item" + (isEditMode ? " editable" : "");
+        dEl.className = "ir-decor-item" + (canDragOnMap ? " editable" : "");
         dEl.style.left = `${dec.x}%`;
         dEl.style.top = `${dec.y}%`;
         dEl.textContent = dec.icon;
@@ -1731,7 +1760,7 @@
           const fontPx = Math.max(9, Math.round(badgeSize * 0.46));
           const bgCol = isCurrentPin ? curPinColor : nxtPinColor;
           const riderHtml = isCurrentPin
-            ? `<span class="ir-cute-couple-rider${shouldFlipRider ? " flip-x" : ""}"><span class="ir-rider-inner">${renderRiderMarkup(riderIcon, false)}</span></span>`
+            ? `<span class="ir-cute-couple-rider${shouldFlipRider ? " flip-x" : ""}"><span class="ir-rider-inner">${renderRiderMarkup(riderIcon, false, riderSize)}</span></span>`
             : "";
           pin.innerHTML = `${riderHtml}<span class="ir-pin-num-badge" style="min-width:${badgeSize}px; height:${badgeSize}px; font-size:${fontPx}px; background:${bgCol};">${idx + 1}</span>`;
         } else {
@@ -2035,8 +2064,49 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "style",
-          "🎨 地圖風格、卡片顏色、騎車圖標與指標設定",
+          "🎨 地圖大小鎖定、風格、騎車圖標大小與指標設定",
           (body) => {
+            // 地圖高度調整與鎖定控制列
+            const mapSizeRow = document.createElement("div");
+            mapSizeRow.className = "ir-style-row";
+            mapSizeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖高度</span>`;
+
+            const mapHRange = document.createElement("input");
+            mapHRange.type = "range";
+            mapHRange.min = "200";
+            mapHRange.max = "650";
+            mapHRange.step = "10";
+            mapHRange.value = String(mapHeight);
+            mapHRange.disabled = mapLocked;
+            mapHRange.style.cssText = "width:120px; cursor:pointer;";
+
+            const mapHLbl = document.createElement("span");
+            mapHLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
+            mapHLbl.textContent = `${mapHeight}px`;
+
+            mapHRange.addEventListener("input", () => {
+              const v = Number(mapHRange.value);
+              cloudRouteState.mapHeight = v;
+              mapHLbl.textContent = `${v}px`;
+              mapCard.style.height = `${v}px`;
+            });
+
+            const lockBtn = document.createElement("button");
+            lockBtn.type = "button";
+            lockBtn.className = "style-chip-btn" + (mapLocked ? " active" : "");
+            lockBtn.style.background = mapLocked ? "#dc2626" : "#f1f5f9";
+            lockBtn.style.color = mapLocked ? "#ffffff" : "#0f172a";
+            lockBtn.style.borderColor = mapLocked ? "#fca5a5" : "#cbd5e1";
+            lockBtn.textContent = mapLocked ? "🔒 已鎖定地圖" : "🔓 未鎖定地圖";
+            lockBtn.addEventListener("click", () => {
+              cloudRouteState.mapLocked = !cloudRouteState.mapLocked;
+              renderIslandRoutePage();
+              showToast(cloudRouteState.mapLocked ? "🔒 已鎖定地圖大小與座標位置" : "🔓 已解鎖地圖，可調整高度與拖曳座標");
+            });
+
+            mapSizeRow.append(mapHRange, mapHLbl, lockBtn);
+            body.appendChild(mapSizeRow);
+
             const themeRow = document.createElement("div");
             themeRow.className = "ir-style-row";
             themeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖風格</span>`;
@@ -2055,6 +2125,33 @@
 
             const riderBlock = document.createElement("div");
             riderBlock.style.cssText = "display:flex; flex-direction:column; gap:6px;";
+
+            // 騎車圖標大小滑桿
+            const riderSizeRow = document.createElement("div");
+            riderSizeRow.className = "ir-style-row";
+            riderSizeRow.innerHTML = `<span class="ir-style-lbl">📏 圖標大小</span>`;
+
+            const rSizeRange = document.createElement("input");
+            rSizeRange.type = "range";
+            rSizeRange.min = "14";
+            rSizeRange.max = "80";
+            rSizeRange.step = "2";
+            rSizeRange.value = String(riderSize);
+            rSizeRange.style.cssText = "width:120px; cursor:pointer;";
+
+            const rSizeLbl = document.createElement("span");
+            rSizeLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:42px; font-weight:800;";
+            rSizeLbl.textContent = `${riderSize}px`;
+
+            rSizeRange.addEventListener("input", () => {
+              const v = Number(rSizeRange.value);
+              cloudRouteState.riderSize = v;
+              rSizeLbl.textContent = `${v}px`;
+              renderIslandRoutePage();
+            });
+
+            riderSizeRow.append(rSizeRange, rSizeLbl);
+            riderBlock.appendChild(riderSizeRow);
 
             const riderRow = document.createElement("div");
             riderRow.className = "ir-style-row";
@@ -2328,7 +2425,7 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "decor",
-          "✨ 地圖裝飾小圖（可直接拖曳到海面任意位置）",
+          "✨ 地圖裝飾小圖（未鎖定時可直接拖曳到海面任意位置）",
           (body) => {
             const decorRow = document.createElement("div");
             decorRow.className = "ir-style-row";
