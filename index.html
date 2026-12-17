@@ -728,7 +728,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v27";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v28";
 
     const SUPPORTED_IMAGE_EXTS = [
       "jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif",
@@ -862,6 +862,13 @@
       if (!s) return "";
 
       if (s.startsWith("data:image/") || s.startsWith("blob:")) return s;
+
+      // 自動轉換 GitHub blob 網頁連結為 raw.githubusercontent.com 直連圖檔網址
+      const ghBlobMatch = s.match(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+      if (ghBlobMatch) {
+        const [, owner, repo, rest] = ghBlobMatch;
+        return `https://raw.githubusercontent.com/${owner}/${repo}/${rest}`;
+      }
 
       // 自動轉換 Google Drive 分享連結為直連圖片網址
       const gDriveFileMatch = s.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
@@ -1630,7 +1637,7 @@
           errBox.innerHTML = `
             <div class="full-photo-empty-icon">⚠️</div>
             <div class="full-photo-empty-title">圖片無法載入</div>
-            <div class="full-photo-empty-desc">請確認網址為公開直連圖片（支援 jpg、png、webp、gif、avif、svg、heic 等），或來源網站未阻擋跨網域顯示。<br/>網址：${escapeHtmlAttr(resolvedSrc)}</div>
+            <div class="full-photo-empty-desc">請確認儲存庫為公開（Public）、檔案路徑與大小寫正確，且為直連圖檔網址。<br/>嘗試網址：${escapeHtmlAttr(resolvedSrc)}</div>
           `;
           wrap.insertBefore(errBox, wrap.firstChild);
         });
@@ -1696,7 +1703,7 @@
         const urlInput = document.createElement("input");
         urlInput.type = "url";
         urlInput.className = "photo-url-input";
-        urlInput.placeholder = "貼上圖片網址（支援 jpg/png/webp/gif/avif/svg/heic 等）";
+        urlInput.placeholder = "貼上圖片網址（支援 GitHub 連結 / jpg / png / webp 等）";
         urlInput.value = photoCfg.src && !photoCfg.src.startsWith("data:") ? photoCfg.src : "";
 
         const applyUrlBtn = document.createElement("button");
@@ -2239,7 +2246,7 @@
             img.addEventListener("error", () => {
               const fallback = document.createElement("div");
               fallback.className = "ir-chip-photo-empty";
-              fallback.innerHTML = `<span>⚠️ 無法顯示</span><span>請換直連圖檔</span>`;
+              fallback.innerHTML = `<span>⚠️ 無法顯示</span><span>請檢查直連網址</span>`;
               img.replaceWith(fallback);
             });
             photoBox.appendChild(img);
@@ -2980,7 +2987,7 @@
                 const urlIn = document.createElement("input");
                 urlIn.className = "edit-input";
                 urlIn.style.cssText = "padding:4px 7px; font-size:12px;";
-                urlIn.placeholder = `${slotLabel}網址（jpg/png/webp/gif/avif/svg/heic 等）`;
+                urlIn.placeholder = `${slotLabel}網址（支援 GitHub 連結 / jpg / png / webp 等）`;
                 urlIn.value = st[slotKey] && !st[slotKey].startsWith("data:") ? st[slotKey] : "";
                 urlIn.addEventListener("input", () => {
                   st[slotKey] = normalizeImageUrl(urlIn.value);
