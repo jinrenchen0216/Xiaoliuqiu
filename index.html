@@ -173,7 +173,7 @@
       color: #0f172a; border-color: #fde68a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
     }
     .ir-map-card {
-      position: relative; width: 100%; flex-shrink: 0; min-height: 180px;
+      position: relative; width: 100%; flex-shrink: 0; min-height: 160px;
       border-radius: 16px; overflow: hidden;
       border: 2px solid var(--title-chip-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       user-select: none; touch-action: none; background: #0284c7;
@@ -322,41 +322,70 @@
 
     .ir-strip-wrap {
       background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 13px; padding: 7px 9px 8px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-      display: flex; flex-direction: column; gap: 6px;
+      border-radius: 14px; padding: 8px 10px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      display: flex; flex-direction: column; gap: 7px;
     }
     .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .ir-strip-title { font-size: 11.5px; font-weight: 900; }
+    .ir-strip-title { font-size: 12px; font-weight: 900; }
     .ir-strip-right { display: flex; align-items: center; gap: 5px; }
-    .ir-strip-sub { font-size: 11px; font-weight: 800; opacity: 0.85; }
+    .ir-strip-sub { font-size: 11.5px; font-weight: 900; }
+    .ir-step-nav-btn {
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      background: rgba(255, 255, 255, 0.85);
+      color: #0f172a;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ir-step-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    /* 連動照片列（位於最底下位置卡上方，與下方位置卡橫向滑動同步） */
+    /* 上方連動雙照片列：每次滑動一格（對照下方一張位置卡） */
     .ir-linked-photo-scroll {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: stretch;
+      gap: 0;
       overflow-x: auto;
-      padding-bottom: 2px;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: auto;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
+      scrollbar-width: none;
     }
-    .ir-linked-photo-card {
-      flex-shrink: 0;
-      width: 196px;
-      height: 104px;
-      border-radius: 10px;
+    .ir-linked-photo-scroll::-webkit-scrollbar { display: none; }
+
+    .ir-linked-photo-slot {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 118px;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      border-radius: 11px;
       overflow: hidden;
       border: 2px solid #94a3b8;
-      background: rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.1);
       position: relative;
       cursor: pointer;
+      display: grid;
+      gap: 4px;
+      padding: 4px;
+    }
+    .ir-linked-photo-slot.has-two {
+      grid-template-columns: 1fr 1fr;
+    }
+    .ir-linked-photo-slot.has-one {
+      grid-template-columns: 1fr;
+    }
+    .ir-photo-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .ir-linked-photo-card.is-selected {
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
     }
     .ir-linked-photo-img {
       width: 100%;
@@ -372,8 +401,8 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14) 0%, rgba(125, 211, 252, 0.25) 100%);
-      font-size: 11px;
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(125, 211, 252, 0.24) 100%);
+      font-size: 11.5px;
       font-weight: 800;
       color: inherit;
       opacity: 0.85;
@@ -382,99 +411,119 @@
     }
     .ir-linked-photo-tag {
       position: absolute;
-      left: 6px;
-      top: 6px;
-      background: rgba(15, 23, 42, 0.78);
+      left: 10px;
+      top: 10px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.82);
       color: #ffffff;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 900;
-      padding: 2px 6px;
+      padding: 2px 8px;
       border-radius: 999px;
-      line-height: 1.2;
+      line-height: 1.25;
       pointer-events: none;
     }
-    .ir-linked-photo-spacer {
-      flex-shrink: 0;
-      width: 15px;
-      height: 1px;
+    .ir-photo-slot-badge {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
       pointer-events: none;
     }
 
+    /* 下方位置卡列：單張放大顯示、滑動一次一張 */
     .ir-h-scroll {
-      display: flex; align-items: stretch; gap: 6px; overflow-x: auto;
-      padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .ir-h-scroll::-webkit-scrollbar { display: none; }
 
     .ir-stop-chip {
-      flex-shrink: 0; width: 196px; min-height: 98px;
-      border: 1.5px dashed #94a3b8;
-      border-radius: 11px; padding: 8px 9px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 5px; cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      flex: 0 0 100%;
+      width: 100%;
+      min-height: 122px;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      border: 2px solid #0284c7;
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      cursor: pointer;
       position: relative;
     }
 
-    .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+    .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .ir-chip-role {
-      font-size: 9.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
+      font-size: 11px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
     }
 
     .ir-chip-main-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       min-width: 0;
       flex: 1;
     }
-    .ir-chip-icon { font-size: 14px; line-height: 1; flex-shrink: 0; }
+    .ir-chip-icon { font-size: 18px; line-height: 1; flex-shrink: 0; }
     .ir-chip-name {
-      font-size: 12px; font-weight: 900; line-height: 1.25; word-break: break-word;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 15px; font-weight: 900; line-height: 1.25; word-break: break-word;
       min-width: 0;
     }
 
     .ir-chip-meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 3px;
-      font-size: 10px;
+      gap: 5px;
+      font-size: 11.5px;
       font-weight: 800;
     }
     .ir-chip-time-pill {
-      padding: 1px 6px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.1);
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.12);
       line-height: 1.35;
     }
 
     .ir-chip-note {
-      font-size: 11px;
-      line-height: 1.35;
+      font-size: 12.5px;
+      line-height: 1.45;
       white-space: pre-line;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      opacity: 0.92;
+      opacity: 0.96;
     }
 
     .ir-chip-footer {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 8px;
       margin-top: 2px;
     }
-
-    .ir-arrow-sep {
-      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-      color: #0284c7; font-size: 13px; font-weight: 900; padding: 0 1px;
+    .ir-chip-photo-count {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.85;
     }
 
     .card-action-btn.nav-moto {
-      border: 1.5px solid rgba(0, 0, 0, 0.22); border-radius: 8px; padding: 4px 8px;
-      font-size: 11px; font-weight: 900; cursor: pointer;
+      border: 1.5px solid rgba(0, 0, 0, 0.22); border-radius: 9px; padding: 6px 12px;
+      font-size: 12.5px; font-weight: 900; cursor: pointer;
       color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
-      gap: 3px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      gap: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
       white-space: nowrap;
     }
 
@@ -670,7 +719,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v22";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v23";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -751,7 +800,7 @@
       nextPinColor: "#0284c7",
       riderIcon: "🛵💕",
       riderSize: 28,
-      mapHeight: 340,
+      mapHeight: 280,
       mapLocked: false,
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
       riderOptions: JSON.parse(JSON.stringify(DEFAULT_RIDER_LIST)),
@@ -769,33 +818,33 @@
       ],
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "屏東縣琉球鄉大福村中正路347-2號", lat: 22.3456, lng: 120.3782 },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "望海亭", lat: 22.353576, lng: 120.373075 },
-          { name: "花瓶岩", icon: "🪨", photo: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.38075", lat: 22.355667, lng: 120.38075 },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "琉冰", lat: 22.3452, lng: 120.3775 },
-          { name: "謐之境民宿入住", icon: "🏡", photo: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
-          { name: "家興BBQ晚餐", icon: "🔥", photo: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
-          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "屏東縣琉球鄉大福村中正路347-2號", lat: 22.3456, lng: 120.3782 },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "望海亭", lat: 22.353576, lng: 120.373075 },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.38075", lat: 22.355667, lng: 120.38075 },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "琉冰", lat: 22.3452, lng: 120.3775 },
+          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
+          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
+          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "12花浪捲", lat: 22.3485, lng: 120.3765 },
-          { name: "午餐吃梨小龍", icon: "🥟", photo: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
-          { name: "百年老榕樹", icon: "🪸", photo: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
-          { name: "厚石魚澳", icon: "📸", photo: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
-          { name: "海找冰吃冰", icon: "🍧", photo: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
-          { name: "紅番石", icon: "😎", photo: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
-          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
-          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
+          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "12花浪捲", lat: 22.3485, lng: 120.3765 },
+          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
+          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
+          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
+          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
+          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
+          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
         ],
         day3: [
-          { name: "謐之境退房寄行李", icon: "🏡", photo: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "澎坊免稅商店", icon: "🛍️", photo: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
-          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
-          { name: "白沙尾登船返東港", icon: "🚢", photo: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
+          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "白沙尾觀光港", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
@@ -955,7 +1004,7 @@
       const rawRiderSize = Number(raw.riderSize);
       res.riderSize = (Number.isFinite(rawRiderSize) && rawRiderSize >= 14 && rawRiderSize <= 80) ? Math.round(rawRiderSize) : 28;
       const rawMapHeight = Number(raw.mapHeight);
-      res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 180 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 340;
+      res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 280;
       res.mapLocked = Boolean(raw.mapLocked);
 
       res.riderOptions = normalizeRiderOptions(raw.riderOptions);
@@ -991,6 +1040,7 @@
           name: String((st && st.name) || "新地點"),
           icon: String((st && st.icon) || "📍"),
           photo: (st && typeof st.photo === "string") ? st.photo.trim() : "",
+          photo2: (st && typeof st.photo2 === "string") ? st.photo2.trim() : "",
           time: String((st && st.time) || ""),
           time2: String((st && st.time2) || ""),
           rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
@@ -1017,6 +1067,7 @@
 
     let currentTab = "route";
     let activeUploadPhotoKey = "photo1";
+    // { dayKey, stopIdx, slot: "photo" | "photo2" }
     let activeStopPhotoTarget = null;
 
     let cloudRouteState = loadCachedRoutes();
@@ -1347,12 +1398,16 @@
         const dataUrl = String(reader.result || "");
         if (!dataUrl) return;
         if (activeStopPhotoTarget) {
-          const { dayKey, stopIdx } = activeStopPhotoTarget;
+          const { dayKey, stopIdx, slot } = activeStopPhotoTarget;
           const targetStop = cloudRouteState.days[dayKey] && cloudRouteState.days[dayKey][stopIdx];
           if (targetStop) {
-            targetStop.photo = dataUrl;
+            if (slot === "photo2") {
+              targetStop.photo2 = dataUrl;
+            } else {
+              targetStop.photo = dataUrl;
+            }
             renderIslandRoutePage();
-            showToast("🖼️ 已新增站點照片（顯示於位置卡上方）");
+            showToast(slot === "photo2" ? "🖼️ 已更新第 2 張站點照片" : "🖼️ 已更新第 1 張站點照片");
           }
           activeStopPhotoTarget = null;
           return;
@@ -1470,11 +1525,12 @@
       }
     }
 
-    function handleSelectStop(idx) {
+    function handleSelectStop(idx, shouldSnapScroll = true) {
       const targetIdx = Number(idx);
       const stops = cloudRouteState.days[viewDay] || [];
       if (!Number.isInteger(targetIdx) || targetIdx < 0 || targetIdx >= stops.length) return;
 
+      const dayChanged = (viewDay !== cloudRouteState.activeDay);
       viewStopIdx = targetIdx;
 
       if (isAdmin) {
@@ -1485,10 +1541,15 @@
         if (!isEditMode) {
           pushCloudState(cloudRouteState, st ? `📡 第 ${targetIdx + 1} 站「${st.name}」已同步` : `📡 已同步第 ${targetIdx + 1} 站`);
         }
-        renderIslandRoutePage(true);
       } else {
         isPreviewDiverged = (viewDay !== cloudRouteState.activeDay || viewStopIdx !== cloudRouteState.selectedStopIdx);
+      }
+
+      if (shouldSnapScroll || dayChanged) {
         renderIslandRoutePage(true);
+      } else {
+        // 滑動本身已到達該站，直接局部刷新地圖指標與標記，避免打斷滑動手感
+        renderIslandRoutePage(false);
       }
     }
 
@@ -1763,10 +1824,6 @@
       cancelBtn.classList.toggle("show", isEditMode);
 
       const container = document.getElementById("islandRouteContainer");
-      const prevHScroll = container.querySelector(".ir-h-scroll");
-      const prevPhotoScroll = container.querySelector(".ir-linked-photo-scroll");
-      const savedScrollLeft = prevHScroll ? prevHScroll.scrollLeft : (prevPhotoScroll ? prevPhotoScroll.scrollLeft : 0);
-
       container.classList.remove("full-photo-mode");
       container.innerHTML = "";
       cloudRouteState = normalizeIslandRoutes(cloudRouteState);
@@ -1802,7 +1859,7 @@
       const nxtPinColor = cloudRouteState.nextPinColor;
       const riderIcon = cloudRouteState.riderIcon || "🛵💕";
       const riderSize = cloudRouteState.riderSize || 28;
-      const mapHeight = cloudRouteState.mapHeight || 340;
+      const mapHeight = cloudRouteState.mapHeight || 280;
       const mapLocked = Boolean(cloudRouteState.mapLocked);
       const canDragOnMap = isEditMode && !mapLocked;
 
@@ -1858,9 +1915,7 @@
       if (isEditMode) {
         const hint = document.createElement("div");
         hint.className = "ir-map-edit-hint";
-        hint.textContent = mapLocked
-          ? "🔒 地圖已鎖定"
-          : "🖐️ 可拖曳座標與裝飾";
+        hint.textContent = mapLocked ? "🔒 地圖已鎖定" : "🖐️ 可拖曳座標與裝飾";
         canvas.appendChild(hint);
       }
 
@@ -2038,7 +2093,7 @@
           pin,
           () => ({ x: st.x, y: st.y }),
           (nx, ny) => { st.x = nx; st.y = ny; },
-          () => handleSelectStop(idx)
+          () => handleSelectStop(idx, true)
         );
 
         canvas.appendChild(pin);
@@ -2068,10 +2123,32 @@
 
       const stripRightDiv = document.createElement("div");
       stripRightDiv.className = "ir-strip-right";
+
+      const prevStepBtn = document.createElement("button");
+      prevStepBtn.type = "button";
+      prevStepBtn.className = "ir-step-nav-btn";
+      prevStepBtn.textContent = "◀ 上一站";
+      prevStepBtn.disabled = selIdx <= 0;
+      prevStepBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (selIdx > 0) handleSelectStop(selIdx - 1, true);
+      });
+
       const stripSubSpan = document.createElement("span");
       stripSubSpan.className = "ir-strip-sub";
-      stripSubSpan.textContent = `第 ${selIdx + 1} / ${stops.length} 站`;
-      stripRightDiv.appendChild(stripSubSpan);
+      stripSubSpan.textContent = `${selIdx + 1} / ${stops.length}`;
+
+      const nextStepBtn = document.createElement("button");
+      nextStepBtn.type = "button";
+      nextStepBtn.className = "ir-step-nav-btn";
+      nextStepBtn.textContent = "下一站 ▶";
+      nextStepBtn.disabled = selIdx >= stops.length - 1;
+      nextStepBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (selIdx < stops.length - 1) handleSelectStop(selIdx + 1, true);
+      });
+
+      stripRightDiv.append(prevStepBtn, stripSubSpan, nextStepBtn);
 
       if (isAdmin && isEditMode) {
         const sEditBtn = document.createElement("button");
@@ -2089,56 +2166,64 @@
       stripHdr.append(stripTitleSpan, stripRightDiv);
       stripWrap.appendChild(stripHdr);
 
-      // 連動照片列（呈現在最底下位置卡上方，與下方位置卡滑動同步）
+      // 上方連動照片列（每次滑動一格，每站可顯示 2 張照片）
       const photoScroll = document.createElement("div");
       photoScroll.className = "ir-linked-photo-scroll";
 
-      // 下方位置卡列
+      // 下方位置卡列（每次滑動一張，放大顯示）
       const hScroll = document.createElement("div");
       hScroll.className = "ir-h-scroll";
-
-      let activeChipEl = null;
-      let activePhotoEl = null;
 
       stops.forEach((st, idx) => {
         const isUserSel = (idx === selIdx);
         const isAdminSel = (!isAdmin && idx === adminStopIdx);
-
         const activeAccentBorder = isUserSel
           ? userCardBg
           : (isAdminSel ? adminCardBg : cardBorder);
 
-        // 上方連動照片卡
-        const pCard = document.createElement("div");
-        pCard.className = "ir-linked-photo-card" + (isUserSel ? " is-selected" : "");
-        pCard.style.borderColor = activeAccentBorder;
-        pCard.style.borderWidth = isUserSel ? "2.5px" : "1.5px";
+        const validPhotos = [
+          { src: st.photo, tag: "圖1" },
+          { src: st.photo2, tag: "圖2" }
+        ].filter(item => item.src && isImageSource(item.src));
+
+        const hasTwo = validPhotos.length === 2;
+        const pSlot = document.createElement("div");
+        pSlot.className = "ir-linked-photo-slot " + (hasTwo ? "has-two" : "has-one");
+        pSlot.style.borderColor = activeAccentBorder;
 
         const pTag = document.createElement("span");
         pTag.className = "ir-linked-photo-tag";
         pTag.textContent = `#${idx + 1} ${st.icon} ${st.name}`;
+        pSlot.appendChild(pTag);
 
-        if (st.photo && isImageSource(st.photo)) {
-          const pImg = document.createElement("img");
-          pImg.className = "ir-linked-photo-img";
-          pImg.src = st.photo;
-          pImg.alt = st.name;
-          pCard.append(pImg, pTag);
+        if (validPhotos.length > 0) {
+          validPhotos.forEach(vp => {
+            const frame = document.createElement("div");
+            frame.className = "ir-photo-frame";
+            const img = document.createElement("img");
+            img.className = "ir-linked-photo-img";
+            img.src = vp.src;
+            img.alt = `${st.name} ${vp.tag}`;
+            const badge = document.createElement("span");
+            badge.className = "ir-photo-slot-badge";
+            badge.textContent = vp.tag;
+            frame.append(img, badge);
+            pSlot.appendChild(frame);
+          });
         } else {
           const pEmpty = document.createElement("div");
           pEmpty.className = "ir-linked-photo-empty";
-          pEmpty.innerHTML = `<span style="font-size:20px;">${st.icon || "🖼️"}</span><span>${st.photo ? "圖片連結無效" : "尚未設定站點照片"}</span>`;
-          pCard.append(pEmpty, pTag);
+          pEmpty.innerHTML = `<span style="font-size:22px;">${st.icon || "🖼️"}</span><span>尚未設定站點照片（可放 2 張）</span>`;
+          pSlot.appendChild(pEmpty);
         }
 
-        pCard.addEventListener("click", (ev) => {
+        pSlot.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          handleSelectStop(idx);
+          handleSelectStop(idx, true);
         });
-        photoScroll.appendChild(pCard);
-        if (isUserSel) activePhotoEl = pCard;
+        photoScroll.appendChild(pSlot);
 
-        // 下方位置卡（含時間、細項內容、立即導航）
+        // 下方單張放大位置卡
         const chip = document.createElement("div");
         chip.className = "ir-stop-chip" +
           (isAdminSel ? " admin-active" : "") +
@@ -2147,23 +2232,21 @@
         if (isUserSel) {
           chip.style.background = userCardBg;
           chip.style.color = strBlk.bgTextColor || "#ffffff";
-          chip.style.border = `2px solid ${userCardBg}`;
+          chip.style.borderColor = userCardBg;
         } else if (isAdminSel) {
           chip.style.background = adminCardBg;
           chip.style.color = strBlk.bgTextColor || "#0f172a";
-          chip.style.border = `2px solid ${adminCardBg}`;
+          chip.style.borderColor = adminCardBg;
         } else {
           chip.style.background = strBlk.bgColor;
           chip.style.color = strBlk.textColor;
           chip.style.borderColor = cardBorder;
         }
 
-        if (isUserSel) activeChipEl = chip;
-
         let roleBadge = "";
-        if (isUserSel && isAdminSel) roleBadge = "🟢+🟠";
-        else if (isUserSel) roleBadge = isAdmin ? "👑" : "🟢 你";
-        else if (isAdminSel) roleBadge = "🟠 管理者";
+        if (isUserSel && isAdminSel) roleBadge = "🟢 你的選取＋🟠 管理者";
+        else if (isUserSel) roleBadge = isAdmin ? "👑 目前同步站點" : "🟢 你的選取";
+        else if (isAdminSel) roleBadge = "🟠 管理者位置";
 
         const timeParts = [];
         if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
@@ -2178,10 +2261,12 @@
               </div>
               ${roleBadge ? `<span class="ir-chip-role">${roleBadge}</span>` : ""}
             </div>
-            ${timeParts.length ? `<div class="ir-chip-meta-row" style="margin-top:4px;">${timeParts.join("")}</div>` : ""}
-            ${st.note ? `<div class="ir-chip-note" style="margin-top:4px;">${escapeHtmlAttr(st.note)}</div>` : ""}
+            ${timeParts.length ? `<div class="ir-chip-meta-row" style="margin-top:5px;">${timeParts.join("")}</div>` : ""}
+            ${st.note ? `<div class="ir-chip-note" style="margin-top:5px;">${escapeHtmlAttr(st.note)}</div>` : ""}
           </div>
-          <div class="ir-chip-footer"></div>
+          <div class="ir-chip-footer">
+            <span class="ir-chip-photo-count">🖼️ 照片 ${validPhotos.length}/2 張</span>
+          </div>
         `;
 
         const chipNavBtn = document.createElement("button");
@@ -2197,37 +2282,33 @@
 
         chip.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          handleSelectStop(idx);
+          handleSelectStop(idx, true);
         });
         hScroll.appendChild(chip);
-
-        if (idx < stops.length - 1) {
-          const spacer = document.createElement("div");
-          spacer.className = "ir-linked-photo-spacer";
-          photoScroll.appendChild(spacer);
-
-          const arrow = document.createElement("div");
-          arrow.className = "ir-arrow-sep";
-          arrow.textContent = "➔";
-          hScroll.appendChild(arrow);
-        }
       });
 
-      // 雙向橫向滑動連動
-      let isSyncingScroll = false;
-      photoScroll.addEventListener("scroll", () => {
-        if (isSyncingScroll) return;
-        isSyncingScroll = true;
-        hScroll.scrollLeft = photoScroll.scrollLeft;
-        requestAnimationFrame(() => { isSyncingScroll = false; });
-      }, { passive: true });
+      // 零延遲雙向滑動同步＋滑動結束立即更新選取站點
+      let isSyncing = false;
+      let snapTimer = null;
 
-      hScroll.addEventListener("scroll", () => {
-        if (isSyncingScroll) return;
-        isSyncingScroll = true;
-        photoScroll.scrollLeft = hScroll.scrollLeft;
-        requestAnimationFrame(() => { isSyncingScroll = false; });
-      }, { passive: true });
+      const syncFromScroll = (sourceEl, targetEl) => {
+        if (isSyncing) return;
+        isSyncing = true;
+        targetEl.scrollLeft = sourceEl.scrollLeft;
+        isSyncing = false;
+
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          const itemW = sourceEl.clientWidth || 1;
+          const snappedIdx = Math.max(0, Math.min(stops.length - 1, Math.round(sourceEl.scrollLeft / itemW)));
+          if (snappedIdx !== selIdx) {
+            handleSelectStop(snappedIdx, false);
+          }
+        }, 70);
+      };
+
+      photoScroll.addEventListener("scroll", () => syncFromScroll(photoScroll, hScroll), { passive: true });
+      hScroll.addEventListener("scroll", () => syncFromScroll(hScroll, photoScroll), { passive: true });
 
       stripWrap.append(photoScroll, hScroll);
       bottomDock.appendChild(stripWrap);
@@ -2380,7 +2461,7 @@
 
             const mapHRange = document.createElement("input");
             mapHRange.type = "range";
-            mapHRange.min = "180";
+            mapHRange.min = "160";
             mapHRange.max = "650";
             mapHRange.step = "10";
             mapHRange.value = String(mapHeight);
@@ -2797,7 +2878,7 @@
 
         editPanel.appendChild(createCollapsibleSection(
           "stops",
-          `📍 ${dayTitles[activeDay]} 站點、照片與騎車時間（共 ${stops.length} 站）`,
+          `📍 ${dayTitles[activeDay]} 站點、雙照片與騎車時間（共 ${stops.length} 站）`,
           (body) => {
             stops.forEach((st, idx) => {
               const itemBox = document.createElement("div");
@@ -2887,69 +2968,67 @@
               });
               stopBody.appendChild(nameIn);
 
-              const stPhotoBox = document.createElement("div");
-              stPhotoBox.style.cssText = "display:flex; flex-direction:column; gap:5px; background:rgba(255,255,255,0.05); padding:6px 7px; border-radius:8px;";
+              // 雙照片編輯區（第 1 張 + 第 2 張）
+              const buildSinglePhotoEditor = (slotKey, slotLabel) => {
+                const box = document.createElement("div");
+                box.style.cssText = "display:flex; flex-direction:column; gap:5px; background:rgba(255,255,255,0.05); padding:6px 7px; border-radius:8px;";
 
-              const stPhotoTop = document.createElement("div");
-              stPhotoTop.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;";
-              const stPhotoLbl = document.createElement("span");
-              stPhotoLbl.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
-              stPhotoLbl.textContent = "🖼️ 站點照片（顯示於位置卡上方）";
+                const top = document.createElement("div");
+                top.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;";
+                const lbl = document.createElement("span");
+                lbl.style.cssText = "font-size:11.5px; font-weight:900; color:#bae6fd;";
+                lbl.textContent = `🖼️ ${slotLabel}`;
 
-              const stPhotoActRow = document.createElement("div");
-              stPhotoActRow.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
+                const actRow = document.createElement("div");
+                actRow.style.cssText = "display:flex; gap:4px; flex-wrap:wrap;";
 
-              const stPickBtn = document.createElement("button");
-              stPickBtn.type = "button";
-              stPickBtn.className = "mini-btn sky";
-              stPickBtn.textContent = "＋新增/選圖";
-              stPickBtn.addEventListener("click", () => {
-                activeStopPhotoTarget = { dayKey: activeDay, stopIdx: idx };
-                photoFileInput.click();
-              });
+                const pickBtn = document.createElement("button");
+                pickBtn.type = "button";
+                pickBtn.className = "mini-btn sky";
+                pickBtn.textContent = "＋選圖";
+                pickBtn.addEventListener("click", () => {
+                  activeStopPhotoTarget = { dayKey: activeDay, stopIdx: idx, slot: slotKey };
+                  photoFileInput.click();
+                });
 
-              const stNoneBtn = document.createElement("button");
-              stNoneBtn.type = "button";
-              stNoneBtn.className = "mini-btn";
-              stNoneBtn.textContent = "無照片";
-              stNoneBtn.addEventListener("click", () => {
-                st.photo = "";
-                renderIslandRoutePage();
-                showToast("已設為無照片");
-              });
+                const delPBtn = document.createElement("button");
+                delPBtn.type = "button";
+                delPBtn.className = "mini-btn del";
+                delPBtn.textContent = "🗑️ 清除";
+                delPBtn.disabled = !st[slotKey];
+                delPBtn.addEventListener("click", () => {
+                  st[slotKey] = "";
+                  renderIslandRoutePage();
+                  showToast(`已清除${slotLabel}`);
+                });
 
-              const stDelPhotoBtn = document.createElement("button");
-              stDelPhotoBtn.type = "button";
-              stDelPhotoBtn.className = "mini-btn del";
-              stDelPhotoBtn.textContent = "🗑️ 刪除";
-              stDelPhotoBtn.disabled = !st.photo;
-              stDelPhotoBtn.addEventListener("click", () => {
-                st.photo = "";
-                renderIslandRoutePage();
-                showToast("已刪除站點照片");
-              });
+                actRow.append(pickBtn, delPBtn);
+                top.append(lbl, actRow);
 
-              stPhotoActRow.append(stPickBtn, stNoneBtn, stDelPhotoBtn);
-              stPhotoTop.append(stPhotoLbl, stPhotoActRow);
+                const urlIn = document.createElement("input");
+                urlIn.className = "edit-input";
+                urlIn.style.cssText = "padding:4px 7px; font-size:12px;";
+                urlIn.placeholder = `${slotLabel}網址（https://...）或留空`;
+                urlIn.value = st[slotKey] && !st[slotKey].startsWith("data:") ? st[slotKey] : "";
+                urlIn.addEventListener("input", () => {
+                  st[slotKey] = urlIn.value.trim();
+                  renderIslandRoutePage();
+                });
 
-              const stPhotoUrlIn = document.createElement("input");
-              stPhotoUrlIn.className = "edit-input";
-              stPhotoUrlIn.style.cssText = "padding:4px 7px; font-size:12px;";
-              stPhotoUrlIn.placeholder = "圖片網址（https://...）或留空表示無";
-              stPhotoUrlIn.value = st.photo && !st.photo.startsWith("data:") ? st.photo : "";
-              stPhotoUrlIn.addEventListener("input", () => {
-                st.photo = stPhotoUrlIn.value.trim();
-                renderIslandRoutePage();
-              });
+                box.append(top, urlIn);
+                if (st[slotKey]) {
+                  const stTag = document.createElement("div");
+                  stTag.style.cssText = "font-size:10.5px; color:#86efac; font-weight:800;";
+                  stTag.textContent = `✓ ${slotLabel}已設定`;
+                  box.appendChild(stTag);
+                }
+                return box;
+              };
 
-              stPhotoBox.append(stPhotoTop, stPhotoUrlIn);
-              if (st.photo) {
-                const statusTag = document.createElement("div");
-                statusTag.style.cssText = "font-size:11px; color:#86efac; font-weight:800;";
-                statusTag.textContent = "✓ 已設定照片（將於位置卡上方連動顯示）";
-                stPhotoBox.appendChild(statusTag);
-              }
-              stopBody.appendChild(stPhotoBox);
+              stopBody.append(
+                buildSinglePhotoEditor("photo", "站點照片 1"),
+                buildSinglePhotoEditor("photo2", "站點照片 2")
+              );
 
               const timeGrid = document.createElement("div");
               timeGrid.className = "ir-grid-2";
@@ -3081,6 +3160,7 @@
                 name: `新景點 ${stops.length + 1}`,
                 icon: "📍",
                 photo: "",
+                photo2: "",
                 time: "待定",
                 time2: "",
                 rideMinutes: 8,
@@ -3119,31 +3199,26 @@
 
       container.appendChild(pageWrap);
 
-      hScroll.scrollLeft = savedScrollLeft;
-      photoScroll.scrollLeft = savedScrollLeft;
-
-      if (shouldEnsureChipVisible && activeChipEl) {
-        const containerRect = hScroll.getBoundingClientRect();
-        const chipRect = activeChipEl.getBoundingClientRect();
-        if (chipRect.left < containerRect.left || chipRect.right > containerRect.right) {
-          const targetLeft = Math.max(0, activeChipEl.offsetLeft - (hScroll.clientWidth - activeChipEl.clientWidth) / 2);
-          hScroll.scrollTo({ left: targetLeft, behavior: "auto" });
-          photoScroll.scrollTo({ left: targetLeft, behavior: "auto" });
-        } else if (activePhotoEl) {
-          const pRect = activePhotoEl.getBoundingClientRect();
-          const pWrapRect = photoScroll.getBoundingClientRect();
-          if (pRect.left < pWrapRect.left || pRect.right > pWrapRect.right) {
-            const pTargetLeft = Math.max(0, activePhotoEl.offsetLeft - (photoScroll.clientWidth - activePhotoEl.clientWidth) / 2);
-            photoScroll.scrollTo({ left: pTargetLeft, behavior: "auto" });
-            hScroll.scrollTo({ left: pTargetLeft, behavior: "auto" });
-          }
+      // 立即對齊目前選取站點的第 selIdx 張卡片與照片
+      const alignToSelected = () => {
+        const w = hScroll.clientWidth || photoScroll.clientWidth || 0;
+        if (w > 0) {
+          isSyncing = true;
+          hScroll.scrollLeft = selIdx * w;
+          photoScroll.scrollLeft = selIdx * w;
+          isSyncing = false;
         }
+      };
+
+      if (shouldEnsureChipVisible) {
+        alignToSelected();
+        requestAnimationFrame(alignToSelected);
       }
     }
 
     function renderCurrentView() {
       if (currentTab === "route") {
-        renderIslandRoutePage();
+        renderIslandRoutePage(true);
       } else if (["photo1", "photo2", "photo3", "photo4"].includes(currentTab)) {
         updateSyncBanner();
         renderFullPhotoPage(currentTab);
