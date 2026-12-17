@@ -431,15 +431,15 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // ⚠️ 請替換為您自己的 Firebase 專案設定
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBLJn39czBITz2GIIIIqGqFyoSF-sQnBlE",
+      authDomain: "xiaoliuqiu-7d169.firebaseapp.com",
+      databaseURL: "https://xiaoliuqiu-7d169-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "xiaoliuqiu-7d169",
+      storageBucket: "xiaoliuqiu-7d169.firebasestorage.app",
+      messagingSenderId: "59360740580",
+      appId: "1:59360740580:web:7351b6c98d68ae868398f1",
+      measurementId: "G-41HFWR4YP6"
     };
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
@@ -630,54 +630,51 @@
     let routeRef = null;
     let firebaseReady = false;
 
-    const isPlaceholderConfig = !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY";
-    if (!isPlaceholderConfig) {
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getDatabase(app);
-        routeRef = ref(db, FIREBASE_PATH);
-        firebaseReady = true;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+      routeRef = ref(db, FIREBASE_PATH);
+      firebaseReady = true;
 
-        onValue(routeRef, (snapshot) => {
-          lastSyncError = "";
-          const val = snapshot.val();
-          if (val) {
-            const incoming = normalizeIslandRoutes(val);
-            const isSelfEcho = (incoming.updatedAt && incoming.updatedAt === lastPushedAt);
-            const targetChanged = (
-              incoming.activeDay !== cloudRouteState.activeDay ||
-              incoming.selectedStopIdx !== cloudRouteState.selectedStopIdx
-            );
+      onValue(routeRef, (snapshot) => {
+        lastSyncError = "";
+        const val = snapshot.val();
+        if (val) {
+          const incoming = normalizeIslandRoutes(val);
+          const isSelfEcho = (incoming.updatedAt && incoming.updatedAt === lastPushedAt);
+          const targetChanged = (
+            incoming.activeDay !== cloudRouteState.activeDay ||
+            incoming.selectedStopIdx !== cloudRouteState.selectedStopIdx
+          );
 
-            cloudRouteState = incoming;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+          cloudRouteState = incoming;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
 
-            if (!isEditMode && !isSelfEcho) {
-              if (isAdmin) {
-                viewDay = cloudRouteState.activeDay;
-                viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-                isPreviewDiverged = false;
-              } else if (!isPreviewDiverged || targetChanged) {
-                viewDay = cloudRouteState.activeDay;
-                viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-                isPreviewDiverged = false;
-              }
-              renderCurrentView();
+          if (!isEditMode && !isSelfEcho) {
+            if (isAdmin) {
+              viewDay = cloudRouteState.activeDay;
+              viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+              isPreviewDiverged = false;
+            } else if (!isPreviewDiverged || targetChanged) {
+              viewDay = cloudRouteState.activeDay;
+              viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+              isPreviewDiverged = false;
             }
-          } else if (isAdmin) {
-            pushCloudState(cloudRouteState);
+            renderCurrentView();
           }
-          updateSyncBanner();
-        }, (err) => {
-          console.error("Firebase 讀取失敗:", err);
-          lastSyncError = `讀取失敗：${err.code || err.message || "權限不足"}`;
-          updateSyncBanner();
-        });
-      } catch (err) {
-        console.error("Firebase 初始化異常:", err);
-        firebaseReady = false;
-        lastSyncError = `初始化失敗：${err.message || "設定錯誤"}`;
-      }
+        } else if (isAdmin) {
+          pushCloudState(cloudRouteState);
+        }
+        updateSyncBanner();
+      }, (err) => {
+        console.error("Firebase 讀取失敗:", err);
+        lastSyncError = `讀取失敗：${err.code || err.message || "權限不足"}`;
+        updateSyncBanner();
+      });
+    } catch (err) {
+      console.error("Firebase 初始化異常:", err);
+      firebaseReady = false;
+      lastSyncError = `初始化失敗：${err.message || "設定錯誤"}`;
     }
 
     async function pushCloudState(nextState, toastText) {
@@ -701,7 +698,7 @@
         }
       } else {
         updateSyncBanner();
-        if (toastText) showToast(`${toastText}（未設定 Firebase 金鑰，仍在本機模式）`);
+        if (toastText) showToast(`${toastText}（本機暫存）`);
       }
     }
 
@@ -718,11 +715,11 @@
         badge.className = "sync-badge admin";
         badge.textContent = firebaseReady
           ? "👑 管理者雲端同步中（全員可見）"
-          : "👑 管理者本機模式（未填 Firebase 金鑰）";
+          : "👑 管理者本機模式";
       } else {
         badge.className = "sync-badge preview";
         if (!firebaseReady) {
-          badge.textContent = "👀 預覽模式（未填 Firebase 金鑰）";
+          badge.textContent = "👀 預覽模式（本機）";
         } else if (isPreviewDiverged) {
           badge.textContent = "👀 個人自由預覽中（不影響他人）";
         } else {
