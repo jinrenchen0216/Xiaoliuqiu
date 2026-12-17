@@ -430,11 +430,12 @@
       padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
     }
 
+    /* 最下方位置卡：不顯示時間，圖標在字體左側 */
     .ir-stop-chip {
-      flex-shrink: 0; width: 112px;
+      flex-shrink: 0; width: 118px;
       border: 1.5px dashed #94a3b8;
-      border-radius: 11px; padding: 6px 8px;
-      display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+      border-radius: 11px; padding: 7px 8px;
+      display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
@@ -451,16 +452,23 @@
     .ir-stop-chip.user-selected .ir-chip-badge {
       background: #14532d; color: #dcfce7;
     }
+    .ir-chip-role {
+      font-size: 9.5px; font-weight: 900; white-space: nowrap;
+    }
 
-    .ir-chip-icon { font-size: 15px; line-height: 1; }
+    .ir-chip-main-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .ir-chip-icon { font-size: 16px; line-height: 1; flex-shrink: 0; }
     .ir-chip-name {
       font-size: 12px; font-weight: 900; line-height: 1.25; word-break: break-word;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-width: 0;
     }
-    .ir-chip-time {
-      font-size: 10px; font-weight: 800; opacity: 0.9;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+
     .ir-arrow-sep {
       flex-shrink: 0; display: flex; align-items: center; justify-content: center;
       color: #0284c7; font-size: 13px; font-weight: 900; padding: 0 1px;
@@ -664,7 +672,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v19";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v20";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -683,18 +691,23 @@
       { id: "turtle", icon: "🛵🐢", label: "找海龜去" }
     ];
 
-    // 精簡並新增地圖風格：只保留預設，新增手繪插畫風、旅遊導覽風
     const ISLAND_MAP_THEMES = [
       { id: "ocean_day", name: "🌊 預設海洋", seaBg: "linear-gradient(180deg, #0284c7 0%, #38bdf8 52%, #7dd3fc 100%)", islandFill: "#fde68a", islandStroke: "#f59e0b", innerFill: "#86efac", routeColor: "#fbbf24" },
       { id: "hand_drawn", name: "🎨 手繪插畫風", seaBg: "radial-gradient(circle at 20% 20%, #e0f2fe 0%, #bae6fd 45%, #7dd3fc 100%)", islandFill: "#fef3c7", islandStroke: "#b45309", innerFill: "#bbf7d0", routeColor: "#f97316", dashed: true },
       { id: "travel_guide", name: "🧭 旅遊導覽風", seaBg: "linear-gradient(180deg, #99f6e4 0%, #5eead4 55%, #2dd4bf 100%)", islandFill: "#fef9c3", islandStroke: "#0f766e", innerFill: "#86efac", routeColor: "#ef4444" }
     ];
 
-    // 版面風格選項
     const LAYOUT_STYLE_OPTIONS = [
       { id: "default", name: "經典預設" },
       { id: "hand_drawn", name: "🎨 手繪插畫風" },
       { id: "travel_guide", name: "🧭 旅遊導覽風" }
+    ];
+
+    const ROUTE_LINE_STYLES = [
+      { id: "dashed", label: "虛線", dash: "3 2.5", animate: true },
+      { id: "solid", label: "實線", dash: "", animate: false },
+      { id: "dotted", label: "點線", dash: "0.8 2.2", animate: true },
+      { id: "dashdot", label: "長短線", dash: "5 2 1 2", animate: true }
     ];
 
     const ISLAND_FONT_OPTIONS = [
@@ -721,6 +734,9 @@
       updatedAt: 0,
       mapTheme: "ocean_day",
       layoutStyle: "default",
+      routeLineStyle: "dashed",
+      routeLineWidth: 1.5,
+      routeLineColor: "",
       fontFamily: "rounded",
       textColor: "#082f49",
       borderColor: "#0284c7",
@@ -904,6 +920,11 @@
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.mapTheme = ISLAND_MAP_THEMES.some(t => t.id === raw.mapTheme) ? raw.mapTheme : "ocean_day";
       res.layoutStyle = LAYOUT_STYLE_OPTIONS.some(l => l.id === raw.layoutStyle) ? raw.layoutStyle : "default";
+      res.routeLineStyle = ROUTE_LINE_STYLES.some(s => s.id === raw.routeLineStyle) ? raw.routeLineStyle : "dashed";
+      const rawLineWidth = Number(raw.routeLineWidth);
+      res.routeLineWidth = (Number.isFinite(rawLineWidth) && rawLineWidth >= 0.8 && rawLineWidth <= 5) ? Number(rawLineWidth.toFixed(1)) : 1.5;
+      res.routeLineColor = isHexColor(raw.routeLineColor) ? raw.routeLineColor : "";
+
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
       res.textColor = isHexColor(raw.textColor) ? raw.textColor : "#082f49";
       res.borderColor = isHexColor(raw.borderColor) ? raw.borderColor : "#0284c7";
@@ -1563,7 +1584,6 @@
       return Math.max(2, Math.round(dist * 0.45));
     }
 
-    // 騎車圖標只保留左右方向，依下一站 X 座標自動翻轉
     function getRiderDirectionTransform(curStop, nextStop) {
       if (!curStop || !nextStop) return "";
       const dx = Number(nextStop.x) - Number(curStop.x);
@@ -1603,6 +1623,10 @@
       const adminStopIdx = adminSameDay ? Math.min(Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0), Math.max(0, stops.length - 1)) : -1;
 
       const themeObj = ISLAND_MAP_THEMES.find(t => t.id === cloudRouteState.mapTheme) || ISLAND_MAP_THEMES[0];
+      const lineStyleObj = ROUTE_LINE_STYLES.find(s => s.id === cloudRouteState.routeLineStyle) || ROUTE_LINE_STYLES[0];
+      const lineColorFinal = cloudRouteState.routeLineColor || themeObj.routeColor || "#fbbf24";
+      const lineWidthFinal = cloudRouteState.routeLineWidth || 1.5;
+
       const fontObj = ISLAND_FONT_OPTIONS.find(f => f.id === cloudRouteState.fontFamily) || ISLAND_FONT_OPTIONS[0];
       const fontCss = fontObj.css;
 
@@ -1640,7 +1664,6 @@
         ? estimateRideMinutes(stops[selIdx], stops[nextIdx])
         : 0;
 
-      // 地圖左上標示：只顯示路程時間
       const topBadge = document.createElement("div");
       topBadge.className = "ir-map-badge-top";
       topBadge.textContent = nextIdx >= 0 ? `下一站：騎車${rideMins}分` : "🏁 已達終點";
@@ -1710,15 +1733,13 @@
       routeSvg.setAttribute("preserveAspectRatio", "none");
 
       if (stops[selIdx] && nextIdx >= 0 && stops[nextIdx]) {
-        const lineCol = themeObj.routeColor || "#fbbf24";
-
         const bgSeg = document.createElementNS("http://www.w3.org/2000/svg", "line");
         bgSeg.setAttribute("x1", String(stops[selIdx].x));
         bgSeg.setAttribute("y1", String(stops[selIdx].y));
         bgSeg.setAttribute("x2", String(stops[nextIdx].x));
         bgSeg.setAttribute("y2", String(stops[nextIdx].y));
         bgSeg.setAttribute("stroke", "#ffffff");
-        bgSeg.setAttribute("stroke-width", "2.1");
+        bgSeg.setAttribute("stroke-width", String((lineWidthFinal + 0.6).toFixed(1)));
         bgSeg.setAttribute("stroke-linecap", "round");
         bgSeg.setAttribute("opacity", "0.85");
         routeSvg.appendChild(bgSeg);
@@ -1728,10 +1749,10 @@
         seg.setAttribute("y1", String(stops[selIdx].y));
         seg.setAttribute("x2", String(stops[nextIdx].x));
         seg.setAttribute("y2", String(stops[nextIdx].y));
-        seg.setAttribute("class", "ir-active-leg-line");
-        seg.setAttribute("stroke", lineCol);
-        seg.setAttribute("stroke-width", "1.5");
-        seg.setAttribute("stroke-dasharray", "3 2.5");
+        if (lineStyleObj.animate) seg.setAttribute("class", "ir-active-leg-line");
+        seg.setAttribute("stroke", lineColorFinal);
+        seg.setAttribute("stroke-width", String(lineWidthFinal));
+        if (lineStyleObj.dash) seg.setAttribute("stroke-dasharray", lineStyleObj.dash);
         seg.setAttribute("stroke-linecap", "round");
         routeSvg.appendChild(seg);
       }
@@ -1978,23 +1999,21 @@
 
         if (isUserSel) activeChipEl = chip;
 
-        const timeLabel = [st.time, st.time2].filter(Boolean).join(" / ") || "預覽";
-        let statusText = timeLabel;
-        if (isUserSel && isAdminSel) {
-          statusText = "🟢 你 ＋ 🟠 管理者";
-        } else if (isUserSel) {
-          statusText = isAdmin ? `👑 ${timeLabel}` : `🟢 ${timeLabel}`;
-        } else if (isAdminSel) {
-          statusText = `🟠 ${timeLabel}`;
-        }
+        let roleBadge = "";
+        if (isUserSel && isAdminSel) roleBadge = "🟢+🟠";
+        else if (isUserSel) roleBadge = isAdmin ? "👑" : "🟢 你";
+        else if (isAdminSel) roleBadge = "🟠 管理者";
 
+        // 最下方位置卡：不顯示時間，圖標在字體左側
         chip.innerHTML = `
           <div class="ir-chip-top">
             <span class="ir-chip-badge">${idx + 1}</span>
-            <span class="ir-chip-icon">${st.icon}</span>
+            ${roleBadge ? `<span class="ir-chip-role">${roleBadge}</span>` : ""}
           </div>
-          <div class="ir-chip-name">${st.name}</div>
-          <div class="ir-chip-time">${statusText}</div>
+          <div class="ir-chip-main-row">
+            <span class="ir-chip-icon">${st.icon}</span>
+            <span class="ir-chip-name">${st.name}</span>
+          </div>
         `;
         chip.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -2191,7 +2210,6 @@
             mapSizeRow.append(mapHRange, mapHLbl, lockBtn);
             body.appendChild(mapSizeRow);
 
-            // 版面風格切換
             const layoutRow = document.createElement("div");
             layoutRow.className = "ir-style-row";
             layoutRow.innerHTML = `<span class="ir-style-lbl">📐 版面風格</span>`;
@@ -2209,7 +2227,6 @@
             });
             body.appendChild(layoutRow);
 
-            // 地圖風格切換（預設、手繪插畫風、旅遊導覽風）
             const themeRow = document.createElement("div");
             themeRow.className = "ir-style-row";
             themeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖風格</span>`;
@@ -2225,6 +2242,68 @@
               themeRow.appendChild(b);
             });
             body.appendChild(themeRow);
+
+            // 地圖路線（虛線）樣式、粗細與顏色
+            const lineStyleRow = document.createElement("div");
+            lineStyleRow.className = "ir-style-row";
+            lineStyleRow.innerHTML = `<span class="ir-style-lbl">〰️ 路線樣式</span>`;
+            ROUTE_LINE_STYLES.forEach(ls => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "style-chip-btn" + (cloudRouteState.routeLineStyle === ls.id ? " active" : "");
+              b.textContent = ls.label;
+              b.addEventListener("click", () => {
+                cloudRouteState.routeLineStyle = ls.id;
+                renderIslandRoutePage();
+              });
+              lineStyleRow.appendChild(b);
+            });
+            body.appendChild(lineStyleRow);
+
+            const lineAttrRow = document.createElement("div");
+            lineAttrRow.className = "ir-style-row";
+            lineAttrRow.innerHTML = `<span class="ir-style-lbl">📏 路線粗細</span>`;
+
+            const lineWRange = document.createElement("input");
+            lineWRange.type = "range";
+            lineWRange.min = "0.8";
+            lineWRange.max = "5";
+            lineWRange.step = "0.2";
+            lineWRange.value = String(lineWidthFinal);
+            lineWRange.style.cssText = "width:100px; cursor:pointer;";
+
+            const lineWLbl = document.createElement("span");
+            lineWLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:34px; font-weight:800;";
+            lineWLbl.textContent = `${lineWidthFinal}`;
+
+            lineWRange.addEventListener("input", () => {
+              const v = Number(lineWRange.value);
+              cloudRouteState.routeLineWidth = v;
+              lineWLbl.textContent = `${v}`;
+              renderIslandRoutePage();
+            });
+
+            const lineColIn = document.createElement("input");
+            lineColIn.type = "color";
+            lineColIn.className = "color-picker-inline";
+            lineColIn.title = "路線顏色";
+            lineColIn.value = isHexColor(lineColorFinal) ? lineColorFinal : "#fbbf24";
+            lineColIn.addEventListener("input", () => {
+              cloudRouteState.routeLineColor = lineColIn.value;
+              renderIslandRoutePage();
+            });
+
+            const resetLineColBtn = document.createElement("button");
+            resetLineColBtn.type = "button";
+            resetLineColBtn.className = "mini-btn";
+            resetLineColBtn.textContent = "跟隨主題";
+            resetLineColBtn.addEventListener("click", () => {
+              cloudRouteState.routeLineColor = "";
+              renderIslandRoutePage();
+            });
+
+            lineAttrRow.append(lineWRange, lineWLbl, Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "顏色" }), lineColIn, resetLineColBtn);
+            body.appendChild(lineAttrRow);
 
             const riderBlock = document.createElement("div");
             riderBlock.style.cssText = "display:flex; flex-direction:column; gap:6px;";
