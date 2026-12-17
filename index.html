@@ -322,7 +322,7 @@
 
     .ir-sec-edit-btn {
       border: 1px solid rgba(15, 23, 42, 0.22);
-      background: rgba(15, 23, 42, 0.08);
+      background: transparent;
       color: inherit;
       border-radius: 6px;
       padding: 1px 5px;
@@ -332,7 +332,7 @@
       line-height: 1.3;
       flex-shrink: 0;
     }
-    .ir-sec-edit-btn:hover { background: rgba(251, 191, 36, 0.35); }
+    .ir-sec-edit-btn:hover { background: rgba(251, 191, 36, 0.25); }
 
     .ir-block-custom-box {
       background: #1e293b;
@@ -345,19 +345,24 @@
       gap: 7px;
     }
 
+    /* 移除下方位置卡顯示底色（透明底色，保留邊框與文字） */
     .ir-strip-wrap {
-      background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 8px 10px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-      display: flex; flex-direction: column; gap: 7px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
     .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .ir-strip-title { font-size: 12px; font-weight: 900; }
     .ir-strip-right { display: flex; align-items: center; gap: 5px; }
     .ir-strip-sub { font-size: 11.5px; font-weight: 900; }
     .ir-step-nav-btn {
-      border: 1px solid rgba(15, 23, 42, 0.2);
-      background: rgba(255, 255, 255, 0.85);
-      color: #0f172a;
+      border: 1px solid rgba(8, 47, 73, 0.3);
+      background: transparent;
+      color: inherit;
       border-radius: 7px;
       padding: 2px 7px;
       font-size: 11px;
@@ -383,7 +388,8 @@
       min-height: 136px;
       scroll-snap-align: start;
       scroll-snap-stop: always;
-      border-width: 2.5px;
+      background: transparent;
+      border-width: 2px;
       border-style: solid;
       border-radius: 13px;
       padding: 10px;
@@ -408,8 +414,8 @@
       height: 82px;
       border-radius: 9px;
       overflow: hidden;
-      background: rgba(15, 23, 42, 0.14);
-      border: 1px solid rgba(15, 23, 42, 0.18);
+      background: transparent;
+      border: 1px solid rgba(8, 47, 73, 0.25);
       display: grid;
       gap: 2px;
       padding: 2px;
@@ -431,7 +437,7 @@
       width: 100%;
       height: 100%;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.35);
+      background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -479,7 +485,8 @@
     .ir-chip-time-pill {
       padding: 2px 7px;
       border-radius: 7px;
-      background: rgba(15, 23, 42, 0.12);
+      background: transparent;
+      border: 1px solid currentColor;
       line-height: 1.3;
     }
 
@@ -488,6 +495,34 @@
       line-height: 1.4;
       white-space: pre-line;
       opacity: 0.96;
+    }
+
+    /* 位置卡下方頁數跳轉列（1.2.3.4.5.6.7.8） */
+    .ir-page-num-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding-top: 2px;
+      flex-wrap: wrap;
+    }
+    .ir-page-num-btn {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(8, 47, 73, 0.3);
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .ir-page-num-btn.active {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #ffffff;
     }
 
     .card-action-btn.nav-moto {
@@ -691,7 +726,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v25";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v26";
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 全島路線" },
@@ -746,9 +781,9 @@
     const ISLAND_PIN_ICONS = ["🚢", "🍜", "🐢", "🪨", "🥨", "🏡", "🚤", "🛶", "🔥", "💰", "🤿", "🥽", "🎁", "🥟", "🪸", "📸", "🍧", "😎", "🍹", "🏖️", "🍝", "🛍️", "🦐", "🛵", "📍", "⭐", "❤️", "🌴"];
 
     const DEFAULT_BLOCK_STYLES = {
-      current: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#ffffff", icon: "📍" },
-      next: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#ffffff", icon: "➡️" },
-      strip: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#ffffff", icon: "📌" }
+      current: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#082f49", icon: "📍" },
+      next: { fontFamily: "rounded", textColor: "#082f49", bgColor: "#ffffff", bgTextColor: "#082f49", icon: "➡️" },
+      strip: { fontFamily: "rounded", textColor: "#082f49", bgColor: "transparent", bgTextColor: "#082f49", icon: "📌" }
     };
 
     const DEFAULT_ISLAND_ROUTES = {
@@ -822,10 +857,15 @@
       }
     };
 
+    function hasPhotoValue(val) {
+      if (typeof val !== "string") return false;
+      return val.trim().length > 0;
+    }
+
     function isImageSource(val) {
       if (typeof val !== "string") return false;
       const s = val.trim();
-      return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("blob:");
+      return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("blob:") || s.startsWith("/") || s.startsWith("./");
     }
 
     function escapeHtmlAttr(str) {
@@ -883,7 +923,7 @@
           out[k] = {
             fontFamily: ISLAND_FONT_OPTIONS.some(f => f.id === src.fontFamily) ? src.fontFamily : out[k].fontFamily,
             textColor: isHexColor(src.textColor) ? src.textColor : out[k].textColor,
-            bgColor: isHexColor(src.bgColor) ? src.bgColor : out[k].bgColor,
+            bgColor: "transparent",
             bgTextColor: isHexColor(src.bgTextColor) ? src.bgTextColor : out[k].bgTextColor,
             icon: (typeof src.icon === "string" && src.icon.trim()) ? src.icon.trim() : out[k].icon
           };
@@ -965,9 +1005,9 @@
       res.textColor = isHexColor(raw.textColor) ? raw.textColor : "#082f49";
       res.borderColor = isHexColor(raw.borderColor) ? raw.borderColor : "#0284c7";
       res.stopCardBorderColor = isHexColor(raw.stopCardBorderColor) ? raw.stopCardBorderColor : res.borderColor;
-      res.cardBgColor = isHexColor(raw.cardBgColor) ? raw.cardBgColor : "#ffffff";
-      res.userCardBgColor = isHexColor(raw.userCardBgColor) ? raw.userCardBgColor : "#16a34a";
-      res.adminCardBgColor = isHexColor(raw.adminCardBgColor) ? raw.adminCardBgColor : "#f59e0b";
+      res.cardBgColor = "transparent";
+      res.userCardBgColor = "transparent";
+      res.adminCardBgColor = "transparent";
       res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 立即導航";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
       const rawPinSize = Number(raw.pinSize);
@@ -994,7 +1034,7 @@
         const p = raw.photos && raw.photos[pk];
         if (p && typeof p === "object") {
           res.photos[pk] = {
-            src: typeof p.src === "string" ? p.src : "",
+            src: typeof p.src === "string" ? p.src.trim() : "",
             fit: p.fit === "contain" ? "contain" : "cover"
           };
         }
@@ -1554,9 +1594,9 @@
       if (canEditPhoto) {
         const ctrlBar = document.createElement("div");
         ctrlBar.className = "photo-ctrl-bar";
-        ctrlBar.style.background = cloudRouteState.cardBgColor;
+        ctrlBar.style.background = "rgba(15, 23, 42, 0.9)";
         ctrlBar.style.borderColor = cloudRouteState.borderColor;
-        ctrlBar.style.color = cloudRouteState.textColor;
+        ctrlBar.style.color = "#ffffff";
 
         const row1 = document.createElement("div");
         row1.className = "photo-ctrl-row";
@@ -1574,7 +1614,7 @@
         const fitBtn = document.createElement("button");
         fitBtn.type = "button";
         fitBtn.className = "photo-btn";
-        fitBtn.style.color = cloudRouteState.textColor;
+        fitBtn.style.color = "#ffffff";
         fitBtn.style.borderColor = cloudRouteState.borderColor;
         fitBtn.textContent = photoCfg.fit === "contain" ? "📐 目前：完整顯示" : "⛶ 目前：填滿全螢幕";
         fitBtn.addEventListener("click", () => {
@@ -1710,7 +1750,7 @@
 
       const cRow = document.createElement("div");
       cRow.className = "ir-style-row";
-      cRow.innerHTML = `<span class="ir-style-lbl">🎨 顏色</span>`;
+      cRow.innerHTML = `<span class="ir-style-lbl">🎨 字色</span>`;
 
       const txtIn = document.createElement("input");
       txtIn.type = "color";
@@ -1721,32 +1761,7 @@
         renderIslandRoutePage();
       });
 
-      const bgIn = document.createElement("input");
-      bgIn.type = "color";
-      bgIn.className = "color-picker-inline";
-      bgIn.value = bCfg.bgColor;
-      bgIn.addEventListener("input", () => {
-        bCfg.bgColor = bgIn.value;
-        renderIslandRoutePage();
-      });
-
-      const bgTxtIn = document.createElement("input");
-      bgTxtIn.type = "color";
-      bgTxtIn.className = "color-picker-inline";
-      bgTxtIn.value = bCfg.bgTextColor;
-      bgTxtIn.addEventListener("input", () => {
-        bCfg.bgTextColor = bgTxtIn.value;
-        renderIslandRoutePage();
-      });
-
-      cRow.append(
-        Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "字色" }),
-        txtIn,
-        Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "背景" }),
-        bgIn,
-        Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "背景字" }),
-        bgTxtIn
-      );
+      cRow.append(txtIn);
       box.appendChild(cRow);
 
       const iRow = document.createElement("div");
@@ -1819,8 +1834,6 @@
 
       const cardBorder = cloudRouteState.borderColor;
       const stopCardBorder = cloudRouteState.stopCardBorderColor || cardBorder;
-      const userCardBg = cloudRouteState.userCardBgColor;
-      const adminCardBg = cloudRouteState.adminCardBgColor;
       const navBtnText = cloudRouteState.navBtnText;
       const navBtnBg = cloudRouteState.navBtnBgColor;
       const pinSize = Math.max(14, Math.min(26, cloudRouteState.pinSize));
@@ -2078,7 +2091,7 @@
 
       const stripWrap = document.createElement("div");
       stripWrap.className = "ir-strip-wrap";
-      stripWrap.style.background = strBlk.bgColor;
+      stripWrap.style.background = "transparent";
       stripWrap.style.color = strBlk.textColor;
       stripWrap.style.fontFamily = getFontCss(strBlk.fontFamily);
       stripWrap.style.borderColor = cardBorder;
@@ -2141,7 +2154,7 @@
         const isUserSel = (idx === selIdx);
         const isAdminSel = (!isAdmin && idx === adminStopIdx);
 
-        const validPhotos = [st.photo, st.photo2].filter(src => src && isImageSource(src));
+        const validPhotos = [st.photo, st.photo2].filter(src => hasPhotoValue(src));
         const hasTwo = validPhotos.length === 2;
 
         const chip = document.createElement("div");
@@ -2149,18 +2162,9 @@
           (isAdminSel ? " admin-active" : "") +
           (isUserSel ? " user-selected" : "");
 
-        chip.style.borderColor = stopCardBorder;
-
-        if (isUserSel) {
-          chip.style.background = userCardBg;
-          chip.style.color = strBlk.bgTextColor || "#ffffff";
-        } else if (isAdminSel) {
-          chip.style.background = adminCardBg;
-          chip.style.color = strBlk.bgTextColor || "#0f172a";
-        } else {
-          chip.style.background = strBlk.bgColor;
-          chip.style.color = strBlk.textColor;
-        }
+        chip.style.borderColor = isUserSel ? "#0284c7" : (isAdminSel ? "#d97706" : stopCardBorder);
+        chip.style.background = "transparent";
+        chip.style.color = strBlk.textColor;
 
         const leftMedia = document.createElement("div");
         leftMedia.className = "ir-chip-left-media";
@@ -2169,11 +2173,15 @@
         photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
 
         if (validPhotos.length > 0) {
-          validPhotos.forEach(src => {
+          validPhotos.forEach((src, pIdx) => {
             const img = document.createElement("img");
             img.className = "ir-chip-photo-img";
-            img.src = src;
-            img.alt = st.name;
+            img.src = src.trim();
+            img.alt = `${st.name} 照片 ${pIdx + 1}`;
+            img.referrerPolicy = "no-referrer";
+            img.addEventListener("error", () => {
+              img.style.display = "none";
+            });
             photoBox.appendChild(img);
           });
         } else {
@@ -2255,6 +2263,28 @@
       }, { passive: true });
 
       stripWrap.appendChild(hScroll);
+
+      // 位置卡下方新增頁數跳轉列（1.2.3.4.5.6.7.8）
+      const pageNumBar = document.createElement("div");
+      pageNumBar.className = "ir-page-num-bar";
+      const pageCount = Math.max(8, stops.length);
+      for (let p = 1; p <= pageCount; p++) {
+        const targetIdx = p - 1;
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.className = "ir-page-num-btn" + (targetIdx === selIdx ? " active" : "");
+        pBtn.textContent = `${p}`;
+        pBtn.disabled = targetIdx >= stops.length;
+        pBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (targetIdx < stops.length) {
+            handleSelectStop(targetIdx, true);
+          }
+        });
+        pageNumBar.appendChild(pBtn);
+      }
+      stripWrap.appendChild(pageNumBar);
+
       bottomDock.appendChild(stripWrap);
 
       if (isAdmin && isEditMode && activeBlockCustomKey === "strip") {
@@ -2627,41 +2657,9 @@
             });
             body.appendChild(fontRow);
 
-            const colorRow = document.createElement("div");
-            colorRow.className = "ir-style-row";
-            colorRow.innerHTML = `<span class="ir-style-lbl">🖌️ 預設組合</span>`;
-            ISLAND_COLOR_SWATCHES.forEach(sw => {
-              const b = document.createElement("button");
-              b.type = "button";
-              b.className = "swatch-btn" + (cloudRouteState.borderColor === sw.border && cloudRouteState.cardBgColor === sw.bg ? " selected" : "");
-              b.style.background = sw.bg;
-              b.style.borderColor = sw.border;
-              b.style.color = sw.text;
-              b.textContent = "A";
-              b.title = sw.label;
-              b.addEventListener("click", () => {
-                cloudRouteState.textColor = sw.text;
-                cloudRouteState.borderColor = sw.border;
-                cloudRouteState.stopCardBorderColor = sw.border;
-                cloudRouteState.cardBgColor = sw.bg;
-                renderIslandRoutePage();
-              });
-              colorRow.appendChild(b);
-            });
-            body.appendChild(colorRow);
-
             const customColorRow = document.createElement("div");
             customColorRow.className = "ir-style-row";
-            customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 一般卡片</span>`;
-
-            const bgPicker = document.createElement("input");
-            bgPicker.type = "color";
-            bgPicker.className = "color-picker-inline";
-            bgPicker.value = cloudRouteState.cardBgColor;
-            bgPicker.addEventListener("input", () => {
-              cloudRouteState.cardBgColor = bgPicker.value;
-              renderIslandRoutePage();
-            });
+            customColorRow.innerHTML = `<span class="ir-style-lbl">🎛️ 文字與框線</span>`;
 
             const txtPicker = document.createElement("input");
             txtPicker.type = "color";
@@ -2669,6 +2667,7 @@
             txtPicker.value = cloudRouteState.textColor;
             txtPicker.addEventListener("input", () => {
               cloudRouteState.textColor = txtPicker.value;
+              cloudRouteState.blockStyles.strip.textColor = txtPicker.value;
               renderIslandRoutePage();
             });
 
@@ -2678,62 +2677,17 @@
             brdPicker.value = cloudRouteState.borderColor;
             brdPicker.addEventListener("input", () => {
               cloudRouteState.borderColor = brdPicker.value;
+              cloudRouteState.stopCardBorderColor = brdPicker.value;
               renderIslandRoutePage();
             });
 
             customColorRow.append(
-              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "底色" }),
-              bgPicker,
               Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "字色" }),
               txtPicker,
               Object.assign(document.createElement("span"), { style: "font-size:11px;color:#cbd5e1;", textContent: "外框" }),
               brdPicker
             );
             body.appendChild(customColorRow);
-
-            const roleCardRow = document.createElement("div");
-            roleCardRow.className = "ir-style-row";
-            roleCardRow.innerHTML = `<span class="ir-style-lbl">🟢🟠 位置卡</span>`;
-
-            const stopBrdPicker = document.createElement("input");
-            stopBrdPicker.type = "color";
-            stopBrdPicker.className = "color-picker-inline";
-            stopBrdPicker.title = "位置卡外框顏色";
-            stopBrdPicker.value = stopCardBorder;
-            stopBrdPicker.addEventListener("input", () => {
-              cloudRouteState.stopCardBorderColor = stopBrdPicker.value;
-              renderIslandRoutePage();
-            });
-
-            const userPicker = document.createElement("input");
-            userPicker.type = "color";
-            userPicker.className = "color-picker-inline";
-            userPicker.title = "你的位置卡底色";
-            userPicker.value = cloudRouteState.userCardBgColor;
-            userPicker.addEventListener("input", () => {
-              cloudRouteState.userCardBgColor = userPicker.value;
-              renderIslandRoutePage();
-            });
-
-            const adminPicker = document.createElement("input");
-            adminPicker.type = "color";
-            adminPicker.className = "color-picker-inline";
-            adminPicker.title = "管理者位置卡底色";
-            adminPicker.value = cloudRouteState.adminCardBgColor;
-            adminPicker.addEventListener("input", () => {
-              cloudRouteState.adminCardBgColor = adminPicker.value;
-              renderIslandRoutePage();
-            });
-
-            roleCardRow.append(
-              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#fde047;", textContent: "卡外框" }),
-              stopBrdPicker,
-              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#86efac;", textContent: "你的卡" }),
-              userPicker,
-              Object.assign(document.createElement("span"), { style: "font-size:11px;color:#fcd34d;", textContent: "管理者卡" }),
-              adminPicker
-            );
-            body.appendChild(roleCardRow);
 
             const navEditRow = document.createElement("div");
             navEditRow.className = "ir-style-row";
@@ -2969,6 +2923,9 @@
                 urlIn.placeholder = `${slotLabel}網址（https://...）或留空`;
                 urlIn.value = st[slotKey] && !st[slotKey].startsWith("data:") ? st[slotKey] : "";
                 urlIn.addEventListener("input", () => {
+                  st[slotKey] = urlIn.value.trim();
+                });
+                urlIn.addEventListener("change", () => {
                   st[slotKey] = urlIn.value.trim();
                   renderIslandRoutePage();
                 });
