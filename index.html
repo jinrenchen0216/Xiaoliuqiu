@@ -307,8 +307,10 @@
       color: #0f172a; border-color: #fde68a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
     }
 
+    /* 固定地圖大小（比照截圖比例） */
     .ir-map-card {
-      position: relative; width: 100%; flex-shrink: 0; min-height: 160px;
+      position: relative; width: 100%; flex-shrink: 0;
+      height: 320px; min-height: 320px; max-height: 320px;
       border-radius: 16px; overflow: hidden;
       border: 2px solid var(--title-chip-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       user-select: none; background: #0284c7;
@@ -320,28 +322,6 @@
     .ir-gmap-iframe {
       position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
       background: #0ea5e9;
-    }
-    .ir-map-controls-top {
-      position: absolute; top: 8px; right: 8px; z-index: 17;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .ir-map-ctrl-btn {
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(15, 23, 42, 0.86);
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 10.5px;
-      font-weight: 900;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-      line-height: 1.2;
-    }
-    .ir-map-ctrl-btn.locked {
-      background: rgba(220, 38, 38, 0.9);
-      border-color: #fca5a5;
-      color: #ffffff;
     }
     .ir-map-drag-layer {
       position: absolute; inset: 0; z-index: 12;
@@ -813,6 +793,7 @@
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
     const STORAGE_KEY = "xlq_island_route_firebase_cache_v40";
+    const FIXED_MAP_HEIGHT = 320;
 
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 路線定位" },
@@ -848,7 +829,7 @@
       stopCardBorderColor: "#0284c7",
       navBtnText: "🏍️ 機車導航",
       navBtnBgColor: "#15803d",
-      mapHeight: 320,
+      mapHeight: FIXED_MAP_HEIGHT,
       mapZoom: 15,
       mapLocked: false,
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
@@ -1041,11 +1022,10 @@
       res.stopCardBorderColor = isHexColor(raw.stopCardBorderColor) ? raw.stopCardBorderColor : res.borderColor;
       res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 機車導航";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
-      const rawMapHeight = Number(raw.mapHeight);
-      res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 320;
+      res.mapHeight = FIXED_MAP_HEIGHT;
       const rawZoom = Number(raw.mapZoom);
       res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 15;
-      res.mapLocked = Boolean(raw.mapLocked);
+      res.mapLocked = false;
       res.pages = normalizePages(raw.pages);
 
       res.photos = {
@@ -1088,7 +1068,7 @@
             lat: coord.lat,
             lng: coord.lng,
             mapZoom: stopZoom,
-            mapLocked: typeof (st && st.mapLocked) === "boolean" ? st.mapLocked : res.mapLocked
+            mapLocked: false
           };
         });
       });
@@ -2050,14 +2030,12 @@
         const stopCardBorder = cloudRouteState.stopCardBorderColor || cardBorder;
         const navBtnText = cloudRouteState.navBtnText;
         const navBtnBg = cloudRouteState.navBtnBgColor;
-        const mapHeight = cloudRouteState.mapHeight || 320;
 
         const curStop = stops[selIdx] || null;
         const stopZoom = curStop
           ? Math.max(12, Math.min(18, Number(curStop.mapZoom) || cloudRouteState.mapZoom || 15))
           : (cloudRouteState.mapZoom || 15);
-        const stopLocked = curStop ? Boolean(curStop.mapLocked) : Boolean(cloudRouteState.mapLocked);
-        const canDragOnMap = isAdmin && isEditMode && !stopLocked;
+        const canDragOnMap = isAdmin && isEditMode;
 
         const destPair = curStop ? resolveDestinationLatLng(curStop) : { lat: 22.3522, lng: 120.3818 };
 
@@ -2068,7 +2046,6 @@
         const mapCard = document.createElement("div");
         mapCard.className = "ir-map-card";
         mapCard.style.borderColor = cardBorder;
-        mapCard.style.height = `${mapHeight}px`;
 
         const canvas = document.createElement("div");
         canvas.className = "ir-map-canvas";
@@ -2080,72 +2057,6 @@
         gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
         gmapIframe.title = "Google 地圖・位置卡精準定位";
         canvas.appendChild(gmapIframe);
-
-        if (isAdmin) {
-          const mapCtrlTop = document.createElement("div");
-          mapCtrlTop.className = "ir-map-controls-top";
-
-          const zoomOutBtn = document.createElement("button");
-          zoomOutBtn.type = "button";
-          zoomOutBtn.className = "ir-map-ctrl-btn";
-          zoomOutBtn.textContent = "－";
-          zoomOutBtn.title = "縮小此站地圖";
-          zoomOutBtn.disabled = stopLocked || stopZoom <= 12;
-          zoomOutBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!isAdmin || stopLocked || !curStop) return;
-            const nextZ = Math.max(12, stopZoom - 1);
-            curStop.mapZoom = nextZ;
-            cloudRouteState.mapZoom = nextZ;
-            if (!isEditMode) {
-              pushCloudState(cloudRouteState, `🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            } else {
-              renderIslandRoutePage(false);
-              showToast(`🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            }
-          });
-
-          const zoomInBtn = document.createElement("button");
-          zoomInBtn.type = "button";
-          zoomInBtn.className = "ir-map-ctrl-btn";
-          zoomInBtn.textContent = "＋";
-          zoomInBtn.title = "放大此站地圖";
-          zoomInBtn.disabled = stopLocked || stopZoom >= 18;
-          zoomInBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!isAdmin || stopLocked || !curStop) return;
-            const nextZ = Math.min(18, stopZoom + 1);
-            curStop.mapZoom = nextZ;
-            cloudRouteState.mapZoom = nextZ;
-            if (!isEditMode) {
-              pushCloudState(cloudRouteState, `🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            } else {
-              renderIslandRoutePage(false);
-              showToast(`🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            }
-          });
-
-          const lockSizeBtn = document.createElement("button");
-          lockSizeBtn.type = "button";
-          lockSizeBtn.className = "ir-map-ctrl-btn" + (stopLocked ? " locked" : "");
-          lockSizeBtn.textContent = stopLocked ? "🔒 已鎖定" : "🔓 鎖定";
-          lockSizeBtn.title = "鎖定或解鎖此站地圖縮放";
-          lockSizeBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!isAdmin || !curStop) return;
-            const nextLock = !stopLocked;
-            curStop.mapLocked = nextLock;
-            if (!isEditMode) {
-              pushCloudState(cloudRouteState, nextLock ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
-            } else {
-              renderIslandRoutePage(false);
-              showToast(nextLock ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
-            }
-          });
-
-          mapCtrlTop.append(zoomOutBtn, zoomInBtn, lockSizeBtn);
-          canvas.appendChild(mapCtrlTop);
-        }
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
@@ -2202,9 +2113,7 @@
         if (isAdmin && isEditMode) {
           const hint = document.createElement("div");
           hint.className = "ir-map-edit-hint";
-          hint.textContent = stopLocked
-            ? `🔒 第 ${selIdx + 1} 站縮放已鎖定`
-            : `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
+          hint.textContent = `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
           canvas.appendChild(hint);
         }
 
@@ -2658,77 +2567,8 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "style",
-            "🎨 位置卡地圖縮放鎖定、字體顏色與導航按鈕設定",
+            "🎨 字體顏色與導航按鈕設定",
             (body) => {
-              const mapSizeRow = document.createElement("div");
-              mapSizeRow.className = "ir-style-row";
-              mapSizeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖高度</span>`;
-
-              const mapHRange = document.createElement("input");
-              mapHRange.type = "range";
-              mapHRange.min = "160";
-              mapHRange.max = "650";
-              mapHRange.step = "10";
-              mapHRange.value = String(mapHeight);
-              mapHRange.style.cssText = "width:120px; cursor:pointer;";
-
-              const mapHLbl = document.createElement("span");
-              mapHLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
-              mapHLbl.textContent = `${mapHeight}px`;
-
-              mapHRange.addEventListener("input", () => {
-                const v = Number(mapHRange.value);
-                cloudRouteState.mapHeight = v;
-                mapHLbl.textContent = `${v}px`;
-                mapCard.style.height = `${v}px`;
-              });
-
-              mapSizeRow.append(mapHRange, mapHLbl);
-              body.appendChild(mapSizeRow);
-
-              const stopZoomRow = document.createElement("div");
-              stopZoomRow.className = "ir-style-row";
-              stopZoomRow.innerHTML = `<span class="ir-style-lbl">🔍 此站縮放</span>`;
-
-              const mapZRange = document.createElement("input");
-              mapZRange.type = "range";
-              mapZRange.min = "12";
-              mapZRange.max = "18";
-              mapZRange.step = "1";
-              mapZRange.value = String(stopZoom);
-              mapZRange.disabled = stopLocked;
-              mapZRange.style.cssText = "width:110px; cursor:pointer;";
-
-              const mapZLbl = document.createElement("span");
-              mapZLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
-              mapZLbl.textContent = `z=${stopZoom}`;
-
-              mapZRange.addEventListener("input", () => {
-                if (stopLocked || !curStop) return;
-                const z = Number(mapZRange.value);
-                curStop.mapZoom = z;
-                cloudRouteState.mapZoom = z;
-                mapZLbl.textContent = `z=${z}`;
-                gmapIframe.src = buildGoogleEmbedMapUrl(destPair, z, curStop.name);
-              });
-
-              const lockBtn = document.createElement("button");
-              lockBtn.type = "button";
-              lockBtn.className = "style-chip-btn" + (stopLocked ? " active" : "");
-              lockBtn.style.background = stopLocked ? "#dc2626" : "#f1f5f9";
-              lockBtn.style.color = stopLocked ? "#ffffff" : "#0f172a";
-              lockBtn.style.borderColor = stopLocked ? "#fca5a5" : "#cbd5e1";
-              lockBtn.textContent = stopLocked ? "🔒 此站已鎖定" : "🔓 此站未鎖定";
-              lockBtn.addEventListener("click", () => {
-                if (!curStop) return;
-                curStop.mapLocked = !stopLocked;
-                renderIslandRoutePage();
-                showToast(curStop.mapLocked ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
-              });
-
-              stopZoomRow.append(mapZRange, mapZLbl, lockBtn);
-              body.appendChild(stopZoomRow);
-
               const fontRow = document.createElement("div");
               fontRow.className = "ir-style-row";
               fontRow.innerHTML = `<span class="ir-style-lbl">🔤 路線字體</span>`;
@@ -3068,7 +2908,7 @@
                 const coordInfoRow = document.createElement("div");
                 coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
                 const curDestPair = resolveDestinationLatLng(st);
-                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
+                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}・z=${st.mapZoom || 15}`;
                 stopBody.appendChild(coordInfoRow);
 
                 const navIn = document.createElement("input");
@@ -3082,7 +2922,7 @@
                     st.lat = parsed.lat;
                     st.lng = parsed.lng;
                     st.navQuery = `${parsed.lat}, ${parsed.lng}`;
-                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
+                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}・z=${st.mapZoom || 15}`;
                     if (updateMap && idx === selIdx) {
                       gmapIframe.src = buildGoogleEmbedMapUrl(parsed, st.mapZoom || 15, st.name);
                     }
@@ -3118,7 +2958,7 @@
                 gpsBtn.addEventListener("click", () => {
                   locateCurrentPositionForStop(st, () => {
                     navIn.value = st.navQuery;
-                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
+                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}・z=${st.mapZoom || 15}`;
                     if (idx === selIdx) {
                       gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, st.mapZoom || 15, st.name);
                     }
