@@ -332,7 +332,7 @@
       border: 1px solid rgba(125, 211, 252, 0.45);
       border-radius: 10px;
       padding: 5px 9px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       backdrop-filter: blur(4px);
       pointer-events: none;
@@ -375,7 +375,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     }
 
-    /* 下一站閃爍燈 */
+    /* 下一站閃爍黃點 */
     .ir-next-beacon {
       position: relative;
       width: 36px; height: 36px;
@@ -1761,7 +1761,6 @@
       if (nextStop && nextCoord) {
         const latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
 
-        // 底線（深藍描邊）
         window.L.polyline(latlngs, {
           color: "#082f49",
           weight: 7,
@@ -1769,7 +1768,6 @@
           interactive: false
         }).addTo(leafletLayerGroup);
 
-        // 動態流動路線往下一站
         window.L.polyline(latlngs, {
           color: "#38bdf8",
           weight: 4.5,
@@ -1779,10 +1777,9 @@
           interactive: false
         }).addTo(leafletLayerGroup);
 
-        // 下一站閃爍燈
         const blinkIcon = window.L.divIcon({
           className: "",
-          html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div><div class="ir-next-beacon-label">⚡ 下一站</div></div>`,
+          html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div><div class="ir-next-beacon-label">🟡 下一站</div></div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         });
@@ -2230,16 +2227,17 @@
         legend.className = "ir-route-legend";
         const curItem = document.createElement("div");
         curItem.className = "ir-legend-item";
-        curItem.innerHTML = `<span class="ir-legend-dot-red"></span><span>目前：#${selIdx + 1} ${escapeHtmlAttr(curStop ? curStop.name : "")}</span>`;
+        curItem.innerHTML = `<span class="ir-legend-dot-red"></span><span>目前</span>`;
         legend.appendChild(curItem);
 
         const nextItem = document.createElement("div");
         nextItem.className = "ir-legend-item";
         if (nextStop) {
-          const rideTxt = curStop && curStop.rideMinutes ? `（約 ${curStop.rideMinutes} 分）` : "";
-          nextItem.innerHTML = `<span class="ir-legend-dot-blink"></span><span>路線 → 下一站：#${selIdx + 2} ${escapeHtmlAttr(nextStop.name)}${rideTxt}</span>`;
+          const rideMin = curStop && Number(curStop.rideMinutes) > 0 ? Number(curStop.rideMinutes) : 0;
+          const rideTxt = rideMin > 0 ? `（約${rideMin}分）` : "";
+          nextItem.innerHTML = `<span class="ir-legend-dot-blink"></span><span>下一站${rideTxt}</span>`;
         } else {
-          nextItem.innerHTML = `<span>🏁 已達當日最後一站</span>`;
+          nextItem.innerHTML = `<span class="ir-legend-dot-blink"></span><span>下一站（終點）</span>`;
         }
         legend.appendChild(nextItem);
         canvas.appendChild(legend);
