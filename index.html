@@ -321,13 +321,6 @@
       position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
       background: #0ea5e9;
     }
-    .ir-map-badge-top {
-      position: absolute; top: 8px; left: 8px; z-index: 16;
-      background: rgba(15, 23, 42, 0.86); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.6);
-      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; backdrop-filter: blur(4px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-      pointer-events: none;
-    }
     .ir-map-controls-top {
       position: absolute; top: 8px; right: 8px; z-index: 17;
       display: inline-flex; align-items: center; gap: 4px;
@@ -811,7 +804,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v38";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v39";
 
     const WHOLE_ISLAND_CENTER = { lat: 22.342, lng: 120.371 };
 
@@ -863,8 +856,8 @@
       },
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達小琉球、領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "台灣小琉球全島定位・抵達領取機車 9 台", navQuery: "台灣 屏東縣 琉球鄉 白沙尾觀光港 22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "台灣小琉球全島定位・全員午餐時間（1 小時 15 分）", navQuery: "台灣 屏東縣 琉球鄉 香村滷味麵食館 22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
           { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075 },
           { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
           { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
@@ -1047,7 +1040,7 @@
       res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 320;
       const rawZoom = Number(raw.mapZoom);
       res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 13;
-      res.mapOverviewWholeIsland = typeof raw.mapOverviewWholeIsland === "boolean" ? raw.mapOverviewWholeIsland : true;
+      res.mapOverviewWholeIsland = true;
       res.mapLocked = Boolean(raw.mapLocked);
       res.pages = normalizePages(raw.pages);
 
@@ -1061,14 +1054,20 @@
       res.days = { day1: [], day2: [], day3: [] };
       ["day1", "day2", "day3"].forEach(dk => {
         const srcArr = (raw.days && Array.isArray(raw.days[dk])) ? raw.days[dk] : def.days[dk];
-        res.days[dk] = srcArr.map(st => {
-          const x = Math.max(8, Math.min(92, Number(st && st.x) || 50));
-          const y = Math.max(8, Math.min(92, Number(st && st.y) || 50));
+        res.days[dk] = srcArr.map((st, sIdx) => {
+          const fallbackStop = def.days[dk][sIdx] || null;
+          const x = Math.max(8, Math.min(92, Number(st && st.x) || (fallbackStop ? fallbackStop.x : 50)));
+          const y = Math.max(8, Math.min(92, Number(st && st.y) || (fallbackStop ? fallbackStop.y : 50)));
           const parsedFromQuery = parseLatLngPair(st && st.navQuery);
           const hasExplicitCoord = st && isValidCoord(st.lat, st.lng);
           const coord = hasExplicitCoord
             ? { lat: Number(Number(st.lat).toFixed(6)), lng: Number(Number(st.lng).toFixed(6)) }
-            : (parsedFromQuery || mapPercentToLatLng(x, y));
+            : (parsedFromQuery || (fallbackStop ? { lat: fallbackStop.lat, lng: fallbackStop.lng } : mapPercentToLatLng(x, y)));
+
+          let navQueryStr = String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`);
+          if (dk === "day1" && (sIdx === 0 || sIdx === 1) && !/台灣/.test(navQueryStr)) {
+            navQueryStr = `台灣 屏東縣 琉球鄉 ${String((st && st.name) || fallbackStop?.name || "")} ${coord.lat}, ${coord.lng}`.trim();
+          }
 
           return {
             name: String((st && st.name) || "新地點"),
@@ -1081,7 +1080,7 @@
             x,
             y,
             note: String((st && st.note) || ""),
-            navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
+            navQuery: navQueryStr,
             lat: coord.lat,
             lng: coord.lng
           };
@@ -1524,12 +1523,14 @@
       return mapPercentToLatLng(stop.x, stop.y);
     }
 
-    function buildGoogleEmbedMapUrl(destPair, zoomLevel = 13, overviewWholeIsland = true) {
-      const target = overviewWholeIsland
-        ? WHOLE_ISLAND_CENTER
-        : (destPair || WHOLE_ISLAND_CENTER);
+    function buildGoogleEmbedMapUrl(destPair, zoomLevel = 13, dayKey = "day1", stopIdx = 0) {
       const z = Math.max(12, Math.min(18, Number(zoomLevel) || 13));
-      return `https://maps.google.com/maps?q=${encodeURIComponent(`${target.lat},${target.lng}`)}&hl=zh-TW&z=${z}&t=m&output=embed`;
+      const coord = destPair || WHOLE_ISLAND_CENTER;
+      if (dayKey === "day1" && (stopIdx === 0 || stopIdx === 1)) {
+        const label = stopIdx === 0 ? "台灣 小琉球 白沙尾觀光港" : "台灣 小琉球 香村滷味麵食館";
+        return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng} (${label})`)}&ll=${WHOLE_ISLAND_CENTER.lat},${WHOLE_ISLAND_CENTER.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
+      }
+      return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng} (台灣 小琉球)`)}&ll=${WHOLE_ISLAND_CENTER.lat},${WHOLE_ISLAND_CENTER.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
     }
 
     function openGoogleMotorbikeNavigation(stop) {
@@ -1584,7 +1585,7 @@
           const lng = Number(pos.coords.longitude.toFixed(6));
           stop.lat = lat;
           stop.lng = lng;
-          stop.navQuery = `${lat}, ${lng}`;
+          stop.navQuery = `台灣 小琉球 ${lat}, ${lng}`;
           showToast(`📍 已定位經緯度：${lat}, ${lng}`);
           if (typeof onDone === "function") onDone();
         },
@@ -1593,7 +1594,7 @@
           if (keepCoord) {
             stop.lat = keepCoord.lat;
             stop.lng = keepCoord.lng;
-            stop.navQuery = `${keepCoord.lat}, ${keepCoord.lng}`;
+            stop.navQuery = `台灣 小琉球 ${keepCoord.lat}, ${keepCoord.lng}`;
             showToast(`⚠️ GPS 定位失敗（${err.message || "權限或逾時"}），已保留經緯度 ${keepCoord.lat}, ${keepCoord.lng}`);
           } else {
             showToast(`⚠️ 定位失敗：${err.message || "請確認定位權限"}`);
@@ -1923,13 +1924,6 @@
       return group;
     }
 
-    function estimateRideMinutes(stA, stB) {
-      if (stA && Number(stA.rideMinutes) > 0) return Number(stA.rideMinutes);
-      if (!stA || !stB) return 0;
-      const dist = Math.hypot((Number(stB.x) || 50) - (Number(stA.x) || 50), (Number(stB.y) || 50) - (Number(stA.y) || 50));
-      return Math.max(2, Math.round(dist * 0.45));
-    }
-
     function buildBlockCustomizerBox(blockKey, blockLabel) {
       const bCfg = cloudRouteState.blockStyles[blockKey] || DEFAULT_BLOCK_STYLES[blockKey];
       const box = document.createElement("div");
@@ -2043,7 +2037,6 @@
         viewStopIdx = selIdx;
         updateSyncBanner();
 
-        const nextIdx = (stops.length > 1 && selIdx < stops.length - 1) ? selIdx + 1 : -1;
         const adminSameDay = (cloudRouteState.activeDay === activeDay);
         const adminStopIdx = adminSameDay ? Math.min(Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0), Math.max(0, stops.length - 1)) : -1;
 
@@ -2056,7 +2049,6 @@
         const navBtnBg = cloudRouteState.navBtnBgColor;
         const mapHeight = cloudRouteState.mapHeight || 320;
         const mapZoom = cloudRouteState.mapZoom || 13;
-        const mapOverviewWholeIsland = Boolean(cloudRouteState.mapOverviewWholeIsland);
         const mapLocked = Boolean(cloudRouteState.mapLocked);
         const canDragOnMap = isEditMode && !mapLocked;
 
@@ -2077,39 +2069,14 @@
 
         const gmapIframe = document.createElement("iframe");
         gmapIframe.className = "ir-gmap-iframe";
-        gmapIframe.src = buildGoogleEmbedMapUrl(destPair, mapZoom, mapOverviewWholeIsland);
+        gmapIframe.src = buildGoogleEmbedMapUrl(destPair, mapZoom, activeDay, selIdx);
         gmapIframe.loading = "lazy";
         gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
-        gmapIframe.title = mapOverviewWholeIsland ? "Google 地圖・小琉球全島" : (curStop ? `Google 地圖・${curStop.name}` : "Google 地圖");
+        gmapIframe.title = "Google 地圖・台灣小琉球全島定位";
         canvas.appendChild(gmapIframe);
-
-        const rideMins = (curStop && nextIdx >= 0 && stops[nextIdx])
-          ? estimateRideMinutes(curStop, stops[nextIdx])
-          : 0;
-
-        const topBadge = document.createElement("div");
-        topBadge.className = "ir-map-badge-top";
-        const coordLabel = destPair ? `${destPair.lat}, ${destPair.lng}` : "";
-        const scopeLabel = mapOverviewWholeIsland ? "全島視野" : "單站視野";
-        topBadge.textContent = nextIdx >= 0
-          ? `🗺️ ${scopeLabel}・${coordLabel}・下一站${rideMins}分`
-          : `🗺️ ${scopeLabel}・${coordLabel}・已達終點`;
-        canvas.appendChild(topBadge);
 
         const mapCtrlTop = document.createElement("div");
         mapCtrlTop.className = "ir-map-controls-top";
-
-        const scopeBtn = document.createElement("button");
-        scopeBtn.type = "button";
-        scopeBtn.className = "ir-map-ctrl-btn";
-        scopeBtn.textContent = mapOverviewWholeIsland ? "🏝️ 全島" : "🎯 站點";
-        scopeBtn.title = "切換顯示整座小琉球或目前站點";
-        scopeBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          cloudRouteState.mapOverviewWholeIsland = !cloudRouteState.mapOverviewWholeIsland;
-          renderIslandRoutePage(false);
-          showToast(cloudRouteState.mapOverviewWholeIsland ? "🏝️ 地圖已切換為全島視野" : "🎯 地圖已切換為目前站點視野");
-        });
 
         const zoomOutBtn = document.createElement("button");
         zoomOutBtn.type = "button";
@@ -2151,7 +2118,7 @@
           showToast(cloudRouteState.mapLocked ? "🔒 已鎖定地圖大小與縮放" : "🔓 已解鎖地圖大小與縮放");
         });
 
-        mapCtrlTop.append(scopeBtn, zoomOutBtn, zoomInBtn, lockSizeBtn);
+        mapCtrlTop.append(zoomOutBtn, zoomInBtn, lockSizeBtn);
         canvas.appendChild(mapCtrlTop);
 
         if (canDragOnMap && curStop) {
@@ -2162,7 +2129,7 @@
           dragPin.className = "ir-map-drag-pin";
           dragPin.style.left = `${curStop.x}%`;
           dragPin.style.top = `${curStop.y}%`;
-          dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name} (${destPair.lat}, ${destPair.lng})`;
+          dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
           dragLayer.appendChild(dragPin);
 
           let isDraggingPin = false;
@@ -2176,15 +2143,12 @@
             curStop.y = ny;
             curStop.lat = coord.lat;
             curStop.lng = coord.lng;
-            curStop.navQuery = `${coord.lat}, ${coord.lng}`;
+            curStop.navQuery = `台灣 小琉球 ${coord.lat}, ${coord.lng}`;
             dragPin.style.left = `${nx}%`;
             dragPin.style.top = `${ny}%`;
-            dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name} (${coord.lat}, ${coord.lng})`;
-            topBadge.textContent = nextIdx >= 0
-              ? `🗺️ ${scopeLabel}・${coord.lat}, ${coord.lng}・下一站${rideMins}分`
-              : `🗺️ ${scopeLabel}・${coord.lat}, ${coord.lng}・已達終點`;
+            dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
             if (commitToast) {
-              gmapIframe.src = buildGoogleEmbedMapUrl(coord, cloudRouteState.mapZoom, cloudRouteState.mapOverviewWholeIsland);
+              gmapIframe.src = buildGoogleEmbedMapUrl(coord, cloudRouteState.mapZoom, activeDay, selIdx);
               showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
             }
           };
@@ -2729,19 +2693,10 @@
                 const z = Number(mapZRange.value);
                 cloudRouteState.mapZoom = z;
                 mapZLbl.textContent = `z=${z}`;
-                gmapIframe.src = buildGoogleEmbedMapUrl(destPair, z, cloudRouteState.mapOverviewWholeIsland);
+                gmapIframe.src = buildGoogleEmbedMapUrl(destPair, z, activeDay, selIdx);
               });
 
-              const wholeIslandBtn = document.createElement("button");
-              wholeIslandBtn.type = "button";
-              wholeIslandBtn.className = "style-chip-btn" + (mapOverviewWholeIsland ? " active" : "");
-              wholeIslandBtn.textContent = mapOverviewWholeIsland ? "🏝️ 全島為主" : "🎯 站點為主";
-              wholeIslandBtn.addEventListener("click", () => {
-                cloudRouteState.mapOverviewWholeIsland = !cloudRouteState.mapOverviewWholeIsland;
-                renderIslandRoutePage(false);
-              });
-
-              mapZoomRow.append(mapZRange, mapZLbl, wholeIslandBtn);
+              mapZoomRow.append(mapZRange, mapZLbl);
               body.appendChild(mapZoomRow);
 
               const fontRow = document.createElement("div");
@@ -3083,7 +3038,7 @@
                 const coordInfoRow = document.createElement("div");
                 coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
                 const curDestPair = resolveDestinationLatLng(st);
-                coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
+                coordInfoRow.textContent = `📌 全島定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
                 stopBody.appendChild(coordInfoRow);
 
                 const navIn = document.createElement("input");
@@ -3096,10 +3051,10 @@
                   if (parsed) {
                     st.lat = parsed.lat;
                     st.lng = parsed.lng;
-                    st.navQuery = `${parsed.lat}, ${parsed.lng}`;
-                    coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${parsed.lat}, ${parsed.lng}`;
+                    st.navQuery = `台灣 小琉球 ${parsed.lat}, ${parsed.lng}`;
+                    coordInfoRow.textContent = `📌 全島定位經緯度：${parsed.lat}, ${parsed.lng}`;
                     if (updateMap && idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed, cloudRouteState.mapZoom, cloudRouteState.mapOverviewWholeIsland);
+                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed, cloudRouteState.mapZoom, activeDay, selIdx);
                     }
                   }
                 };
@@ -3111,7 +3066,7 @@
                     syncPastedCoord(navIn.value, true);
                     const parsed = parseLatLngPair(navIn.value);
                     if (parsed) {
-                      navIn.value = `${parsed.lat}, ${parsed.lng}`;
+                      navIn.value = st.navQuery;
                       showToast(`📌 已套用貼上經緯度：${parsed.lat}, ${parsed.lng}`);
                     }
                   });
@@ -3119,7 +3074,7 @@
                 navIn.addEventListener("change", () => {
                   syncPastedCoord(navIn.value, true);
                   const parsed = parseLatLngPair(navIn.value);
-                  if (parsed) navIn.value = `${parsed.lat}, ${parsed.lng}`;
+                  if (parsed) navIn.value = st.navQuery;
                 });
                 stopBody.appendChild(navIn);
 
@@ -3133,9 +3088,9 @@
                 gpsBtn.addEventListener("click", () => {
                   locateCurrentPositionForStop(st, () => {
                     navIn.value = st.navQuery;
-                    coordInfoRow.textContent = `📌 Google 地圖與導航經緯度：${st.lat}, ${st.lng}`;
+                    coordInfoRow.textContent = `📌 全島定位經緯度：${st.lat}, ${st.lng}`;
                     if (idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, cloudRouteState.mapZoom, cloudRouteState.mapOverviewWholeIsland);
+                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, cloudRouteState.mapZoom, activeDay, selIdx);
                     }
                   });
                 });
@@ -3210,7 +3165,7 @@
                   x: 50,
                   y: 48,
                   note: "可拖曳地圖座標調整位置",
-                  navQuery: `${defCoord.lat}, ${defCoord.lng}`,
+                  navQuery: `台灣 小琉球 ${defCoord.lat}, ${defCoord.lng}`,
                   lat: defCoord.lat,
                   lng: defCoord.lng
                 });
