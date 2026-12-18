@@ -534,12 +534,68 @@
     }
     .ir-h-scroll::-webkit-scrollbar { display: none; }
 
-    .ir-stop-chip {
+    .ir-stop-slot {
       flex: 0 0 100%;
       width: 100%;
-      min-height: 136px;
       scroll-snap-align: start;
       scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ir-stop-indicator-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(8, 47, 73, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 900;
+      min-height: 26px;
+    }
+    .ir-stop-lights {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ir-led-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.38;
+      transition: opacity 0.15s ease;
+    }
+    .ir-led-item.on {
+      opacity: 1;
+      color: #ffffff;
+    }
+    .ir-led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .ir-led-item.user.on .ir-led-dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px #4ade80, 0 0 14px #22c55e;
+      animation: nextLampBlink 1.3s ease-in-out infinite;
+    }
+    .ir-led-item.admin.on .ir-led-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #fbbf24, 0 0 14px #f59e0b;
+      animation: nextLampBlink 1.3s ease-in-out infinite;
+    }
+
+    .ir-stop-chip {
+      width: 100%;
+      min-height: 136px;
       background: transparent;
       border-width: 2px;
       border-style: solid;
@@ -615,9 +671,6 @@
 
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .ir-chip-role {
-      font-size: 10.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
-    }
 
     .ir-chip-main-row {
       display: flex;
@@ -2386,7 +2439,7 @@
         stripHdr.className = "ir-strip-header";
         const stripTitleSpan = document.createElement("span");
         stripTitleSpan.className = "ir-strip-title";
-        stripTitleSpan.textContent = `${strBlk.icon || "📌"} 🟢 你的選取｜🟠 管理者`;
+        stripTitleSpan.textContent = `${strBlk.icon || "📌"} 位置卡`;
 
         const stripRightDiv = document.createElement("div");
         stripRightDiv.className = "ir-strip-right";
@@ -2439,6 +2492,33 @@
         stops.forEach((st, idx) => {
           const isUserSel = (idx === selIdx);
           const isAdminSel = (!isAdmin && idx === adminStopIdx);
+          const isAdminHere = isAdmin ? isUserSel : isAdminSel;
+
+          const slot = document.createElement("div");
+          slot.className = "ir-stop-slot";
+
+          const indicatorBar = document.createElement("div");
+          indicatorBar.className = "ir-stop-indicator-bar";
+
+          const lightsWrap = document.createElement("div");
+          lightsWrap.className = "ir-stop-lights";
+
+          const userLed = document.createElement("span");
+          userLed.className = "ir-led-item user" + (isUserSel ? " on" : "");
+          userLed.innerHTML = `<span class="ir-led-dot"></span><span>你的選取</span>`;
+
+          const adminLed = document.createElement("span");
+          adminLed.className = "ir-led-item admin" + (isAdminHere ? " on" : "");
+          adminLed.innerHTML = `<span class="ir-led-dot"></span><span>管理者</span>`;
+
+          lightsWrap.append(userLed, adminLed);
+
+          const stationTag = document.createElement("span");
+          stationTag.textContent = `#${idx + 1}`;
+          stationTag.style.cssText = "color:#bae6fd; font-size:10.5px;";
+
+          indicatorBar.append(lightsWrap, stationTag);
+          slot.appendChild(indicatorBar);
 
           const validPhotos = [st.photo, st.photo2]
             .map(src => normalizeImageUrl(src))
@@ -2503,11 +2583,6 @@
 
           leftMedia.append(photoBox, chipNavBtn);
 
-          let roleBadge = "";
-          if (isUserSel && isAdminSel) roleBadge = "🟢+🟠";
-          else if (isUserSel) roleBadge = isAdmin ? "🟢+🟠" : "🟢 你";
-          else if (isAdminSel) roleBadge = "🟠 管理者";
-
           const timeParts = [];
           if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
           if (st.time2) timeParts.push(`<span class="ir-chip-time-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`);
@@ -2528,12 +2603,6 @@
 
           const topRight = document.createElement("div");
           topRight.className = "ir-chip-top-right";
-          if (roleBadge) {
-            const rSpan = document.createElement("span");
-            rSpan.className = "ir-chip-role";
-            rSpan.textContent = roleBadge;
-            topRight.appendChild(rSpan);
-          }
 
           if (isAdmin && cloudRouteState.showEditBtn) {
             const cardEditBtn = document.createElement("button");
@@ -2574,7 +2643,9 @@
             ev.stopPropagation();
             handleSelectStop(idx, true);
           });
-          hScroll.appendChild(chip);
+
+          slot.appendChild(chip);
+          hScroll.appendChild(slot);
         });
 
         let ignoreNextScroll = false;
@@ -3028,7 +3099,6 @@
                 moveTargetBar.append(moveLbl, targetPosInput, document.createTextNode("站"), targetPosSelect, applyMoveBtn);
                 stopBody.appendChild(moveTargetBar);
 
-                /* 單張位置卡：字體 / 大小 / 顏色 */
                 const styleBox = document.createElement("div");
                 styleBox.className = "ir-stop-style-box";
 
