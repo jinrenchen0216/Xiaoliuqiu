@@ -291,16 +291,10 @@
     .leaflet-container a { color: #0369a1; }
 
     .ir-route-legend {
-      position: absolute; top: 8px; left: 8px; z-index: 450; display: flex; flex-direction: column; gap: 3px;
+      position: absolute; top: 8px; left: 8px; z-index: 450;
       background: rgba(15, 23, 42, 0.86); color: #f8fafc; border: 1px solid rgba(125, 211, 252, 0.45);
-      border-radius: 10px; padding: 5px 9px; font-size: 11px; font-weight: 800; backdrop-filter: blur(4px);
-      pointer-events: none; max-width: calc(100% - 24px);
-    }
-    .ir-legend-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ir-legend-dot-red { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 2px solid #ffffff; flex-shrink: 0; }
-    .ir-legend-dot-blink {
-      width: 9px; height: 9px; border-radius: 50%; background: #facc15; border: 2px solid #ffffff; flex-shrink: 0;
-      animation: nextLampBlink 0.9s ease-in-out infinite;
+      border-radius: 10px; padding: 5px 10px; font-size: 11.5px; font-weight: 900; backdrop-filter: blur(4px);
+      pointer-events: none; max-width: calc(100% - 24px); white-space: nowrap;
     }
 
     .ir-red-marker { position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
@@ -1959,22 +1953,8 @@
 
         const legend = document.createElement("div");
         legend.className = "ir-route-legend";
-        const curItem = document.createElement("div");
-        curItem.className = "ir-legend-item";
-        curItem.innerHTML = `<span class="ir-legend-dot-red"></span><span>目前</span>`;
-        legend.appendChild(curItem);
-
-        const nextItem = document.createElement("div");
-        nextItem.className = "ir-legend-item";
-        if (nextStop) {
-          const rideMin = curStop && Number(curStop.rideMinutes) > 0 ? Number(curStop.rideMinutes) : 0;
-          const rideTxt = rideMin > 0 ? `（約${rideMin}分）` : "";
-          const nextName = getNextStopDisplayName(nextStop);
-          nextItem.innerHTML = `<span class="ir-legend-dot-blink"></span><span>下一站：${escapeHtmlAttr(nextName)}${rideTxt}</span>`;
-        } else {
-          nextItem.innerHTML = `<span class="ir-legend-dot-blink"></span><span>下一站（終點）</span>`;
-        }
-        legend.appendChild(nextItem);
+        const rideMin = (nextStop && curStop && Number(curStop.rideMinutes) > 0) ? Number(curStop.rideMinutes) : 0;
+        legend.textContent = `路程時間：${rideMin}分`;
         canvas.appendChild(legend);
 
         if (canDragOnMap && curStop) {
@@ -2967,6 +2947,10 @@
                 rideIn.addEventListener("input", () => {
                   const v = Number(rideIn.value);
                   st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
+                  if (idx === selIdx) {
+                    const nextMin = (nextStop && Number(st.rideMinutes) > 0) ? Number(st.rideMinutes) : 0;
+                    legend.textContent = `路程時間：${nextMin}分`;
+                  }
                 });
                 stopBody.appendChild(rideIn);
 
