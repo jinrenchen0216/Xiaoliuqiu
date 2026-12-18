@@ -157,18 +157,31 @@
       flex: 0 0 100%; width: 100%; height: 100%;
       scroll-snap-align: start; scroll-snap-stop: always;
       display: flex; align-items: center; justify-content: center;
-      padding: 12px; position: relative;
+      padding: 16px; position: relative;
     }
     .photo-slide-frame {
-      width: 100%; height: 100%; border-radius: 14px; overflow: hidden;
+      width: fit-content; height: fit-content;
+      max-width: 100%; max-height: 100%;
+      border-radius: 14px; overflow: hidden;
       border-width: 4px; border-style: solid;
       background: rgba(15, 23, 42, 0.45);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-      display: flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center;
+      line-height: 0;
     }
-    .full-photo-img { width: 100%; height: 100%; display: block; }
-    .full-photo-img.fit-cover { object-fit: cover; }
-    .full-photo-img.fit-contain { object-fit: contain; background: #041524; }
+    .photo-slide-frame.is-cover-frame {
+      width: 100%; height: 100%;
+    }
+    .full-photo-img { display: block; }
+    .full-photo-img.fit-contain {
+      width: auto; height: auto;
+      max-width: 100%; max-height: 100%;
+      object-fit: contain; background: #041524;
+    }
+    .full-photo-img.fit-cover {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
 
     .slide-arrow-hint {
       position: absolute; top: 50%; transform: translateY(-50%); z-index: 22;
@@ -231,73 +244,31 @@
     }
 
     .ir-map-photo-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 600;
-      background: rgba(4, 21, 36, 0.92);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      cursor: zoom-out;
+      position: absolute; inset: 0; z-index: 600;
+      background: rgba(4, 21, 36, 0.92); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 8px; cursor: zoom-out;
     }
-    .ir-map-photo-overlay.open {
-      display: flex;
-    }
+    .ir-map-photo-overlay.open { display: flex; }
     .ir-map-photo-overlay img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 10px;
-      cursor: zoom-out;
+      width: 100%; height: 100%; object-fit: contain; border-radius: 10px; cursor: zoom-out;
     }
     .ir-map-photo-close {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 601;
+      position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55); background: rgba(15, 23, 42, 0.85);
+      color: #ffffff; font-size: 16px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; z-index: 601;
     }
     .ir-map-photo-caption {
-      position: absolute;
-      left: 10px;
-      bottom: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.82);
-      color: #f0f9ff;
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      font-size: 11.5px;
-      font-weight: 800;
-      max-width: calc(100% - 20px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
+      position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82); color: #f0f9ff; border: 1px solid rgba(125, 211, 252, 0.35);
+      font-size: 11.5px; font-weight: 800; max-width: calc(100% - 20px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     }
 
-    .island-route-page {
-      display: flex; flex-direction: column; gap: 8px;
-      width: 100%;
-    }
+    .island-route-page { display: flex; flex-direction: column; gap: 8px; width: 100%; }
     .ir-day-switcher-card {
-      display: flex; gap: 5px;
-      background: rgba(8, 47, 73, 0.88);
-      padding: 4px; border-radius: 11px;
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      box-shadow: 0 2px 8px rgba(8, 47, 73, 0.16);
+      display: flex; gap: 5px; background: rgba(8, 47, 73, 0.88); padding: 4px; border-radius: 11px;
+      border: 1px solid rgba(125, 211, 252, 0.45); box-shadow: 0 2px 8px rgba(8, 47, 73, 0.16);
     }
     .ir-day-btn {
       flex: 1; border: 1px solid transparent; background: transparent; color: #f8fafc;
@@ -311,98 +282,52 @@
 
     .ir-map-card {
       position: relative; width: 100%; flex-shrink: 0; min-height: 160px;
-      border-radius: 16px; overflow: hidden;
-      border: 2px solid var(--title-chip-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-      user-select: none; background: #0284c7;
+      border-radius: 16px; overflow: hidden; border: 2px solid var(--title-chip-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); user-select: none; background: #0284c7;
       display: flex; flex-direction: column;
     }
-    .ir-map-canvas {
-      position: relative; width: 100%; height: 100%; flex: 1; overflow: hidden;
-    }
-    .ir-leaflet-map {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
-      background: #bae6fd;
-    }
+    .ir-map-canvas { position: relative; width: 100%; height: 100%; flex: 1; overflow: hidden; }
+    .ir-leaflet-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #bae6fd; }
     .leaflet-container a { color: #0369a1; }
 
     .ir-route-legend {
-      position: absolute; top: 8px; left: 8px; z-index: 450;
-      display: flex; flex-direction: column; gap: 3px;
-      background: rgba(15, 23, 42, 0.86);
-      color: #f8fafc;
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      border-radius: 10px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      backdrop-filter: blur(4px);
-      pointer-events: none;
-      max-width: calc(100% - 24px);
+      position: absolute; top: 8px; left: 8px; z-index: 450; display: flex; flex-direction: column; gap: 3px;
+      background: rgba(15, 23, 42, 0.86); color: #f8fafc; border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px; padding: 5px 9px; font-size: 11px; font-weight: 800; backdrop-filter: blur(4px);
+      pointer-events: none; max-width: calc(100% - 24px);
     }
-    .ir-legend-item {
-      display: flex; align-items: center; gap: 5px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .ir-legend-dot-red {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #ef4444; border: 2px solid #ffffff; flex-shrink: 0;
-    }
+    .ir-legend-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ir-legend-dot-red { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 2px solid #ffffff; flex-shrink: 0; }
     .ir-legend-dot-blink {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #facc15; border: 2px solid #ffffff; flex-shrink: 0;
+      width: 9px; height: 9px; border-radius: 50%; background: #facc15; border: 2px solid #ffffff; flex-shrink: 0;
       animation: nextLampBlink 0.9s ease-in-out infinite;
     }
 
-    .ir-red-marker {
-      position: relative;
-      width: 28px; height: 28px;
-      display: flex; align-items: center; justify-content: center;
-      transform: translate(-50%, -50%);
-    }
+    .ir-red-marker { position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
     .ir-red-marker-core {
-      width: 18px; height: 18px; border-radius: 50%;
-      background: #ef4444;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.85);
-      position: relative; z-index: 2;
+      width: 18px; height: 18px; border-radius: 50%; background: #ef4444; border: 3px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.85); position: relative; z-index: 2;
     }
     .ir-red-marker-label {
-      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
-      background: #dc2626; color: #ffffff;
-      font-size: 10px; font-weight: 900; padding: 1px 6px;
-      border-radius: 999px; white-space: nowrap;
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #ffffff;
+      font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+      border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     }
 
-    .ir-next-beacon {
-      position: relative;
-      width: 36px; height: 36px;
-      display: flex; align-items: center; justify-content: center;
-      transform: translate(-50%, -50%);
-    }
+    .ir-next-beacon { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
     .ir-next-beacon-ring {
-      position: absolute; inset: 0; border-radius: 50%;
-      background: rgba(250, 204, 21, 0.45);
-      border: 2px solid #facc15;
-      animation: nextBeaconRing 1.1s ease-out infinite;
+      position: absolute; inset: 0; border-radius: 50%; background: rgba(250, 204, 21, 0.45);
+      border: 2px solid #facc15; animation: nextBeaconRing 1.1s ease-out infinite;
     }
     .ir-next-beacon-lamp {
-      width: 16px; height: 16px; border-radius: 50%;
-      background: #fde047;
-      border: 2.5px solid #0f172a;
-      box-shadow: 0 0 14px #facc15, 0 0 22px #f59e0b;
-      position: relative; z-index: 2;
+      width: 16px; height: 16px; border-radius: 50%; background: #fde047; border: 2.5px solid #0f172a;
+      box-shadow: 0 0 14px #facc15, 0 0 22px #f59e0b; position: relative; z-index: 2;
       animation: nextLampBlink 0.75s ease-in-out infinite;
     }
     .ir-next-beacon-label {
-      position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fef08a;
-      font-size: 10px; font-weight: 900; padding: 1px 7px;
-      border-radius: 999px; white-space: nowrap; max-width: 180px;
-      overflow: hidden; text-overflow: ellipsis;
-      border: 1.5px solid #facc15;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fef08a;
+      font-size: 10px; font-weight: 900; padding: 1px 7px; border-radius: 999px; white-space: nowrap; max-width: 180px;
+      overflow: hidden; text-overflow: ellipsis; border: 1.5px solid #facc15; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
       animation: nextLampBlink 0.75s ease-in-out infinite;
     }
     @keyframes nextBeaconRing {
@@ -414,397 +339,145 @@
       50% { opacity: 0.25; transform: scale(0.86); }
     }
 
-    @keyframes routeDashFlow {
-      to { stroke-dashoffset: -28; }
-    }
-    .ir-route-flow-line {
-      animation: routeDashFlow 1.1s linear infinite;
-    }
+    @keyframes routeDashFlow { to { stroke-dashoffset: -28; } }
+    .ir-route-flow-line { animation: routeDashFlow 1.1s linear infinite; }
 
     .ir-map-drag-layer {
-      position: absolute; inset: 0; z-index: 500;
-      background: rgba(15, 23, 42, 0.22);
-      border: 2px dashed #fde047;
-      cursor: crosshair;
-      touch-action: none;
+      position: absolute; inset: 0; z-index: 500; background: rgba(15, 23, 42, 0.22);
+      border: 2px dashed #fde047; cursor: crosshair; touch-action: none;
     }
     .ir-map-drag-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      z-index: 502;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92);
-      color: #fef08a;
-      border: 2px solid #fbbf24;
-      font-size: 11px;
-      font-weight: 900;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      pointer-events: none;
+      position: absolute; transform: translate(-50%, -50%); z-index: 502; padding: 4px 9px;
+      border-radius: 999px; background: rgba(15, 23, 42, 0.92); color: #fef08a; border: 2px solid #fbbf24;
+      font-size: 11px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); pointer-events: none;
     }
     .ir-map-edit-hint {
-      position: absolute; bottom: 10px; right: 10px; z-index: 510;
-      background: rgba(15, 23, 42, 0.9); color: #fde047; border: 1.5px solid #fbbf24;
-      border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 900;
-      white-space: nowrap; pointer-events: none;
+      position: absolute; bottom: 10px; right: 10px; z-index: 510; background: rgba(15, 23, 42, 0.9);
+      color: #fde047; border: 1.5px solid #fbbf24; border-radius: 999px; padding: 3px 10px;
+      font-size: 10.5px; font-weight: 900; white-space: nowrap; pointer-events: none;
     }
 
-    .ir-bottom-dock {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
+    .ir-bottom-dock { flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
     .ir-sec-edit-btn {
-      border: 1px solid rgba(15, 23, 42, 0.22);
-      background: transparent;
-      color: inherit;
-      border-radius: 6px;
-      padding: 1px 5px;
-      font-size: 10px;
-      font-weight: 900;
-      cursor: pointer;
-      line-height: 1.3;
-      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.22); background: transparent; color: inherit;
+      border-radius: 6px; padding: 1px 5px; font-size: 10px; font-weight: 900; cursor: pointer; line-height: 1.3; flex-shrink: 0;
     }
     .ir-sec-edit-btn:hover { background: rgba(251, 191, 36, 0.25); }
-
     .ir-chip-edit-btn {
-      border: 1px solid rgba(2, 132, 199, 0.55);
-      background: rgba(255, 255, 255, 0.85);
-      color: #075985;
-      border-radius: 7px;
-      padding: 2px 6px;
-      font-size: 10.5px;
-      font-weight: 900;
-      cursor: pointer;
-      line-height: 1.25;
-      flex-shrink: 0;
+      border: 1px solid rgba(2, 132, 199, 0.55); background: rgba(255, 255, 255, 0.85); color: #075985;
+      border-radius: 7px; padding: 2px 6px; font-size: 10.5px; font-weight: 900; cursor: pointer; line-height: 1.25; flex-shrink: 0;
     }
-    .ir-chip-edit-btn:hover {
-      background: #fbbf24;
-      color: #0f172a;
-      border-color: #d97706;
-    }
+    .ir-chip-edit-btn:hover { background: #fbbf24; color: #0f172a; border-color: #d97706; }
 
     .ir-block-custom-box {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1.5px solid #38bdf8;
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      background: #1e293b; color: #f8fafc; border: 1.5px solid #38bdf8;
+      border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
     }
-
     .ir-strip-wrap {
-      background: transparent;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      background: transparent; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px;
     }
-    .ir-strip-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-    .ir-strip-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
+    .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+    .ir-strip-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-strip-sub { font-size: 11px; font-weight: 900; white-space: nowrap; }
     .ir-step-nav-btn {
-      border: 1px solid rgba(8, 47, 73, 0.3);
-      background: transparent;
-      color: inherit;
-      border-radius: 7px;
-      padding: 2px 6px;
-      font-size: 10.5px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
+      border: 1px solid rgba(8, 47, 73, 0.3); background: transparent; color: inherit;
+      border-radius: 7px; padding: 2px 6px; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
     }
     .ir-step-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .ir-h-scroll {
-      display: flex;
-      align-items: stretch;
-      gap: 0;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      display: flex; align-items: stretch; gap: 0; overflow-x: auto;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .ir-h-scroll::-webkit-scrollbar { display: none; }
-
-    .ir-stop-slot {
-      flex: 0 0 100%;
-      width: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      display: flex;
-      flex-direction: column;
-    }
+    .ir-stop-slot { flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; }
 
     .ir-stop-lights {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(8, 47, 73, 0.88);
-      border: 1px solid rgba(125, 211, 252, 0.38);
-      color: #e2e8f0;
-      font-size: 10.5px;
-      font-weight: 900;
-      white-space: nowrap;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(8, 47, 73, 0.88); border: 1px solid rgba(125, 211, 252, 0.38);
+      color: #e2e8f0; font-size: 10.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
     }
-    .ir-led-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      opacity: 0.38;
-      transition: opacity 0.15s ease;
-    }
-    .ir-led-item.on {
-      opacity: 1;
-      color: #ffffff;
-    }
-    .ir-led-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-      flex-shrink: 0;
-    }
-    .ir-led-item.user.on .ir-led-dot {
-      background: #22c55e;
-      box-shadow: 0 0 8px #4ade80, 0 0 14px #22c55e;
-      animation: nextLampBlink 1.3s ease-in-out infinite;
-    }
-    .ir-led-item.admin.on .ir-led-dot {
-      background: #f59e0b;
-      box-shadow: 0 0 8px #fbbf24, 0 0 14px #f59e0b;
-      animation: nextLampBlink 1.3s ease-in-out infinite;
-    }
+    .ir-led-item { display: inline-flex; align-items: center; gap: 4px; opacity: 0.38; transition: opacity 0.15s ease; }
+    .ir-led-item.on { opacity: 1; color: #ffffff; }
+    .ir-led-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
+    .ir-led-item.user.on .ir-led-dot { background: #22c55e; box-shadow: 0 0 8px #4ade80, 0 0 14px #22c55e; animation: nextLampBlink 1.3s ease-in-out infinite; }
+    .ir-led-item.admin.on .ir-led-dot { background: #f59e0b; box-shadow: 0 0 8px #fbbf24, 0 0 14px #f59e0b; animation: nextLampBlink 1.3s ease-in-out infinite; }
 
     .ir-stop-chip {
-      width: 100%;
-      min-height: 136px;
-      background: transparent;
-      border-width: 2px;
-      border-style: solid;
-      border-radius: 13px;
-      padding: 10px;
-      display: flex;
-      flex-direction: row;
-      align-items: stretch;
-      gap: 10px;
-      cursor: pointer;
-      position: relative;
+      width: 100%; min-height: 136px; background: transparent; border-width: 2px; border-style: solid;
+      border-radius: 13px; padding: 10px; display: flex; flex-direction: row; align-items: stretch; gap: 10px; cursor: pointer; position: relative;
     }
-
-    .ir-chip-left-media {
-      flex: 0 0 128px;
-      width: 128px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
+    .ir-chip-left-media { flex: 0 0 128px; width: 128px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
     .ir-chip-photo-box {
-      width: 100%;
-      height: 82px;
-      border-radius: 9px;
-      overflow: hidden;
-      background: transparent;
-      border: 1px solid rgba(8, 47, 73, 0.25);
-      display: grid;
-      gap: 2px;
-      padding: 2px;
+      width: 100%; height: 82px; border-radius: 9px; overflow: hidden; background: transparent;
+      border: 1px solid rgba(8, 47, 73, 0.25); display: grid; gap: 2px; padding: 2px;
     }
-    .ir-chip-photo-box.has-two {
-      grid-template-columns: 1fr 1fr;
-    }
-    .ir-chip-photo-box.has-one {
-      grid-template-columns: 1fr;
-    }
-    .ir-chip-photo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 6px;
-      display: block;
-      cursor: zoom-in;
-    }
+    .ir-chip-photo-box.has-two { grid-template-columns: 1fr 1fr; }
+    .ir-chip-photo-box.has-one { grid-template-columns: 1fr; }
+    .ir-chip-photo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; cursor: zoom-in; }
     .ir-chip-photo-empty {
-      width: 100%;
-      height: 100%;
-      border-radius: 6px;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 10px;
-      font-weight: 800;
-      opacity: 0.85;
-      padding: 2px;
-      text-align: center;
-      word-break: break-all;
+      width: 100%; height: 100%; border-radius: 6px; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; opacity: 0.85; padding: 2px; text-align: center; word-break: break-all;
     }
-
-    .ir-chip-right-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 4px;
-    }
-
+    .ir-chip-right-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-
-    .ir-chip-main-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-      flex: 1;
-    }
+    .ir-chip-main-row { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
     .ir-chip-icon { font-size: 1.15em; line-height: 1.15; flex-shrink: 0; }
-    .ir-chip-name {
-      font-size: 14.5px; font-weight: 900; line-height: 1.25; word-break: break-word;
-      min-width: 0; width: 100%;
-    }
-
-    .ir-chip-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .ir-chip-time-pill {
-      padding: 2px 7px;
-      border-radius: 7px;
-      background: transparent;
-      border: 1px solid currentColor;
-      line-height: 1.3;
-    }
-
-    .ir-chip-note {
-      font-size: 12px;
-      line-height: 1.4;
-      white-space: pre-line;
-      opacity: 0.96;
-    }
+    .ir-chip-name { font-size: 14.5px; font-weight: 900; line-height: 1.25; word-break: break-word; min-width: 0; width: 100%; }
+    .ir-chip-meta-row { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; font-weight: 800; }
+    .ir-chip-time-pill { padding: 2px 7px; border-radius: 7px; background: transparent; border: 1px solid currentColor; line-height: 1.3; }
+    .ir-chip-note { font-size: 12px; line-height: 1.4; white-space: pre-line; opacity: 0.96; }
 
     .ir-page-num-bar {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
-      padding: 4px 2px 2px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start;
+      gap: 6px; padding: 4px 2px 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .ir-page-num-bar::-webkit-scrollbar { display: none; }
     .ir-page-num-btn {
-      flex: 0 0 auto;
-      min-width: 34px;
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(8, 47, 73, 0.3);
-      background: transparent;
-      color: inherit;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
+      flex: 0 0 auto; min-width: 34px; height: 28px; padding: 0 10px; border-radius: 8px;
+      border: 1.5px solid rgba(8, 47, 73, 0.3); background: transparent; color: inherit;
+      font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
     }
-    .ir-page-num-btn.active {
-      background: #0284c7;
-      border-color: #0369a1;
-      color: #ffffff;
-    }
+    .ir-page-num-btn.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
 
     .card-action-btn.nav-moto {
-      width: 100%;
-      border: 1.5px solid rgba(0, 0, 0, 0.22); border-radius: 8px; padding: 5px 8px;
-      font-size: 11.5px; font-weight: 900; cursor: pointer;
-      color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
-      gap: 3px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-      white-space: nowrap;
+      width: 100%; border: 1.5px solid rgba(0, 0, 0, 0.22); border-radius: 8px; padding: 5px 8px;
+      font-size: 11.5px; font-weight: 900; cursor: pointer; color: #ffffff; display: inline-flex;
+      align-items: center; justify-content: center; gap: 3px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); white-space: nowrap;
     }
 
     .ir-edit-panel {
       background: #0f172a; color: #f8fafc; border: 2px solid #fbbf24;
-      border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
-      flex-shrink: 0;
+      border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
     }
     .ir-edit-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(251, 191, 36, 0.16); border: 1px solid #fbbf24;
-      border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 900; color: #fef08a;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid #fbbf24; border-radius: 9px;
+      padding: 7px 10px; font-size: 12.5px; font-weight: 900; color: #fef08a;
     }
-    .ir-sec-group {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      overflow: hidden;
-    }
+    .ir-sec-group { border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; background: rgba(255, 255, 255, 0.03); overflow: hidden; }
     .ir-edit-sec-header {
-      width: 100%; border: none; background: rgba(255, 255, 255, 0.08);
-      color: #fef08a; font-size: 13px; font-weight: 900;
-      padding: 7px 10px; border-left: 4px solid #fbbf24;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      cursor: pointer; text-align: left;
+      width: 100%; border: none; background: rgba(255, 255, 255, 0.08); color: #fef08a; font-size: 13px; font-weight: 900;
+      padding: 7px 10px; border-left: 4px solid #fbbf24; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left;
     }
     .ir-edit-sec-header:hover { background: rgba(255, 255, 255, 0.13); }
     .ir-sec-toggle-icon { font-size: 11px; font-weight: 900; color: #fde047; flex-shrink: 0; }
-    .ir-edit-sec-body {
-      padding: 9px 10px; display: flex; flex-direction: column; gap: 8px;
-    }
+    .ir-edit-sec-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 8px; }
     .ir-edit-sec-body.collapsed { display: none; }
 
-    .ir-page-order-row {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(255, 255, 255, 0.06); padding: 6px 8px; border-radius: 8px;
-    }
+    .ir-page-order-row { display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.06); padding: 6px 8px; border-radius: 8px; }
     .ir-page-order-idx { font-size: 11.5px; font-weight: 900; color: #38bdf8; min-width: 24px; }
 
     .ir-style-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ir-style-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; min-width: 82px; }
     .style-chip-btn {
-      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
-      border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; border-radius: 6px; padding: 4px 8px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     .style-chip-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
-
-    .color-picker-inline {
-      width: 34px; height: 26px; padding: 0; border: 1px solid #94a3b8;
-      border-radius: 6px; background: transparent; cursor: pointer;
-    }
+    .color-picker-inline { width: 34px; height: 26px; padding: 0; border: 1px solid #94a3b8; border-radius: 6px; background: transparent; cursor: pointer; }
 
     .ir-stop-edit-item {
       background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -813,35 +486,23 @@
     .ir-stop-edit-item.active-edit { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
     .ir-stop-edit-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .ir-stop-move-bar {
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.05); padding: 5px 7px; border-radius: 8px;
-      font-size: 11.5px; color: #e2e8f0; font-weight: 800;
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.05);
+      padding: 5px 7px; border-radius: 8px; font-size: 11.5px; color: #e2e8f0; font-weight: 800;
     }
     .ir-stop-style-box {
-      background: rgba(2, 132, 199, 0.12);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      border-radius: 8px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px;
     }
     .ir-stop-body { display: flex; flex-direction: column; gap: 7px; }
     .ir-stop-body.collapsed { display: none; }
 
     .ir-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .edit-input {
-      width: 100%; padding: 6px 8px; border: 1.5px solid #94a3b8; border-radius: 8px;
-      font-size: 13px; background: #fff; color: #0f172a;
-    }
+    .edit-input { width: 100%; padding: 6px 8px; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 13px; background: #fff; color: #0f172a; }
     .edit-textarea {
       width: 100%; min-height: 66px; padding: 7px 9px; border: 1.5px solid #94a3b8; border-radius: 8px;
       font-size: 13px; line-height: 1.45; background: #fff; color: #0f172a; resize: vertical;
     }
-    .mini-btn {
-      padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;
-      background: #f1f5f9; font-size: 11.5px; font-weight: 800; cursor: pointer; color: #0f172a;
-    }
+    .mini-btn { padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f1f5f9; font-size: 11.5px; font-weight: 800; cursor: pointer; color: #0f172a; }
     .mini-btn:disabled { cursor: not-allowed; opacity: 0.45; }
     .mini-btn.pin { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
     .mini-btn.nav { background: #dcfce7; border-color: #16a34a; color: #166534; }
@@ -849,10 +510,7 @@
     .mini-btn.del { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
 
     .ir-icon-picker { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .ir-icon-opt {
-      border: 1px solid #cbd5e1; background: #ffffff; border-radius: 7px;
-      padding: 3px 6px; font-size: 15px; cursor: pointer;
-    }
+    .ir-icon-opt { border: 1px solid #cbd5e1; background: #ffffff; border-radius: 7px; padding: 3px 6px; font-size: 15px; cursor: pointer; }
     .ir-icon-opt.selected { border: 2px solid #f59e0b; background: #fef3c7; transform: scale(1.08); }
 
     .add-item-btn {
@@ -865,9 +523,8 @@
     }
 
     .render-error-box {
-      margin: 12px; padding: 14px; border-radius: 12px;
-      background: #fef2f2; border: 2px solid #ef4444; color: #991b1b;
-      font-size: 12.5px; line-height: 1.5; word-break: break-word;
+      margin: 12px; padding: 14px; border-radius: 12px; background: #fef2f2;
+      border: 2px solid #ef4444; color: #991b1b; font-size: 12.5px; line-height: 1.5; word-break: break-word;
     }
 
     .toast {
@@ -998,10 +655,10 @@
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
-        photo1: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
-        photo2: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
-        photo3: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" },
-        photo4: { slides: ["", "", ""], fit: "cover", borderColor: "#38bdf8" }
+        photo1: { slides: ["", "", ""], fit: "contain", borderColor: "#38bdf8" },
+        photo2: { slides: ["", "", ""], fit: "contain", borderColor: "#38bdf8" },
+        photo3: { slides: ["", "", ""], fit: "contain", borderColor: "#38bdf8" },
+        photo4: { slides: ["", "", ""], fit: "contain", borderColor: "#38bdf8" }
       },
       days: {
         day1: [
@@ -1165,7 +822,7 @@
       }
       return {
         slides,
-        fit: (p && p.fit === "contain") ? "contain" : "cover",
+        fit: (p && p.fit === "cover") ? "cover" : "contain",
         borderColor: (p && isHexColor(p.borderColor)) ? p.borderColor : "#38bdf8"
       };
     }
@@ -1287,12 +944,7 @@
     let leafletMap = null;
     let leafletLayerGroup = null;
 
-    const sectionCollapsed = {
-      pages: false,
-      io: true,
-      style: false,
-      stops: false
-    };
+    const sectionCollapsed = { pages: false, io: true, style: false, stops: false };
     const stopItemCollapsed = {};
 
     function moveStopToIndex(stops, fromIdx, toIdx) {
@@ -1911,6 +1563,7 @@
         const pageTitle = getPageTitle(photoKey);
         const canEditPhoto = (isAdmin && isEditMode);
         const borderCol = isHexColor(photoCfg.borderColor) ? photoCfg.borderColor : "#38bdf8";
+        const isCover = photoCfg.fit === "cover";
 
         const wrap = document.createElement("div");
         wrap.className = "full-photo-page";
@@ -1962,15 +1615,16 @@
             slide.className = "photo-slide-item";
 
             const frame = document.createElement("div");
-            frame.className = "photo-slide-frame";
+            frame.className = "photo-slide-frame" + (isCover ? " is-cover-frame" : "");
             frame.style.borderColor = borderCol;
 
             const img = document.createElement("img");
-            img.className = "full-photo-img " + (photoCfg.fit === "contain" ? "fit-contain" : "fit-cover");
+            img.className = "full-photo-img " + (isCover ? "fit-cover" : "fit-contain");
             img.src = item.src;
             img.alt = `${pageTitle} 第 ${sIdx + 1} 張`;
             img.referrerPolicy = "no-referrer";
             img.addEventListener("error", () => {
+              frame.classList.add("is-cover-frame");
               frame.innerHTML = `
                 <div class="full-photo-empty">
                   <div class="full-photo-empty-icon">⚠️</div>
@@ -2009,7 +1663,7 @@
           empty.innerHTML = `
             <div class="full-photo-empty-icon">🖼️</div>
             <div class="full-photo-empty-title">${escapeHtmlAttr(pageTitle)}</div>
-            <div class="full-photo-empty-desc">${canEditPhoto ? "下方最多可放入 3 張照片（選圖或輸入網址），並可設定外框顏色。" : "目前尚未設定照片。"}</div>
+            <div class="full-photo-empty-desc">${canEditPhoto ? "下方最多可放入 3 張照片（選圖或輸入網址），外框會依照片尺寸貼合並可改顏色。" : "目前尚未設定照片。"}</div>
           `;
           wrap.appendChild(empty);
         }
@@ -2025,9 +1679,9 @@
           const fitBtn = document.createElement("button");
           fitBtn.type = "button";
           fitBtn.className = "photo-btn";
-          fitBtn.textContent = photoCfg.fit === "contain" ? "📐 完整顯示" : "⛶ 填滿全螢幕";
+          fitBtn.textContent = isCover ? "📐 依尺寸貼合外框" : "⛶ 填滿全螢幕";
           fitBtn.addEventListener("click", () => {
-            photoCfg.fit = photoCfg.fit === "contain" ? "cover" : "contain";
+            photoCfg.fit = isCover ? "contain" : "cover";
             renderFullPhotoPage(photoKey);
           });
 
@@ -2200,7 +1854,6 @@
       const cRow = document.createElement("div");
       cRow.className = "ir-style-row";
       cRow.innerHTML = `<span class="ir-style-lbl">🎨 字色</span>`;
-
       const txtIn = document.createElement("input");
       txtIn.type = "color";
       txtIn.className = "color-picker-inline";
@@ -2209,8 +1862,7 @@
         bCfg.textColor = txtIn.value;
         renderIslandRoutePage();
       });
-
-      cRow.append(txtIn);
+      cRow.appendChild(txtIn);
       box.appendChild(cRow);
 
       const iRow = document.createElement("div");
