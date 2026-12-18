@@ -578,18 +578,25 @@
       opacity: 0.96;
     }
 
+    /* 最下方頁面按鈕：一排可橫向滑動 */
     .ir-page-num-bar {
       display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding-top: 2px;
-      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 4px 2px 2px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .ir-page-num-bar::-webkit-scrollbar { display: none; }
     .ir-page-num-btn {
-      min-width: 28px;
-      height: 26px;
-      padding: 0 6px;
+      flex: 0 0 auto;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 10px;
       border-radius: 8px;
       border: 1.5px solid rgba(8, 47, 73, 0.3);
       background: transparent;
@@ -597,6 +604,7 @@
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.14s ease;
     }
     .ir-page-num-btn.active {
@@ -2483,13 +2491,16 @@
         const pageNumBar = document.createElement("div");
         pageNumBar.className = "ir-page-num-bar";
         const pageCount = Math.max(8, stops.length);
+        let activePageBtn = null;
         for (let p = 1; p <= pageCount; p++) {
           const targetIdx = p - 1;
           const pBtn = document.createElement("button");
           pBtn.type = "button";
-          pBtn.className = "ir-page-num-btn" + (targetIdx === selIdx ? " active" : "");
+          const isAct = targetIdx === selIdx;
+          pBtn.className = "ir-page-num-btn" + (isAct ? " active" : "");
           pBtn.textContent = `${p}`;
           pBtn.disabled = targetIdx >= stops.length;
+          if (isAct) activePageBtn = pBtn;
           pBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
             if (targetIdx < stops.length) {
@@ -3220,7 +3231,12 @@
 
         if (shouldEnsureChipVisible) {
           alignToSelected();
-          requestAnimationFrame(alignToSelected);
+          requestAnimationFrame(() => {
+            alignToSelected();
+            if (activePageBtn) {
+              activePageBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+          });
         }
       } catch (err) {
         showRenderError(container, err);
