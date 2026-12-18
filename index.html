@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🗺️ 小琉球路線圖（位置卡精準定位同步版）</title>
+  <title>🗺️ 小琉球路線圖（全島固定視角＋精準定位標）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@
       --title-chip-border: #7dd3fc;
       --title-text: #082f49;
       --font-family: "Zen Maru Gothic", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      --shell-max-width: 520px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -34,8 +35,9 @@
     button, input, textarea, select { font-family: var(--font-family); }
 
     .app-shell {
-      width: 100%; max-width: 520px; height: 100dvh; margin: 0 auto; background: var(--bg);
+      width: 100%; max-width: var(--shell-max-width); height: 100dvh; margin: 0 auto; background: var(--bg);
       display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0, 0, 0, 0.72);
+      transition: max-width 0.14s ease;
     }
 
     .topbar {
@@ -307,7 +309,7 @@
       color: #0f172a; border-color: #fde68a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
     }
 
-    /* 固定地圖大小（比照截圖比例） */
+    /* 外框固定 320px，內部全島地圖視角固定不跳動 */
     .ir-map-card {
       position: relative; width: 100%; flex-shrink: 0;
       height: 320px; min-height: 320px; max-height: 320px;
@@ -321,22 +323,58 @@
     }
     .ir-gmap-iframe {
       position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
-      background: #0ea5e9;
+      background: #0ea5e9; pointer-events: none;
+    }
+    .ir-map-markers-layer {
+      position: absolute; inset: 0; z-index: 10; pointer-events: none;
+    }
+    .ir-map-marker {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      border: 1.5px solid #ffffff;
+      background: rgba(8, 47, 73, 0.88);
+      color: #e0f2fe;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .ir-map-marker.admin-pin {
+      background: #ea580c;
+      color: #fffbeb;
+      border-color: #fef08a;
+      z-index: 12;
+    }
+    .ir-map-marker.active-pin {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #fde047;
+      transform: translate(-50%, -108%) scale(1.16);
+      z-index: 15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 6px 14px rgba(0, 0, 0, 0.45);
     }
     .ir-map-drag-layer {
-      position: absolute; inset: 0; z-index: 12;
-      background: rgba(15, 23, 42, 0.22);
+      position: absolute; inset: 0; z-index: 16;
+      background: rgba(15, 23, 42, 0.16);
       border: 2px dashed #fde047;
       cursor: crosshair;
       touch-action: none;
     }
     .ir-map-drag-pin {
       position: absolute;
-      transform: translate(-50%, -50%);
-      z-index: 14;
+      transform: translate(-50%, -100%);
+      z-index: 18;
       padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       color: #fef08a;
       border: 2px solid #fbbf24;
       font-size: 11px;
@@ -346,7 +384,7 @@
       pointer-events: none;
     }
     .ir-map-edit-hint {
-      position: absolute; bottom: 10px; right: 10px; z-index: 16;
+      position: absolute; bottom: 10px; right: 10px; z-index: 20;
       background: rgba(15, 23, 42, 0.9); color: #fde047; border: 1.5px solid #fbbf24;
       border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 900;
       white-space: nowrap; pointer-events: none;
@@ -732,7 +770,7 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
     <header class="topbar">
       <div class="topbar-ctrl-row">
         <div class="topbar-left">
@@ -795,6 +833,17 @@
     const STORAGE_KEY = "xlq_island_route_firebase_cache_v40";
     const FIXED_MAP_HEIGHT = 320;
 
+    // 小琉球全島固定視角邊界（經緯度 -> 百分比座標）
+    const XLQ_BOUNDS = {
+      centerLat: 22.3405,
+      centerLng: 120.3715,
+      zoom: 14,
+      latMin: 22.317,
+      latMax: 22.362,
+      lngMin: 120.347,
+      lngMax: 120.395
+    };
+
     const DEFAULT_PAGES = [
       { id: "route", title: "🗺️ 路線定位" },
       { id: "photo1", title: "🖼️ 照片 1" },
@@ -823,6 +872,7 @@
       selectedStopIdx: 0,
       updatedAt: 0,
       showEditBtn: true,
+      windowWidth: 520,
       fontFamily: "rounded",
       textColor: "#082f49",
       borderColor: "#0284c7",
@@ -830,7 +880,7 @@
       navBtnText: "🏍️ 機車導航",
       navBtnBgColor: "#15803d",
       mapHeight: FIXED_MAP_HEIGHT,
-      mapZoom: 15,
+      mapZoom: XLQ_BOUNDS.zoom,
       mapLocked: false,
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
@@ -842,33 +892,33 @@
       },
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 15, mapLocked: false },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, mapZoom: 16, mapLocked: false },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, mapZoom: 15, mapLocked: false },
-          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, mapZoom: 16, mapLocked: false },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, mapZoom: 16, mapLocked: false },
-          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 16, mapLocked: false },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, mapZoom: 15, mapLocked: false },
-          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, mapZoom: 16, mapLocked: false },
-          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, mapZoom: 16, mapLocked: false }
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 14, mapLocked: false },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, mapZoom: 14, mapLocked: false },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, mapZoom: 14, mapLocked: false },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, mapZoom: 14, mapLocked: false },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, mapZoom: 14, mapLocked: false },
+          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 14, mapLocked: false },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, mapZoom: 14, mapLocked: false },
+          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, mapZoom: 14, mapLocked: false },
+          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, mapZoom: 14, mapLocked: false }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, mapZoom: 15, mapLocked: false },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, mapZoom: 16, mapLocked: false },
-          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, mapZoom: 16, mapLocked: false },
-          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, mapZoom: 16, mapLocked: false },
-          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, mapZoom: 16, mapLocked: false },
-          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, mapZoom: 16, mapLocked: false },
-          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, mapZoom: 16, mapLocked: false },
-          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, mapZoom: 16, mapLocked: false },
-          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, mapZoom: 15, mapLocked: false },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, mapZoom: 16, mapLocked: false }
+          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, mapZoom: 14, mapLocked: false },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, mapZoom: 14, mapLocked: false },
+          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, mapZoom: 14, mapLocked: false },
+          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, mapZoom: 14, mapLocked: false },
+          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, mapZoom: 14, mapLocked: false },
+          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, mapZoom: 14, mapLocked: false },
+          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, mapZoom: 14, mapLocked: false },
+          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, mapZoom: 14, mapLocked: false },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, mapZoom: 14, mapLocked: false },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, mapZoom: 14, mapLocked: false }
         ],
         day3: [
-          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 16, mapLocked: false },
-          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, mapZoom: 16, mapLocked: false },
-          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 16, mapLocked: false },
-          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 15, mapLocked: false }
+          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 14, mapLocked: false },
+          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, mapZoom: 14, mapLocked: false },
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 14, mapLocked: false },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 14, mapLocked: false }
         ]
       }
     };
@@ -929,9 +979,18 @@
     function mapPercentToLatLng(xPct, yPct) {
       const x = Math.max(0, Math.min(100, Number(xPct) || 50));
       const y = Math.max(0, Math.min(100, Number(yPct) || 50));
-      const lng = 120.348 + (x / 100) * (120.395 - 120.348);
-      const lat = 22.362 - (y / 100) * (22.362 - 22.318);
+      const lng = XLQ_BOUNDS.lngMin + (x / 100) * (XLQ_BOUNDS.lngMax - XLQ_BOUNDS.lngMin);
+      const lat = XLQ_BOUNDS.latMax - (y / 100) * (XLQ_BOUNDS.latMax - XLQ_BOUNDS.latMin);
       return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+    }
+
+    function latLngToMapPercent(lat, lng) {
+      const xRaw = ((Number(lng) - XLQ_BOUNDS.lngMin) / (XLQ_BOUNDS.lngMax - XLQ_BOUNDS.lngMin)) * 100;
+      const yRaw = ((XLQ_BOUNDS.latMax - Number(lat)) / (XLQ_BOUNDS.latMax - XLQ_BOUNDS.latMin)) * 100;
+      return {
+        x: Math.max(6, Math.min(94, Number(xRaw.toFixed(1)))),
+        y: Math.max(10, Math.min(92, Number(yRaw.toFixed(1))))
+      };
     }
 
     function isHexColor(val) {
@@ -1015,6 +1074,8 @@
       res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? Math.floor(raw.selectedStopIdx) : 0;
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
       res.showEditBtn = typeof raw.showEditBtn === "boolean" ? raw.showEditBtn : true;
+      const rawWinW = Number(raw.windowWidth);
+      res.windowWidth = (Number.isFinite(rawWinW) && rawWinW >= 360 && rawWinW <= 680) ? Math.round(rawWinW) : 520;
       res.blockStyles = normalizeBlockStyles(raw.blockStyles);
       res.fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === raw.fontFamily) ? raw.fontFamily : "rounded";
       res.textColor = isHexColor(raw.textColor) ? raw.textColor : "#082f49";
@@ -1023,8 +1084,7 @@
       res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 機車導航";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#15803d";
       res.mapHeight = FIXED_MAP_HEIGHT;
-      const rawZoom = Number(raw.mapZoom);
-      res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 15;
+      res.mapZoom = XLQ_BOUNDS.zoom;
       res.mapLocked = false;
       res.pages = normalizePages(raw.pages);
 
@@ -1040,18 +1100,12 @@
         const srcArr = (raw.days && Array.isArray(raw.days[dk])) ? raw.days[dk] : def.days[dk];
         res.days[dk] = srcArr.map((st, sIdx) => {
           const fallbackStop = def.days[dk][sIdx] || null;
-          const x = Math.max(8, Math.min(92, Number(st && st.x) || (fallbackStop ? fallbackStop.x : 50)));
-          const y = Math.max(8, Math.min(92, Number(st && st.y) || (fallbackStop ? fallbackStop.y : 50)));
           const parsedFromQuery = parseLatLngPair(st && st.navQuery);
           const hasExplicitCoord = st && isValidCoord(st.lat, st.lng);
           const coord = hasExplicitCoord
             ? { lat: Number(Number(st.lat).toFixed(6)), lng: Number(Number(st.lng).toFixed(6)) }
-            : (parsedFromQuery || (fallbackStop ? { lat: fallbackStop.lat, lng: fallbackStop.lng } : mapPercentToLatLng(x, y)));
-
-          const rawStopZoom = Number(st && st.mapZoom);
-          const stopZoom = (Number.isFinite(rawStopZoom) && rawStopZoom >= 12 && rawStopZoom <= 18)
-            ? Math.round(rawStopZoom)
-            : (fallbackStop ? fallbackStop.mapZoom : res.mapZoom);
+            : (parsedFromQuery || (fallbackStop ? { lat: fallbackStop.lat, lng: fallbackStop.lng } : mapPercentToLatLng(50, 50)));
+          const projected = latLngToMapPercent(coord.lat, coord.lng);
 
           return {
             name: String((st && st.name) || "新地點"),
@@ -1061,13 +1115,13 @@
             time: String((st && st.time) || ""),
             time2: String((st && st.time2) || ""),
             rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
-            x,
-            y,
+            x: projected.x,
+            y: projected.y,
             note: String((st && st.note) || ""),
             navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
             lat: coord.lat,
             lng: coord.lng,
-            mapZoom: stopZoom,
+            mapZoom: XLQ_BOUNDS.zoom,
             mapLocked: false
           };
         });
@@ -1075,6 +1129,11 @@
       const curList = res.days[res.activeDay] || [];
       if (res.selectedStopIdx >= curList.length) res.selectedStopIdx = Math.max(0, curList.length - 1);
       return res;
+    }
+
+    function applyWindowWidth(widthPx) {
+      const clamped = Math.max(360, Math.min(680, Math.round(Number(widthPx) || 520)));
+      document.documentElement.style.setProperty("--shell-max-width", `${clamped}px`);
     }
 
     function loadCachedRoutes() {
@@ -1103,6 +1162,8 @@
     let activeStopPhotoTarget = null;
 
     let cloudRouteState = loadCachedRoutes();
+    applyWindowWidth(cloudRouteState.windowWidth);
+
     let lastPushedAt = 0;
     let lastSyncError = "";
     let onlineCount = 1;
@@ -1213,6 +1274,7 @@
           );
 
           cloudRouteState = incoming;
+          applyWindowWidth(cloudRouteState.windowWidth);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
           renderPageTabs();
 
@@ -1248,6 +1310,7 @@
       lastPushedAt = stamp;
       const payload = normalizeIslandRoutes({ ...nextState, updatedAt: stamp });
       cloudRouteState = payload;
+      applyWindowWidth(cloudRouteState.windowWidth);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
       renderPageTabs();
 
@@ -1449,6 +1512,7 @@
       if (editSnapshot) {
         try {
           cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
+          applyWindowWidth(cloudRouteState.windowWidth);
           viewDay = cloudRouteState.activeDay;
           viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
         } catch (e) {}
@@ -1509,11 +1573,9 @@
       return mapPercentToLatLng(stop.x, stop.y);
     }
 
-    function buildGoogleEmbedMapUrl(destPair, zoomLevel = 15, stopName = "") {
-      const z = Math.max(12, Math.min(18, Number(zoomLevel) || 15));
-      const coord = destPair || { lat: 22.3522, lng: 120.3818 };
-      const labelPart = stopName ? ` (${stopName})` : "";
-      return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng}${labelPart}`)}&ll=${coord.lat},${coord.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
+    // 固定小琉球全島底圖網址，不隨站點切換而忽大忽小
+    function buildFixedIslandEmbedMapUrl() {
+      return `https://maps.google.com/maps?q=${XLQ_BOUNDS.centerLat},${XLQ_BOUNDS.centerLng}&ll=${XLQ_BOUNDS.centerLat},${XLQ_BOUNDS.centerLng}&hl=zh-TW&z=${XLQ_BOUNDS.zoom}&t=m&output=embed`;
     }
 
     function openGoogleMotorbikeNavigation(stop) {
@@ -1566,8 +1628,11 @@
         (pos) => {
           const lat = Number(pos.coords.latitude.toFixed(6));
           const lng = Number(pos.coords.longitude.toFixed(6));
+          const pct = latLngToMapPercent(lat, lng);
           stop.lat = lat;
           stop.lng = lng;
+          stop.x = pct.x;
+          stop.y = pct.y;
           stop.navQuery = `${lat}, ${lng}`;
           showToast(`📍 已定位經緯度：${lat}, ${lng}`);
           if (typeof onDone === "function") onDone();
@@ -1575,8 +1640,11 @@
         (err) => {
           const keepCoord = parseLatLngPair(stop.navQuery) || (isValidCoord(stop.lat, stop.lng) ? { lat: stop.lat, lng: stop.lng } : null);
           if (keepCoord) {
+            const pct = latLngToMapPercent(keepCoord.lat, keepCoord.lng);
             stop.lat = keepCoord.lat;
             stop.lng = keepCoord.lng;
+            stop.x = pct.x;
+            stop.y = pct.y;
             stop.navQuery = `${keepCoord.lat}, ${keepCoord.lng}`;
             showToast(`⚠️ GPS 定位失敗（${err.message || "權限或逾時"}），已保留經緯度 ${keepCoord.lat}, ${keepCoord.lng}`);
           } else {
@@ -1999,6 +2067,7 @@
       try {
         updateSyncBanner();
         updateOnlineBadge();
+        applyWindowWidth(cloudRouteState.windowWidth);
 
         const editBtn = document.getElementById("editToggleBtn");
         const cancelBtn = document.getElementById("cancelEditBtn");
@@ -2032,12 +2101,7 @@
         const navBtnBg = cloudRouteState.navBtnBgColor;
 
         const curStop = stops[selIdx] || null;
-        const stopZoom = curStop
-          ? Math.max(12, Math.min(18, Number(curStop.mapZoom) || cloudRouteState.mapZoom || 15))
-          : (cloudRouteState.mapZoom || 15);
         const canDragOnMap = isAdmin && isEditMode;
-
-        const destPair = curStop ? resolveDestinationLatLng(curStop) : { lat: 22.3522, lng: 120.3818 };
 
         const pageWrap = document.createElement("div");
         pageWrap.className = "island-route-page";
@@ -2050,31 +2114,61 @@
         const canvas = document.createElement("div");
         canvas.className = "ir-map-canvas";
 
+        // 固定小琉球全島底圖（不會隨站點切換忽大忽小）
         const gmapIframe = document.createElement("iframe");
         gmapIframe.className = "ir-gmap-iframe";
-        gmapIframe.src = buildGoogleEmbedMapUrl(destPair, stopZoom, curStop ? curStop.name : "");
+        gmapIframe.src = buildFixedIslandEmbedMapUrl();
         gmapIframe.loading = "lazy";
         gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
-        gmapIframe.title = "Google 地圖・位置卡精準定位";
+        gmapIframe.title = "小琉球全島固定地圖";
         canvas.appendChild(gmapIframe);
+
+        // 各站定位標疊加層（只移動定位標，不重載地圖）
+        const markersLayer = document.createElement("div");
+        markersLayer.className = "ir-map-markers-layer";
+        stops.forEach((st, idx) => {
+          const coord = resolveDestinationLatLng(st);
+          const pct = coord ? latLngToMapPercent(coord.lat, coord.lng) : { x: st.x, y: st.y };
+          const isActive = (idx === selIdx);
+          const isAdminPin = (!isAdmin && idx === adminStopIdx);
+
+          const pin = document.createElement("button");
+          pin.type = "button";
+          pin.className = "ir-map-marker" +
+            (isAdminPin ? " admin-pin" : "") +
+            (isActive ? " active-pin" : "");
+          pin.style.left = `${pct.x}%`;
+          pin.style.top = `${pct.y}%`;
+          pin.title = `#${idx + 1} ${st.name} (${coord.lat}, ${coord.lng})`;
+          pin.textContent = `${st.icon || "📍"} ${idx + 1}`;
+          pin.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            handleSelectStop(idx, true);
+          });
+          markersLayer.appendChild(pin);
+        });
+        canvas.appendChild(markersLayer);
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
           dragLayer.className = "ir-map-drag-layer";
 
+          const curCoord = resolveDestinationLatLng(curStop);
+          const curPct = curCoord ? latLngToMapPercent(curCoord.lat, curCoord.lng) : { x: curStop.x, y: curStop.y };
+
           const dragPin = document.createElement("div");
           dragPin.className = "ir-map-drag-pin";
-          dragPin.style.left = `${curStop.x}%`;
-          dragPin.style.top = `${curStop.y}%`;
-          dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
+          dragPin.style.left = `${curPct.x}%`;
+          dragPin.style.top = `${curPct.y}%`;
+          dragPin.textContent = `${curStop.icon || "📍"} #${selIdx + 1} ${curStop.name}`;
           dragLayer.appendChild(dragPin);
 
           let isDraggingPin = false;
           const applyPointerToStop = (clientX, clientY, commitToast = false) => {
             const rect = dragLayer.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
-            const nx = Math.max(8, Math.min(92, Number((((clientX - rect.left) / rect.width) * 100).toFixed(1))));
-            const ny = Math.max(12, Math.min(86, Number((((clientY - rect.top) / rect.height) * 100).toFixed(1))));
+            const nx = Math.max(6, Math.min(94, Number((((clientX - rect.left) / rect.width) * 100).toFixed(1))));
+            const ny = Math.max(10, Math.min(92, Number((((clientY - rect.top) / rect.height) * 100).toFixed(1))));
             const coord = mapPercentToLatLng(nx, ny);
             curStop.x = nx;
             curStop.y = ny;
@@ -2083,9 +2177,8 @@
             curStop.navQuery = `${coord.lat}, ${coord.lng}`;
             dragPin.style.left = `${nx}%`;
             dragPin.style.top = `${ny}%`;
-            dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
+            dragPin.textContent = `${curStop.icon || "📍"} #${selIdx + 1} ${curStop.name}`;
             if (commitToast) {
-              gmapIframe.src = buildGoogleEmbedMapUrl(coord, stopZoom, curStop.name);
               showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
             }
           };
@@ -2113,7 +2206,7 @@
         if (isAdmin && isEditMode) {
           const hint = document.createElement("div");
           hint.className = "ir-map-edit-hint";
-          hint.textContent = `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
+          hint.textContent = `🖐️ 拖曳／點擊移動「${curStop ? curStop.name : "站點"}」定位標`;
           canvas.appendChild(hint);
         }
 
@@ -2550,6 +2643,7 @@
                 try {
                   const parsed = JSON.parse(rawTxt);
                   cloudRouteState = normalizeIslandRoutes(parsed);
+                  applyWindowWidth(cloudRouteState.windowWidth);
                   viewDay = cloudRouteState.activeDay;
                   viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                   renderPageTabs();
@@ -2567,8 +2661,48 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "style",
-            "🎨 字體顏色與導航按鈕設定",
+            "🎨 字體顏色、視窗大小與導航按鈕設定",
             (body) => {
+              // 新增：編輯調整視窗大小
+              const winSizeRow = document.createElement("div");
+              winSizeRow.className = "ir-style-row";
+              winSizeRow.innerHTML = `<span class="ir-style-lbl">📐 視窗大小</span>`;
+
+              const winRange = document.createElement("input");
+              winRange.type = "range";
+              winRange.min = "360";
+              winRange.max = "680";
+              winRange.step = "10";
+              winRange.value = String(cloudRouteState.windowWidth || 520);
+              winRange.style.cssText = "width:130px; cursor:pointer;";
+
+              const winLbl = document.createElement("span");
+              winLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:52px; font-weight:800;";
+              winLbl.textContent = `${cloudRouteState.windowWidth || 520}px`;
+
+              const winResetBtn = document.createElement("button");
+              winResetBtn.type = "button";
+              winResetBtn.className = "mini-btn";
+              winResetBtn.textContent = "重設 520";
+              winResetBtn.addEventListener("click", () => {
+                cloudRouteState.windowWidth = 520;
+                winRange.value = "520";
+                winLbl.textContent = "520px";
+                applyWindowWidth(520);
+                alignToSelected();
+              });
+
+              winRange.addEventListener("input", () => {
+                const v = Number(winRange.value);
+                cloudRouteState.windowWidth = v;
+                winLbl.textContent = `${v}px`;
+                applyWindowWidth(v);
+                alignToSelected();
+              });
+
+              winSizeRow.append(winRange, winLbl, winResetBtn);
+              body.appendChild(winSizeRow);
+
               const fontRow = document.createElement("div");
               fontRow.className = "ir-style-row";
               fontRow.innerHTML = `<span class="ir-style-lbl">🔤 路線字體</span>`;
@@ -2651,7 +2785,7 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "stops",
-            `📍 ${dayTitles[activeDay]} 位置卡編輯、拖曳座標與經緯度導航（共 ${stops.length} 站）`,
+            `📍 ${dayTitles[activeDay]} 位置卡編輯、拖曳定位標與經緯度導航（共 ${stops.length} 站）`,
             (body) => {
               stops.forEach((st, idx) => {
                 const itemBox = document.createElement("div");
@@ -2688,7 +2822,7 @@
                   viewStopIdx = idx;
                   cloudRouteState.selectedStopIdx = idx;
                   renderIslandRoutePage(true);
-                  showToast(`🎯 已選取第 ${idx + 1} 站「${st.name}」，可於地圖上拖曳調整座標`);
+                  showToast(`🎯 已選取第 ${idx + 1} 站「${st.name}」，可於地圖上拖曳定位標`);
                 });
 
                 const upBtn = document.createElement("button");
@@ -2908,23 +3042,26 @@
                 const coordInfoRow = document.createElement("div");
                 coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
                 const curDestPair = resolveDestinationLatLng(st);
-                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}・z=${st.mapZoom || 15}`;
+                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}・全島視角 z=${XLQ_BOUNDS.zoom}`;
                 stopBody.appendChild(coordInfoRow);
 
                 const navIn = document.createElement("input");
                 navIn.className = "edit-input";
                 navIn.placeholder = "導航與地圖經緯度（例：22.355667, 120.380750）";
                 navIn.value = st.navQuery || (curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "");
-                const syncPastedCoord = (rawVal, updateMap = false) => {
+                const syncPastedCoord = (rawVal, updateMarkers = false) => {
                   st.navQuery = rawVal;
                   const parsed = parseLatLngPair(rawVal);
                   if (parsed) {
+                    const pct = latLngToMapPercent(parsed.lat, parsed.lng);
                     st.lat = parsed.lat;
                     st.lng = parsed.lng;
+                    st.x = pct.x;
+                    st.y = pct.y;
                     st.navQuery = `${parsed.lat}, ${parsed.lng}`;
-                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}・z=${st.mapZoom || 15}`;
-                    if (updateMap && idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed, st.mapZoom || 15, st.name);
+                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}・全島視角 z=${XLQ_BOUNDS.zoom}`;
+                    if (updateMarkers) {
+                      renderIslandRoutePage(false);
                     }
                   }
                 };
@@ -2958,10 +3095,8 @@
                 gpsBtn.addEventListener("click", () => {
                   locateCurrentPositionForStop(st, () => {
                     navIn.value = st.navQuery;
-                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}・z=${st.mapZoom || 15}`;
-                    if (idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, st.mapZoom || 15, st.name);
-                    }
+                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}・全島視角 z=${XLQ_BOUNDS.zoom}`;
+                    renderIslandRoutePage(false);
                   });
                 });
 
@@ -3034,11 +3169,11 @@
                   rideMinutes: 8,
                   x: 50,
                   y: 48,
-                  note: "可拖曳地圖座標調整位置",
+                  note: "可拖曳定位標調整位置",
                   navQuery: `${defCoord.lat}, ${defCoord.lng}`,
                   lat: defCoord.lat,
                   lng: defCoord.lng,
-                  mapZoom: cloudRouteState.mapZoom || 15,
+                  mapZoom: XLQ_BOUNDS.zoom,
                   mapLocked: false
                 });
                 viewStopIdx = stops.length - 1;
@@ -3054,6 +3189,7 @@
               resetIrBtn.textContent = "↺ 還原路線預設圖與座標";
               resetIrBtn.addEventListener("click", () => {
                 cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
+                applyWindowWidth(cloudRouteState.windowWidth);
                 viewDay = cloudRouteState.activeDay;
                 viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                 renderPageTabs();
