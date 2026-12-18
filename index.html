@@ -250,6 +250,7 @@
       height: 100%;
       object-fit: contain;
       border-radius: 10px;
+      cursor: zoom-out;
     }
     .ir-map-photo-close {
       position: absolute;
@@ -2388,17 +2389,26 @@
         const overlayCaption = document.createElement("div");
         overlayCaption.className = "ir-map-photo-caption";
 
+        let openedPhotoSrc = "";
+
         const closeMapOverlay = (ev) => {
           if (ev) ev.stopPropagation();
+          openedPhotoSrc = "";
           mapPhotoOverlay.classList.remove("open");
         };
         overlayCloseBtn.addEventListener("click", closeMapOverlay);
+        overlayImg.addEventListener("click", closeMapOverlay);
         mapPhotoOverlay.addEventListener("click", closeMapOverlay);
 
         mapPhotoOverlay.append(overlayImg, overlayCloseBtn, overlayCaption);
         canvas.appendChild(mapPhotoOverlay);
 
         const openPhotoOnMap = (src, title) => {
+          if (mapPhotoOverlay.classList.contains("open") && openedPhotoSrc === src) {
+            closeMapOverlay();
+            return;
+          }
+          openedPhotoSrc = src;
           overlayImg.src = src;
           overlayCaption.textContent = title || "站點照片";
           mapPhotoOverlay.classList.add("open");
