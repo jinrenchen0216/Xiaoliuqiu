@@ -507,19 +507,30 @@
       flex-direction: column;
       gap: 7px;
     }
-    .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .ir-strip-title { font-size: 12px; font-weight: 900; }
-    .ir-strip-right { display: flex; align-items: center; gap: 5px; }
-    .ir-strip-sub { font-size: 11.5px; font-weight: 900; }
+    .ir-strip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .ir-strip-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .ir-strip-sub { font-size: 11px; font-weight: 900; white-space: nowrap; }
     .ir-step-nav-btn {
       border: 1px solid rgba(8, 47, 73, 0.3);
       background: transparent;
       color: inherit;
       border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 11px;
+      padding: 2px 6px;
+      font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
     }
     .ir-step-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -541,28 +552,21 @@
       scroll-snap-stop: always;
       display: flex;
       flex-direction: column;
-      gap: 5px;
     }
 
-    .ir-stop-indicator-bar {
-      display: flex;
+    .ir-stop-lights {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 4px 9px;
+      gap: 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: rgba(8, 47, 73, 0.88);
       border: 1px solid rgba(125, 211, 252, 0.38);
       color: #e2e8f0;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
-      min-height: 26px;
-    }
-    .ir-stop-lights {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .ir-led-item {
       display: inline-flex;
@@ -2437,9 +2441,20 @@
 
         const stripHdr = document.createElement("div");
         stripHdr.className = "ir-strip-header";
-        const stripTitleSpan = document.createElement("span");
-        stripTitleSpan.className = "ir-strip-title";
-        stripTitleSpan.textContent = `${strBlk.icon || "📌"} 位置卡`;
+
+        const isAdminHereNow = isAdmin ? true : (selIdx === adminStopIdx);
+        const lightsWrap = document.createElement("div");
+        lightsWrap.className = "ir-stop-lights";
+
+        const userLed = document.createElement("span");
+        userLed.className = "ir-led-item user on";
+        userLed.innerHTML = `<span class="ir-led-dot"></span><span>你的選取</span>`;
+
+        const adminLed = document.createElement("span");
+        adminLed.className = "ir-led-item admin" + (isAdminHereNow ? " on" : "");
+        adminLed.innerHTML = `<span class="ir-led-dot"></span><span>管理者</span>`;
+
+        lightsWrap.append(userLed, adminLed);
 
         const stripRightDiv = document.createElement("div");
         stripRightDiv.className = "ir-strip-right";
@@ -2483,7 +2498,7 @@
           stripRightDiv.appendChild(sEditBtn);
         }
 
-        stripHdr.append(stripTitleSpan, stripRightDiv);
+        stripHdr.append(lightsWrap, stripRightDiv);
         stripWrap.appendChild(stripHdr);
 
         const hScroll = document.createElement("div");
@@ -2492,33 +2507,9 @@
         stops.forEach((st, idx) => {
           const isUserSel = (idx === selIdx);
           const isAdminSel = (!isAdmin && idx === adminStopIdx);
-          const isAdminHere = isAdmin ? isUserSel : isAdminSel;
 
           const slot = document.createElement("div");
           slot.className = "ir-stop-slot";
-
-          const indicatorBar = document.createElement("div");
-          indicatorBar.className = "ir-stop-indicator-bar";
-
-          const lightsWrap = document.createElement("div");
-          lightsWrap.className = "ir-stop-lights";
-
-          const userLed = document.createElement("span");
-          userLed.className = "ir-led-item user" + (isUserSel ? " on" : "");
-          userLed.innerHTML = `<span class="ir-led-dot"></span><span>你的選取</span>`;
-
-          const adminLed = document.createElement("span");
-          adminLed.className = "ir-led-item admin" + (isAdminHere ? " on" : "");
-          adminLed.innerHTML = `<span class="ir-led-dot"></span><span>管理者</span>`;
-
-          lightsWrap.append(userLed, adminLed);
-
-          const stationTag = document.createElement("span");
-          stationTag.textContent = `#${idx + 1}`;
-          stationTag.style.cssText = "color:#bae6fd; font-size:10.5px;";
-
-          indicatorBar.append(lightsWrap, stationTag);
-          slot.appendChild(indicatorBar);
 
           const validPhotos = [st.photo, st.photo2]
             .map(src => normalizeImageUrl(src))
