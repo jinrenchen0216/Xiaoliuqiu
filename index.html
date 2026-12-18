@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
       --primary: #0284c7;
@@ -232,7 +233,7 @@
     .ir-map-photo-overlay {
       position: absolute;
       inset: 0;
-      z-index: 30;
+      z-index: 600;
       background: rgba(4, 21, 36, 0.92);
       backdrop-filter: blur(4px);
       display: none;
@@ -266,7 +267,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      z-index: 31;
+      z-index: 601;
     }
     .ir-map-photo-caption {
       position: absolute;
@@ -317,34 +318,111 @@
     .ir-map-canvas {
       position: relative; width: 100%; height: 100%; flex: 1; overflow: hidden;
     }
-    .ir-gmap-iframe {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1;
-      background: #0ea5e9;
+    .ir-leaflet-map {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+      background: #bae6fd;
     }
-    .ir-map-controls-top {
-      position: absolute; top: 8px; right: 8px; z-index: 17;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .ir-map-ctrl-btn {
-      border: 1px solid rgba(255, 255, 255, 0.35);
+    .leaflet-container a { color: #0369a1; }
+
+    .ir-route-legend {
+      position: absolute; top: 8px; left: 8px; z-index: 450;
+      display: flex; flex-direction: column; gap: 3px;
       background: rgba(15, 23, 42, 0.86);
       color: #f8fafc;
-      border-radius: 999px;
-      padding: 4px 8px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px;
+      padding: 5px 9px;
       font-size: 10.5px;
-      font-weight: 900;
-      cursor: pointer;
+      font-weight: 800;
       backdrop-filter: blur(4px);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-      line-height: 1.2;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
     }
-    .ir-map-ctrl-btn.locked {
-      background: rgba(220, 38, 38, 0.9);
-      border-color: #fca5a5;
-      color: #ffffff;
+    .ir-legend-item {
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .ir-legend-dot-red {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #ef4444; border: 2px solid #ffffff; flex-shrink: 0;
+    }
+    .ir-legend-dot-blink {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #facc15; border: 2px solid #ffffff; flex-shrink: 0;
+      animation: nextLampBlink 0.9s ease-in-out infinite;
+    }
+
+    /* 紅指標（目前定位位置） */
+    .ir-red-marker {
+      position: relative;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      transform: translate(-50%, -50%);
+    }
+    .ir-red-marker-core {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #ef4444;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.85);
+      position: relative; z-index: 2;
+    }
+    .ir-red-marker-label {
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      background: #dc2626; color: #ffffff;
+      font-size: 10px; font-weight: 900; padding: 1px 6px;
+      border-radius: 999px; white-space: nowrap;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 下一站閃爍燈 */
+    .ir-next-beacon {
+      position: relative;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      transform: translate(-50%, -50%);
+    }
+    .ir-next-beacon-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: rgba(250, 204, 21, 0.45);
+      border: 2px solid #facc15;
+      animation: nextBeaconRing 1.1s ease-out infinite;
+    }
+    .ir-next-beacon-lamp {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fde047;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 0 14px #facc15, 0 0 22px #f59e0b;
+      position: relative; z-index: 2;
+      animation: nextLampBlink 0.75s ease-in-out infinite;
+    }
+    .ir-next-beacon-label {
+      position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fef08a;
+      font-size: 10px; font-weight: 900; padding: 1px 6px;
+      border-radius: 999px; white-space: nowrap;
+      border: 1.5px solid #facc15;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      animation: nextLampBlink 0.75s ease-in-out infinite;
+    }
+    @keyframes nextBeaconRing {
+      0% { transform: scale(0.55); opacity: 1; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    @keyframes nextLampBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.86); }
+    }
+
+    @keyframes routeDashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .ir-route-flow-line {
+      animation: routeDashFlow 1.1s linear infinite;
+    }
+
     .ir-map-drag-layer {
-      position: absolute; inset: 0; z-index: 12;
+      position: absolute; inset: 0; z-index: 500;
       background: rgba(15, 23, 42, 0.22);
       border: 2px dashed #fde047;
       cursor: crosshair;
@@ -353,7 +431,7 @@
     .ir-map-drag-pin {
       position: absolute;
       transform: translate(-50%, -50%);
-      z-index: 14;
+      z-index: 502;
       padding: 4px 9px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.92);
@@ -366,7 +444,7 @@
       pointer-events: none;
     }
     .ir-map-edit-hint {
-      position: absolute; bottom: 10px; right: 10px; z-index: 16;
+      position: absolute; bottom: 10px; right: 10px; z-index: 510;
       background: rgba(15, 23, 42, 0.9); color: #fde047; border: 1.5px solid #fbbf24;
       border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 900;
       white-space: nowrap; pointer-events: none;
@@ -578,7 +656,6 @@
       opacity: 0.96;
     }
 
-    /* 最下方頁面按鈕：一排可橫向滑動 */
     .ir-page-num-bar {
       display: flex;
       flex-direction: row;
@@ -794,6 +871,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, set, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -850,7 +928,7 @@
       navBtnBgColor: "#15803d",
       mapHeight: 320,
       mapZoom: 15,
-      mapLocked: false,
+      mapLocked: true,
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
@@ -861,33 +939,33 @@
       },
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 15, mapLocked: false },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, mapZoom: 16, mapLocked: false },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, mapZoom: 15, mapLocked: false },
-          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, mapZoom: 16, mapLocked: false },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, mapZoom: 16, mapLocked: false },
-          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 16, mapLocked: false },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, mapZoom: 15, mapLocked: false },
-          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, mapZoom: 16, mapLocked: false },
-          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, mapZoom: 16, mapLocked: false }
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075 },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
+          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
+          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
+          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, mapZoom: 15, mapLocked: false },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, mapZoom: 16, mapLocked: false },
-          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, mapZoom: 16, mapLocked: false },
-          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, mapZoom: 16, mapLocked: false },
-          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, mapZoom: 16, mapLocked: false },
-          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, mapZoom: 16, mapLocked: false },
-          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, mapZoom: 16, mapLocked: false },
-          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, mapZoom: 16, mapLocked: false },
-          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, mapZoom: 15, mapLocked: false },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, mapZoom: 16, mapLocked: false }
+          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765 },
+          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
+          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
+          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
+          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
+          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
+          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
         ],
         day3: [
-          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 16, mapLocked: false },
-          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, mapZoom: 16, mapLocked: false },
-          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 16, mapLocked: false },
-          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 15, mapLocked: false }
+          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
@@ -1045,7 +1123,7 @@
       res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 320;
       const rawZoom = Number(raw.mapZoom);
       res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 15;
-      res.mapLocked = Boolean(raw.mapLocked);
+      res.mapLocked = true;
       res.pages = normalizePages(raw.pages);
 
       res.photos = {
@@ -1068,11 +1146,6 @@
             ? { lat: Number(Number(st.lat).toFixed(6)), lng: Number(Number(st.lng).toFixed(6)) }
             : (parsedFromQuery || (fallbackStop ? { lat: fallbackStop.lat, lng: fallbackStop.lng } : mapPercentToLatLng(x, y)));
 
-          const rawStopZoom = Number(st && st.mapZoom);
-          const stopZoom = (Number.isFinite(rawStopZoom) && rawStopZoom >= 12 && rawStopZoom <= 18)
-            ? Math.round(rawStopZoom)
-            : (fallbackStop ? fallbackStop.mapZoom : res.mapZoom);
-
           return {
             name: String((st && st.name) || "新地點"),
             icon: String((st && st.icon) || "📍"),
@@ -1086,9 +1159,7 @@
             note: String((st && st.note) || ""),
             navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
             lat: coord.lat,
-            lng: coord.lng,
-            mapZoom: stopZoom,
-            mapLocked: typeof (st && st.mapLocked) === "boolean" ? st.mapLocked : res.mapLocked
+            lng: coord.lng
           };
         });
       });
@@ -1136,6 +1207,9 @@
     let activeBlockCustomKey = null;
     let editSnapshot = null;
     let pendingPinCallback = null;
+
+    let leafletMap = null;
+    let leafletLayerGroup = null;
 
     const sectionCollapsed = {
       pages: false,
@@ -1529,13 +1603,6 @@
       return mapPercentToLatLng(stop.x, stop.y);
     }
 
-    function buildGoogleEmbedMapUrl(destPair, zoomLevel = 15, stopName = "") {
-      const z = Math.max(12, Math.min(18, Number(zoomLevel) || 15));
-      const coord = destPair || { lat: 22.3522, lng: 120.3818 };
-      const labelPart = stopName ? ` (${stopName})` : "";
-      return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng}${labelPart}`)}&ll=${coord.lat},${coord.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
-    }
-
     function openGoogleMotorbikeNavigation(stop) {
       if (!stop) return;
       const destPair = resolveDestinationLatLng(stop);
@@ -1646,6 +1713,90 @@
       }
 
       renderIslandRoutePage(shouldSnapScroll || dayChanged);
+    }
+
+    function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel) {
+      if (!mapEl || !curStop) return;
+      const curCoord = resolveDestinationLatLng(curStop) || { lat: 22.3522, lng: 120.3818 };
+      const nextCoord = nextStop ? (resolveDestinationLatLng(nextStop) || curCoord) : null;
+
+      if (typeof window.L === "undefined") return;
+
+      if (!leafletMap) {
+        leafletMap = window.L.map(mapEl, {
+          center: [curCoord.lat, curCoord.lng],
+          zoom: zoomLevel || 15,
+          zoomControl: false,
+          dragging: false,
+          scrollWheelZoom: false,
+          doubleClickZoom: false,
+          touchZoom: false,
+          boxZoom: false,
+          keyboard: false,
+          attributionControl: false
+        });
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19
+        }).addTo(leafletMap);
+        leafletLayerGroup = window.L.layerGroup().addTo(leafletMap);
+      } else {
+        leafletMap.dragging.disable();
+        leafletMap.scrollWheelZoom.disable();
+        leafletMap.doubleClickZoom.disable();
+        leafletMap.touchZoom.disable();
+        leafletMap.boxZoom.disable();
+        leafletMap.keyboard.disable();
+      }
+
+      leafletLayerGroup.clearLayers();
+
+      const redIcon = window.L.divIcon({
+        className: "",
+        html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div><div class="ir-red-marker-core"></div></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+      window.L.marker([curCoord.lat, curCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
+
+      if (nextStop && nextCoord) {
+        const latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
+
+        // 底線（深藍描邊）
+        window.L.polyline(latlngs, {
+          color: "#082f49",
+          weight: 7,
+          opacity: 0.72,
+          interactive: false
+        }).addTo(leafletLayerGroup);
+
+        // 動態流動路線往下一站
+        window.L.polyline(latlngs, {
+          color: "#38bdf8",
+          weight: 4.5,
+          opacity: 0.98,
+          dashArray: "10 10",
+          className: "ir-route-flow-line",
+          interactive: false
+        }).addTo(leafletLayerGroup);
+
+        // 下一站閃爍燈
+        const blinkIcon = window.L.divIcon({
+          className: "",
+          html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div><div class="ir-next-beacon-label">⚡ 下一站</div></div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
+
+        const bounds = window.L.latLngBounds(latlngs);
+        leafletMap.fitBounds(bounds, { padding: [46, 46], maxZoom: 16, animate: false });
+      } else {
+        leafletMap.setView([curCoord.lat, curCoord.lng], zoomLevel || 15, { animate: false });
+      }
+
+      requestAnimationFrame(() => {
+        if (leafletMap) leafletMap.invalidateSize(false);
+      });
     }
 
     function renderFullPhotoPage(photoKey) {
@@ -2028,6 +2179,9 @@
 
         container.classList.remove("full-photo-mode");
         container.innerHTML = "";
+        leafletMap = null;
+        leafletLayerGroup = null;
+
         cloudRouteState = normalizeIslandRoutes(cloudRouteState);
 
         const dayTitles = { day1: "3/19 Day1", day2: "3/20 Day2", day3: "3/21 Day3" };
@@ -2053,13 +2207,8 @@
         const mapHeight = cloudRouteState.mapHeight || 320;
 
         const curStop = stops[selIdx] || null;
-        const stopZoom = curStop
-          ? Math.max(12, Math.min(18, Number(curStop.mapZoom) || cloudRouteState.mapZoom || 15))
-          : (cloudRouteState.mapZoom || 15);
-        const stopLocked = curStop ? Boolean(curStop.mapLocked) : Boolean(cloudRouteState.mapLocked);
-        const canDragOnMap = isAdmin && isEditMode && !stopLocked;
-
-        const destPair = curStop ? resolveDestinationLatLng(curStop) : { lat: 22.3522, lng: 120.3818 };
+        const nextStop = (selIdx + 1 < stops.length) ? stops[selIdx + 1] : null;
+        const canDragOnMap = isAdmin && isEditMode;
 
         const pageWrap = document.createElement("div");
         pageWrap.className = "island-route-page";
@@ -2073,79 +2222,27 @@
         const canvas = document.createElement("div");
         canvas.className = "ir-map-canvas";
 
-        const gmapIframe = document.createElement("iframe");
-        gmapIframe.className = "ir-gmap-iframe";
-        gmapIframe.src = buildGoogleEmbedMapUrl(destPair, stopZoom, curStop ? curStop.name : "");
-        gmapIframe.loading = "lazy";
-        gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
-        gmapIframe.title = "Google 地圖・位置卡精準定位";
-        canvas.appendChild(gmapIframe);
+        const leafletDiv = document.createElement("div");
+        leafletDiv.className = "ir-leaflet-map";
+        canvas.appendChild(leafletDiv);
 
-        if (isAdmin) {
-          const mapCtrlTop = document.createElement("div");
-          mapCtrlTop.className = "ir-map-controls-top";
+        const legend = document.createElement("div");
+        legend.className = "ir-route-legend";
+        const curItem = document.createElement("div");
+        curItem.className = "ir-legend-item";
+        curItem.innerHTML = `<span class="ir-legend-dot-red"></span><span>目前：#${selIdx + 1} ${escapeHtmlAttr(curStop ? curStop.name : "")}</span>`;
+        legend.appendChild(curItem);
 
-          const zoomOutBtn = document.createElement("button");
-          zoomOutBtn.type = "button";
-          zoomOutBtn.className = "ir-map-ctrl-btn";
-          zoomOutBtn.textContent = "－";
-          zoomOutBtn.title = "縮小此站地圖";
-          zoomOutBtn.disabled = stopLocked || stopZoom <= 12;
-          zoomOutBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!isAdmin || stopLocked || !curStop) return;
-            const nextZ = Math.max(12, stopZoom - 1);
-            curStop.mapZoom = nextZ;
-            cloudRouteState.mapZoom = nextZ;
-            if (!isEditMode) {
-              pushCloudState(cloudRouteState, `🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            } else {
-              renderIslandRoutePage(false);
-              showToast(`🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            }
-          });
-
-          const zoomInBtn = document.createElement("button");
-          zoomInBtn.type = "button";
-          zoomInBtn.className = "ir-map-ctrl-btn";
-          zoomInBtn.textContent = "＋";
-          zoomInBtn.title = "放大此站地圖";
-          zoomInBtn.disabled = stopLocked || stopZoom >= 18;
-          zoomInBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!isAdmin || stopLocked || !curStop) return;
-            const nextZ = Math.min(18, stopZoom + 1);
-            curStop.mapZoom = nextZ;
-            cloudRouteState.mapZoom = nextZ;
-            if (!isEditMode) {
-              pushCloudState(cloudRouteState, `🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            } else {
-              renderIslandRoutePage(false);
-              showToast(`🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
-            }
-          });
-
-          const lockSizeBtn = document.createElement("button");
-          lockSizeBtn.type = "button";
-          lockSizeBtn.className = "ir-map-ctrl-btn" + (stopLocked ? " locked" : "");
-          lockSizeBtn.textContent = stopLocked ? "🔒 已鎖定" : "🔓 鎖定";
-          lockSizeBtn.title = "鎖定或解鎖此站地圖縮放";
-          lockSizeBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!isAdmin || !curStop) return;
-            const nextLock = !stopLocked;
-            curStop.mapLocked = nextLock;
-            if (!isEditMode) {
-              pushCloudState(cloudRouteState, nextLock ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
-            } else {
-              renderIslandRoutePage(false);
-              showToast(nextLock ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
-            }
-          });
-
-          mapCtrlTop.append(zoomOutBtn, zoomInBtn, lockSizeBtn);
-          canvas.appendChild(mapCtrlTop);
+        const nextItem = document.createElement("div");
+        nextItem.className = "ir-legend-item";
+        if (nextStop) {
+          const rideTxt = curStop && curStop.rideMinutes ? `（約 ${curStop.rideMinutes} 分）` : "";
+          nextItem.innerHTML = `<span class="ir-legend-dot-blink"></span><span>路線 → 下一站：#${selIdx + 2} ${escapeHtmlAttr(nextStop.name)}${rideTxt}</span>`;
+        } else {
+          nextItem.innerHTML = `<span>🏁 已達當日最後一站</span>`;
         }
+        legend.appendChild(nextItem);
+        canvas.appendChild(legend);
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
@@ -2174,7 +2271,7 @@
             dragPin.style.top = `${ny}%`;
             dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
             if (commitToast) {
-              gmapIframe.src = buildGoogleEmbedMapUrl(coord, stopZoom, curStop.name);
+              updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
               showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
             }
           };
@@ -2202,9 +2299,7 @@
         if (isAdmin && isEditMode) {
           const hint = document.createElement("div");
           hint.className = "ir-map-edit-hint";
-          hint.textContent = stopLocked
-            ? `🔒 第 ${selIdx + 1} 站縮放已鎖定`
-            : `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
+          hint.textContent = `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
           canvas.appendChild(hint);
         }
 
@@ -2658,7 +2753,7 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "style",
-            "🎨 位置卡地圖縮放鎖定、字體顏色與導航按鈕設定",
+            "🎨 地圖高度、字體顏色與導航按鈕設定",
             (body) => {
               const mapSizeRow = document.createElement("div");
               mapSizeRow.className = "ir-style-row";
@@ -2681,53 +2776,11 @@
                 cloudRouteState.mapHeight = v;
                 mapHLbl.textContent = `${v}px`;
                 mapCard.style.height = `${v}px`;
+                if (leafletMap) leafletMap.invalidateSize(false);
               });
 
               mapSizeRow.append(mapHRange, mapHLbl);
               body.appendChild(mapSizeRow);
-
-              const stopZoomRow = document.createElement("div");
-              stopZoomRow.className = "ir-style-row";
-              stopZoomRow.innerHTML = `<span class="ir-style-lbl">🔍 此站縮放</span>`;
-
-              const mapZRange = document.createElement("input");
-              mapZRange.type = "range";
-              mapZRange.min = "12";
-              mapZRange.max = "18";
-              mapZRange.step = "1";
-              mapZRange.value = String(stopZoom);
-              mapZRange.disabled = stopLocked;
-              mapZRange.style.cssText = "width:110px; cursor:pointer;";
-
-              const mapZLbl = document.createElement("span");
-              mapZLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
-              mapZLbl.textContent = `z=${stopZoom}`;
-
-              mapZRange.addEventListener("input", () => {
-                if (stopLocked || !curStop) return;
-                const z = Number(mapZRange.value);
-                curStop.mapZoom = z;
-                cloudRouteState.mapZoom = z;
-                mapZLbl.textContent = `z=${z}`;
-                gmapIframe.src = buildGoogleEmbedMapUrl(destPair, z, curStop.name);
-              });
-
-              const lockBtn = document.createElement("button");
-              lockBtn.type = "button";
-              lockBtn.className = "style-chip-btn" + (stopLocked ? " active" : "");
-              lockBtn.style.background = stopLocked ? "#dc2626" : "#f1f5f9";
-              lockBtn.style.color = stopLocked ? "#ffffff" : "#0f172a";
-              lockBtn.style.borderColor = stopLocked ? "#fca5a5" : "#cbd5e1";
-              lockBtn.textContent = stopLocked ? "🔒 此站已鎖定" : "🔓 此站未鎖定";
-              lockBtn.addEventListener("click", () => {
-                if (!curStop) return;
-                curStop.mapLocked = !stopLocked;
-                renderIslandRoutePage();
-                showToast(curStop.mapLocked ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
-              });
-
-              stopZoomRow.append(mapZRange, mapZLbl, lockBtn);
-              body.appendChild(stopZoomRow);
 
               const fontRow = document.createElement("div");
               fontRow.className = "ir-style-row";
@@ -3068,7 +3121,7 @@
                 const coordInfoRow = document.createElement("div");
                 coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
                 const curDestPair = resolveDestinationLatLng(st);
-                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
+                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
                 stopBody.appendChild(coordInfoRow);
 
                 const navIn = document.createElement("input");
@@ -3082,15 +3135,13 @@
                     st.lat = parsed.lat;
                     st.lng = parsed.lng;
                     st.navQuery = `${parsed.lat}, ${parsed.lng}`;
-                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
+                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}`;
                     if (updateMap && idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed, st.mapZoom || 15, st.name);
+                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                     }
                   }
                 };
-                navIn.addEventListener("input", () => {
-                  syncPastedCoord(navIn.value, false);
-                });
+                navIn.addEventListener("input", () => syncPastedCoord(navIn.value, false));
                 navIn.addEventListener("paste", () => {
                   requestAnimationFrame(() => {
                     syncPastedCoord(navIn.value, true);
@@ -3118,9 +3169,9 @@
                 gpsBtn.addEventListener("click", () => {
                   locateCurrentPositionForStop(st, () => {
                     navIn.value = st.navQuery;
-                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
+                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}`;
                     if (idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, st.mapZoom || 15, st.name);
+                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                     }
                   });
                 });
@@ -3197,9 +3248,7 @@
                   note: "可拖曳地圖座標調整位置",
                   navQuery: `${defCoord.lat}, ${defCoord.lng}`,
                   lat: defCoord.lat,
-                  lng: defCoord.lng,
-                  mapZoom: cloudRouteState.mapZoom || 15,
-                  mapLocked: false
+                  lng: defCoord.lng
                 });
                 viewStopIdx = stops.length - 1;
                 cloudRouteState.selectedStopIdx = stops.length - 1;
@@ -3228,6 +3277,8 @@
         }
 
         container.appendChild(pageWrap);
+
+        updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
 
         if (shouldEnsureChipVisible) {
           alignToSelected();
