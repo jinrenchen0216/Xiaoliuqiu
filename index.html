@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🗺️ 小琉球全島路線圖（Google 地圖即時同步版）</title>
+  <title>🗺️ 小琉球路線圖（位置卡精準定位同步版）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -748,7 +748,7 @@
     <header class="topbar">
       <div class="topbar-ctrl-row">
         <div class="topbar-left">
-          <div class="sub-view-name" id="topViewTitle">🗺️ 全島路線</div>
+          <div class="sub-view-name" id="topViewTitle">🗺️ 路線定位</div>
           <span class="online-pill" id="onlineCountBadge" title="目前線上連線人數">👥 線上 1 人</span>
         </div>
         <div class="topbar-right">
@@ -804,12 +804,10 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v39";
-
-    const WHOLE_ISLAND_CENTER = { lat: 22.342, lng: 120.371 };
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v40";
 
     const DEFAULT_PAGES = [
-      { id: "route", title: "🗺️ 全島路線" },
+      { id: "route", title: "🗺️ 路線定位" },
       { id: "photo1", title: "🖼️ 照片 1" },
       { id: "photo2", title: "🖼️ 照片 2" },
       { id: "photo3", title: "🖼️ 照片 3" },
@@ -843,8 +841,7 @@
       navBtnText: "🏍️ 機車導航",
       navBtnBgColor: "#15803d",
       mapHeight: 320,
-      mapZoom: 13,
-      mapOverviewWholeIsland: true,
+      mapZoom: 15,
       mapLocked: false,
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
@@ -856,33 +853,33 @@
       },
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "台灣小琉球全島定位・抵達領取機車 9 台", navQuery: "台灣 屏東縣 琉球鄉 白沙尾觀光港 22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "台灣小琉球全島定位・全員午餐時間（1 小時 15 分）", navQuery: "台灣 屏東縣 琉球鄉 香村滷味麵食館 22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075 },
-          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
-          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
-          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
-          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 15, mapLocked: false },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, mapZoom: 16, mapLocked: false },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, mapZoom: 15, mapLocked: false },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, mapZoom: 16, mapLocked: false },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, mapZoom: 16, mapLocked: false },
+          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 16, mapLocked: false },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, mapZoom: 15, mapLocked: false },
+          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, mapZoom: 16, mapLocked: false },
+          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, mapZoom: 16, mapLocked: false }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765 },
-          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
-          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
-          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
-          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
-          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
-          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
-          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
+          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, mapZoom: 15, mapLocked: false },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, mapZoom: 16, mapLocked: false },
+          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, mapZoom: 16, mapLocked: false },
+          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, mapZoom: 16, mapLocked: false },
+          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, mapZoom: 16, mapLocked: false },
+          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, mapZoom: 16, mapLocked: false },
+          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, mapZoom: 16, mapLocked: false },
+          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, mapZoom: 16, mapLocked: false },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, mapZoom: 15, mapLocked: false },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, mapZoom: 16, mapLocked: false }
         ],
         day3: [
-          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
-          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
-          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 }
+          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, mapZoom: 16, mapLocked: false },
+          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, mapZoom: 16, mapLocked: false },
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 16, mapLocked: false },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, mapZoom: 15, mapLocked: false }
         ]
       }
     };
@@ -1039,8 +1036,7 @@
       const rawMapHeight = Number(raw.mapHeight);
       res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 320;
       const rawZoom = Number(raw.mapZoom);
-      res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 13;
-      res.mapOverviewWholeIsland = true;
+      res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 15;
       res.mapLocked = Boolean(raw.mapLocked);
       res.pages = normalizePages(raw.pages);
 
@@ -1064,10 +1060,10 @@
             ? { lat: Number(Number(st.lat).toFixed(6)), lng: Number(Number(st.lng).toFixed(6)) }
             : (parsedFromQuery || (fallbackStop ? { lat: fallbackStop.lat, lng: fallbackStop.lng } : mapPercentToLatLng(x, y)));
 
-          let navQueryStr = String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`);
-          if (dk === "day1" && (sIdx === 0 || sIdx === 1) && !/台灣/.test(navQueryStr)) {
-            navQueryStr = `台灣 屏東縣 琉球鄉 ${String((st && st.name) || fallbackStop?.name || "")} ${coord.lat}, ${coord.lng}`.trim();
-          }
+          const rawStopZoom = Number(st && st.mapZoom);
+          const stopZoom = (Number.isFinite(rawStopZoom) && rawStopZoom >= 12 && rawStopZoom <= 18)
+            ? Math.round(rawStopZoom)
+            : (fallbackStop ? fallbackStop.mapZoom : res.mapZoom);
 
           return {
             name: String((st && st.name) || "新地點"),
@@ -1080,9 +1076,11 @@
             x,
             y,
             note: String((st && st.note) || ""),
-            navQuery: navQueryStr,
+            navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
             lat: coord.lat,
-            lng: coord.lng
+            lng: coord.lng,
+            mapZoom: stopZoom,
+            mapLocked: typeof (st && st.mapLocked) === "boolean" ? st.mapLocked : res.mapLocked
           };
         });
       });
@@ -1523,14 +1521,11 @@
       return mapPercentToLatLng(stop.x, stop.y);
     }
 
-    function buildGoogleEmbedMapUrl(destPair, zoomLevel = 13, dayKey = "day1", stopIdx = 0) {
-      const z = Math.max(12, Math.min(18, Number(zoomLevel) || 13));
-      const coord = destPair || WHOLE_ISLAND_CENTER;
-      if (dayKey === "day1" && (stopIdx === 0 || stopIdx === 1)) {
-        const label = stopIdx === 0 ? "台灣 小琉球 白沙尾觀光港" : "台灣 小琉球 香村滷味麵食館";
-        return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng} (${label})`)}&ll=${WHOLE_ISLAND_CENTER.lat},${WHOLE_ISLAND_CENTER.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
-      }
-      return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng} (台灣 小琉球)`)}&ll=${WHOLE_ISLAND_CENTER.lat},${WHOLE_ISLAND_CENTER.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
+    function buildGoogleEmbedMapUrl(destPair, zoomLevel = 15, stopName = "") {
+      const z = Math.max(12, Math.min(18, Number(zoomLevel) || 15));
+      const coord = destPair || { lat: 22.3522, lng: 120.3818 };
+      const labelPart = stopName ? ` (${stopName})` : "";
+      return `https://maps.google.com/maps?q=${encodeURIComponent(`${coord.lat},${coord.lng}${labelPart}`)}&ll=${coord.lat},${coord.lng}&hl=zh-TW&z=${z}&t=m&output=embed`;
     }
 
     function openGoogleMotorbikeNavigation(stop) {
@@ -1585,7 +1580,7 @@
           const lng = Number(pos.coords.longitude.toFixed(6));
           stop.lat = lat;
           stop.lng = lng;
-          stop.navQuery = `台灣 小琉球 ${lat}, ${lng}`;
+          stop.navQuery = `${lat}, ${lng}`;
           showToast(`📍 已定位經緯度：${lat}, ${lng}`);
           if (typeof onDone === "function") onDone();
         },
@@ -1594,7 +1589,7 @@
           if (keepCoord) {
             stop.lat = keepCoord.lat;
             stop.lng = keepCoord.lng;
-            stop.navQuery = `台灣 小琉球 ${keepCoord.lat}, ${keepCoord.lng}`;
+            stop.navQuery = `${keepCoord.lat}, ${keepCoord.lng}`;
             showToast(`⚠️ GPS 定位失敗（${err.message || "權限或逾時"}），已保留經緯度 ${keepCoord.lat}, ${keepCoord.lng}`);
           } else {
             showToast(`⚠️ 定位失敗：${err.message || "請確認定位權限"}`);
@@ -2048,11 +2043,14 @@
         const navBtnText = cloudRouteState.navBtnText;
         const navBtnBg = cloudRouteState.navBtnBgColor;
         const mapHeight = cloudRouteState.mapHeight || 320;
-        const mapZoom = cloudRouteState.mapZoom || 13;
-        const mapLocked = Boolean(cloudRouteState.mapLocked);
-        const canDragOnMap = isEditMode && !mapLocked;
 
         const curStop = stops[selIdx] || null;
+        const stopZoom = curStop
+          ? Math.max(12, Math.min(18, Number(curStop.mapZoom) || cloudRouteState.mapZoom || 15))
+          : (cloudRouteState.mapZoom || 15);
+        const stopLocked = curStop ? Boolean(curStop.mapLocked) : Boolean(cloudRouteState.mapLocked);
+        const canDragOnMap = isAdmin && isEditMode && !stopLocked;
+
         const destPair = curStop ? resolveDestinationLatLng(curStop) : { lat: 22.3522, lng: 120.3818 };
 
         const pageWrap = document.createElement("div");
@@ -2069,57 +2067,77 @@
 
         const gmapIframe = document.createElement("iframe");
         gmapIframe.className = "ir-gmap-iframe";
-        gmapIframe.src = buildGoogleEmbedMapUrl(destPair, mapZoom, activeDay, selIdx);
+        gmapIframe.src = buildGoogleEmbedMapUrl(destPair, stopZoom, curStop ? curStop.name : "");
         gmapIframe.loading = "lazy";
         gmapIframe.referrerPolicy = "no-referrer-when-downgrade";
-        gmapIframe.title = "Google 地圖・台灣小琉球全島定位";
+        gmapIframe.title = "Google 地圖・位置卡精準定位";
         canvas.appendChild(gmapIframe);
 
-        const mapCtrlTop = document.createElement("div");
-        mapCtrlTop.className = "ir-map-controls-top";
+        if (isAdmin) {
+          const mapCtrlTop = document.createElement("div");
+          mapCtrlTop.className = "ir-map-controls-top";
 
-        const zoomOutBtn = document.createElement("button");
-        zoomOutBtn.type = "button";
-        zoomOutBtn.className = "ir-map-ctrl-btn";
-        zoomOutBtn.textContent = "－";
-        zoomOutBtn.title = "縮小地圖";
-        zoomOutBtn.disabled = mapLocked || cloudRouteState.mapZoom <= 12;
-        zoomOutBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (mapLocked) return;
-          cloudRouteState.mapZoom = Math.max(12, (cloudRouteState.mapZoom || 13) - 1);
-          renderIslandRoutePage(false);
-          showToast(`🔍 地圖縮放：z=${cloudRouteState.mapZoom}`);
-        });
+          const zoomOutBtn = document.createElement("button");
+          zoomOutBtn.type = "button";
+          zoomOutBtn.className = "ir-map-ctrl-btn";
+          zoomOutBtn.textContent = "－";
+          zoomOutBtn.title = "縮小此站地圖";
+          zoomOutBtn.disabled = stopLocked || stopZoom <= 12;
+          zoomOutBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (!isAdmin || stopLocked || !curStop) return;
+            const nextZ = Math.max(12, stopZoom - 1);
+            curStop.mapZoom = nextZ;
+            cloudRouteState.mapZoom = nextZ;
+            if (!isEditMode) {
+              pushCloudState(cloudRouteState, `🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
+            } else {
+              renderIslandRoutePage(false);
+              showToast(`🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
+            }
+          });
 
-        const zoomInBtn = document.createElement("button");
-        zoomInBtn.type = "button";
-        zoomInBtn.className = "ir-map-ctrl-btn";
-        zoomInBtn.textContent = "＋";
-        zoomInBtn.title = "放大地圖";
-        zoomInBtn.disabled = mapLocked || cloudRouteState.mapZoom >= 18;
-        zoomInBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (mapLocked) return;
-          cloudRouteState.mapZoom = Math.min(18, (cloudRouteState.mapZoom || 13) + 1);
-          renderIslandRoutePage(false);
-          showToast(`🔍 地圖縮放：z=${cloudRouteState.mapZoom}`);
-        });
+          const zoomInBtn = document.createElement("button");
+          zoomInBtn.type = "button";
+          zoomInBtn.className = "ir-map-ctrl-btn";
+          zoomInBtn.textContent = "＋";
+          zoomInBtn.title = "放大此站地圖";
+          zoomInBtn.disabled = stopLocked || stopZoom >= 18;
+          zoomInBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (!isAdmin || stopLocked || !curStop) return;
+            const nextZ = Math.min(18, stopZoom + 1);
+            curStop.mapZoom = nextZ;
+            cloudRouteState.mapZoom = nextZ;
+            if (!isEditMode) {
+              pushCloudState(cloudRouteState, `🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
+            } else {
+              renderIslandRoutePage(false);
+              showToast(`🔍 第 ${selIdx + 1} 站縮放：z=${nextZ}`);
+            }
+          });
 
-        const lockSizeBtn = document.createElement("button");
-        lockSizeBtn.type = "button";
-        lockSizeBtn.className = "ir-map-ctrl-btn" + (mapLocked ? " locked" : "");
-        lockSizeBtn.textContent = mapLocked ? "🔒 已鎖定" : "🔓 鎖定";
-        lockSizeBtn.title = "鎖定或解鎖地圖大小與縮放";
-        lockSizeBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          cloudRouteState.mapLocked = !cloudRouteState.mapLocked;
-          renderIslandRoutePage(false);
-          showToast(cloudRouteState.mapLocked ? "🔒 已鎖定地圖大小與縮放" : "🔓 已解鎖地圖大小與縮放");
-        });
+          const lockSizeBtn = document.createElement("button");
+          lockSizeBtn.type = "button";
+          lockSizeBtn.className = "ir-map-ctrl-btn" + (stopLocked ? " locked" : "");
+          lockSizeBtn.textContent = stopLocked ? "🔒 已鎖定" : "🔓 鎖定";
+          lockSizeBtn.title = "鎖定或解鎖此站地圖縮放";
+          lockSizeBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (!isAdmin || !curStop) return;
+            const nextLock = !stopLocked;
+            curStop.mapLocked = nextLock;
+            if (!isEditMode) {
+              pushCloudState(cloudRouteState, nextLock ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
+            } else {
+              renderIslandRoutePage(false);
+              showToast(nextLock ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
+            }
+          });
 
-        mapCtrlTop.append(zoomOutBtn, zoomInBtn, lockSizeBtn);
-        canvas.appendChild(mapCtrlTop);
+          mapCtrlTop.append(zoomOutBtn, zoomInBtn, lockSizeBtn);
+          canvas.appendChild(mapCtrlTop);
+        }
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
@@ -2143,12 +2161,12 @@
             curStop.y = ny;
             curStop.lat = coord.lat;
             curStop.lng = coord.lng;
-            curStop.navQuery = `台灣 小琉球 ${coord.lat}, ${coord.lng}`;
+            curStop.navQuery = `${coord.lat}, ${coord.lng}`;
             dragPin.style.left = `${nx}%`;
             dragPin.style.top = `${ny}%`;
             dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
             if (commitToast) {
-              gmapIframe.src = buildGoogleEmbedMapUrl(coord, cloudRouteState.mapZoom, activeDay, selIdx);
+              gmapIframe.src = buildGoogleEmbedMapUrl(coord, stopZoom, curStop.name);
               showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
             }
           };
@@ -2173,11 +2191,11 @@
           canvas.appendChild(dragLayer);
         }
 
-        if (isEditMode) {
+        if (isAdmin && isEditMode) {
           const hint = document.createElement("div");
           hint.className = "ir-map-edit-hint";
-          hint.textContent = mapLocked
-            ? "🔒 地圖大小已鎖定"
+          hint.textContent = stopLocked
+            ? `🔒 第 ${selIdx + 1} 站縮放已鎖定`
             : `🖐️ 拖曳／點擊地圖更新「${curStop ? curStop.name : "站點"}」座標`;
           canvas.appendChild(hint);
         }
@@ -2501,7 +2519,7 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "pages",
-            "📑 頁面名稱與位置排序（全島路線／照片 1～4）",
+            "📑 頁面名稱與位置排序（路線定位／照片 1～4）",
             (body) => {
               const pages = cloudRouteState.pages || DEFAULT_PAGES;
               pages.forEach((pg, pIdx) => {
@@ -2629,7 +2647,7 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "style",
-            "🎨 地圖縮放鎖定、字體顏色與導航按鈕設定",
+            "🎨 位置卡地圖縮放鎖定、字體顏色與導航按鈕設定",
             (body) => {
               const mapSizeRow = document.createElement("div");
               mapSizeRow.className = "ir-style-row";
@@ -2641,7 +2659,6 @@
               mapHRange.max = "650";
               mapHRange.step = "10";
               mapHRange.value = String(mapHeight);
-              mapHRange.disabled = mapLocked;
               mapHRange.style.cssText = "width:120px; cursor:pointer;";
 
               const mapHLbl = document.createElement("span");
@@ -2655,49 +2672,51 @@
                 mapCard.style.height = `${v}px`;
               });
 
-              const lockBtn = document.createElement("button");
-              lockBtn.type = "button";
-              lockBtn.className = "style-chip-btn" + (mapLocked ? " active" : "");
-              lockBtn.style.background = mapLocked ? "#dc2626" : "#f1f5f9";
-              lockBtn.style.color = mapLocked ? "#ffffff" : "#0f172a";
-              lockBtn.style.borderColor = mapLocked ? "#fca5a5" : "#cbd5e1";
-              lockBtn.textContent = mapLocked ? "🔒 已鎖定地圖" : "🔓 未鎖定地圖";
-              lockBtn.addEventListener("click", () => {
-                cloudRouteState.mapLocked = !cloudRouteState.mapLocked;
-                renderIslandRoutePage();
-                showToast(cloudRouteState.mapLocked ? "🔒 已鎖定地圖大小與縮放" : "🔓 已解鎖地圖，可調整高度、縮放與拖曳座標");
-              });
-
-              mapSizeRow.append(mapHRange, mapHLbl, lockBtn);
+              mapSizeRow.append(mapHRange, mapHLbl);
               body.appendChild(mapSizeRow);
 
-              const mapZoomRow = document.createElement("div");
-              mapZoomRow.className = "ir-style-row";
-              mapZoomRow.innerHTML = `<span class="ir-style-lbl">🔍 地圖縮放</span>`;
+              const stopZoomRow = document.createElement("div");
+              stopZoomRow.className = "ir-style-row";
+              stopZoomRow.innerHTML = `<span class="ir-style-lbl">🔍 此站縮放</span>`;
 
               const mapZRange = document.createElement("input");
               mapZRange.type = "range";
               mapZRange.min = "12";
               mapZRange.max = "18";
               mapZRange.step = "1";
-              mapZRange.value = String(mapZoom);
-              mapZRange.disabled = mapLocked;
+              mapZRange.value = String(stopZoom);
+              mapZRange.disabled = stopLocked;
               mapZRange.style.cssText = "width:110px; cursor:pointer;";
 
               const mapZLbl = document.createElement("span");
               mapZLbl.style.cssText = "font-size:11.5px; color:#fef08a; min-width:44px; font-weight:800;";
-              mapZLbl.textContent = `z=${mapZoom}`;
+              mapZLbl.textContent = `z=${stopZoom}`;
 
               mapZRange.addEventListener("input", () => {
-                if (mapLocked) return;
+                if (stopLocked || !curStop) return;
                 const z = Number(mapZRange.value);
+                curStop.mapZoom = z;
                 cloudRouteState.mapZoom = z;
                 mapZLbl.textContent = `z=${z}`;
-                gmapIframe.src = buildGoogleEmbedMapUrl(destPair, z, activeDay, selIdx);
+                gmapIframe.src = buildGoogleEmbedMapUrl(destPair, z, curStop.name);
               });
 
-              mapZoomRow.append(mapZRange, mapZLbl);
-              body.appendChild(mapZoomRow);
+              const lockBtn = document.createElement("button");
+              lockBtn.type = "button";
+              lockBtn.className = "style-chip-btn" + (stopLocked ? " active" : "");
+              lockBtn.style.background = stopLocked ? "#dc2626" : "#f1f5f9";
+              lockBtn.style.color = stopLocked ? "#ffffff" : "#0f172a";
+              lockBtn.style.borderColor = stopLocked ? "#fca5a5" : "#cbd5e1";
+              lockBtn.textContent = stopLocked ? "🔒 此站已鎖定" : "🔓 此站未鎖定";
+              lockBtn.addEventListener("click", () => {
+                if (!curStop) return;
+                curStop.mapLocked = !stopLocked;
+                renderIslandRoutePage();
+                showToast(curStop.mapLocked ? `🔒 已鎖定第 ${selIdx + 1} 站縮放` : `🔓 已解鎖第 ${selIdx + 1} 站縮放`);
+              });
+
+              stopZoomRow.append(mapZRange, mapZLbl, lockBtn);
+              body.appendChild(stopZoomRow);
 
               const fontRow = document.createElement("div");
               fontRow.className = "ir-style-row";
@@ -3038,7 +3057,7 @@
                 const coordInfoRow = document.createElement("div");
                 coordInfoRow.style.cssText = "font-size:11px; color:#fde047; font-weight:800;";
                 const curDestPair = resolveDestinationLatLng(st);
-                coordInfoRow.textContent = `📌 全島定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
+                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
                 stopBody.appendChild(coordInfoRow);
 
                 const navIn = document.createElement("input");
@@ -3051,10 +3070,10 @@
                   if (parsed) {
                     st.lat = parsed.lat;
                     st.lng = parsed.lng;
-                    st.navQuery = `台灣 小琉球 ${parsed.lat}, ${parsed.lng}`;
-                    coordInfoRow.textContent = `📌 全島定位經緯度：${parsed.lat}, ${parsed.lng}`;
+                    st.navQuery = `${parsed.lat}, ${parsed.lng}`;
+                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
                     if (updateMap && idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed, cloudRouteState.mapZoom, activeDay, selIdx);
+                      gmapIframe.src = buildGoogleEmbedMapUrl(parsed, st.mapZoom || 15, st.name);
                     }
                   }
                 };
@@ -3088,9 +3107,9 @@
                 gpsBtn.addEventListener("click", () => {
                   locateCurrentPositionForStop(st, () => {
                     navIn.value = st.navQuery;
-                    coordInfoRow.textContent = `📌 全島定位經緯度：${st.lat}, ${st.lng}`;
+                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}・z=${st.mapZoom || 15} ${st.mapLocked ? "🔒" : "🔓"}`;
                     if (idx === selIdx) {
-                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, cloudRouteState.mapZoom, activeDay, selIdx);
+                      gmapIframe.src = buildGoogleEmbedMapUrl({ lat: st.lat, lng: st.lng }, st.mapZoom || 15, st.name);
                     }
                   });
                 });
@@ -3165,9 +3184,11 @@
                   x: 50,
                   y: 48,
                   note: "可拖曳地圖座標調整位置",
-                  navQuery: `台灣 小琉球 ${defCoord.lat}, ${defCoord.lng}`,
+                  navQuery: `${defCoord.lat}, ${defCoord.lng}`,
                   lat: defCoord.lat,
-                  lng: defCoord.lng
+                  lng: defCoord.lng,
+                  mapZoom: cloudRouteState.mapZoom || 15,
+                  mapLocked: false
                 });
                 viewStopIdx = stops.length - 1;
                 cloudRouteState.selectedStopIdx = stops.length - 1;
@@ -3179,14 +3200,14 @@
               const resetIrBtn = document.createElement("button");
               resetIrBtn.type = "button";
               resetIrBtn.className = "reset-default-btn";
-              resetIrBtn.textContent = "↺ 還原全島路線預設圖與座標";
+              resetIrBtn.textContent = "↺ 還原路線預設圖與座標";
               resetIrBtn.addEventListener("click", () => {
                 cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
                 viewDay = cloudRouteState.activeDay;
                 viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
                 renderPageTabs();
                 renderIslandRoutePage();
-                showToast("已還原全島路線預設圖（點擊「完成並同步」即更新至雲端）");
+                showToast("已還原路線預設圖（點擊「完成並同步」即更新至雲端）");
               });
               body.appendChild(resetIrBtn);
             }
