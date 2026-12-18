@@ -289,32 +289,17 @@
       pointer-events: none; max-width: calc(100% - 24px); white-space: nowrap;
     }
 
-    .ir-map-style-bar {
-      position: absolute; top: 8px; right: 8px; z-index: 460;
-      display: inline-flex; align-items: center; gap: 3px; padding: 3px;
-      border-radius: 10px; background: rgba(4, 37, 58, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.55); backdrop-filter: blur(4px);
-    }
-    .ir-map-style-btn {
-      border: none; background: transparent; color: #bae6fd;
-      border-radius: 7px; padding: 3px 7px; font-size: 10.5px; font-weight: 900;
-      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
-    }
-    .ir-map-style-btn:hover { color: #ffffff; background: rgba(34, 211, 238, 0.18); }
-    .ir-map-style-btn.active {
-      background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
-      color: #ffffff; box-shadow: 0 1px 6px rgba(34, 211, 238, 0.45);
-    }
-
-    .ir-red-marker { position: relative; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
+    .ir-red-marker { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
     .ir-red-marker-core {
       width: 18px; height: 18px; border-radius: 50%; background: #ef4444; border: 3px solid #ffffff;
       box-shadow: 0 2px 10px rgba(220, 38, 38, 0.85); position: relative; z-index: 2;
     }
     .ir-red-marker-photo {
-      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-      border: 3px solid #ef4444; box-shadow: 0 0 0 2px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.55);
-      background: #04253a; position: relative; z-index: 2; display: block;
+      width: 52px; height: 52px; object-fit: contain;
+      background: transparent; border: none; box-shadow: none; border-radius: 0;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+      position: relative; z-index: 2; display: block;
+      transform-origin: center center; transition: transform 0.16s ease;
     }
     .ir-red-marker-label {
       position: absolute; top: -22px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #ffffff;
@@ -625,7 +610,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v44";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v45";
 
     const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
 
@@ -637,36 +622,13 @@
       { id: "photo4", title: "🖼️ 照片 4" }
     ];
 
-    const MAP_TILE_STYLES = [
-      {
-        id: "standard",
-        label: "標準",
-        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        maxZoom: 19,
-        bg: "#bae6fd"
-      },
-      {
-        id: "satellite",
-        label: "衛星",
-        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        maxZoom: 19,
-        bg: "#0b2436"
-      },
-      {
-        id: "light",
-        label: "亮色",
-        url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        maxZoom: 20,
-        bg: "#e2e8f0"
-      },
-      {
-        id: "dark",
-        label: "深色",
-        url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        maxZoom: 20,
-        bg: "#0f172a"
-      }
-    ];
+    const STANDARD_MAP_TILE = {
+      id: "standard",
+      label: "標準",
+      url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      maxZoom: 19,
+      bg: "#bae6fd"
+    };
 
     const OCEAN_THEME_PRESETS = [
       {
@@ -908,10 +870,6 @@
       return OCEAN_THEME_PRESETS.find(t => t.id === themeId) || OCEAN_THEME_PRESETS[0];
     }
 
-    function getMapTileStyle(styleId) {
-      return MAP_TILE_STYLES.find(s => s.id === styleId) || MAP_TILE_STYLES[0];
-    }
-
     function applyOceanTheme(state) {
       const preset = getThemePreset(state.themeId);
       const root = document.documentElement;
@@ -1017,7 +975,7 @@
       const res = Object.assign(def, raw);
       res.headerTitle = (typeof raw.headerTitle === "string" && raw.headerTitle.trim()) ? raw.headerTitle.trim() : DEFAULT_HEADER_TITLE;
       res.themeId = OCEAN_THEME_PRESETS.some(t => t.id === raw.themeId) ? raw.themeId : "coral_blue";
-      res.mapStyle = MAP_TILE_STYLES.some(s => s.id === raw.mapStyle) ? raw.mapStyle : "standard";
+      res.mapStyle = "standard";
       res.activeDay = ["day1", "day2", "day3"].includes(raw.activeDay) ? raw.activeDay : "day1";
       res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? Math.floor(raw.selectedStopIdx) : 0;
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
@@ -1123,7 +1081,6 @@
 
     let viewDay = cloudRouteState.activeDay;
     let viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-    let viewMapStyle = cloudRouteState.mapStyle || "standard";
     let isPreviewDiverged = false;
 
     let isAdmin = false;
@@ -1241,12 +1198,10 @@
             if (isAdmin) {
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-              viewMapStyle = cloudRouteState.mapStyle || "standard";
               isPreviewDiverged = false;
             } else if (!isPreviewDiverged || targetChanged) {
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-              viewMapStyle = cloudRouteState.mapStyle || "standard";
               isPreviewDiverged = false;
             }
             renderCurrentView();
@@ -1269,7 +1224,7 @@
     async function pushCloudState(nextState, toastText) {
       const stamp = Date.now();
       lastPushedAt = stamp;
-      const payload = normalizeIslandRoutes({ ...nextState, updatedAt: stamp });
+      const payload = normalizeIslandRoutes({ ...nextState, mapStyle: "standard", updatedAt: stamp });
       cloudRouteState = payload;
       applyOceanTheme(cloudRouteState);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
@@ -1356,7 +1311,6 @@
       isPreviewDiverged = false;
       viewDay = cloudRouteState.activeDay;
       viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-      viewMapStyle = cloudRouteState.mapStyle || "standard";
       renderCurrentView();
       showToast("🔄 已回到管理者同步站點");
     });
@@ -1406,7 +1360,6 @@
         isPreviewDiverged = false;
         viewDay = cloudRouteState.activeDay;
         viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-        viewMapStyle = cloudRouteState.mapStyle || "standard";
         renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
@@ -1415,7 +1368,6 @@
           isPreviewDiverged = false;
           viewDay = cloudRouteState.activeDay;
           viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-          viewMapStyle = cloudRouteState.mapStyle || "standard";
           renderCurrentView();
           showToast("👑 已解鎖管理者權限，點擊位置卡將即時同步給所有人");
         });
@@ -1466,7 +1418,7 @@
         editSnapshot = null;
         cloudRouteState.activeDay = viewDay;
         cloudRouteState.selectedStopIdx = viewStopIdx;
-        cloudRouteState.mapStyle = viewMapStyle;
+        cloudRouteState.mapStyle = "standard";
         pushCloudState(cloudRouteState, "☁️ 已儲存並同步給所有人");
         renderCurrentView();
       }
@@ -1479,7 +1431,6 @@
           cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
           viewDay = cloudRouteState.activeDay;
           viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-          viewMapStyle = cloudRouteState.mapStyle || "standard";
         } catch (e) {}
       }
       isEditMode = false;
@@ -1655,33 +1606,17 @@
       renderIslandRoutePage(shouldSnapScroll || dayChanged);
     }
 
-    function handleSelectMapStyle(styleId) {
-      if (!MAP_TILE_STYLES.some(s => s.id === styleId)) return;
-      viewMapStyle = styleId;
-      if (isAdmin) {
-        cloudRouteState.mapStyle = styleId;
-        if (!isEditMode) {
-          const stObj = getMapTileStyle(styleId);
-          pushCloudState(cloudRouteState, `🗺️ 已同步地圖底圖：${stObj.label}`);
-        }
-      } else {
-        const stObj = getMapTileStyle(styleId);
-        showToast(`🗺️ 已切換地圖底圖：${stObj.label}`);
-      }
-      renderIslandRoutePage(false);
-    }
-
     function getNextStopDisplayName(nextStop) {
       if (!nextStop) return "終點";
       const custom = String(nextStop.nextLabel || "").trim();
       return custom || String(nextStop.name || "下一站").trim();
     }
 
-    function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel, styleId) {
+    function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel) {
       if (!mapEl || !curStop) return;
       const curCoord = resolveDestinationLatLng(curStop) || { lat: 22.3522, lng: 120.3818 };
       const nextCoord = nextStop ? (resolveDestinationLatLng(nextStop) || curCoord) : null;
-      const tileCfg = getMapTileStyle(styleId);
+      const tileCfg = STANDARD_MAP_TILE;
 
       mapEl.style.background = tileCfg.bg;
 
@@ -1705,12 +1640,11 @@
         }).addTo(leafletMap);
         leafletLayerGroup = window.L.layerGroup().addTo(leafletMap);
       } else {
-        if (leafletTileLayer) {
-          leafletMap.removeLayer(leafletTileLayer);
+        if (!leafletTileLayer) {
+          leafletTileLayer = window.L.tileLayer(tileCfg.url, {
+            maxZoom: tileCfg.maxZoom
+          }).addTo(leafletMap);
         }
-        leafletTileLayer = window.L.tileLayer(tileCfg.url, {
-          maxZoom: tileCfg.maxZoom
-        }).addTo(leafletMap);
 
         leafletMap.dragging.disable();
         leafletMap.scrollWheelZoom.disable();
@@ -1722,9 +1656,21 @@
 
       leafletLayerGroup.clearLayers();
 
+      let faceLeft = false;
+      if (nextStop && nextCoord) {
+        const curPt = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
+        const nextPt = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
+        if (Math.abs(nextPt.x - curPt.x) > 1) {
+          faceLeft = nextPt.x < curPt.x;
+        } else {
+          faceLeft = nextCoord.lng < curCoord.lng;
+        }
+      }
+      const flipTransform = faceLeft ? "scaleX(-1)" : "scaleX(1)";
+
       const markerPhotoSrc = normalizeImageUrl(curStop.currentMarkerPhoto || "");
       const redMarkerInner = markerPhotoSrc
-        ? `<img class="ir-red-marker-photo" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
+        ? `<img class="ir-red-marker-photo" style="transform:${flipTransform};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
         : `<div class="ir-red-marker-core"></div>`;
 
       const redIcon = window.L.divIcon({
@@ -1765,6 +1711,26 @@
 
         const bounds = window.L.latLngBounds(latlngs);
         leafletMap.fitBounds(bounds, { padding: [46, 46], maxZoom: 16, animate: false });
+
+        if (markerPhotoSrc) {
+          const curPtFit = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
+          const nextPtFit = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
+          const fitFaceLeft = Math.abs(nextPtFit.x - curPtFit.x) > 1 ? (nextPtFit.x < curPtFit.x) : (nextCoord.lng < curCoord.lng);
+          if (fitFaceLeft !== faceLeft) {
+            const fitFlip = fitFaceLeft ? "scaleX(-1)" : "scaleX(1)";
+            const fitIcon = window.L.divIcon({
+              className: "",
+              html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div><img class="ir-red-marker-photo" style="transform:${fitFlip};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div></div>`,
+              iconSize: [0, 0],
+              iconAnchor: [0, 0]
+            });
+            leafletLayerGroup.clearLayers();
+            window.L.polyline(latlngs, { color: "#04253a", weight: 7, opacity: 0.72, interactive: false }).addTo(leafletLayerGroup);
+            window.L.polyline(latlngs, { color: "#22d3ee", weight: 4.5, opacity: 0.98, dashArray: "10 10", className: "ir-route-flow-line", interactive: false }).addTo(leafletLayerGroup);
+            window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
+            window.L.marker([curCoord.lat, curCoord.lng], { icon: fitIcon, interactive: false }).addTo(leafletLayerGroup);
+          }
+        }
       } else {
         leafletMap.setView([curCoord.lat, curCoord.lng], zoomLevel || 15, { animate: false });
       }
@@ -2217,7 +2183,6 @@
         const navBtnText = cloudRouteState.navBtnText;
         const navBtnBg = cloudRouteState.navBtnBgColor;
         const mapHeight = cloudRouteState.mapHeight || 320;
-        const activeMapStyle = MAP_TILE_STYLES.some(s => s.id === viewMapStyle) ? viewMapStyle : (cloudRouteState.mapStyle || "standard");
 
         const curStop = stops[selIdx] || null;
         const nextStop = (selIdx + 1 < stops.length) ? stops[selIdx + 1] : null;
@@ -2244,22 +2209,6 @@
         const rideMin = (nextStop && curStop && Number(curStop.rideMinutes) > 0) ? Number(curStop.rideMinutes) : 0;
         legend.textContent = `路程時間：${rideMin}分`;
         canvas.appendChild(legend);
-
-        const styleBar = document.createElement("div");
-        styleBar.className = "ir-map-style-bar";
-        MAP_TILE_STYLES.forEach(st => {
-          const sb = document.createElement("button");
-          sb.type = "button";
-          sb.className = "ir-map-style-btn" + (activeMapStyle === st.id ? " active" : "");
-          sb.textContent = st.label;
-          sb.title = `切換為${st.label}底圖`;
-          sb.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            handleSelectMapStyle(st.id);
-          });
-          styleBar.appendChild(sb);
-        });
-        canvas.appendChild(styleBar);
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
@@ -2288,7 +2237,7 @@
             dragPin.style.top = `${ny}%`;
             dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
             if (commitToast) {
-              updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
+              updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
               showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
             }
           };
@@ -2721,23 +2670,6 @@
               });
               body.appendChild(themeRow);
 
-              const mapStyleRow = document.createElement("div");
-              mapStyleRow.className = "ir-style-row";
-              mapStyleRow.innerHTML = `<span class="ir-style-lbl">🛰️ 地圖底圖</span>`;
-              MAP_TILE_STYLES.forEach(st => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.className = "style-chip-btn" + (activeMapStyle === st.id ? " active" : "");
-                b.textContent = st.label;
-                b.addEventListener("click", () => {
-                  viewMapStyle = st.id;
-                  cloudRouteState.mapStyle = st.id;
-                  renderIslandRoutePage(false);
-                });
-                mapStyleRow.appendChild(b);
-              });
-              body.appendChild(mapStyleRow);
-
               const mapSizeRow = document.createElement("div");
               mapSizeRow.className = "ir-style-row";
               mapSizeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖高度</span>`;
@@ -2963,7 +2895,6 @@
                   cloudRouteState = normalizeIslandRoutes(parsed);
                   viewDay = cloudRouteState.activeDay;
                   viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-                  viewMapStyle = cloudRouteState.mapStyle || "standard";
                   applyOceanTheme(cloudRouteState);
                   renderPageTabs();
                   renderIslandRoutePage();
@@ -3231,7 +3162,7 @@
                 nextLabelIn.addEventListener("input", () => {
                   st.nextLabel = nextLabelIn.value.trim();
                   if (idx === selIdx || idx === selIdx + 1) {
-                    updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
+                    updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                   }
                 });
                 stopBody.appendChild(nextLabelIn);
@@ -3296,7 +3227,7 @@
                 };
 
                 stopBody.append(
-                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 目前位置圖標圖檔（破圖／空白自動退回紅點）"),
+                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 目前位置圖標圖檔（透明背景・自動朝路線方向・破圖退回紅點）"),
                   buildSinglePhotoEditor("photo", "站點照片 1"),
                   buildSinglePhotoEditor("photo2", "站點照片 2")
                 );
@@ -3362,7 +3293,7 @@
                     st.navQuery = `${parsed.lat}, ${parsed.lng}`;
                     coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}`;
                     if (updateMap && idx === selIdx) {
-                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
+                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                     }
                   }
                 };
@@ -3396,7 +3327,7 @@
                     navIn.value = st.navQuery;
                     coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}`;
                     if (idx === selIdx) {
-                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
+                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                     }
                   });
                 });
@@ -3495,7 +3426,6 @@
                 cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
                 viewDay = cloudRouteState.activeDay;
                 viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
-                viewMapStyle = cloudRouteState.mapStyle || "standard";
                 applyOceanTheme(cloudRouteState);
                 renderPageTabs();
                 renderIslandRoutePage();
@@ -3510,7 +3440,7 @@
 
         container.appendChild(pageWrap);
 
-        updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
+        updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
 
         if (shouldEnsureChipVisible) {
           alignToSelected();
