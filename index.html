@@ -156,7 +156,6 @@
       padding: 0; overflow: hidden; display: flex; flex-direction: column; background: #021827;
     }
 
-    /* 照片 1～4：無邊框完整顯示，支援寬高獨立拉長與拉寬 */
     .full-photo-page {
       position: relative; width: 100%; height: 100%; flex: 1;
       background: #021827; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
@@ -290,15 +289,37 @@
       pointer-events: none; max-width: calc(100% - 24px); white-space: nowrap;
     }
 
-    .ir-red-marker { position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
+    .ir-map-style-bar {
+      position: absolute; top: 8px; right: 8px; z-index: 460;
+      display: inline-flex; align-items: center; gap: 3px; padding: 3px;
+      border-radius: 10px; background: rgba(4, 37, 58, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55); backdrop-filter: blur(4px);
+    }
+    .ir-map-style-btn {
+      border: none; background: transparent; color: #bae6fd;
+      border-radius: 7px; padding: 3px 7px; font-size: 10.5px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+    }
+    .ir-map-style-btn:hover { color: #ffffff; background: rgba(34, 211, 238, 0.18); }
+    .ir-map-style-btn.active {
+      background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
+      color: #ffffff; box-shadow: 0 1px 6px rgba(34, 211, 238, 0.45);
+    }
+
+    .ir-red-marker { position: relative; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
     .ir-red-marker-core {
       width: 18px; height: 18px; border-radius: 50%; background: #ef4444; border: 3px solid #ffffff;
       box-shadow: 0 2px 10px rgba(220, 38, 38, 0.85); position: relative; z-index: 2;
     }
+    .ir-red-marker-photo {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #ef4444; box-shadow: 0 0 0 2px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.55);
+      background: #04253a; position: relative; z-index: 2; display: block;
+    }
     .ir-red-marker-label {
       position: absolute; top: -22px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #ffffff;
       font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
-      border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); z-index: 3;
     }
 
     .ir-next-beacon { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
@@ -604,7 +625,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v43";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v44";
 
     const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
 
@@ -614,6 +635,37 @@
       { id: "photo2", title: "🖼️ 照片 2" },
       { id: "photo3", title: "🖼️ 照片 3" },
       { id: "photo4", title: "🖼️ 照片 4" }
+    ];
+
+    const MAP_TILE_STYLES = [
+      {
+        id: "standard",
+        label: "標準",
+        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        maxZoom: 19,
+        bg: "#bae6fd"
+      },
+      {
+        id: "satellite",
+        label: "衛星",
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        maxZoom: 19,
+        bg: "#0b2436"
+      },
+      {
+        id: "light",
+        label: "亮色",
+        url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+        maxZoom: 20,
+        bg: "#e2e8f0"
+      },
+      {
+        id: "dark",
+        label: "深色",
+        url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        maxZoom: 20,
+        bg: "#0f172a"
+      }
     ];
 
     const OCEAN_THEME_PRESETS = [
@@ -732,6 +784,7 @@
     const DEFAULT_ISLAND_ROUTES = {
       headerTitle: DEFAULT_HEADER_TITLE,
       themeId: "coral_blue",
+      mapStyle: "standard",
       activeDay: "day1",
       selectedStopIdx: 0,
       updatedAt: 0,
@@ -755,33 +808,33 @@
       },
       days: {
         day1: [
-          { name: "白沙尾觀光港", nextLabel: "", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "香村滷味麵食館", nextLabel: "", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "望海亭看海龜", nextLabel: "", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "花瓶岩", nextLabel: "", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "寶哥麻花捲＆琉冰", nextLabel: "", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "謐之境民宿入住", nextLabel: "", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "A組玻璃船／B組獨木舟", nextLabel: "", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "家興BBQ晚餐", nextLabel: "", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "逛市區・禾豐魷魚", nextLabel: "", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, fontFamily: "", fontSize: 0, textColor: "" }
+          { name: "白沙尾觀光港", nextLabel: "", icon: "🚢", photo: "", photo2: "", currentMarkerPhoto: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "香村滷味麵食館", nextLabel: "", icon: "🍜", photo: "", photo2: "", currentMarkerPhoto: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "望海亭看海龜", nextLabel: "", icon: "🐢", photo: "", photo2: "", currentMarkerPhoto: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "花瓶岩", nextLabel: "", icon: "🪨", photo: "", photo2: "", currentMarkerPhoto: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "寶哥麻花捲＆琉冰", nextLabel: "", icon: "🥨", photo: "", photo2: "", currentMarkerPhoto: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "謐之境民宿入住", nextLabel: "", icon: "🏡", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "A組玻璃船／B組獨木舟", nextLabel: "", icon: "🛶", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "家興BBQ晚餐", nextLabel: "", icon: "🔥", photo: "", photo2: "", currentMarkerPhoto: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "逛市區・禾豐魷魚", nextLabel: "", icon: "💰", photo: "", photo2: "", currentMarkerPhoto: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, fontFamily: "", fontSize: 0, textColor: "" }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", nextLabel: "", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "12花浪捲採買", nextLabel: "", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "午餐吃梨小龍", nextLabel: "", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "百年老榕樹", nextLabel: "", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "厚石魚澳", nextLabel: "", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "海找冰吃冰", nextLabel: "", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "紅番石", nextLabel: "", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "小本愛玉旗艦店", nextLabel: "", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "蛤板灣威尼斯沙灘", nextLabel: "", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "Sea Daze 夕陽晚餐", nextLabel: "", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, fontFamily: "", fontSize: 0, textColor: "" }
+          { name: "深潛／浮潛找海龜", nextLabel: "", icon: "🤿", photo: "", photo2: "", currentMarkerPhoto: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "12花浪捲採買", nextLabel: "", icon: "🎁", photo: "", photo2: "", currentMarkerPhoto: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "午餐吃梨小龍", nextLabel: "", icon: "🥟", photo: "", photo2: "", currentMarkerPhoto: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "百年老榕樹", nextLabel: "", icon: "🪸", photo: "", photo2: "", currentMarkerPhoto: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "厚石魚澳", nextLabel: "", icon: "📸", photo: "", photo2: "", currentMarkerPhoto: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "海找冰吃冰", nextLabel: "", icon: "🍧", photo: "", photo2: "", currentMarkerPhoto: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "紅番石", nextLabel: "", icon: "😎", photo: "", photo2: "", currentMarkerPhoto: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "小本愛玉旗艦店", nextLabel: "", icon: "🍹", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "蛤板灣威尼斯沙灘", nextLabel: "", icon: "🏖️", photo: "", photo2: "", currentMarkerPhoto: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "Sea Daze 夕陽晚餐", nextLabel: "", icon: "🍝", photo: "", photo2: "", currentMarkerPhoto: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, fontFamily: "", fontSize: 0, textColor: "" }
         ],
         day3: [
-          { name: "謐之境退房寄行李", nextLabel: "", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "澎坊免稅商店", nextLabel: "", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "還機車＆提領免稅品", nextLabel: "", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "白沙尾登船返東港", nextLabel: "", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" }
+          { name: "謐之境退房寄行李", nextLabel: "", icon: "🏡", photo: "", photo2: "", currentMarkerPhoto: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "澎坊免稅商店", nextLabel: "", icon: "🛍️", photo: "", photo2: "", currentMarkerPhoto: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "還機車＆提領免稅品", nextLabel: "", icon: "🔑", photo: "", photo2: "", currentMarkerPhoto: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "白沙尾登船返東港", nextLabel: "", icon: "🚢", photo: "", photo2: "", currentMarkerPhoto: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" }
         ]
       }
     };
@@ -853,6 +906,10 @@
 
     function getThemePreset(themeId) {
       return OCEAN_THEME_PRESETS.find(t => t.id === themeId) || OCEAN_THEME_PRESETS[0];
+    }
+
+    function getMapTileStyle(styleId) {
+      return MAP_TILE_STYLES.find(s => s.id === styleId) || MAP_TILE_STYLES[0];
     }
 
     function applyOceanTheme(state) {
@@ -960,6 +1017,7 @@
       const res = Object.assign(def, raw);
       res.headerTitle = (typeof raw.headerTitle === "string" && raw.headerTitle.trim()) ? raw.headerTitle.trim() : DEFAULT_HEADER_TITLE;
       res.themeId = OCEAN_THEME_PRESETS.some(t => t.id === raw.themeId) ? raw.themeId : "coral_blue";
+      res.mapStyle = MAP_TILE_STYLES.some(s => s.id === raw.mapStyle) ? raw.mapStyle : "standard";
       res.activeDay = ["day1", "day2", "day3"].includes(raw.activeDay) ? raw.activeDay : "day1";
       res.selectedStopIdx = (typeof raw.selectedStopIdx === "number" && raw.selectedStopIdx >= 0) ? Math.floor(raw.selectedStopIdx) : 0;
       res.updatedAt = typeof raw.updatedAt === "number" ? raw.updatedAt : 0;
@@ -1010,6 +1068,7 @@
             icon: String((st && st.icon) || "📍"),
             photo: (st && typeof st.photo === "string") ? normalizeImageUrl(st.photo) : "",
             photo2: (st && typeof st.photo2 === "string") ? normalizeImageUrl(st.photo2) : "",
+            currentMarkerPhoto: (st && typeof st.currentMarkerPhoto === "string") ? normalizeImageUrl(st.currentMarkerPhoto) : "",
             time: String((st && st.time) || ""),
             time2: String((st && st.time2) || ""),
             rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
@@ -1064,6 +1123,7 @@
 
     let viewDay = cloudRouteState.activeDay;
     let viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+    let viewMapStyle = cloudRouteState.mapStyle || "standard";
     let isPreviewDiverged = false;
 
     let isAdmin = false;
@@ -1073,6 +1133,7 @@
     let pendingPinCallback = null;
 
     let leafletMap = null;
+    let leafletTileLayer = null;
     let leafletLayerGroup = null;
 
     const sectionCollapsed = { header: false, pages: true, io: true, style: false, stops: false };
@@ -1180,10 +1241,12 @@
             if (isAdmin) {
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+              viewMapStyle = cloudRouteState.mapStyle || "standard";
               isPreviewDiverged = false;
             } else if (!isPreviewDiverged || targetChanged) {
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+              viewMapStyle = cloudRouteState.mapStyle || "standard";
               isPreviewDiverged = false;
             }
             renderCurrentView();
@@ -1293,6 +1356,7 @@
       isPreviewDiverged = false;
       viewDay = cloudRouteState.activeDay;
       viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+      viewMapStyle = cloudRouteState.mapStyle || "standard";
       renderCurrentView();
       showToast("🔄 已回到管理者同步站點");
     });
@@ -1342,6 +1406,7 @@
         isPreviewDiverged = false;
         viewDay = cloudRouteState.activeDay;
         viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+        viewMapStyle = cloudRouteState.mapStyle || "standard";
         renderCurrentView();
         showToast("🔒 已切換回一般成員預覽模式");
       } else {
@@ -1350,6 +1415,7 @@
           isPreviewDiverged = false;
           viewDay = cloudRouteState.activeDay;
           viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+          viewMapStyle = cloudRouteState.mapStyle || "standard";
           renderCurrentView();
           showToast("👑 已解鎖管理者權限，點擊位置卡將即時同步給所有人");
         });
@@ -1400,6 +1466,7 @@
         editSnapshot = null;
         cloudRouteState.activeDay = viewDay;
         cloudRouteState.selectedStopIdx = viewStopIdx;
+        cloudRouteState.mapStyle = viewMapStyle;
         pushCloudState(cloudRouteState, "☁️ 已儲存並同步給所有人");
         renderCurrentView();
       }
@@ -1412,6 +1479,7 @@
           cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
           viewDay = cloudRouteState.activeDay;
           viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+          viewMapStyle = cloudRouteState.mapStyle || "standard";
         } catch (e) {}
       }
       isEditMode = false;
@@ -1437,11 +1505,15 @@
           if (targetStop) {
             if (slot === "photo2") {
               targetStop.photo2 = dataUrl;
+              showToast("🖼️ 已更新第 2 張站點照片");
+            } else if (slot === "currentMarkerPhoto") {
+              targetStop.currentMarkerPhoto = dataUrl;
+              showToast("🔴 已更新目前位置圖標圖檔");
             } else {
               targetStop.photo = dataUrl;
+              showToast("🖼️ 已更新第 1 張站點照片");
             }
             renderIslandRoutePage();
-            showToast(slot === "photo2" ? "🖼️ 已更新第 2 張站點照片" : "🖼️ 已更新第 1 張站點照片");
           }
           activeStopPhotoTarget = null;
           return;
@@ -1583,16 +1655,35 @@
       renderIslandRoutePage(shouldSnapScroll || dayChanged);
     }
 
+    function handleSelectMapStyle(styleId) {
+      if (!MAP_TILE_STYLES.some(s => s.id === styleId)) return;
+      viewMapStyle = styleId;
+      if (isAdmin) {
+        cloudRouteState.mapStyle = styleId;
+        if (!isEditMode) {
+          const stObj = getMapTileStyle(styleId);
+          pushCloudState(cloudRouteState, `🗺️ 已同步地圖底圖：${stObj.label}`);
+        }
+      } else {
+        const stObj = getMapTileStyle(styleId);
+        showToast(`🗺️ 已切換地圖底圖：${stObj.label}`);
+      }
+      renderIslandRoutePage(false);
+    }
+
     function getNextStopDisplayName(nextStop) {
       if (!nextStop) return "終點";
       const custom = String(nextStop.nextLabel || "").trim();
       return custom || String(nextStop.name || "下一站").trim();
     }
 
-    function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel) {
+    function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel, styleId) {
       if (!mapEl || !curStop) return;
       const curCoord = resolveDestinationLatLng(curStop) || { lat: 22.3522, lng: 120.3818 };
       const nextCoord = nextStop ? (resolveDestinationLatLng(nextStop) || curCoord) : null;
+      const tileCfg = getMapTileStyle(styleId);
+
+      mapEl.style.background = tileCfg.bg;
 
       if (typeof window.L === "undefined") return;
 
@@ -1609,11 +1700,18 @@
           keyboard: false,
           attributionControl: false
         });
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19
+        leafletTileLayer = window.L.tileLayer(tileCfg.url, {
+          maxZoom: tileCfg.maxZoom
         }).addTo(leafletMap);
         leafletLayerGroup = window.L.layerGroup().addTo(leafletMap);
       } else {
+        if (leafletTileLayer) {
+          leafletMap.removeLayer(leafletTileLayer);
+        }
+        leafletTileLayer = window.L.tileLayer(tileCfg.url, {
+          maxZoom: tileCfg.maxZoom
+        }).addTo(leafletMap);
+
         leafletMap.dragging.disable();
         leafletMap.scrollWheelZoom.disable();
         leafletMap.doubleClickZoom.disable();
@@ -1624,9 +1722,14 @@
 
       leafletLayerGroup.clearLayers();
 
+      const markerPhotoSrc = normalizeImageUrl(curStop.currentMarkerPhoto || "");
+      const redMarkerInner = markerPhotoSrc
+        ? `<img class="ir-red-marker-photo" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
+        : `<div class="ir-red-marker-core"></div>`;
+
       const redIcon = window.L.divIcon({
         className: "",
-        html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div><div class="ir-red-marker-core"></div></div>`,
+        html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div>${redMarkerInner}</div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
@@ -2087,6 +2190,7 @@
         container.classList.remove("full-photo-mode");
         container.innerHTML = "";
         leafletMap = null;
+        leafletTileLayer = null;
         leafletLayerGroup = null;
 
         cloudRouteState = normalizeIslandRoutes(cloudRouteState);
@@ -2113,6 +2217,7 @@
         const navBtnText = cloudRouteState.navBtnText;
         const navBtnBg = cloudRouteState.navBtnBgColor;
         const mapHeight = cloudRouteState.mapHeight || 320;
+        const activeMapStyle = MAP_TILE_STYLES.some(s => s.id === viewMapStyle) ? viewMapStyle : (cloudRouteState.mapStyle || "standard");
 
         const curStop = stops[selIdx] || null;
         const nextStop = (selIdx + 1 < stops.length) ? stops[selIdx + 1] : null;
@@ -2139,6 +2244,22 @@
         const rideMin = (nextStop && curStop && Number(curStop.rideMinutes) > 0) ? Number(curStop.rideMinutes) : 0;
         legend.textContent = `路程時間：${rideMin}分`;
         canvas.appendChild(legend);
+
+        const styleBar = document.createElement("div");
+        styleBar.className = "ir-map-style-bar";
+        MAP_TILE_STYLES.forEach(st => {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = "ir-map-style-btn" + (activeMapStyle === st.id ? " active" : "");
+          sb.textContent = st.label;
+          sb.title = `切換為${st.label}底圖`;
+          sb.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            handleSelectMapStyle(st.id);
+          });
+          styleBar.appendChild(sb);
+        });
+        canvas.appendChild(styleBar);
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
@@ -2167,7 +2288,7 @@
             dragPin.style.top = `${ny}%`;
             dragPin.textContent = `${curStop.icon || "📍"} ${curStop.name}`;
             if (commitToast) {
-              updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+              updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
               showToast(`📍 已更新「${curStop.name}」座標：${coord.lat}, ${coord.lng}`);
             }
           };
@@ -2600,6 +2721,23 @@
               });
               body.appendChild(themeRow);
 
+              const mapStyleRow = document.createElement("div");
+              mapStyleRow.className = "ir-style-row";
+              mapStyleRow.innerHTML = `<span class="ir-style-lbl">🛰️ 地圖底圖</span>`;
+              MAP_TILE_STYLES.forEach(st => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "style-chip-btn" + (activeMapStyle === st.id ? " active" : "");
+                b.textContent = st.label;
+                b.addEventListener("click", () => {
+                  viewMapStyle = st.id;
+                  cloudRouteState.mapStyle = st.id;
+                  renderIslandRoutePage(false);
+                });
+                mapStyleRow.appendChild(b);
+              });
+              body.appendChild(mapStyleRow);
+
               const mapSizeRow = document.createElement("div");
               mapSizeRow.className = "ir-style-row";
               mapSizeRow.innerHTML = `<span class="ir-style-lbl">🗺️ 地圖高度</span>`;
@@ -2825,6 +2963,7 @@
                   cloudRouteState = normalizeIslandRoutes(parsed);
                   viewDay = cloudRouteState.activeDay;
                   viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+                  viewMapStyle = cloudRouteState.mapStyle || "standard";
                   applyOceanTheme(cloudRouteState);
                   renderPageTabs();
                   renderIslandRoutePage();
@@ -3092,7 +3231,7 @@
                 nextLabelIn.addEventListener("input", () => {
                   st.nextLabel = nextLabelIn.value.trim();
                   if (idx === selIdx || idx === selIdx + 1) {
-                    updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+                    updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
                   }
                 });
                 stopBody.appendChild(nextLabelIn);
@@ -3157,6 +3296,7 @@
                 };
 
                 stopBody.append(
+                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 目前位置圖標圖檔（破圖／空白自動退回紅點）"),
                   buildSinglePhotoEditor("photo", "站點照片 1"),
                   buildSinglePhotoEditor("photo2", "站點照片 2")
                 );
@@ -3222,7 +3362,7 @@
                     st.navQuery = `${parsed.lat}, ${parsed.lng}`;
                     coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}`;
                     if (updateMap && idx === selIdx) {
-                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
                     }
                   }
                 };
@@ -3256,7 +3396,7 @@
                     navIn.value = st.navQuery;
                     coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}`;
                     if (idx === selIdx) {
-                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+                      updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
                     }
                   });
                 });
@@ -3326,6 +3466,7 @@
                   icon: "📍",
                   photo: "",
                   photo2: "",
+                  currentMarkerPhoto: "",
                   time: "待定",
                   time2: "",
                   rideMinutes: 8,
@@ -3354,6 +3495,7 @@
                 cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
                 viewDay = cloudRouteState.activeDay;
                 viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+                viewMapStyle = cloudRouteState.mapStyle || "standard";
                 applyOceanTheme(cloudRouteState);
                 renderPageTabs();
                 renderIslandRoutePage();
@@ -3368,7 +3510,7 @@
 
         container.appendChild(pageWrap);
 
-        updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+        updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15, activeMapStyle);
 
         if (shouldEnsureChipVisible) {
           alignToSelected();
