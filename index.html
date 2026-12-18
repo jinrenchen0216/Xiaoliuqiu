@@ -352,7 +352,6 @@
       animation: nextLampBlink 0.9s ease-in-out infinite;
     }
 
-    /* 紅指標（目前定位位置） */
     .ir-red-marker {
       position: relative;
       width: 28px; height: 28px;
@@ -375,7 +374,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     }
 
-    /* 下一站閃爍黃點 */
     .ir-next-beacon {
       position: relative;
       width: 36px; height: 36px;
@@ -611,8 +609,8 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 5px;
+      justify-content: flex-start;
+      gap: 4px;
     }
 
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
@@ -628,10 +626,10 @@
       min-width: 0;
       flex: 1;
     }
-    .ir-chip-icon { font-size: 17px; line-height: 1; flex-shrink: 0; }
+    .ir-chip-icon { font-size: 1.15em; line-height: 1.15; flex-shrink: 0; }
     .ir-chip-name {
       font-size: 14.5px; font-weight: 900; line-height: 1.25; word-break: break-word;
-      min-width: 0;
+      min-width: 0; width: 100%;
     }
 
     .ir-chip-meta-row {
@@ -759,6 +757,15 @@
       display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
       background: rgba(255, 255, 255, 0.05); padding: 5px 7px; border-radius: 8px;
       font-size: 11.5px; color: #e2e8f0; font-weight: 800;
+    }
+    .ir-stop-style-box {
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .ir-stop-body { display: flex; flex-direction: column; gap: 7px; }
     .ir-stop-body.collapsed { display: none; }
@@ -939,33 +946,33 @@
       },
       days: {
         day1: [
-          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075 },
-          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
-          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
-          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
-          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, x: 67, y: 23, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, x: 63, y: 37, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, x: 47, y: 20, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, x: 64, y: 15, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, fontFamily: "", fontSize: 0, textColor: "" }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765 },
-          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
-          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
-          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
-          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
-          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
-          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
-          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
+          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, x: 35, y: 42, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, x: 56, y: 28, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, x: 51, y: 41, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, x: 46, y: 66, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, x: 52, y: 72, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, x: 43, y: 75, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, x: 34, y: 73, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, x: 29, y: 62, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, x: 28, y: 52, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, x: 33, y: 38, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623, fontFamily: "", fontSize: 0, textColor: "" }
         ],
         day3: [
-          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
-          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
-          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 }
+          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, x: 38, y: 45, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, x: 72, y: 22, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, x: 67, y: 25, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, x: 76, y: 16, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818, fontFamily: "", fontSize: 0, textColor: "" }
         ]
       }
     };
@@ -1146,6 +1153,12 @@
             ? { lat: Number(Number(st.lat).toFixed(6)), lng: Number(Number(st.lng).toFixed(6)) }
             : (parsedFromQuery || (fallbackStop ? { lat: fallbackStop.lat, lng: fallbackStop.lng } : mapPercentToLatLng(x, y)));
 
+          const rawFont = st && st.fontFamily;
+          const fontFamily = ISLAND_FONT_OPTIONS.some(f => f.id === rawFont) ? rawFont : "";
+          const rawSize = Number(st && st.fontSize);
+          const fontSize = (Number.isFinite(rawSize) && rawSize >= 11 && rawSize <= 28) ? Math.round(rawSize * 2) / 2 : 0;
+          const textColor = (st && isHexColor(st.textColor)) ? st.textColor : "";
+
           return {
             name: String((st && st.name) || "新地點"),
             icon: String((st && st.icon) || "📍"),
@@ -1159,7 +1172,10 @@
             note: String((st && st.note) || ""),
             navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
             lat: coord.lat,
-            lng: coord.lng
+            lng: coord.lng,
+            fontFamily,
+            fontSize,
+            textColor
           };
         });
       });
@@ -2429,6 +2445,10 @@
             .filter(src => src.length > 0);
           const hasTwo = validPhotos.length === 2;
 
+          const stopFontCss = st.fontFamily ? getFontCss(st.fontFamily) : getFontCss(strBlk.fontFamily);
+          const stopColor = isHexColor(st.textColor) ? st.textColor : strBlk.textColor;
+          const stopSize = (Number(st.fontSize) >= 11 && Number(st.fontSize) <= 28) ? Number(st.fontSize) : 0;
+
           const chip = document.createElement("div");
           chip.className = "ir-stop-chip" +
             (isAdminSel ? " admin-active" : "") +
@@ -2436,7 +2456,8 @@
 
           chip.style.borderColor = isUserSel ? "#0284c7" : (isAdminSel ? "#d97706" : stopCardBorder);
           chip.style.background = "transparent";
-          chip.style.color = strBlk.textColor;
+          chip.style.color = stopColor;
+          chip.style.fontFamily = stopFontCss;
 
           const leftMedia = document.createElement("div");
           leftMedia.className = "ir-chip-left-media";
@@ -2499,9 +2520,10 @@
 
           const mainRow = document.createElement("div");
           mainRow.className = "ir-chip-main-row";
+          const nameStyle = stopSize ? `font-size:${stopSize}px;` : "";
           mainRow.innerHTML = `
             <span class="ir-chip-icon">${escapeHtmlAttr(st.icon)}</span>
-            <span class="ir-chip-name">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
+            <span class="ir-chip-name" style="${nameStyle}">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
           `;
 
           const topRight = document.createElement("div");
@@ -2532,7 +2554,8 @@
           if (timeParts.length) {
             const metaRow = document.createElement("div");
             metaRow.className = "ir-chip-meta-row";
-            metaRow.style.marginTop = "4px";
+            metaRow.style.marginTop = "2px";
+            if (stopSize) metaRow.style.fontSize = `${Math.max(10.5, stopSize - 3.5)}px`;
             metaRow.innerHTML = timeParts.join("");
             rightInfo.appendChild(metaRow);
           }
@@ -2540,7 +2563,8 @@
           if (st.note) {
             const noteDiv = document.createElement("div");
             noteDiv.className = "ir-chip-note";
-            noteDiv.style.marginTop = "5px";
+            noteDiv.style.marginTop = "3px";
+            if (stopSize) noteDiv.style.fontSize = `${Math.max(11, stopSize - 2.5)}px`;
             noteDiv.textContent = st.note;
             rightInfo.appendChild(noteDiv);
           }
@@ -2862,7 +2886,7 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "stops",
-            `📍 ${dayTitles[activeDay]} 位置卡編輯、拖曳座標與經緯度導航（共 ${stops.length} 站）`,
+            `📍 ${dayTitles[activeDay]} 位置卡編輯、字體樣式與座標（共 ${stops.length} 站）`,
             (body) => {
               stops.forEach((st, idx) => {
                 const itemBox = document.createElement("div");
@@ -3003,6 +3027,99 @@
 
                 moveTargetBar.append(moveLbl, targetPosInput, document.createTextNode("站"), targetPosSelect, applyMoveBtn);
                 stopBody.appendChild(moveTargetBar);
+
+                /* 單張位置卡：字體 / 大小 / 顏色 */
+                const styleBox = document.createElement("div");
+                styleBox.className = "ir-stop-style-box";
+
+                const fontPickRow = document.createElement("div");
+                fontPickRow.className = "ir-style-row";
+                const fLbl = document.createElement("span");
+                fLbl.className = "ir-style-lbl";
+                fLbl.style.minWidth = "64px";
+                fLbl.textContent = "🔤 字體";
+
+                const fontSelect = document.createElement("select");
+                fontSelect.className = "edit-input";
+                fontSelect.style.cssText = "flex:1; min-width:110px; padding:4px 7px; font-size:12px;";
+                const defOpt = document.createElement("option");
+                defOpt.value = "";
+                defOpt.textContent = "跟隨全域預設";
+                if (!st.fontFamily) defOpt.selected = true;
+                fontSelect.appendChild(defOpt);
+                ISLAND_FONT_OPTIONS.forEach(fn => {
+                  const opt = document.createElement("option");
+                  opt.value = fn.id;
+                  opt.textContent = fn.label;
+                  if (st.fontFamily === fn.id) opt.selected = true;
+                  fontSelect.appendChild(opt);
+                });
+                fontSelect.addEventListener("change", () => {
+                  st.fontFamily = fontSelect.value;
+                  renderIslandRoutePage(false);
+                });
+                fontPickRow.append(fLbl, fontSelect);
+
+                const sizeColorRow = document.createElement("div");
+                sizeColorRow.className = "ir-style-row";
+
+                const sLbl = document.createElement("span");
+                sLbl.className = "ir-style-lbl";
+                sLbl.style.minWidth = "64px";
+                sLbl.textContent = "🔠 大小";
+
+                const sizeSelect = document.createElement("select");
+                sizeSelect.className = "edit-input";
+                sizeSelect.style.cssText = "width:96px; padding:4px 6px; font-size:12px;";
+                [
+                  { v: 0, t: "預設" },
+                  { v: 13, t: "13px" },
+                  { v: 14.5, t: "14.5px" },
+                  { v: 16, t: "16px" },
+                  { v: 18, t: "18px" },
+                  { v: 20, t: "20px" },
+                  { v: 22, t: "22px" }
+                ].forEach(sz => {
+                  const opt = document.createElement("option");
+                  opt.value = String(sz.v);
+                  opt.textContent = sz.t;
+                  if (Number(st.fontSize || 0) === sz.v) opt.selected = true;
+                  sizeSelect.appendChild(opt);
+                });
+                sizeSelect.addEventListener("change", () => {
+                  st.fontSize = Number(sizeSelect.value) || 0;
+                  renderIslandRoutePage(false);
+                });
+
+                const cLbl = document.createElement("span");
+                cLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#cbd5e1;";
+                cLbl.textContent = "🎨 顏色";
+
+                const colorPicker = document.createElement("input");
+                colorPicker.type = "color";
+                colorPicker.className = "color-picker-inline";
+                colorPicker.value = isHexColor(st.textColor) ? st.textColor : strBlk.textColor;
+                colorPicker.addEventListener("input", () => {
+                  st.textColor = colorPicker.value;
+                  renderIslandRoutePage(false);
+                });
+
+                const resetStyleBtn = document.createElement("button");
+                resetStyleBtn.type = "button";
+                resetStyleBtn.className = "mini-btn";
+                resetStyleBtn.textContent = "↺ 重設";
+                resetStyleBtn.title = "還原此卡字體、大小與顏色為全域預設";
+                resetStyleBtn.addEventListener("click", () => {
+                  st.fontFamily = "";
+                  st.fontSize = 0;
+                  st.textColor = "";
+                  renderIslandRoutePage(false);
+                  showToast(`已重設第 ${idx + 1} 站文字樣式`);
+                });
+
+                sizeColorRow.append(sLbl, sizeSelect, cLbl, colorPicker, resetStyleBtn);
+                styleBox.append(fontPickRow, sizeColorRow);
+                stopBody.appendChild(styleBox);
 
                 const nameIn = document.createElement("input");
                 nameIn.className = "edit-input";
@@ -3246,7 +3363,10 @@
                   note: "可拖曳地圖座標調整位置",
                   navQuery: `${defCoord.lat}, ${defCoord.lng}`,
                   lat: defCoord.lat,
-                  lng: defCoord.lng
+                  lng: defCoord.lng,
+                  fontFamily: "",
+                  fontSize: 0,
+                  textColor: ""
                 });
                 viewStopIdx = stops.length - 1;
                 cloudRouteState.selectedStopIdx = stops.length - 1;
