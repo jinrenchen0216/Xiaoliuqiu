@@ -288,7 +288,6 @@
     .ir-leaflet-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #bae6fd; }
     .leaflet-container a { color: #0369a1; }
 
-    /* 修改2：固定在導航按鈕左側的下一站+路程時間整合列 */
     .ir-map-bottom-bar {
       position: absolute; bottom: 10px; left: 8px; right: 10px; z-index: 460;
       display: flex; align-items: center; justify-content: flex-end; gap: 6px;
@@ -425,7 +424,7 @@
     .ir-led-item.user.on .ir-led-dot { background: #2dd4bf; box-shadow: 0 0 8px #5eead4, 0 0 14px #2dd4bf; animation: nextLampBlink 1.3s ease-in-out infinite; }
     .ir-led-item.admin.on .ir-led-dot { background: #38bdf8; box-shadow: 0 0 8px #7dd3fc, 0 0 14px #38bdf8; animation: nextLampBlink 1.3s ease-in-out infinite; }
 
-    /* 位置卡改為上下結構：上方「標題+右側同高照片」，下方「滿版備註」 */
+    /* 位置卡改為上下結構：上方「標題+右側統一尺寸照片（依第 2 站為標準）」，下方「滿版備註」 */
     .ir-stop-chip {
       width: 100%; min-height: 110px; background: var(--card); border-width: 2px; border-style: solid;
       border-radius: var(--clay-radius); box-shadow: var(--clay-shadow);
@@ -462,10 +461,24 @@
       padding: 10px 10px 8px 12px;
     }
     .ir-chip-photo-box {
-      flex: 0 0 42%; width: 42%; max-width: 190px; min-width: 120px;
-      align-self: stretch; border-left: 1.5px solid rgba(3, 105, 161, 0.25);
+      flex: 0 0 var(--unified-photo-w, 42%);
+      width: var(--unified-photo-w, 42%);
+      height: var(--unified-photo-h, auto);
+      max-width: var(--unified-photo-w, 190px);
+      min-width: 120px;
+      flex-shrink: 0;
+      align-self: stretch;
+      border-left: 1.5px solid rgba(3, 105, 161, 0.25);
       overflow: hidden; background: rgba(4, 37, 58, 0.08);
       display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px; padding: 4px;
+    }
+    .ir-strip-wrap.has-unified-photo .ir-chip-photo-box {
+      flex: 0 0 var(--unified-photo-w);
+      width: var(--unified-photo-w);
+      max-width: var(--unified-photo-w);
+      min-width: var(--unified-photo-w);
+      height: var(--unified-photo-h);
+      align-self: center;
     }
     .ir-chip-photo-box.has-two { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
     .ir-chip-photo-box.has-one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
@@ -1215,6 +1228,7 @@
     let leafletMap = null;
     let leafletTileLayer = null;
     let leafletLayerGroup = null;
+    let stripResizeObserver = null;
 
     const sectionCollapsed = { header: false, pages: true, io: true, style: false, stops: false };
     const stopItemCollapsed = {};
@@ -1932,6 +1946,30 @@
       });
     }
 
+    function applyUnifiedPhotoSizeFromStop2(stripWrap, photoBoxes) {
+      if (!stripWrap || !Array.isArray(photoBoxes) || photoBoxes.length === 0) return;
+
+      // 依第 2 站（index 1）照片框為統一標準尺寸；若該天不足 2 站則退回第 1 站（index 0）
+      const standardIdx = photoBoxes.length >= 2 ? 1 : 0;
+      const standardBox = photoBoxes[standardIdx];
+      if (!standardBox) return;
+
+      // 先暫時移除統一尺寸覆寫，量測第 2 站的自然尺寸
+      stripWrap.classList.remove("has-unified-photo");
+      stripWrap.style.removeProperty("--unified-photo-w");
+      stripWrap.style.removeProperty("--unified-photo-h");
+
+      const rect = standardBox.getBoundingClientRect();
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+
+      if (w > 0 && h > 0) {
+        stripWrap.style.setProperty("--unified-photo-w", `${w}px`);
+        stripWrap.style.setProperty("--unified-photo-h", `${h}px`);
+        stripWrap.classList.add("has-unified-photo");
+      }
+    }
+
     function renderFullPhotoPage(photoKey) {
       const container = document.getElementById("islandRouteContainer");
       try {
@@ -2350,6 +2388,10 @@
         leafletMap = null;
         leafletTileLayer = null;
         leafletLayerGroup = null;
+        if (stripResizeObserver) {
+          stripResizeObserver.disconnect();
+          stripResizeObserver = null;
+        }
 
         cloudRouteState = normalizeIslandRoutes(cloudRouteState);
         applyOceanTheme(cloudRouteState);
@@ -2396,7 +2438,6 @@
         leafletDiv.className = "ir-leaflet-map";
         canvas.appendChild(leafletDiv);
 
-        /* 修改2：固定在導航按鈕左側的下一站標示與路程時間整合列 */
         const mapBottomBar = document.createElement("div");
         mapBottomBar.className = "ir-map-bottom-bar";
 
@@ -2615,6 +2656,8 @@
 
         const hScroll = document.createElement("div");
         hScroll.className = "ir-h-scroll";
+        const renderedPhotoBoxes = [];
+        const renderedPhotoImgs = [];
 
         stops.forEach((st, idx) => {
           const isUserSel = (idx === selIdx);
@@ -2768,6 +2811,7 @@
                 fallback.innerHTML = `<span>⚠️ 失敗</span>`;
                 img.replaceWith(fallback);
               });
+              renderedPhotoImgs.push(img);
               photoBox.appendChild(img);
             });
           } else {
@@ -2777,6 +2821,7 @@
             photoBox.appendChild(empty);
           }
 
+          renderedPhotoBoxes.push(photoBox);
           headRow.append(headLeft, photoBox);
           chip.append(headRow, noteDiv);
 
@@ -3785,6 +3830,17 @@
         }
 
         container.appendChild(pageWrap);
+
+        const syncUnifiedSize = () => applyUnifiedPhotoSizeFromStop2(stripWrap, renderedPhotoBoxes);
+        syncUnifiedSize();
+        requestAnimationFrame(syncUnifiedSize);
+        renderedPhotoImgs.forEach((img) => {
+          img.addEventListener("load", syncUnifiedSize, { once: true });
+        });
+        if (typeof ResizeObserver !== "undefined") {
+          stripResizeObserver = new ResizeObserver(syncUnifiedSize);
+          stripResizeObserver.observe(stripWrap);
+        }
 
         updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
 
