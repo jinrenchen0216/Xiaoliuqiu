@@ -257,10 +257,7 @@
       display: inline-flex; align-items: center; justify-content: center; z-index: 601;
     }
     .ir-map-photo-caption {
-      position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(4, 37, 58, 0.85); color: #e0f7ff; border: 1px solid rgba(56, 189, 248, 0.45);
-      font-size: 11.5px; font-weight: 800; max-width: calc(100% - 20px);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+      display: none;
     }
 
     .island-route-page { display: flex; flex-direction: column; gap: 8px; width: 100%; }
@@ -2278,8 +2275,6 @@
         overlayImg.referrerPolicy = "no-referrer";
         const overlayCloseBtn = document.createElement("button");
         overlayCloseBtn.type = "button"; overlayCloseBtn.className = "ir-map-photo-close"; overlayCloseBtn.textContent = "✖️";
-        const overlayCaption = document.createElement("div");
-        overlayCaption.className = "ir-map-photo-caption";
         let openedPhotoSrc = "";
 
         const setPhotoOverlayMode = (isOpen) => {
@@ -2302,14 +2297,13 @@
         overlayCloseBtn.addEventListener("click", closeMapOverlay);
         overlayImg.addEventListener("click", closeMapOverlay);
         mapPhotoOverlay.addEventListener("click", closeMapOverlay);
-        mapPhotoOverlay.append(overlayImg, overlayCloseBtn, overlayCaption);
+        mapPhotoOverlay.append(overlayImg, overlayCloseBtn);
         canvas.appendChild(mapPhotoOverlay);
 
-        const openPhotoOnMap = (src, title) => {
+        const openPhotoOnMap = (src) => {
           if (mapPhotoOverlay.classList.contains("open") && openedPhotoSrc === src) { closeMapOverlay(); return; }
           openedPhotoSrc = src;
           overlayImg.src = src;
-          overlayCaption.textContent = title || "站點照片";
           mapPhotoOverlay.classList.add("open");
           setPhotoOverlayMode(true);
         };
@@ -2456,7 +2450,7 @@
               img.src = src;
               img.alt = `${st.name} 照片 ${pIdx + 1}`;
               img.referrerPolicy = "no-referrer";
-              img.addEventListener("click", (ev) => { ev.stopPropagation(); openPhotoOnMap(src, `${st.name}（照片 ${pIdx + 1}）`); });
+              img.addEventListener("click", (ev) => { ev.stopPropagation(); openPhotoOnMap(src); });
               img.addEventListener("error", () => {
                 const fallback = document.createElement("div");
                 fallback.className = "ir-chip-photo-empty";
