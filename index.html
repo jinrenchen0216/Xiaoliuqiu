@@ -288,15 +288,26 @@
     .ir-leaflet-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #bae6fd; }
     .leaflet-container a { color: #0369a1; }
 
-    .ir-route-legend {
-      position: absolute; top: 8px; left: 8px; z-index: 450;
-      background: rgba(4, 37, 58, 0.88); color: #e0f7ff; border: 1px solid rgba(56, 189, 248, 0.55);
-      border-radius: 10px; padding: 5px 10px; font-size: 11.5px; font-weight: 900; backdrop-filter: blur(4px);
-      pointer-events: none; max-width: calc(100% - 24px); white-space: nowrap;
+    /* 修改2：固定在導航按鈕左側的下一站+路程時間整合列 */
+    .ir-map-bottom-bar {
+      position: absolute; bottom: 10px; left: 8px; right: 10px; z-index: 460;
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+      pointer-events: none;
     }
-
+    .ir-map-next-info {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(4, 37, 58, 0.9); color: #cffafe;
+      border: 1.5px solid #22d3ee; border-radius: 999px;
+      padding: 5px 10px; font-size: 11px; font-weight: 900;
+      box-shadow: 0 3px 10px rgba(4, 37, 58, 0.45);
+      backdrop-filter: blur(4px);
+      max-width: calc(100% - 108px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .ir-map-nav-btn {
-      position: absolute; bottom: 10px; right: 10px; z-index: 460;
+      pointer-events: auto;
+      flex-shrink: 0;
       width: auto; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 999px;
       padding: 6px 13px; font-size: 12px; font-weight: 900; cursor: pointer; color: #ffffff;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -328,11 +339,6 @@
       box-shadow: 0 0 14px #22d3ee, 0 0 22px #0284c7; position: relative; z-index: 2;
       animation: nextLampBlink 0.75s ease-in-out infinite;
     }
-    .ir-next-beacon-label {
-      position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); background: #04253a; color: #cffafe;
-      font-size: 10px; font-weight: 900; padding: 1px 7px; border-radius: 999px; white-space: nowrap; max-width: 180px;
-      overflow: hidden; text-overflow: ellipsis; border: 1.5px solid #22d3ee; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-    }
     @keyframes nextBeaconRing {
       0% { transform: scale(0.55); opacity: 1; }
       100% { transform: scale(1.75); opacity: 0; }
@@ -355,7 +361,7 @@
       font-size: 11px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); pointer-events: none;
     }
     .ir-map-edit-hint {
-      position: absolute; bottom: 48px; right: 10px; z-index: 510; background: rgba(4, 37, 58, 0.92);
+      position: absolute; bottom: 52px; right: 10px; z-index: 510; background: rgba(4, 37, 58, 0.92);
       color: #67e8f9; border: 1.5px solid #22d3ee; border-radius: 999px; padding: 3px 10px;
       font-size: 10.5px; font-weight: 900; white-space: nowrap; pointer-events: none;
     }
@@ -409,14 +415,18 @@
     .ir-led-item.user.on .ir-led-dot { background: #2dd4bf; box-shadow: 0 0 8px #5eead4, 0 0 14px #2dd4bf; animation: nextLampBlink 1.3s ease-in-out infinite; }
     .ir-led-item.admin.on .ir-led-dot { background: #38bdf8; box-shadow: 0 0 8px #7dd3fc, 0 0 14px #38bdf8; animation: nextLampBlink 1.3s ease-in-out infinite; }
 
+    /* 修改1：位置卡改為左右結構，右側圖片框高度對齊文字至第5排，寬度延伸與上方上一站按鈕對齊 */
     .ir-stop-chip {
       width: 100%; min-height: 110px; background: var(--card); border-width: 2px; border-style: solid;
       border-radius: var(--clay-radius); box-shadow: var(--clay-shadow);
-      padding: 0; overflow: hidden; display: flex; flex-direction: column; align-items: stretch; gap: 0; cursor: pointer; position: relative;
+      padding: 0; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; gap: 0; cursor: pointer; position: relative;
+    }
+    .ir-chip-left-col {
+      flex: 1; min-width: 0; display: flex; flex-direction: column;
     }
     .ir-chip-head-row {
-      display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 10px; width: 100%;
-      padding: 10px 12px;
+      display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 8px; width: 100%;
+      padding: 10px 10px 8px 12px;
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.16) 0%, rgba(34, 211, 238, 0.12) 100%);
       border-bottom: 1.5px solid rgba(2, 132, 199, 0.22);
     }
@@ -444,16 +454,17 @@
       flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
     }
     .ir-chip-photo-box {
-      flex: 0 0 96px; width: 96px; height: 64px; min-width: 96px; max-width: 96px; min-height: 64px; max-height: 64px;
-      align-self: center; border-radius: 8px; overflow: hidden; background: rgba(4, 37, 58, 0.08);
-      border: 1px solid rgba(3, 105, 161, 0.28); display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 2px; padding: 2px;
+      flex: 0 0 42%; width: 42%; max-width: 190px; min-width: 120px;
+      align-self: stretch; border-left: 1.5px solid rgba(3, 105, 161, 0.25);
+      overflow: hidden; background: rgba(4, 37, 58, 0.08);
+      display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px; padding: 6px;
     }
-    .ir-chip-photo-box.has-two { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    .ir-chip-photo-box.has-two { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
     .ir-chip-photo-box.has-one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
-    .ir-chip-photo-img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; border-radius: 5px; display: block; cursor: zoom-in; }
+    .ir-chip-photo-img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; border-radius: 7px; display: block; cursor: zoom-in; }
     .ir-chip-photo-empty {
-      width: 100%; height: 100%; border-radius: 5px; background: transparent; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 1px; font-size: 9px; font-weight: 800; opacity: 0.85; padding: 2px; text-align: center; line-height: 1.1;
+      width: 100%; height: 100%; border-radius: 7px; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; opacity: 0.85; padding: 4px; text-align: center; line-height: 1.2;
     }
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -472,12 +483,13 @@
     }
     .ir-chip-note {
       font-size: 13px; line-height: 1.5; opacity: 0.98; width: 100%;
-      flex: 1; padding: 9px 12px 10px 12px;
+      flex: 1; padding: 8px 10px 10px 12px;
       background: rgba(240, 249, 255, 0.94);
       color: inherit;
       word-break: break-word;
       box-sizing: border-box;
       display: flex; flex-direction: column; gap: 3px;
+      min-height: calc(1.5em * 5 + 24px);
     }
     .ir-note-line {
       display: flex; align-items: flex-start; gap: 0; width: 100%; min-height: 1.5em;
@@ -885,15 +897,9 @@
       const rawLine = String(line || "");
       const m = rawLine.match(LEADING_EMOJI_REGEX);
       if (m && m[1]) {
-        return {
-          icon: m[1],
-          text: rawLine.slice(m[0].length)
-        };
+        return { icon: m[1], text: rawLine.slice(m[0].length) };
       }
-      return {
-        icon: "",
-        text: rawLine
-      };
+      return { icon: "", text: rawLine };
     }
 
     function normalizeImageUrl(rawUrl) {
@@ -1769,6 +1775,16 @@
       return custom || String(nextStop.name || "下一站").trim();
     }
 
+    function formatMapNextInfoText(curStop, nextStop, selIdx) {
+      if (!nextStop) return "下一站:終點 🏁";
+      const nextName = getNextStopDisplayName(nextStop);
+      const rideMin = (curStop && Number(curStop.rideMinutes) > 0) ? Number(curStop.rideMinutes) : 0;
+      const numPrefix = `${selIdx + 2}.`;
+      const hasNumPrefix = /^\d+\./.test(nextName);
+      const displayName = hasNumPrefix ? nextName : `${numPrefix}${nextName}`;
+      return `下一站:${displayName} 🛵 路程${rideMin}分`;
+    }
+
     function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel) {
       if (!mapEl || !curStop) return;
       const curCoord = resolveDestinationLatLng(curStop) || { lat: 22.3522, lng: 120.3818 };
@@ -1866,10 +1882,9 @@
             interactive: false
           }).addTo(leafletLayerGroup);
 
-          const nextName = getNextStopDisplayName(nextStop);
           const blinkIcon = window.L.divIcon({
             className: "",
-            html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div><div class="ir-next-beacon-label">🌊 下一站・${escapeHtmlAttr(nextName)}</div></div>`,
+            html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div></div>`,
             iconSize: [0, 0],
             iconAnchor: [0, 0]
           });
@@ -1886,7 +1901,7 @@
       if (nextStop && nextCoord) {
         latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
         const bounds = window.L.latLngBounds(latlngs);
-        leafletMap.fitBounds(bounds, { padding: [46, 46], maxZoom: 16, animate: false });
+        leafletMap.fitBounds(bounds, { padding: [46, 56], maxZoom: 16, animate: false });
       } else {
         leafletMap.setView([curCoord.lat, curCoord.lng], zoomLevel || 15, { animate: false });
       }
@@ -2368,11 +2383,14 @@
         leafletDiv.className = "ir-leaflet-map";
         canvas.appendChild(leafletDiv);
 
-        const legend = document.createElement("div");
-        legend.className = "ir-route-legend";
-        const rideMin = (nextStop && curStop && Number(curStop.rideMinutes) > 0) ? Number(curStop.rideMinutes) : 0;
-        legend.textContent = `路程時間：${rideMin}分`;
-        canvas.appendChild(legend);
+        /* 修改2：固定在導航按鈕左側的下一站標示與路程時間整合列 */
+        const mapBottomBar = document.createElement("div");
+        mapBottomBar.className = "ir-map-bottom-bar";
+
+        const mapNextInfo = document.createElement("div");
+        mapNextInfo.className = "ir-map-next-info";
+        mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
+        mapBottomBar.appendChild(mapNextInfo);
 
         if (curStop) {
           const mapNavBtn = document.createElement("button");
@@ -2384,8 +2402,9 @@
             ev.stopPropagation();
             openGoogleMotorbikeNavigation(curStop);
           });
-          canvas.appendChild(mapNavBtn);
+          mapBottomBar.appendChild(mapNavBtn);
         }
+        canvas.appendChild(mapBottomBar);
 
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
@@ -2609,6 +2628,9 @@
           chip.style.color = stopColor;
           chip.style.fontFamily = stopFontCss;
 
+          const leftCol = document.createElement("div");
+          leftCol.className = "ir-chip-left-col";
+
           const headRow = document.createElement("div");
           headRow.className = "ir-chip-head-row";
 
@@ -2675,37 +2697,8 @@
             headLeft.appendChild(metaRow);
           }
 
-          const photoBox = document.createElement("div");
-          photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
-
-          if (validPhotos.length > 0) {
-            validPhotos.forEach((src, pIdx) => {
-              const img = document.createElement("img");
-              img.className = "ir-chip-photo-img";
-              img.src = src;
-              img.alt = `${st.name} 照片 ${pIdx + 1}`;
-              img.referrerPolicy = "no-referrer";
-              img.addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                openPhotoOnMap(src, `${st.name}（照片 ${pIdx + 1}）`);
-              });
-              img.addEventListener("error", () => {
-                const fallback = document.createElement("div");
-                fallback.className = "ir-chip-photo-empty";
-                fallback.innerHTML = `<span>⚠️ 失敗</span>`;
-                img.replaceWith(fallback);
-              });
-              photoBox.appendChild(img);
-            });
-          } else {
-            const empty = document.createElement("div");
-            empty.className = "ir-chip-photo-empty";
-            empty.innerHTML = `<span style="font-size:16px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>無照片</span>`;
-            photoBox.appendChild(empty);
-          }
-
-          headRow.append(headLeft, photoBox);
-          chip.appendChild(headRow);
+          headRow.append(headLeft);
+          leftCol.appendChild(headRow);
 
           const noteDiv = document.createElement("div");
           noteDiv.className = "ir-chip-note";
@@ -2747,7 +2740,38 @@
             lineEl.append(slotEl, textEl);
             noteDiv.appendChild(lineEl);
           }
-          chip.appendChild(noteDiv);
+          leftCol.appendChild(noteDiv);
+
+          const photoBox = document.createElement("div");
+          photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
+
+          if (validPhotos.length > 0) {
+            validPhotos.forEach((src, pIdx) => {
+              const img = document.createElement("img");
+              img.className = "ir-chip-photo-img";
+              img.src = src;
+              img.alt = `${st.name} 照片 ${pIdx + 1}`;
+              img.referrerPolicy = "no-referrer";
+              img.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                openPhotoOnMap(src, `${st.name}（照片 ${pIdx + 1}）`);
+              });
+              img.addEventListener("error", () => {
+                const fallback = document.createElement("div");
+                fallback.className = "ir-chip-photo-empty";
+                fallback.innerHTML = `<span>⚠️ 失敗</span>`;
+                img.replaceWith(fallback);
+              });
+              photoBox.appendChild(img);
+            });
+          } else {
+            const empty = document.createElement("div");
+            empty.className = "ir-chip-photo-empty";
+            empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>無照片</span>`;
+            photoBox.appendChild(empty);
+          }
+
+          chip.append(leftCol, photoBox);
 
           chip.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -3434,6 +3458,9 @@
                 nameIn.addEventListener("input", () => {
                   st.name = nameIn.value;
                   titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
+                  if (idx === selIdx + 1) {
+                    mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
+                  }
                 });
                 stopBody.appendChild(nameIn);
 
@@ -3444,6 +3471,7 @@
                 nextLabelIn.addEventListener("input", () => {
                   st.nextLabel = nextLabelIn.value.trim();
                   if (idx === selIdx || idx === selIdx + 1) {
+                    mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
                     updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                   }
                 });
@@ -3560,8 +3588,7 @@
                   const v = Number(rideIn.value);
                   st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
                   if (idx === selIdx) {
-                    const nextMin = (nextStop && Number(st.rideMinutes) > 0) ? Number(st.rideMinutes) : 0;
-                    legend.textContent = `路程時間：${nextMin}分`;
+                    mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
                   }
                 });
                 stopBody.appendChild(rideIn);
@@ -3781,4 +3808,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
