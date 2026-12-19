@@ -1674,6 +1674,15 @@
         leafletMap.keyboard.disable();
       }
 
+      const computeFaceLeft = () => {
+        if (!nextStop || !nextCoord) return false;
+        const curPt = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
+        const nextPt = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
+        const dx = nextPt.x - curPt.x;
+        if (Math.abs(dx) > 0.5) return dx < 0;
+        return nextCoord.lng < curCoord.lng;
+      };
+
       const buildRouteLayers = (faceLeft) => {
         leafletLayerGroup.clearLayers();
         const flipTransform = faceLeft ? "scaleX(-1)" : "scaleX(1)";
@@ -1685,7 +1694,7 @@
 
         const redIcon = window.L.divIcon({
           className: "",
-          html: `<div class="ir-red-marker">${redMarkerInner}</div>`,
+          html: `<div class="ir-red-marker" data-facing="${faceLeft ? "left" : "right"}">${redMarkerInner}</div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         });
@@ -1725,30 +1734,27 @@
         return null;
       };
 
-      const computeFaceLeft = () => {
-        if (!nextStop || !nextCoord) return false;
-        const curPt = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
-        const nextPt = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
-        if (Math.abs(nextPt.x - curPt.x) > 1) return nextPt.x < curPt.x;
-        return nextCoord.lng < curCoord.lng;
-      };
+      leafletMap.invalidateSize(false);
 
-      const initialFaceLeft = computeFaceLeft();
-      const latlngs = buildRouteLayers(initialFaceLeft);
-
-      if (latlngs) {
+      let latlngs = null;
+      if (nextStop && nextCoord) {
+        latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
         const bounds = window.L.latLngBounds(latlngs);
         leafletMap.fitBounds(bounds, { padding: [46, 46], maxZoom: 16, animate: false });
-        const fittedFaceLeft = computeFaceLeft();
-        if (fittedFaceLeft !== initialFaceLeft) {
-          buildRouteLayers(fittedFaceLeft);
-        }
       } else {
         leafletMap.setView([curCoord.lat, curCoord.lng], zoomLevel || 15, { animate: false });
       }
 
+      const faceLeft = computeFaceLeft();
+      buildRouteLayers(faceLeft);
+
       requestAnimationFrame(() => {
-        if (leafletMap) leafletMap.invalidateSize(false);
+        if (!leafletMap) return;
+        leafletMap.invalidateSize(false);
+        const postFaceLeft = computeFaceLeft();
+        if (postFaceLeft !== faceLeft) {
+          buildRouteLayers(postFaceLeft);
+        }
       });
     }
 
