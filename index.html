@@ -288,6 +288,13 @@
     .ir-leaflet-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #bae6fd; }
     .leaflet-container a { color: #0369a1; }
 
+    .ir-map-canvas.photo-viewing .ir-route-hud,
+    .ir-map-canvas.photo-viewing .ir-map-nav-btn,
+    .ir-map-canvas.photo-viewing .ir-map-drag-layer,
+    .ir-map-canvas.photo-viewing .ir-map-edit-hint {
+      display: none !important;
+    }
+
     .ir-route-hud {
       position: absolute; top: 8px; left: 8px; z-index: 450;
       display: inline-flex; align-items: center; gap: 6px;
@@ -548,7 +555,6 @@
     .ir-stop-body { display: flex; flex-direction: column; gap: 7px; }
     .ir-stop-body.collapsed { display: none; }
 
-    .ir-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .edit-input { width: 100%; padding: 6px 8px; border: 1.5px solid #7dd3fc; border-radius: 9px; font-size: 13px; background: #fff; color: #04253a; }
     .edit-textarea {
       width: 100%; min-height: 66px; padding: 7px 9px; border: 1.5px solid #7dd3fc; border-radius: 9px;
@@ -2275,7 +2281,24 @@
         const overlayCaption = document.createElement("div");
         overlayCaption.className = "ir-map-photo-caption";
         let openedPhotoSrc = "";
-        const closeMapOverlay = (ev) => { if (ev) ev.stopPropagation(); openedPhotoSrc = ""; mapPhotoOverlay.classList.remove("open"); };
+
+        const setPhotoOverlayMode = (isOpen) => {
+          canvas.classList.toggle("photo-viewing", isOpen);
+          if (isOpen) {
+            if (leafletLayerGroup) leafletLayerGroup.clearLayers();
+          } else {
+            updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+          }
+        };
+
+        const closeMapOverlay = (ev) => {
+          if (ev) ev.stopPropagation();
+          if (!mapPhotoOverlay.classList.contains("open")) return;
+          openedPhotoSrc = "";
+          mapPhotoOverlay.classList.remove("open");
+          setPhotoOverlayMode(false);
+        };
+
         overlayCloseBtn.addEventListener("click", closeMapOverlay);
         overlayImg.addEventListener("click", closeMapOverlay);
         mapPhotoOverlay.addEventListener("click", closeMapOverlay);
@@ -2284,8 +2307,11 @@
 
         const openPhotoOnMap = (src, title) => {
           if (mapPhotoOverlay.classList.contains("open") && openedPhotoSrc === src) { closeMapOverlay(); return; }
-          openedPhotoSrc = src; overlayImg.src = src; overlayCaption.textContent = title || "站點照片";
+          openedPhotoSrc = src;
+          overlayImg.src = src;
+          overlayCaption.textContent = title || "站點照片";
           mapPhotoOverlay.classList.add("open");
+          setPhotoOverlayMode(true);
         };
 
         mapCard.appendChild(canvas);
