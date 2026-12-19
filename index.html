@@ -289,20 +289,21 @@
       pointer-events: none; max-width: calc(100% - 24px); white-space: nowrap;
     }
 
-    .ir-red-marker { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
+    .ir-red-marker { position: relative; width: 0; height: 0; display: flex; align-items: center; justify-content: center; }
     .ir-red-marker-core {
       width: 18px; height: 18px; border-radius: 50%; background: #ef4444; border: 3px solid #ffffff;
       box-shadow: 0 2px 10px rgba(220, 38, 38, 0.85); position: relative; z-index: 2;
     }
     .ir-red-marker-photo {
-      width: 52px; height: 52px; object-fit: contain;
+      object-fit: contain;
       background: transparent; border: none; box-shadow: none; border-radius: 0;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
       position: relative; z-index: 2; display: block;
       transform-origin: center center; transition: transform 0.16s ease;
+      max-width: none;
     }
     .ir-red-marker-label {
-      position: absolute; top: -22px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #ffffff;
+      position: absolute; top: -24px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #ffffff;
       font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
       border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); z-index: 3;
     }
@@ -610,7 +611,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v45";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v46";
 
     const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
 
@@ -760,6 +761,9 @@
       mapHeight: 320,
       mapZoom: 15,
       mapLocked: true,
+      markerIconSize: 52,
+      routeLineWidth: 4.5,
+      routeLineColor: "#22d3ee",
       blockStyles: JSON.parse(JSON.stringify(DEFAULT_BLOCK_STYLES)),
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
@@ -777,7 +781,7 @@
           { name: "寶哥麻花捲＆琉冰", nextLabel: "", icon: "🥨", photo: "", photo2: "", currentMarkerPhoto: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, fontFamily: "", fontSize: 0, textColor: "" },
           { name: "謐之境民宿入住", nextLabel: "", icon: "🏡", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
           { name: "A組玻璃船／B組獨木舟", nextLabel: "", icon: "🛶", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "家興BBQ晚餐", nextLabel: "", icon: "🔥", photo: "", photo2: "", currentMarkerPhoto: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "家興BBQ晚餐", nextLabel: "", icon: "🔥", photo: "", photo2: "", currentMarkerPhoto: "", time: "18:30", time2: 2000, rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
           { name: "逛市區・禾豐魷魚", nextLabel: "", icon: "💰", photo: "", photo2: "", currentMarkerPhoto: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, fontFamily: "", fontSize: 0, textColor: "" }
         ],
         day2: [
@@ -992,6 +996,19 @@
       const rawZoom = Number(raw.mapZoom);
       res.mapZoom = (Number.isFinite(rawZoom) && rawZoom >= 12 && rawZoom <= 18) ? Math.round(rawZoom) : 15;
       res.mapLocked = true;
+
+      const rawMarkerSize = Number(raw.markerIconSize);
+      res.markerIconSize = (Number.isFinite(rawMarkerSize) && rawMarkerSize >= 24 && rawMarkerSize <= 110)
+        ? Math.round(rawMarkerSize)
+        : 52;
+
+      const rawLineWidth = Number(raw.routeLineWidth);
+      res.routeLineWidth = (Number.isFinite(rawLineWidth) && rawLineWidth >= 2 && rawLineWidth <= 14)
+        ? Math.round(rawLineWidth * 2) / 2
+        : 4.5;
+
+      res.routeLineColor = isHexColor(raw.routeLineColor) ? raw.routeLineColor : "#22d3ee";
+
       res.pages = normalizePages(raw.pages);
 
       res.photos = {
@@ -1618,6 +1635,14 @@
       const nextCoord = nextStop ? (resolveDestinationLatLng(nextStop) || curCoord) : null;
       const tileCfg = STANDARD_MAP_TILE;
 
+      const lineColor = isHexColor(cloudRouteState.routeLineColor) ? cloudRouteState.routeLineColor : "#22d3ee";
+      const lineWidth = Number.isFinite(Number(cloudRouteState.routeLineWidth))
+        ? Math.max(2, Math.min(14, Number(cloudRouteState.routeLineWidth)))
+        : 4.5;
+      const markerSize = Number.isFinite(Number(cloudRouteState.markerIconSize))
+        ? Math.max(24, Math.min(110, Number(cloudRouteState.markerIconSize)))
+        : 52;
+
       mapEl.style.background = tileCfg.bg;
 
       if (typeof window.L === "undefined") return;
@@ -1654,82 +1679,80 @@
         leafletMap.keyboard.disable();
       }
 
-      leafletLayerGroup.clearLayers();
+      const buildRouteLayers = (faceLeft) => {
+        leafletLayerGroup.clearLayers();
+        const flipTransform = faceLeft ? "scaleX(-1)" : "scaleX(1)";
+        const markerPhotoSrc = normalizeImageUrl(curStop.currentMarkerPhoto || "");
 
-      let faceLeft = false;
-      if (nextStop && nextCoord) {
-        const curPt = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
-        const nextPt = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
-        if (Math.abs(nextPt.x - curPt.x) > 1) {
-          faceLeft = nextPt.x < curPt.x;
-        } else {
-          faceLeft = nextCoord.lng < curCoord.lng;
-        }
-      }
-      const flipTransform = faceLeft ? "scaleX(-1)" : "scaleX(1)";
+        const redMarkerInner = markerPhotoSrc
+          ? `<img class="ir-red-marker-photo" style="width:${markerSize}px;height:${markerSize}px;transform:${flipTransform};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
+          : `<div class="ir-red-marker-core"></div>`;
 
-      const markerPhotoSrc = normalizeImageUrl(curStop.currentMarkerPhoto || "");
-      const redMarkerInner = markerPhotoSrc
-        ? `<img class="ir-red-marker-photo" style="transform:${flipTransform};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
-        : `<div class="ir-red-marker-core"></div>`;
-
-      const redIcon = window.L.divIcon({
-        className: "",
-        html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div>${redMarkerInner}</div>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
-      });
-      window.L.marker([curCoord.lat, curCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
-
-      if (nextStop && nextCoord) {
-        const latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
-
-        window.L.polyline(latlngs, {
-          color: "#04253a",
-          weight: 7,
-          opacity: 0.72,
-          interactive: false
-        }).addTo(leafletLayerGroup);
-
-        window.L.polyline(latlngs, {
-          color: "#22d3ee",
-          weight: 4.5,
-          opacity: 0.98,
-          dashArray: "10 10",
-          className: "ir-route-flow-line",
-          interactive: false
-        }).addTo(leafletLayerGroup);
-
-        const nextName = getNextStopDisplayName(nextStop);
-        const blinkIcon = window.L.divIcon({
+        const redIcon = window.L.divIcon({
           className: "",
-          html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div><div class="ir-next-beacon-label">🌊 下一站・${escapeHtmlAttr(nextName)}</div></div>`,
+          html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div>${redMarkerInner}</div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         });
-        window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
 
+        if (nextStop && nextCoord) {
+          const latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
+
+          window.L.polyline(latlngs, {
+            color: "#04253a",
+            weight: lineWidth + 3,
+            opacity: 0.72,
+            interactive: false
+          }).addTo(leafletLayerGroup);
+
+          window.L.polyline(latlngs, {
+            color: lineColor,
+            weight: lineWidth,
+            opacity: 0.98,
+            dashArray: `${Math.max(6, Math.round(lineWidth * 2.2))} ${Math.max(6, Math.round(lineWidth * 2.2))}`,
+            className: "ir-route-flow-line",
+            interactive: false
+          }).addTo(leafletLayerGroup);
+
+          const midCoord = {
+            lat: Number(((curCoord.lat + nextCoord.lat) / 2).toFixed(6)),
+            lng: Number(((curCoord.lng + nextCoord.lng) / 2).toFixed(6))
+          };
+          window.L.marker([midCoord.lat, midCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
+
+          const nextName = getNextStopDisplayName(nextStop);
+          const blinkIcon = window.L.divIcon({
+            className: "",
+            html: `<div class="ir-next-beacon"><div class="ir-next-beacon-ring"></div><div class="ir-next-beacon-lamp"></div><div class="ir-next-beacon-label">🌊 下一站・${escapeHtmlAttr(nextName)}</div></div>`,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          });
+          window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
+
+          return latlngs;
+        } else {
+          window.L.marker([curCoord.lat, curCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
+          return null;
+        }
+      };
+
+      const computeFaceLeft = () => {
+        if (!nextStop || !nextCoord) return false;
+        const curPt = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
+        const nextPt = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
+        if (Math.abs(nextPt.x - curPt.x) > 1) return nextPt.x < curPt.x;
+        return nextCoord.lng < curCoord.lng;
+      };
+
+      const initialFaceLeft = computeFaceLeft();
+      const latlngs = buildRouteLayers(initialFaceLeft);
+
+      if (latlngs) {
         const bounds = window.L.latLngBounds(latlngs);
         leafletMap.fitBounds(bounds, { padding: [46, 46], maxZoom: 16, animate: false });
-
-        if (markerPhotoSrc) {
-          const curPtFit = leafletMap.latLngToLayerPoint([curCoord.lat, curCoord.lng]);
-          const nextPtFit = leafletMap.latLngToLayerPoint([nextCoord.lat, nextCoord.lng]);
-          const fitFaceLeft = Math.abs(nextPtFit.x - curPtFit.x) > 1 ? (nextPtFit.x < curPtFit.x) : (nextCoord.lng < curCoord.lng);
-          if (fitFaceLeft !== faceLeft) {
-            const fitFlip = fitFaceLeft ? "scaleX(-1)" : "scaleX(1)";
-            const fitIcon = window.L.divIcon({
-              className: "",
-              html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div><img class="ir-red-marker-photo" style="transform:${fitFlip};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div></div>`,
-              iconSize: [0, 0],
-              iconAnchor: [0, 0]
-            });
-            leafletLayerGroup.clearLayers();
-            window.L.polyline(latlngs, { color: "#04253a", weight: 7, opacity: 0.72, interactive: false }).addTo(leafletLayerGroup);
-            window.L.polyline(latlngs, { color: "#22d3ee", weight: 4.5, opacity: 0.98, dashArray: "10 10", className: "ir-route-flow-line", interactive: false }).addTo(leafletLayerGroup);
-            window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
-            window.L.marker([curCoord.lat, curCoord.lng], { icon: fitIcon, interactive: false }).addTo(leafletLayerGroup);
-          }
+        const fittedFaceLeft = computeFaceLeft();
+        if (fittedFaceLeft !== initialFaceLeft) {
+          buildRouteLayers(fittedFaceLeft);
         }
       } else {
         leafletMap.setView([curCoord.lat, curCoord.lng], zoomLevel || 15, { animate: false });
@@ -2646,7 +2669,7 @@
 
           editPanel.appendChild(createCollapsibleSection(
             "style",
-            "🎨 版面風格、顏色與字體",
+            "🎨 版面風格、標記大小與路線樣式",
             (body) => {
               const themeRow = document.createElement("div");
               themeRow.className = "ir-style-row";
@@ -2669,6 +2692,71 @@
                 themeRow.appendChild(b);
               });
               body.appendChild(themeRow);
+
+              const markerSizeRow = document.createElement("div");
+              markerSizeRow.className = "ir-style-row";
+              markerSizeRow.innerHTML = `<span class="ir-style-lbl">🔴 標記大小</span>`;
+
+              const markerRange = document.createElement("input");
+              markerRange.type = "range";
+              markerRange.min = "24";
+              markerRange.max = "110";
+              markerRange.step = "2";
+              markerRange.value = String(cloudRouteState.markerIconSize || 52);
+              markerRange.style.cssText = "width:120px; cursor:pointer;";
+
+              const markerLbl = document.createElement("span");
+              markerLbl.style.cssText = "font-size:11.5px; color:#67e8f9; min-width:52px; font-weight:800;";
+              markerLbl.textContent = `${cloudRouteState.markerIconSize || 52}px`;
+
+              markerRange.addEventListener("input", () => {
+                const v = Number(markerRange.value);
+                cloudRouteState.markerIconSize = v;
+                markerLbl.textContent = `${v}px`;
+                updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+              });
+              markerSizeRow.append(markerRange, markerLbl);
+              body.appendChild(markerSizeRow);
+
+              const routeStyleRow = document.createElement("div");
+              routeStyleRow.className = "ir-style-row";
+              routeStyleRow.innerHTML = `<span class="ir-style-lbl">〰️ 路線粗細</span>`;
+
+              const lineRange = document.createElement("input");
+              lineRange.type = "range";
+              lineRange.min = "2";
+              lineRange.max = "14";
+              lineRange.step = "0.5";
+              lineRange.value = String(cloudRouteState.routeLineWidth || 4.5);
+              lineRange.style.cssText = "width:110px; cursor:pointer;";
+
+              const lineLbl = document.createElement("span");
+              lineLbl.style.cssText = "font-size:11.5px; color:#67e8f9; min-width:46px; font-weight:800;";
+              lineLbl.textContent = `${cloudRouteState.routeLineWidth || 4.5}px`;
+
+              const lineColorPicker = document.createElement("input");
+              lineColorPicker.type = "color";
+              lineColorPicker.className = "color-picker-inline";
+              lineColorPicker.value = cloudRouteState.routeLineColor || "#22d3ee";
+
+              lineRange.addEventListener("input", () => {
+                const v = Number(lineRange.value);
+                cloudRouteState.routeLineWidth = v;
+                lineLbl.textContent = `${v}px`;
+                updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+              });
+
+              lineColorPicker.addEventListener("input", () => {
+                cloudRouteState.routeLineColor = lineColorPicker.value;
+                updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+              });
+
+              const lineClrLbl = document.createElement("span");
+              lineClrLbl.style.cssText = "font-size:11px;color:#bae6fd;";
+              lineClrLbl.textContent = "🎨 路線色";
+
+              routeStyleRow.append(lineRange, lineLbl, lineClrLbl, lineColorPicker);
+              body.appendChild(routeStyleRow);
 
               const mapSizeRow = document.createElement("div");
               mapSizeRow.className = "ir-style-row";
@@ -3227,7 +3315,7 @@
                 };
 
                 stopBody.append(
-                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 目前位置圖標圖檔（透明背景・自動朝路線方向・破圖退回紅點）"),
+                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 路線標記圖檔（透明背景・自動朝路線方向・破圖退回紅點）"),
                   buildSinglePhotoEditor("photo", "站點照片 1"),
                   buildSinglePhotoEditor("photo2", "站點照片 2")
                 );
