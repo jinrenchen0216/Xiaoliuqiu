@@ -358,7 +358,38 @@
     }
 
     @keyframes routeDashFlow { to { stroke-dashoffset: -28; } }
-    .ir-route-flow-line { animation: routeDashFlow 1.1s linear infinite; }
+    .ir-route-flow-line { animation: routeDashFlow 0.9s linear infinite; }
+
+    /* 外層負責沿著波浪虛線向前移動，以及方向翻轉 */
+    .ir-rider-anim-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* 內層負責引擎怠速 + 路面顛簸的輕微上下震動 */
+    .ir-rider-engine-vib {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: riderEngineBump 0.65s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes riderEngineBump {
+      0%   { transform: translateY(0px) rotate(0deg); }
+      12%  { transform: translateY(-0.8px) rotate(-0.5deg); }
+      25%  { transform: translateY(0.5px) rotate(0.4deg); }
+      38%  { transform: translateY(-1.8px) rotate(-1.2deg); } /* 輕微顛簸跳動 */
+      50%  { transform: translateY(0.4px) rotate(0.3deg); }
+      62%  { transform: translateY(-0.7px) rotate(-0.4deg); }
+      75%  { transform: translateY(0.6px) rotate(0.5deg); }
+      88%  { transform: translateY(-1.2px) rotate(-0.8deg); } /* 次級路面起伏 */
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
 
     .ir-map-drag-layer {
       position: absolute; inset: 0; z-index: 500; background: rgba(4, 37, 58, 0.22);
@@ -1872,35 +1903,43 @@
       };
 
       const buildRouteLayers = (faceLeft) => {
+        if (window._irRiderAnimId) {
+          cancelAnimationFrame(window._irRiderAnimId);
+          window._irRiderAnimId = null;
+        }
         leafletLayerGroup.clearLayers();
         const effectiveFaceLeft = curStop.flipMarker ? !faceLeft : faceLeft;
         const flipTransform = effectiveFaceLeft ? "scaleX(-1)" : "scaleX(1)";
         const markerPhotoSrc = normalizeImageUrl(curStop.currentMarkerPhoto || "");
 
-        const redMarkerInner = markerPhotoSrc
-          ? `<img class="ir-red-marker-photo" style="width:${markerSize}px;height:${markerSize}px;transform:${flipTransform};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="目前位置" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
-          : `<div class="ir-red-marker-core"></div>`;
+        const riderInner = markerPhotoSrc
+          ? `<img class="ir-red-marker-photo" style="width:${markerSize}px;height:${markerSize}px;transform:${flipTransform};" src="${escapeHtmlAttr(markerPhotoSrc)}" alt="騎車中" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="ir-red-marker-core" style="display:none;"></div>`
+          : `<div style="font-size:${Math.round(markerSize * 0.72)}px; line-height:1; transform:${flipTransform}; filter:drop-shadow(0 3px 5px rgba(0,0,0,0.45));">🛵</div>`;
 
         const redIcon = window.L.divIcon({
           className: "",
-          html: `<div class="ir-red-marker" data-facing="${effectiveFaceLeft ? "left" : "right"}">${redMarkerInner}</div>`,
+          html: `<div class="ir-red-marker ir-rider-anim-wrap" data-facing="${effectiveFaceLeft ? "left" : "right"}"><div class="ir-rider-engine-vib">${riderInner}</div></div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         });
 
-        window.L.marker([curCoord.lat, curCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
+        const riderMarker = window.L.marker([curCoord.lat, curCoord.lng], {
+          icon: redIcon,
+          interactive: false
+        }).addTo(leafletLayerGroup);
 
         if (nextStop && nextCoord) {
           const latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
 
-          window.L.polyline(latlngs, {
+          // 剩餘路線底線與流動虛線（會隨著騎士前進而縮減）
+          const routeShadowLine = window.L.polyline(latlngs, {
             color: "#04253a",
             weight: lineWidth + 3,
             opacity: 0.72,
             interactive: false
           }).addTo(leafletLayerGroup);
 
-          window.L.polyline(latlngs, {
+          const routeDashLine = window.L.polyline(latlngs, {
             color: lineColor,
             weight: lineWidth,
             opacity: 0.98,
@@ -1916,6 +1955,33 @@
             iconAnchor: [0, 0]
           });
           window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
+
+          const durationMs = 4200; // 騎完全程一趟的毫秒數（越小越快）
+          let startTs = null;
+
+          const animateRider = (ts) => {
+            if (!startTs) startTs = ts;
+            const elapsed = (ts - startTs) % durationMs;
+            const t = elapsed / durationMs; // 0 ~ 1 線性進度
+
+            // 線性插值計算當前經緯度位置
+            const lat = curCoord.lat + (nextCoord.lat - curCoord.lat) * t;
+            const lng = curCoord.lng + (nextCoord.lng - curCoord.lng) * t;
+
+            // 疊加輕微的波浪垂直偏移（搭配虛線視覺感）
+            const waveOffset = Math.sin(t * Math.PI * 6) * 0.00018;
+            const currentPos = [lat + waveOffset, lng];
+            riderMarker.setLatLng(currentPos);
+
+            // 動態縮減路線：只保留「騎士目前位置」到「下一站」的線段
+            const remainingLatLngs = [currentPos, [nextCoord.lat, nextCoord.lng]];
+            routeShadowLine.setLatLngs(remainingLatLngs);
+            routeDashLine.setLatLngs(remainingLatLngs);
+
+            window._irRiderAnimId = requestAnimationFrame(animateRider);
+          };
+
+          window._irRiderAnimId = requestAnimationFrame(animateRider);
 
           return latlngs;
         }
