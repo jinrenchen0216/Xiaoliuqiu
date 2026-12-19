@@ -415,7 +415,7 @@
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-chip-main-row { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
-    .ir-chip-icon { font-size: 1.15em; line-height: 1.15; flex-shrink: 0; }
+    .ir-chip-icon { font-size: 1.15em; line-height: 1.15; flex-shrink: 0; display: inline-flex; align-items: center; }
     .ir-chip-name { font-size: 14.5px; font-weight: 900; line-height: 1.25; word-break: break-word; min-width: 0; width: 100%; }
     .ir-chip-meta-row { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; font-weight: 800; }
     .ir-chip-time-pill { padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.72); border: 1px solid currentColor; line-height: 1.3; }
@@ -1035,7 +1035,7 @@
           return {
             name: String((st && st.name) || "新地點"),
             nextLabel: String((st && st.nextLabel) || "").trim(),
-            icon: String((st && st.icon) || "📍"),
+            icon: (st && typeof st.icon === "string") ? st.icon.trim() : "📍",
             photo: (st && typeof st.photo === "string") ? normalizeImageUrl(st.photo) : "",
             photo2: (st && typeof st.photo2 === "string") ? normalizeImageUrl(st.photo2) : "",
             currentMarkerPhoto: (st && typeof st.currentMarkerPhoto === "string") ? normalizeImageUrl(st.currentMarkerPhoto) : "",
@@ -2160,6 +2160,27 @@
       return box;
     }
 
+    function renderStopTitleIcon(containerEl, iconValue, fallbackName) {
+      containerEl.innerHTML = "";
+      const val = String(iconValue || "").trim();
+      if (!val) return;
+      const normalizedUrl = normalizeImageUrl(val);
+      const looksLikeUrl = /^https?:\/\//i.test(normalizedUrl) || val.startsWith("data:image/");
+      if (looksLikeUrl) {
+        const img = document.createElement("img");
+        img.src = normalizedUrl;
+        img.alt = `${fallbackName} 圖標`;
+        img.style.cssText = "width:20px; height:20px; object-fit:contain; border-radius:4px; display:block;";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => {
+          containerEl.textContent = "📍";
+        });
+        containerEl.appendChild(img);
+      } else {
+        containerEl.textContent = val;
+      }
+    }
+
     function renderIslandRoutePage(shouldEnsureChipVisible = true) {
       const container = document.getElementById("islandRouteContainer");
       try {
@@ -2480,7 +2501,7 @@
           } else {
             const empty = document.createElement("div");
             empty.className = "ir-chip-photo-empty";
-            empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon)}</span><span>🖼️ 無照片</span>`;
+            empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>🖼️ 無照片</span>`;
             photoBox.appendChild(empty);
           }
 
@@ -2508,11 +2529,18 @@
 
           const mainRow = document.createElement("div");
           mainRow.className = "ir-chip-main-row";
-          const nameStyle = stopSize ? `font-size:${stopSize}px;` : "";
-          mainRow.innerHTML = `
-            <span class="ir-chip-icon">${escapeHtmlAttr(st.icon)}</span>
-            <span class="ir-chip-name" style="${nameStyle}">#${idx + 1} ${escapeHtmlAttr(st.name)}</span>
-          `;
+
+          const iconSpan = document.createElement("span");
+          iconSpan.className = "ir-chip-icon";
+          iconSpan.dataset.stopIcon = st.icon || "";
+          renderStopTitleIcon(iconSpan, st.icon, st.name);
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "ir-chip-name";
+          if (stopSize) nameSpan.style.fontSize = `${stopSize}px`;
+          nameSpan.textContent = `#${idx + 1} ${st.name}`;
+
+          mainRow.append(iconSpan, nameSpan);
 
           const topRight = document.createElement("div");
           topRight.className = "ir-chip-top-right";
@@ -2547,7 +2575,7 @@
             noteDiv.className = "ir-chip-note";
             noteDiv.style.marginTop = "3px";
             if (stopSize) noteDiv.style.fontSize = `${Math.max(11, stopSize - 2.5)}px`;
-            noteDiv.textContent = `📝 ${st.note}`;
+            noteDiv.textContent = st.note;
             rightInfo.appendChild(noteDiv);
           }
 
@@ -3010,7 +3038,7 @@
                 const titleBtn = document.createElement("button");
                 titleBtn.type = "button";
                 titleBtn.style.cssText = "border:none; background:transparent; color:#67e8f9; font-size:12.5px; font-weight:900; cursor:pointer; padding:2px 4px; text-align:left;";
-                titleBtn.textContent = `${isItemCollapsed ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
+                titleBtn.textContent = `${isItemCollapsed ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
 
                 const stopBody = document.createElement("div");
                 stopBody.className = "ir-stop-body" + (isItemCollapsed ? " collapsed" : "");
@@ -3019,7 +3047,7 @@
                   const nextCol = !stopItemCollapsed[`${activeDay}_${idx}`];
                   stopItemCollapsed[`${activeDay}_${idx}`] = nextCol;
                   stopBody.classList.toggle("collapsed", nextCol);
-                  titleBtn.textContent = `${nextCol ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
+                  titleBtn.textContent = `${nextCol ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
                 });
 
                 const moveBtns = document.createElement("div");
@@ -3236,7 +3264,7 @@
                 nameIn.value = st.name || "";
                 nameIn.addEventListener("input", () => {
                   st.name = nameIn.value;
-                  titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon} ${st.name}`;
+                  titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
                 });
                 stopBody.appendChild(nameIn);
 
@@ -3452,35 +3480,46 @@
                   ib.textContent = ic;
                   ib.addEventListener("click", () => {
                     st.icon = ic;
-                    renderIslandRoutePage();
+                    renderIslandRoutePage(false);
                   });
                   iconPicker.appendChild(ib);
                 });
 
                 const customIconIn = document.createElement("input");
                 customIconIn.className = "edit-input";
-                customIconIn.style.cssText = "width:76px; padding:3px 6px; font-size:12px;";
-                customIconIn.placeholder = "✨ 新圖標";
+                customIconIn.style.cssText = "width:110px; padding:3px 6px; font-size:12px;";
+                customIconIn.placeholder = "✨ 自訂圖標/網址";
+                customIconIn.value = st.icon || "";
 
                 const addCustomIconBtn = document.createElement("button");
                 addCustomIconBtn.type = "button";
                 addCustomIconBtn.className = "mini-btn sky";
-                addCustomIconBtn.textContent = "➕ 圖標";
+                addCustomIconBtn.textContent = "套用圖標";
                 addCustomIconBtn.addEventListener("click", () => {
                   const val = customIconIn.value.trim();
                   if (!val) {
-                    showToast("請先輸入圖標");
+                    showToast("請先輸入圖標或網址");
                     return;
                   }
-                  if (!ISLAND_PIN_ICONS.includes(val)) {
+                  if (!/^https?:\/\//i.test(val) && !val.startsWith("data:image/") && !ISLAND_PIN_ICONS.includes(val)) {
                     ISLAND_PIN_ICONS.push(val);
                   }
                   st.icon = val;
-                  renderIslandRoutePage();
-                  showToast(`已新增並套用圖標 ${val}`);
+                  renderIslandRoutePage(false);
+                  showToast(`已套用圖標 ${val}`);
                 });
 
-                iconPicker.append(customIconIn, addCustomIconBtn);
+                const clearIconBtn = document.createElement("button");
+                clearIconBtn.type = "button";
+                clearIconBtn.className = "mini-btn del";
+                clearIconBtn.textContent = "清除圖標";
+                clearIconBtn.addEventListener("click", () => {
+                  st.icon = "";
+                  renderIslandRoutePage(false);
+                  showToast("已清除此站標題圖標");
+                });
+
+                iconPicker.append(customIconIn, addCustomIconBtn, clearIconBtn);
                 stopBody.appendChild(iconPicker);
 
                 itemBox.appendChild(stopBody);
