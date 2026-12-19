@@ -294,6 +294,15 @@
       pointer-events: none; max-width: calc(100% - 24px); white-space: nowrap;
     }
 
+    .ir-map-nav-btn {
+      position: absolute; bottom: 10px; right: 10px; z-index: 460;
+      width: auto; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 999px;
+      padding: 6px 13px; font-size: 12px; font-weight: 900; cursor: pointer; color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: 0 3px 10px rgba(4, 37, 58, 0.45); white-space: nowrap;
+    }
+    .ir-map-nav-btn:active { transform: scale(0.95); }
+
     .ir-red-marker { position: relative; width: 0; height: 0; display: flex; align-items: center; justify-content: center; }
     .ir-red-marker-core {
       width: 18px; height: 18px; border-radius: 50%; background: #ef4444; border: 3px solid #ffffff;
@@ -345,7 +354,7 @@
       font-size: 11px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); pointer-events: none;
     }
     .ir-map-edit-hint {
-      position: absolute; bottom: 10px; right: 10px; z-index: 510; background: rgba(4, 37, 58, 0.92);
+      position: absolute; bottom: 48px; right: 10px; z-index: 510; background: rgba(4, 37, 58, 0.92);
       color: #67e8f9; border: 1.5px solid #22d3ee; border-radius: 999px; padding: 3px 10px;
       font-size: 10.5px; font-weight: 900; white-space: nowrap; pointer-events: none;
     }
@@ -400,30 +409,38 @@
     .ir-led-item.admin.on .ir-led-dot { background: #38bdf8; box-shadow: 0 0 8px #7dd3fc, 0 0 14px #38bdf8; animation: nextLampBlink 1.3s ease-in-out infinite; }
 
     .ir-stop-chip {
-      width: 100%; min-height: 136px; background: var(--card); border-width: 2px; border-style: solid;
+      width: 100%; min-height: 110px; background: var(--card); border-width: 2px; border-style: solid;
       border-radius: var(--clay-radius); box-shadow: var(--clay-shadow);
-      padding: 10px; display: flex; flex-direction: row; align-items: stretch; gap: 10px; cursor: pointer; position: relative;
+      padding: 10px 12px; display: flex; flex-direction: column; align-items: stretch; gap: 7px; cursor: pointer; position: relative;
     }
-    .ir-chip-left-media { flex: 0 0 128px; width: 128px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .ir-chip-head-row {
+      display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 10px; width: 100%;
+    }
+    .ir-chip-head-left {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    }
     .ir-chip-photo-box {
-      width: 100%; height: 82px; border-radius: 9px; overflow: hidden; background: rgba(4, 37, 58, 0.08);
-      border: 1px solid rgba(3, 105, 161, 0.28); display: grid; gap: 2px; padding: 2px;
+      flex: 0 0 96px; width: 96px; height: 64px; min-width: 96px; max-width: 96px; min-height: 64px; max-height: 64px;
+      align-self: center; border-radius: 8px; overflow: hidden; background: rgba(4, 37, 58, 0.08);
+      border: 1px solid rgba(3, 105, 161, 0.28); display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 2px; padding: 2px;
     }
-    .ir-chip-photo-box.has-two { grid-template-columns: 1fr 1fr; }
-    .ir-chip-photo-box.has-one { grid-template-columns: 1fr; }
-    .ir-chip-photo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; cursor: zoom-in; }
+    .ir-chip-photo-box.has-two { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    .ir-chip-photo-box.has-one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .ir-chip-photo-img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; border-radius: 5px; display: block; cursor: zoom-in; }
     .ir-chip-photo-empty {
-      width: 100%; height: 100%; border-radius: 6px; background: transparent; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; opacity: 0.85; padding: 2px; text-align: center; word-break: break-all;
+      width: 100%; height: 100%; border-radius: 5px; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1px; font-size: 9px; font-weight: 800; opacity: 0.85; padding: 2px; text-align: center; line-height: 1.1;
     }
-    .ir-chip-right-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-chip-main-row { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
-    .ir-chip-name { font-size: 14.5px; font-weight: 900; line-height: 1.25; word-break: break-word; min-width: 0; width: 100%; }
+    .ir-chip-name { font-size: 15px; font-weight: 900; line-height: 1.25; word-break: break-word; min-width: 0; width: 100%; }
     .ir-chip-meta-row { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; font-weight: 800; }
     .ir-chip-time-pill { padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.72); border: 1px solid currentColor; line-height: 1.3; }
-    .ir-chip-note { font-size: 12px; line-height: 1.4; white-space: pre-line; opacity: 0.96; }
+    .ir-chip-note {
+      font-size: 13px; line-height: 1.5; white-space: pre-line; opacity: 0.96; width: 100%;
+      padding-top: 6px; border-top: 1px dashed rgba(3, 105, 161, 0.25); word-break: break-word;
+    }
 
     .ir-page-num-bar {
       display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start;
@@ -2283,6 +2300,19 @@
         legend.textContent = `路程時間：${rideMin}分`;
         canvas.appendChild(legend);
 
+        if (curStop) {
+          const mapNavBtn = document.createElement("button");
+          mapNavBtn.type = "button";
+          mapNavBtn.className = "ir-map-nav-btn";
+          mapNavBtn.style.background = navBtnBg;
+          mapNavBtn.textContent = navBtnText;
+          mapNavBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openGoogleMotorbikeNavigation(curStop);
+          });
+          canvas.appendChild(mapNavBtn);
+        }
+
         if (canDragOnMap && curStop) {
           const dragLayer = document.createElement("div");
           dragLayer.className = "ir-map-drag-layer";
@@ -2505,56 +2535,11 @@
           chip.style.color = stopColor;
           chip.style.fontFamily = stopFontCss;
 
-          const leftMedia = document.createElement("div");
-          leftMedia.className = "ir-chip-left-media";
+          const headRow = document.createElement("div");
+          headRow.className = "ir-chip-head-row";
 
-          const photoBox = document.createElement("div");
-          photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
-
-          if (validPhotos.length > 0) {
-            validPhotos.forEach((src, pIdx) => {
-              const img = document.createElement("img");
-              img.className = "ir-chip-photo-img";
-              img.src = src;
-              img.alt = `${st.name} 照片 ${pIdx + 1}`;
-              img.referrerPolicy = "no-referrer";
-              img.addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                openPhotoOnMap(src, `${st.name}（照片 ${pIdx + 1}）`);
-              });
-              img.addEventListener("error", () => {
-                const fallback = document.createElement("div");
-                fallback.className = "ir-chip-photo-empty";
-                fallback.innerHTML = `<span>⚠️ 無法顯示</span><span>請檢查直連網址</span>`;
-                img.replaceWith(fallback);
-              });
-              photoBox.appendChild(img);
-            });
-          } else {
-            const empty = document.createElement("div");
-            empty.className = "ir-chip-photo-empty";
-            empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>🖼️ 無照片</span>`;
-            photoBox.appendChild(empty);
-          }
-
-          const chipNavBtn = document.createElement("button");
-          chipNavBtn.type = "button";
-          chipNavBtn.className = "card-action-btn nav-moto";
-          chipNavBtn.style.background = navBtnBg;
-          chipNavBtn.textContent = navBtnText;
-          chipNavBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            openGoogleMotorbikeNavigation(st);
-          });
-
-          leftMedia.append(photoBox, chipNavBtn);
-
-          const timeParts = [];
-          if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
-          if (st.time2) timeParts.push(`<span class="ir-chip-time-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`);
-
-          const rightInfo = document.createElement("div");
-          rightInfo.className = "ir-chip-right-info";
+          const headLeft = document.createElement("div");
+          headLeft.className = "ir-chip-head-left";
 
           const topRow = document.createElement("div");
           topRow.className = "ir-chip-top";
@@ -2586,27 +2571,59 @@
           }
 
           topRow.append(mainRow, topRight);
-          rightInfo.appendChild(topRow);
+          headLeft.appendChild(topRow);
+
+          const timeParts = [];
+          if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
+          if (st.time2) timeParts.push(`<span class="ir-chip-time-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`);
 
           if (timeParts.length) {
             const metaRow = document.createElement("div");
             metaRow.className = "ir-chip-meta-row";
-            metaRow.style.marginTop = "2px";
             if (stopSize) metaRow.style.fontSize = `${Math.max(10.5, stopSize - 3.5)}px`;
             metaRow.innerHTML = timeParts.join("");
-            rightInfo.appendChild(metaRow);
+            headLeft.appendChild(metaRow);
           }
+
+          const photoBox = document.createElement("div");
+          photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
+
+          if (validPhotos.length > 0) {
+            validPhotos.forEach((src, pIdx) => {
+              const img = document.createElement("img");
+              img.className = "ir-chip-photo-img";
+              img.src = src;
+              img.alt = `${st.name} 照片 ${pIdx + 1}`;
+              img.referrerPolicy = "no-referrer";
+              img.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                openPhotoOnMap(src, `${st.name}（照片 ${pIdx + 1}）`);
+              });
+              img.addEventListener("error", () => {
+                const fallback = document.createElement("div");
+                fallback.className = "ir-chip-photo-empty";
+                fallback.innerHTML = `<span>⚠️ 失敗</span>`;
+                img.replaceWith(fallback);
+              });
+              photoBox.appendChild(img);
+            });
+          } else {
+            const empty = document.createElement("div");
+            empty.className = "ir-chip-photo-empty";
+            empty.innerHTML = `<span style="font-size:16px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>無照片</span>`;
+            photoBox.appendChild(empty);
+          }
+
+          headRow.append(headLeft, photoBox);
+          chip.appendChild(headRow);
 
           if (st.note) {
             const noteDiv = document.createElement("div");
             noteDiv.className = "ir-chip-note";
-            noteDiv.style.marginTop = "3px";
-            if (stopSize) noteDiv.style.fontSize = `${Math.max(11, stopSize - 2.5)}px`;
+            if (stopSize) noteDiv.style.fontSize = `${Math.max(12, stopSize - 2)}px`;
             noteDiv.textContent = st.note;
-            rightInfo.appendChild(noteDiv);
+            chip.appendChild(noteDiv);
           }
-
-          chip.append(leftMedia, rightInfo);
           chip.addEventListener("click", (ev) => {
             ev.stopPropagation();
             handleSelectStop(idx, true);
@@ -2646,7 +2663,7 @@
 
         const pageNumBar = document.createElement("div");
         pageNumBar.className = "ir-page-num-bar";
-        const pageCount = Math.max(8, stops.length);
+        const pageCount = stops.length;
         let activePageBtn = null;
         for (let p = 1; p <= pageCount; p++) {
           const targetIdx = p - 1;
