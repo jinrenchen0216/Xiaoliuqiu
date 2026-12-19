@@ -611,7 +611,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v46";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v47";
 
     const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
 
@@ -781,7 +781,7 @@
           { name: "寶哥麻花捲＆琉冰", nextLabel: "", icon: "🥨", photo: "", photo2: "", currentMarkerPhoto: "", time: "14:20", time2: "14:55", rideMinutes: 10, x: 60, y: 31, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775, fontFamily: "", fontSize: 0, textColor: "" },
           { name: "謐之境民宿入住", nextLabel: "", icon: "🏡", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:00", time2: "15:25", rideMinutes: 8, x: 38, y: 45, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374, fontFamily: "", fontSize: 0, textColor: "" },
           { name: "A組玻璃船／B組獨木舟", nextLabel: "", icon: "🛶", photo: "", photo2: "", currentMarkerPhoto: "", time: "15:30", time2: "18:00", rideMinutes: 14, x: 74, y: 28, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309, fontFamily: "", fontSize: 0, textColor: "" },
-          { name: "家興BBQ晚餐", nextLabel: "", icon: "🔥", photo: "", photo2: "", currentMarkerPhoto: "", time: "18:30", time2: 2000, rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
+          { name: "家興BBQ晚餐", nextLabel: "", icon: "🔥", photo: "", photo2: "", currentMarkerPhoto: "", time: "18:30", time2: "20:00", rideMinutes: 6, x: 44, y: 49, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377, fontFamily: "", fontSize: 0, textColor: "" },
           { name: "逛市區・禾豐魷魚", nextLabel: "", icon: "💰", photo: "", photo2: "", currentMarkerPhoto: "", time: "20:15", time2: "21:30", rideMinutes: 0, x: 68, y: 26, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329, fontFamily: "", fontSize: 0, textColor: "" }
         ],
         day2: [
@@ -1695,6 +1695,8 @@
           iconAnchor: [0, 0]
         });
 
+        window.L.marker([curCoord.lat, curCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
+
         if (nextStop && nextCoord) {
           const latlngs = [[curCoord.lat, curCoord.lng], [nextCoord.lat, nextCoord.lng]];
 
@@ -1714,12 +1716,6 @@
             interactive: false
           }).addTo(leafletLayerGroup);
 
-          const midCoord = {
-            lat: Number(((curCoord.lat + nextCoord.lat) / 2).toFixed(6)),
-            lng: Number(((curCoord.lng + nextCoord.lng) / 2).toFixed(6))
-          };
-          window.L.marker([midCoord.lat, midCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
-
           const nextName = getNextStopDisplayName(nextStop);
           const blinkIcon = window.L.divIcon({
             className: "",
@@ -1730,10 +1726,8 @@
           window.L.marker([nextCoord.lat, nextCoord.lng], { icon: blinkIcon, interactive: false }).addTo(leafletLayerGroup);
 
           return latlngs;
-        } else {
-          window.L.marker([curCoord.lat, curCoord.lng], { icon: redIcon, interactive: false }).addTo(leafletLayerGroup);
-          return null;
         }
+        return null;
       };
 
       const computeFaceLeft = () => {
@@ -3315,7 +3309,7 @@
                 };
 
                 stopBody.append(
-                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 路線標記圖檔（透明背景・自動朝路線方向・破圖退回紅點）"),
+                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 標點圖標圖檔（透明背景・自動朝路線方向・破圖退回紅點）"),
                   buildSinglePhotoEditor("photo", "站點照片 1"),
                   buildSinglePhotoEditor("photo2", "站點照片 2")
                 );
