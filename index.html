@@ -302,11 +302,6 @@
       transform-origin: center center; transition: transform 0.16s ease;
       max-width: none;
     }
-    .ir-red-marker-label {
-      position: absolute; top: -24px; left: 50%; transform: translateX(-50%); background: #dc2626; color: #ffffff;
-      font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
-      border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); z-index: 3;
-    }
 
     .ir-next-beacon { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
     .ir-next-beacon-ring {
@@ -611,7 +606,7 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v47";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v48";
 
     const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
 
@@ -1690,7 +1685,7 @@
 
         const redIcon = window.L.divIcon({
           className: "",
-          html: `<div class="ir-red-marker"><div class="ir-red-marker-label">🔴 目前</div>${redMarkerInner}</div>`,
+          html: `<div class="ir-red-marker">${redMarkerInner}</div>`,
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         });
