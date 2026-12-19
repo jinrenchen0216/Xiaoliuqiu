@@ -305,6 +305,16 @@
       max-width: calc(100% - 108px);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .ir-mini-route-svg {
+      width: 28px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ir-mini-route-dash {
+      animation: routeDashFlow 1.1s linear infinite;
+    }
     .ir-map-nav-btn {
       pointer-events: auto;
       flex-shrink: 0;
@@ -1782,7 +1792,12 @@
       const numPrefix = `${selIdx + 2}.`;
       const hasNumPrefix = /^\d+\./.test(nextName);
       const displayName = hasNumPrefix ? nextName : `${numPrefix}${nextName}`;
-      return `下一站:${displayName} 🛵 路程${rideMin}分`;
+      const lineColor = isHexColor(cloudRouteState.routeLineColor) ? cloudRouteState.routeLineColor : "#22d3ee";
+      const routeIcon = `<svg class="ir-mini-route-svg" viewBox="0 0 28 12" aria-hidden="true">
+        <line x1="2" y1="6" x2="26" y2="6" stroke="#04253a" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+        <line x1="2" y1="6" x2="26" y2="6" stroke="${lineColor}" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" class="ir-mini-route-dash"/>
+      </svg>`;
+      return `下一站:${escapeHtmlAttr(displayName)} ${routeIcon} 路程${rideMin}分`;
     }
 
     function updateLeafletRouteMap(mapEl, curStop, nextStop, zoomLevel) {
@@ -2389,7 +2404,7 @@
 
         const mapNextInfo = document.createElement("div");
         mapNextInfo.className = "ir-map-next-info";
-        mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
+        mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
         mapBottomBar.appendChild(mapNextInfo);
 
         if (curStop) {
@@ -2967,6 +2982,7 @@
               lineColorPicker.addEventListener("input", () => {
                 cloudRouteState.routeLineColor = lineColorPicker.value;
                 updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
+                mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
               });
 
               const lineClrLbl = document.createElement("span");
@@ -3459,7 +3475,7 @@
                   st.name = nameIn.value;
                   titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
                   if (idx === selIdx + 1) {
-                    mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
+                    mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
                   }
                 });
                 stopBody.appendChild(nameIn);
@@ -3471,7 +3487,7 @@
                 nextLabelIn.addEventListener("input", () => {
                   st.nextLabel = nextLabelIn.value.trim();
                   if (idx === selIdx || idx === selIdx + 1) {
-                    mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
+                    mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
                     updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                   }
                 });
@@ -3588,7 +3604,7 @@
                   const v = Number(rideIn.value);
                   st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
                   if (idx === selIdx) {
-                    mapNextInfo.textContent = formatMapNextInfoText(curStop, nextStop, selIdx);
+                    mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
                   }
                 });
                 stopBody.appendChild(rideIn);
