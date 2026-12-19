@@ -415,7 +415,6 @@
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-chip-main-row { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
-    .ir-chip-icon { font-size: 1.15em; line-height: 1.15; flex-shrink: 0; display: inline-flex; align-items: center; }
     .ir-chip-name { font-size: 14.5px; font-weight: 900; line-height: 1.25; word-break: break-word; min-width: 0; width: 100%; }
     .ir-chip-meta-row { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; font-weight: 800; }
     .ir-chip-time-pill { padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.72); border: 1px solid currentColor; line-height: 1.3; }
@@ -2160,27 +2159,6 @@
       return box;
     }
 
-    function renderStopTitleIcon(containerEl, iconValue, fallbackName) {
-      containerEl.innerHTML = "";
-      const val = String(iconValue || "").trim();
-      if (!val) return;
-      const normalizedUrl = normalizeImageUrl(val);
-      const looksLikeUrl = /^https?:\/\//i.test(normalizedUrl) || val.startsWith("data:image/");
-      if (looksLikeUrl) {
-        const img = document.createElement("img");
-        img.src = normalizedUrl;
-        img.alt = `${fallbackName} 圖標`;
-        img.style.cssText = "width:20px; height:20px; object-fit:contain; border-radius:4px; display:block;";
-        img.referrerPolicy = "no-referrer";
-        img.addEventListener("error", () => {
-          containerEl.textContent = "📍";
-        });
-        containerEl.appendChild(img);
-      } else {
-        containerEl.textContent = val;
-      }
-    }
-
     function renderIslandRoutePage(shouldEnsureChipVisible = true) {
       const container = document.getElementById("islandRouteContainer");
       try {
@@ -2488,7 +2466,7 @@
               img.referrerPolicy = "no-referrer";
               img.addEventListener("click", (ev) => {
                 ev.stopPropagation();
-                openPhotoOnMap(src, `#${idx + 1} ${st.name}（照片 ${pIdx + 1}）`);
+                openPhotoOnMap(src, `${st.name}（照片 ${pIdx + 1}）`);
               });
               img.addEventListener("error", () => {
                 const fallback = document.createElement("div");
@@ -2530,17 +2508,12 @@
           const mainRow = document.createElement("div");
           mainRow.className = "ir-chip-main-row";
 
-          const iconSpan = document.createElement("span");
-          iconSpan.className = "ir-chip-icon";
-          iconSpan.dataset.stopIcon = st.icon || "";
-          renderStopTitleIcon(iconSpan, st.icon, st.name);
-
           const nameSpan = document.createElement("span");
           nameSpan.className = "ir-chip-name";
           if (stopSize) nameSpan.style.fontSize = `${stopSize}px`;
-          nameSpan.textContent = `#${idx + 1} ${st.name}`;
+          nameSpan.textContent = st.name;
 
-          mainRow.append(iconSpan, nameSpan);
+          mainRow.append(nameSpan);
 
           const topRight = document.createElement("div");
           topRight.className = "ir-chip-top-right";
