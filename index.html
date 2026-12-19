@@ -425,18 +425,15 @@
     .ir-led-item.user.on .ir-led-dot { background: #2dd4bf; box-shadow: 0 0 8px #5eead4, 0 0 14px #2dd4bf; animation: nextLampBlink 1.3s ease-in-out infinite; }
     .ir-led-item.admin.on .ir-led-dot { background: #38bdf8; box-shadow: 0 0 8px #7dd3fc, 0 0 14px #38bdf8; animation: nextLampBlink 1.3s ease-in-out infinite; }
 
-    /* 修改1：位置卡改為左右結構，右側圖片框高度對齊文字至第5排，寬度延伸與上方上一站按鈕對齊 */
+    /* 位置卡改為上下結構：上方「標題+右側同高照片」，下方「滿版備註」 */
     .ir-stop-chip {
       width: 100%; min-height: 110px; background: var(--card); border-width: 2px; border-style: solid;
       border-radius: var(--clay-radius); box-shadow: var(--clay-shadow);
-      padding: 0; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; gap: 0; cursor: pointer; position: relative;
-    }
-    .ir-chip-left-col {
-      flex: 1; min-width: 0; display: flex; flex-direction: column;
+      padding: 0; overflow: hidden; display: flex; flex-direction: column; align-items: stretch; gap: 0; cursor: pointer; position: relative;
     }
     .ir-chip-head-row {
-      display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 8px; width: 100%;
-      padding: 10px 10px 8px 12px;
+      display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 0; width: 100%;
+      padding: 0;
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.16) 0%, rgba(34, 211, 238, 0.12) 100%);
       border-bottom: 1.5px solid rgba(2, 132, 199, 0.22);
     }
@@ -462,12 +459,13 @@
     }
     .ir-chip-head-left {
       flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      padding: 10px 10px 8px 12px;
     }
     .ir-chip-photo-box {
       flex: 0 0 42%; width: 42%; max-width: 190px; min-width: 120px;
       align-self: stretch; border-left: 1.5px solid rgba(3, 105, 161, 0.25);
       overflow: hidden; background: rgba(4, 37, 58, 0.08);
-      display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px; padding: 6px;
+      display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px; padding: 4px;
     }
     .ir-chip-photo-box.has-two { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
     .ir-chip-photo-box.has-one { grid-template-columns: 1fr; grid-template-rows: 1fr; }
@@ -2643,9 +2641,6 @@
           chip.style.color = stopColor;
           chip.style.fontFamily = stopFontCss;
 
-          const leftCol = document.createElement("div");
-          leftCol.className = "ir-chip-left-col";
-
           const headRow = document.createElement("div");
           headRow.className = "ir-chip-head-row";
 
@@ -2712,9 +2707,6 @@
             headLeft.appendChild(metaRow);
           }
 
-          headRow.append(headLeft);
-          leftCol.appendChild(headRow);
-
           const noteDiv = document.createElement("div");
           noteDiv.className = "ir-chip-note";
           const noteFontSize = stopSize ? Math.max(12, stopSize - 2) : 13;
@@ -2755,7 +2747,6 @@
             lineEl.append(slotEl, textEl);
             noteDiv.appendChild(lineEl);
           }
-          leftCol.appendChild(noteDiv);
 
           const photoBox = document.createElement("div");
           photoBox.className = "ir-chip-photo-box " + (hasTwo ? "has-two" : "has-one");
@@ -2786,7 +2777,8 @@
             photoBox.appendChild(empty);
           }
 
-          chip.append(leftCol, photoBox);
+          headRow.append(headLeft, photoBox);
+          chip.append(headRow, noteDiv);
 
           chip.addEventListener("click", (ev) => {
             ev.stopPropagation();
