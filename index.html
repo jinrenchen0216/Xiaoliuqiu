@@ -132,6 +132,11 @@
       border: 1px solid #38bdf8; background: #0284c7; color: #ffffff;
       border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
+    .btn-share {
+      border: 1px solid #5eead4; background: #0d9488; color: #ffffff;
+      border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; white-space: nowrap;
+    }
+    .btn-share:active { transform: scale(0.95); }
 
     .btn-sm {
       height: 28px; padding: 0 7px; border-radius: 8px; border: none;
@@ -547,6 +552,7 @@
       <div class="topbar-ctrl-row">
         <div class="topbar-left">
           <div class="sub-view-name" id="topViewTitle">🌊 趣小琉球hi三天二夜</div>
+          <button class="btn-share" id="shareAppBtn" title="複製或分享含外部瀏覽器開啟的連結">📤 分享</button>
         </div>
         <div class="topbar-right">
           <button class="btn-sm btn-cancel-edit" id="cancelEditBtn" title="放棄本次修改並復原">↩️ 取消</button>
@@ -1334,6 +1340,54 @@
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.remove("show"), 2400);
     }
+
+    function buildExternalBrowserShareUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("openExternalBrowser", "1");
+      return url.toString();
+    }
+
+    async function copyTextFallback(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    }
+
+    document.getElementById("shareAppBtn").addEventListener("click", async () => {
+      const shareUrl = buildExternalBrowserShareUrl();
+      const shareTitle = cloudRouteState.headerTitle || DEFAULT_HEADER_TITLE;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: `${shareTitle}（請點選連結同步查看行程與導航）`,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await copyTextFallback(shareUrl);
+        showToast("🔗 已複製分享連結（含外部瀏覽器開啟參數）");
+      } catch (err) {
+        window.prompt("請手動複製以下分享連結：", shareUrl);
+      }
+    });
 
     function openPinModal(desc, onSuccess) {
       pendingPinCallback = onSuccess;
