@@ -533,6 +533,41 @@
     .ir-chip-icon-img {
       width: 20px; height: 20px; object-fit: contain; display: block;
     }
+    .ir-chip-nav-icon-btn {
+      align-self: flex-end;
+      width: auto;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(4, 37, 58, 0.35);
+      transition: transform 0.12s ease;
+    }
+    .ir-chip-nav-icon-btn:active { transform: scale(0.92); }
+    .ir-title-lines {
+      display: flex; flex-direction: column; gap: 2px; width: 100%;
+    }
+    .ir-title-line {
+      display: flex; align-items: flex-start; gap: 0; width: 100%; min-height: 1.25em;
+    }
+    .ir-title-icon-slot {
+      flex: 0 0 24px; width: 24px; min-width: 24px;
+      display: inline-flex; align-items: center; justify-content: center;
+      line-height: 1.25; font-size: 1em; user-select: none;
+    }
+    .ir-title-text {
+      flex: 1; min-width: 0; word-break: break-word; white-space: pre-wrap; line-height: 1.25;
+    }
     .ir-chip-note {
       font-size: 13px; line-height: 1.5; opacity: 0.98; width: 100%;
       flex: 1; padding: 8px 10px 10px 12px;
@@ -1203,6 +1238,9 @@
             navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
             lat: coord.lat,
             lng: coord.lng,
+            nextNavQuery: String((st && st.nextNavQuery) || "").trim(),
+            nextLat: (st && isValidCoord(st.nextLat, st.nextLng)) ? Number(Number(st.nextLat).toFixed(6)) : (parseLatLngPair(st && st.nextNavQuery)?.lat ?? null),
+            nextLng: (st && isValidCoord(st.nextLat, st.nextLng)) ? Number(Number(st.nextLng).toFixed(6)) : (parseLatLngPair(st && st.nextNavQuery)?.lng ?? null),
             fontFamily,
             fontSize,
             textColor
@@ -1708,6 +1746,42 @@
         return { lat: Number(Number(stop.lat).toFixed(6)), lng: Number(Number(stop.lng).toFixed(6)) };
       }
       return mapPercentToLatLng(stop.x, stop.y);
+    }
+
+    function resolveNextNavLatLng(curStop, nextStop) {
+      if (curStop) {
+        const fromNextQuery = parseLatLngPair(curStop.nextNavQuery);
+        if (fromNextQuery) return fromNextQuery;
+        if (isValidCoord(curStop.nextLat, curStop.nextLng)) {
+          return { lat: Number(Number(curStop.nextLat).toFixed(6)), lng: Number(Number(curStop.nextLng).toFixed(6)) };
+        }
+      }
+      return nextStop ? resolveDestinationLatLng(nextStop) : null;
+    }
+
+    function openGoogleNextNavigation(curStop, nextStop) {
+      const destPair = resolveNextNavLatLng(curStop, nextStop);
+      if (!destPair) {
+        showToast("⚠️ 尚未設定下一站導航定位");
+        return;
+      }
+      const destCoordStr = `${destPair.lat},${destPair.lng}`;
+      const destLabel = nextStop ? getNextStopDisplayName(nextStop) : destCoordStr;
+      const launchUrl = (originCoordStr) => {
+        const origPart = originCoordStr ? `&origin=${encodeURIComponent(originCoordStr)}` : "";
+        const url = `https://www.google.com/maps/dir/?api=1${origPart}&destination=${encodeURIComponent(destCoordStr)}&travelmode=motorcycling&dir_action=navigate`;
+        window.open(url, "_blank", "noopener");
+      };
+      if (navigator.geolocation) {
+        showToast(`🧭 導航至下一站「${destLabel}」(${destCoordStr})...`);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => launchUrl(`${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`),
+          () => launchUrl(""),
+          { enableHighAccuracy: true, timeout: 4000, maximumAge: 10000 }
+        );
+      } else {
+        launchUrl("");
+      }
     }
 
     function openGoogleMotorbikeNavigation(stop) {
@@ -2424,10 +2498,22 @@
       customIc.style.cssText = "width:68px; padding:3px 6px; font-size:12px;";
       customIc.placeholder = "🎯 自訂";
       customIc.value = bCfg.icon || "";
+      const applyCustomIcon = () => {
+        const val = customIc.value.trim();
+        if (!val) return;
+        bCfg.icon = val;
+        renderIslandRoutePage(false);
+      };
       customIc.addEventListener("input", () => {
         if (customIc.value.trim()) {
           bCfg.icon = customIc.value.trim();
-          renderIslandRoutePage();
+        }
+      });
+      customIc.addEventListener("change", applyCustomIcon);
+      customIc.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyCustomIcon();
         }
       });
       iRow.appendChild(customIc);
@@ -2512,17 +2598,18 @@
         mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
         mapBottomBar.appendChild(mapNextInfo);
 
-        if (curStop) {
-          const mapNavBtn = document.createElement("button");
-          mapNavBtn.type = "button";
-          mapNavBtn.className = "ir-map-nav-btn";
-          mapNavBtn.style.background = navBtnBg;
-          mapNavBtn.textContent = navBtnText;
-          mapNavBtn.addEventListener("click", (ev) => {
+        if (curStop && (nextStop || resolveNextNavLatLng(curStop, nextStop))) {
+          const mapNextNavBtn = document.createElement("button");
+          mapNextNavBtn.type = "button";
+          mapNextNavBtn.className = "ir-map-nav-btn";
+          mapNextNavBtn.style.background = navBtnBg;
+          mapNextNavBtn.textContent = "🧭 下一站導航";
+          mapNextNavBtn.title = nextStop ? `導航前往下一站：${getNextStopDisplayName(nextStop)}` : "導航前往下一站";
+          mapNextNavBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            openGoogleMotorbikeNavigation(curStop);
+            openGoogleNextNavigation(curStop, nextStop);
           });
-          mapBottomBar.appendChild(mapNavBtn);
+          mapBottomBar.appendChild(mapNextNavBtn);
         }
         canvas.appendChild(mapBottomBar);
 
@@ -2778,12 +2865,29 @@
             mainRow.appendChild(iconEl);
           }
 
-          const nameSpan = document.createElement("span");
-          nameSpan.className = "ir-chip-name";
-          if (stopSize) nameSpan.style.fontSize = `${stopSize}px`;
-          nameSpan.textContent = st.name;
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "ir-chip-name ir-title-lines";
+          if (stopSize) nameWrap.style.fontSize = `${stopSize}px`;
+          const titleLines = String(st.name || "").split(/\r?\n/);
+          if (titleLines.length > 1 || LEADING_EMOJI_REGEX.test(titleLines[0] || "")) {
+            titleLines.forEach((tLine) => {
+              const { icon: tIcon, text: tText } = splitNoteLineEmoji(tLine);
+              const tLineEl = document.createElement("div");
+              tLineEl.className = "ir-title-line";
+              const tSlot = document.createElement("span");
+              tSlot.className = "ir-title-icon-slot";
+              tSlot.textContent = tIcon || "";
+              const tTextEl = document.createElement("span");
+              tTextEl.className = "ir-title-text";
+              tTextEl.textContent = tText;
+              tLineEl.append(tSlot, tTextEl);
+              nameWrap.appendChild(tLineEl);
+            });
+          } else {
+            nameWrap.textContent = st.name;
+          }
 
-          mainRow.append(nameSpan);
+          mainRow.append(nameWrap);
 
           const topRight = document.createElement("div");
           topRight.className = "ir-chip-top-right";
@@ -2886,6 +2990,18 @@
             empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>無照片</span>`;
             photoBox.appendChild(empty);
           }
+
+          const cardNavIconBtn = document.createElement("button");
+          cardNavIconBtn.type = "button";
+          cardNavIconBtn.className = "ir-chip-nav-icon-btn";
+          cardNavIconBtn.style.background = navBtnBg;
+          cardNavIconBtn.textContent = "導航";
+          cardNavIconBtn.title = `本站導航：${st.name}`;
+          cardNavIconBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openGoogleMotorbikeNavigation(st);
+          });
+          headLeft.appendChild(cardNavIconBtn);
 
           renderedPhotoBoxes.push(photoBox);
           headRow.append(headLeft, photoBox);
@@ -3187,8 +3303,11 @@
               navBtnTxtIn.value = cloudRouteState.navBtnText;
               navBtnTxtIn.placeholder = "🏍️ 按鈕文字";
               navBtnTxtIn.addEventListener("input", () => {
-                cloudRouteState.navBtnText = navBtnTxtIn.value.trim() || "🏍️ 機車導航";
-                renderIslandRoutePage();
+                const nextTxt = navBtnTxtIn.value.trim() || "導航";
+                cloudRouteState.navBtnText = nextTxt;
+                document.querySelectorAll(".ir-chip-nav-icon-btn").forEach((btn) => {
+                  btn.textContent = nextTxt;
+                });
               });
 
               const navBtnBgIn = document.createElement("input");
@@ -3570,13 +3689,14 @@
                 styleBox.append(fontPickRow, sizeColorRow);
                 stopBody.appendChild(styleBox);
 
-                const nameIn = document.createElement("input");
-                nameIn.className = "edit-input";
-                nameIn.placeholder = "🏷️ 地點名稱";
+                const nameIn = document.createElement("textarea");
+                nameIn.className = "edit-textarea";
+                nameIn.style.minHeight = "48px";
+                nameIn.placeholder = "🏷️ 地點名稱（支援換行與開頭圖標對齊，例：🛥️ A組 5人玻璃船）";
                 nameIn.value = st.name || "";
                 nameIn.addEventListener("input", () => {
                   st.name = nameIn.value;
-                  titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
+                  titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name.replace(/\r?\n/g, " / ")}`;
                   if (idx === selIdx + 1) {
                     mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
                   }
@@ -3786,6 +3906,89 @@
                 navCtrlRow.append(gpsBtn, testNavBtn);
                 stopBody.appendChild(navCtrlRow);
 
+                const nextCoordPair = resolveNextNavLatLng(st, stops[idx + 1] || null);
+                const nextCoordInfoRow = document.createElement("div");
+                nextCoordInfoRow.style.cssText = "font-size:11px; color:#5eead4; font-weight:800; margin-top:4px;";
+                nextCoordInfoRow.textContent = `🧭 下一站導航定位：${st.nextNavQuery || (nextCoordPair ? `自動跟隨下一站 (${nextCoordPair.lat}, ${nextCoordPair.lng})` : "未設定")}`;
+                stopBody.appendChild(nextCoordInfoRow);
+
+                const nextNavIn = document.createElement("input");
+                nextNavIn.className = "edit-input";
+                nextNavIn.placeholder = "🧭 下一站導航經緯度（選填，留空則自動跟隨下一站）";
+                nextNavIn.value = st.nextNavQuery || "";
+                const syncNextPastedCoord = (rawVal) => {
+                  st.nextNavQuery = rawVal.trim();
+                  const parsed = parseLatLngPair(rawVal);
+                  if (parsed) {
+                    st.nextLat = parsed.lat;
+                    st.nextLng = parsed.lng;
+                    st.nextNavQuery = `${parsed.lat}, ${parsed.lng}`;
+                    nextCoordInfoRow.textContent = `🧭 下一站導航定位：${parsed.lat}, ${parsed.lng}`;
+                  } else if (!st.nextNavQuery) {
+                    st.nextLat = null;
+                    st.nextLng = null;
+                    const fb = stops[idx + 1] ? resolveDestinationLatLng(stops[idx + 1]) : null;
+                    nextCoordInfoRow.textContent = `🧭 下一站導航定位：${fb ? `自動跟隨下一站 (${fb.lat}, ${fb.lng})` : "未設定"}`;
+                  }
+                };
+                nextNavIn.addEventListener("input", () => syncNextPastedCoord(nextNavIn.value));
+                nextNavIn.addEventListener("change", () => {
+                  syncNextPastedCoord(nextNavIn.value);
+                  nextNavIn.value = st.nextNavQuery;
+                });
+                stopBody.appendChild(nextNavIn);
+
+                const nextNavCtrlRow = document.createElement("div");
+                nextNavCtrlRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; align-items:center;";
+
+                const nextGpsBtn = document.createElement("button");
+                nextGpsBtn.type = "button";
+                nextGpsBtn.className = "mini-btn sky";
+                nextGpsBtn.textContent = "📡 下一站 GPS 定位";
+                nextGpsBtn.addEventListener("click", () => {
+                  if (!navigator.geolocation) {
+                    showToast("⚠️ 目前裝置不支援 GPS 定位");
+                    return;
+                  }
+                  showToast("📡 正在取得目前 GPS 作為下一站定位...");
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                      const lat = Number(pos.coords.latitude.toFixed(6));
+                      const lng = Number(pos.coords.longitude.toFixed(6));
+                      st.nextLat = lat;
+                      st.nextLng = lng;
+                      st.nextNavQuery = `${lat}, ${lng}`;
+                      nextNavIn.value = st.nextNavQuery;
+                      nextCoordInfoRow.textContent = `🧭 下一站導航定位：${lat}, ${lng}`;
+                      showToast(`📍 已設定下一站定位：${lat}, ${lng}`);
+                    },
+                    (err) => showToast(`⚠️ 定位失敗：${err.message || "請確認定位權限"}`),
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 5000 }
+                  );
+                });
+
+                const testNextNavBtn = document.createElement("button");
+                testNextNavBtn.type = "button";
+                testNextNavBtn.className = "mini-btn nav";
+                testNextNavBtn.textContent = "🧭 測試下一站導航";
+                testNextNavBtn.addEventListener("click", () => openGoogleNextNavigation(st, stops[idx + 1] || null));
+
+                const clearNextNavBtn = document.createElement("button");
+                clearNextNavBtn.type = "button";
+                clearNextNavBtn.className = "mini-btn del";
+                clearNextNavBtn.textContent = "↺ 自動跟隨";
+                clearNextNavBtn.addEventListener("click", () => {
+                  st.nextNavQuery = "";
+                  st.nextLat = null;
+                  st.nextLng = null;
+                  nextNavIn.value = "";
+                  syncNextPastedCoord("");
+                  showToast("已改回自動跟隨下一站座標");
+                });
+
+                nextNavCtrlRow.append(nextGpsBtn, testNextNavBtn, clearNextNavBtn);
+                stopBody.appendChild(nextNavCtrlRow);
+
                 const iconPicker = document.createElement("div");
                 iconPicker.className = "ir-icon-picker";
                 ISLAND_PIN_ICONS.forEach(ic => {
@@ -3910,7 +4113,7 @@
 
         updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
 
-        if (shouldEnsureChipVisible) {
+        if (shouldEnsureChipVisible && !isEditMode) {
           alignToSelected();
           requestAnimationFrame(() => {
             alignToSelected();
