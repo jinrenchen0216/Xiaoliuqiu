@@ -488,7 +488,7 @@
       border-color: rgba(255, 255, 255, 0.55);
     }
     .ir-chip-head-left {
-      flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
       padding: 10px 10px 8px 12px;
     }
     .ir-chip-photo-box {
@@ -534,10 +534,10 @@
       width: 20px; height: 20px; object-fit: contain; display: block;
     }
     .ir-chip-nav-icon-btn {
-      align-self: flex-end;
+      align-self: flex-start;
       width: auto;
-      height: 30px;
-      padding: 0 12px;
+      height: 28px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1.5px solid rgba(255, 255, 255, 0.72);
       color: #ffffff;
@@ -2892,6 +2892,18 @@
           const topRight = document.createElement("div");
           topRight.className = "ir-chip-top-right";
 
+          const cardNavIconBtn = document.createElement("button");
+          cardNavIconBtn.type = "button";
+          cardNavIconBtn.className = "ir-chip-nav-icon-btn";
+          cardNavIconBtn.style.background = navBtnBg;
+          cardNavIconBtn.textContent = "導航";
+          cardNavIconBtn.title = `本站導航：${st.name}`;
+          cardNavIconBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openGoogleMotorbikeNavigation(st);
+          });
+          topRight.appendChild(cardNavIconBtn);
+
           if (isAdmin && cloudRouteState.showEditBtn) {
             const cardEditBtn = document.createElement("button");
             cardEditBtn.type = "button";
@@ -2990,18 +3002,6 @@
             empty.innerHTML = `<span style="font-size:20px;">${escapeHtmlAttr(st.icon || "📍")}</span><span>無照片</span>`;
             photoBox.appendChild(empty);
           }
-
-          const cardNavIconBtn = document.createElement("button");
-          cardNavIconBtn.type = "button";
-          cardNavIconBtn.className = "ir-chip-nav-icon-btn";
-          cardNavIconBtn.style.background = navBtnBg;
-          cardNavIconBtn.textContent = "導航";
-          cardNavIconBtn.title = `本站導航：${st.name}`;
-          cardNavIconBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            openGoogleMotorbikeNavigation(st);
-          });
-          headLeft.appendChild(cardNavIconBtn);
 
           renderedPhotoBoxes.push(photoBox);
           headRow.append(headLeft, photoBox);
