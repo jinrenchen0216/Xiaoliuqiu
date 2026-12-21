@@ -4710,6 +4710,31 @@
 
           row1.append(upBtn, fitBtn, autoBtn, clrBtn);
 
+          const urlRow = document.createElement("div");
+          urlRow.className = "photo-ctrl-row";
+          const bgUrlIn = document.createElement("input");
+          bgUrlIn.type = "url";
+          bgUrlIn.className = "photo-url-input";
+          bgUrlIn.placeholder = "🔗 貼上背景照片網址（https://...）";
+          bgUrlIn.value = gCfg.photo && !gCfg.photo.startsWith("data:") ? gCfg.photo : "";
+          const applyUrlBtn = document.createElement("button");
+          applyUrlBtn.type = "button";
+          applyUrlBtn.className = "photo-btn primary";
+          applyUrlBtn.textContent = "✅ 套用網址";
+          applyUrlBtn.addEventListener("click", () => {
+            const val = normalizeImageUrl(bgUrlIn.value);
+            gCfg.photo = val;
+            renderGuide3dPage();
+            showToast(val ? `🖼️ 已套用三日導覽 ${guideDay.toUpperCase()} 背景照片網址` : `已清空三日導覽 ${guideDay.toUpperCase()} 背景照片`);
+          });
+          bgUrlIn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              applyUrlBtn.click();
+            }
+          });
+          urlRow.append(bgUrlIn, applyUrlBtn);
+
           const sizeRow = document.createElement("div");
           sizeRow.className = "photo-ctrl-row";
           const sizeLbl = document.createElement("span");
@@ -4769,7 +4794,7 @@
             list.appendChild(chip);
           });
 
-          bar.append(row1, sizeRow, row2, list);
+          bar.append(row1, urlRow, sizeRow, row2, list);
           }
           page.appendChild(bar);
         }
