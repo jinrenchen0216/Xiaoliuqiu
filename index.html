@@ -728,12 +728,12 @@
       display: flex; flex-direction: column;
     }
     .guide3d-photo-wrap {
-      position: relative; width: 100%; flex: 1; min-height: 220px;
-      overflow: hidden; display: flex; align-items: flex-start; justify-content: center;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #082f49 100%);
+      position: relative; width: 100%; height: 100%; flex: 1; min-height: 0;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      background: #021827;
     }
     .guide3d-bg-img {
-      width: 100%; height: 100%; object-fit: cover; object-position: top center;
+      width: 100%; height: 100%; object-fit: cover; object-position: center center;
       display: block; user-select: none; -webkit-user-drag: none;
     }
     .guide3d-bg-empty {
@@ -812,14 +812,25 @@
       color: #451a03;
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.95);
     }
-    /* 編輯控制列 */
+    /* 編輯控制列（改為獨立底部面板，不遮擋圖片與拖曳區域） */
     .guide3d-edit-bar {
-      position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 30;
-      background: rgba(4, 37, 58, 0.94); backdrop-filter: blur(8px);
-      border: 1.5px solid #22d3ee; border-radius: 14px;
-      padding: 8px 10px; color: #e0f7ff;
+      flex-shrink: 0; width: 100%; z-index: 30;
+      background: rgba(4, 37, 58, 0.96);
+      border-top: 1.5px solid #22d3ee;
+      padding: 7px 10px 9px; color: #e0f7ff;
       display: flex; flex-direction: column; gap: 6px;
-      max-height: 44%; overflow-y: auto;
+      max-height: 36dvh; overflow-y: auto;
+    }
+    .guide3d-edit-bar.collapsed {
+      max-height: none; overflow: visible; padding: 5px 10px;
+    }
+    .guide3d-edit-bar-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 900; color: #67e8f9;
+    }
+    .guide3d-edit-toggle-mini {
+      border: 1px solid rgba(103, 232, 249, 0.6); background: rgba(2, 132, 199, 0.35);
+      color: #e0f7ff; border-radius: 7px; padding: 2px 8px; font-size: 11px; font-weight: 900; cursor: pointer;
     }
     /* 觸發詳情彈窗 */
     .guide3d-modal-backdrop {
@@ -1863,7 +1874,7 @@
           isEditMode = true;
           renderCurrentView();
         }
-        showToast("✏️ 已進入編輯模式");
+        showToast(currentTab === "guide3d" ? "✏️ 已進入三日導覽編輯模式" : "✏️ 已進入編輯模式");
       } else {
         isEditMode = false;
         activeBlockCustomKey = null;
@@ -4451,7 +4462,7 @@
         const cancelBtn = document.getElementById("cancelEditBtn");
         if (isAdmin && cloudRouteState.showEditBtn) {
           editBtn.classList.add("visible");
-          editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯導覽";
+          editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯三日導覽";
           editBtn.classList.toggle("active", isEditMode);
           cancelBtn.classList.toggle("show", isEditMode);
         } else {
@@ -4592,7 +4603,7 @@
               const rect = photoWrap.getBoundingClientRect();
               if (!rect.width || !rect.height) return;
               const nx = Math.max(5, Math.min(95, Number((((ev.clientX - rect.left) / rect.width) * 100).toFixed(1))));
-              const ny = Math.max(5, Math.min(95, Number((((ev.clientY - rect.top) / rect.height) * 100).toFixed(1))));
+              const ny = Math.max(4, Math.min(96, Number((((ev.clientY - rect.top) / rect.height) * 100).toFixed(1))));
               pin.x = nx;
               pin.y = ny;
               btn.style.left = `${nx}%`;
@@ -4619,26 +4630,33 @@
 
         stage.appendChild(photoWrap);
 
-        // 下方海洋風格補白區（照片下方有空時自然銜接）
-        const oceanFill = document.createElement("div");
-        oceanFill.className = "guide3d-ocean-fill";
-        const dayTitleMap = { day1: "3/19 Day1 海岸探索", day2: "3/20 Day2 環島秘境", day3: "3/21 Day3 滿載而歸" };
-        oceanFill.innerHTML = `
-          <div class="guide3d-ocean-wave"></div>
-          <div class="guide3d-ocean-title">🌊 ${dayTitleMap[activeDay]} 🐢</div>
-          <div class="guide3d-ocean-sub">小琉球蔚藍海域・點擊上方呼吸燈查看景點照片與詳細行程</div>
-          <div class="guide3d-ocean-chips">
-            <span class="guide3d-ocean-chip">📍 共 ${stops.length} 站</span>
-            <span class="guide3d-ocean-chip">🐚 海洋導覽模式</span>
-            ${canEditGuide ? `<span class="guide3d-ocean-chip" style="border-color:#fde047;color:#fef08a;">✋ 可拖曳呼吸燈調整位置</span>` : ""}
-          </div>
-        `;
-        stage.appendChild(oceanFill);
 
-        // 編輯模式控制列
+
+        page.appendChild(stage);
+
+        // 編輯模式控制列（放在 stage 之外，完全不遮擋下方拖曳）
         if (canEditGuide) {
           const bar = document.createElement("div");
           bar.className = "guide3d-edit-bar";
+
+          const barHead = document.createElement("div");
+          barHead.className = "guide3d-edit-bar-head";
+          const barTitle = document.createElement("span");
+          barTitle.textContent = "✏️ 三日導覽編輯面板（可自由拖曳燈點至最底部）";
+          const barBody = document.createElement("div");
+          barBody.style.cssText = "display:flex; flex-direction:column; gap:6px;";
+          const barToggleBtn = document.createElement("button");
+          barToggleBtn.type = "button";
+          barToggleBtn.className = "guide3d-edit-toggle-mini";
+          barToggleBtn.textContent = "🔽 收合面板";
+          barToggleBtn.addEventListener("click", () => {
+            const isCol = barBody.style.display === "none";
+            barBody.style.display = isCol ? "flex" : "none";
+            bar.classList.toggle("collapsed", !isCol);
+            barToggleBtn.textContent = isCol ? "🔽 收合面板" : "🔼 展開面板";
+          });
+          barHead.append(barTitle, barToggleBtn);
+          bar.appendChild(barHead);
 
           const r1 = document.createElement("div");
           r1.className = "photo-ctrl-row";
@@ -4688,7 +4706,7 @@
           });
 
           r1.append(pickBtn, fitBtn, resetPinsBtn, delPhotoBtn);
-          bar.appendChild(r1);
+          barBody.appendChild(r1);
 
           const r2 = document.createElement("div");
           r2.className = "photo-ctrl-row";
@@ -4707,7 +4725,7 @@
             showToast(gCfg.photo ? "已套用背景照片網址" : "已清空背景照片");
           });
           r2.append(urlIn, applyBtn);
-          bar.appendChild(r2);
+          barBody.appendChild(r2);
 
           const r3 = document.createElement("div");
           r3.className = "photo-ctrl-row";
@@ -4743,12 +4761,11 @@
           });
 
           r3.append(sizeLbl, sizeRange, resetSizeBtn);
-          bar.appendChild(r3);
+          barBody.appendChild(r3);
 
-          stage.appendChild(bar);
+          bar.appendChild(barBody);
+          page.appendChild(bar);
         }
-
-        page.appendChild(stage);
         container.appendChild(page);
       } catch (err) {
         showRenderError(container, err);
@@ -4756,6 +4773,12 @@
     }
 
     function renderCurrentView() {
+      const editBtn = document.getElementById("editToggleBtn");
+      if (editBtn && isAdmin && cloudRouteState.showEditBtn && !isEditMode) {
+        if (currentTab === "guide3d") editBtn.textContent = "✏️ 編輯三日導覽";
+        else if (currentTab === "route") editBtn.textContent = "✏️ 編輯路線";
+        else editBtn.textContent = "✏️ 編輯照片";
+      }
       if (currentTab === "route") {
         renderIslandRoutePage(true);
       } else if (currentTab === "guide3d") {
