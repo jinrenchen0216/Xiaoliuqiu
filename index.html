@@ -846,7 +846,7 @@
       background: rgba(34, 211, 238, 0.18); border: 1px solid rgba(165, 243, 252, 0.45);
       color: #e0f7ff; font-size: 10.5px; font-weight: 800;
     }
-    /* 呼吸燈熱點（圓型編號＋標示框位內容，皆閃爍效果，可拖曳、調整大小、編輯內容及顏色） */
+    /* 呼吸燈熱點（圓型無號碼＋標示框位內容，皆閃爍效果，可拖曳、調整大小、編輯內容及顏色） */
     .guide3d-hotspot {
       position: absolute; transform: translate(-50%, -50%);
       display: inline-flex; align-items: center; gap: 4px;
@@ -887,10 +887,18 @@
       color: var(--pin-label-color, #ffffff);
       border: 1.5px solid var(--pin-color, #67e8f9);
       font-size: var(--pin-label-font-size, 11px); font-weight: 900; line-height: 1.25;
-      white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+      white-space: normal; word-break: break-word; overflow-wrap: anywhere; text-align: left;
+      max-width: 140px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 8px var(--pin-color, rgba(34, 211, 238, 0.55));
       animation: none;
       pointer-events: none;
+    }
+    .guide3d-hotspot.editing .guide3d-hotspot-ring {
+      border-color: var(--pin-color, #67e8f9);
+      background: rgba(34, 211, 238, 0.25);
+    }
+    .guide3d-hotspot.editing .guide3d-hotspot-core {
+      box-shadow: 0 0 14px var(--pin-color, rgba(34, 211, 238, 0.95));
     }
     .guide3d-hotspot.editing .guide3d-hotspot-ring {
       border-color: var(--pin-color, #fde047);
@@ -4272,101 +4280,89 @@
                   });
 
                   box.append(top, urlIn);
-                  if (st[slotKey]) {
-                    const stTag = document.createElement("div");
-                    stTag.style.cssText = "font-size:10.5px; color:#5eead4; font-weight:800; word-break:break-all;";
-                    stTag.textContent = `✓ 已套用：${st[slotKey].startsWith("data:") ? "本機圖片" : st[slotKey]}`;
-                    box.appendChild(stTag);
-                  }
                   return box;
                 };
 
-                stopBody.append(
-                  buildSinglePhotoEditor("currentMarkerPhoto", "🔴 標點圖標圖檔（透明背景・自動朝路線方向・破圖退回紅點）"),
-                  buildSinglePhotoEditor("photo", "站點照片 1"),
-                  buildSinglePhotoEditor("photo2", "站點照片 2")
-                );
+                stopBody.appendChild(buildSinglePhotoEditor("photo", "站點照片 1（上方）"));
+                stopBody.appendChild(buildSinglePhotoEditor("photo2", "站點照片 2（下方）"));
+                stopBody.appendChild(buildSinglePhotoEditor("currentMarkerPhoto", "目前位置圖標（透明PNG，可個別反轉）"));
 
-                const timeGrid = document.createElement("div");
-                timeGrid.className = "ir-grid-2";
+                const timeRow = document.createElement("div");
+                timeRow.className = "ir-grid-2";
 
-                const timeIn1 = document.createElement("input");
-                timeIn1.className = "edit-input";
-                timeIn1.placeholder = "🕒 第1段時間（例：13:10）";
-                timeIn1.value = st.time || "";
-                timeIn1.addEventListener("input", () => { st.time = timeIn1.value; });
+                const t1In = document.createElement("input");
+                t1In.className = "edit-input";
+                t1In.placeholder = "🕒 時間 1（例：11:15）";
+                t1In.value = st.time || "";
+                t1In.addEventListener("input", () => { st.time = t1In.value.trim(); });
 
-                const timeIn2 = document.createElement("input");
-                timeIn2.className = "edit-input";
-                timeIn2.placeholder = "🕓 第2段時間（例：13:35）";
-                timeIn2.value = st.time2 || "";
-                timeIn2.addEventListener("input", () => { st.time2 = timeIn2.value; });
+                const t2In = document.createElement("input");
+                t2In.className = "edit-input";
+                t2In.placeholder = "🕓 時間 2（例：11:45）";
+                t2In.value = st.time2 || "";
+                t2In.addEventListener("input", () => { st.time2 = t2In.value.trim(); });
 
-                timeGrid.append(timeIn1, timeIn2);
-                stopBody.appendChild(timeGrid);
+                timeRow.append(t1In, t2In);
+                stopBody.appendChild(timeRow);
+
+                const rideRow = document.createElement("div");
+                rideRow.className = "ir-style-row";
+                const rideLbl = document.createElement("span");
+                rideLbl.style.cssText = "font-size:12px; font-weight:900; color:#bae6fd;";
+                rideLbl.textContent = "🛵 前往下一站路程（分鐘）：";
 
                 const rideIn = document.createElement("input");
                 rideIn.type = "number";
                 rideIn.min = "0";
                 rideIn.max = "180";
                 rideIn.className = "edit-input";
-                rideIn.placeholder = "🏍️ 前往下一站騎車時間（分鐘）";
-                rideIn.value = st.rideMinutes ? String(st.rideMinutes) : "";
+                rideIn.style.cssText = "width:76px; padding:4px 6px; text-align:center;";
+                rideIn.value = String(Number(st.rideMinutes) > 0 ? st.rideMinutes : 0);
                 rideIn.addEventListener("input", () => {
-                  const v = Number(rideIn.value);
-                  st.rideMinutes = (Number.isFinite(v) && v >= 0) ? Math.round(v) : 0;
+                  const val = Math.max(0, Math.round(Number(rideIn.value) || 0));
+                  st.rideMinutes = val;
                   if (idx === selIdx) {
                     mapNextInfo.innerHTML = formatMapNextInfoText(curStop, nextStop, selIdx);
                   }
                 });
-                stopBody.appendChild(rideIn);
+                rideRow.append(rideLbl, rideIn, document.createTextNode(" 分"));
+                stopBody.appendChild(rideRow);
 
-                const noteTa = document.createElement("textarea");
-                noteTa.className = "edit-textarea";
-                noteTa.placeholder = "📝 備註、集合提醒或注意事項...";
-                noteTa.value = st.note || "";
-                noteTa.addEventListener("input", () => { st.note = noteTa.value; });
-                stopBody.appendChild(noteTa);
+                const noteIn = document.createElement("textarea");
+                noteIn.className = "edit-textarea";
+                noteIn.placeholder = "📝 備註（支援換行）";
+                noteIn.value = st.note || "";
+                noteIn.addEventListener("input", () => { st.note = noteIn.value; });
+                stopBody.appendChild(noteIn);
 
-                const coordInfoRow = document.createElement("div");
-                coordInfoRow.style.cssText = "font-size:11px; color:#67e8f9; font-weight:800;";
-                const curDestPair = resolveDestinationLatLng(st);
-                coordInfoRow.textContent = `📌 定位經緯度：${curDestPair ? `${curDestPair.lat}, ${curDestPair.lng}` : "未設定"}`;
-                stopBody.appendChild(coordInfoRow);
+                const navBox = document.createElement("div");
+                navBox.style.cssText = "display:flex; gap:5px; align-items:center;";
 
                 const navIn = document.createElement("input");
                 navIn.className = "edit-input";
-                navIn.placeholder = "📍 輸入或貼上經緯度（例：22.353576, 120.373075）";
+                navIn.style.flex = "1";
+                navIn.placeholder = "🧭 導航定位（經緯度，如 22.3522, 120.3818）";
                 navIn.value = st.navQuery || "";
-                const syncNavQueryValue = (rawVal) => {
-                  const trimmed = String(rawVal || "").trim();
-                  st.navQuery = trimmed;
-                  const parsed = parseLatLngPair(trimmed);
+                navIn.addEventListener("input", () => {
+                  const val = navIn.value.trim();
+                  st.navQuery = val;
+                  const parsed = parseLatLngPair(val);
                   if (parsed) {
                     st.lat = parsed.lat;
                     st.lng = parsed.lng;
-                    coordInfoRow.textContent = `📌 定位經緯度：${parsed.lat}, ${parsed.lng}`;
                     if (idx === selIdx || idx === selIdx + 1) {
                       updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                     }
                   }
-                };
-                navIn.addEventListener("input", () => syncNavQueryValue(navIn.value));
-                navIn.addEventListener("change", () => syncNavQueryValue(navIn.value));
-                navIn.addEventListener("blur", () => syncNavQueryValue(navIn.value));
-                stopBody.appendChild(navIn);
-
-                const coordBtnRow = document.createElement("div");
-                coordBtnRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+                });
 
                 const gpsBtn = document.createElement("button");
                 gpsBtn.type = "button";
-                gpsBtn.className = "mini-btn nav";
-                gpsBtn.textContent = "📡 GPS 定位覆蓋";
+                gpsBtn.className = "mini-btn sky";
+                gpsBtn.textContent = "📡 定位";
                 gpsBtn.addEventListener("click", () => {
                   locateCurrentPositionForStop(st, () => {
                     navIn.value = st.navQuery;
-                    coordInfoRow.textContent = `📌 定位經緯度：${st.lat}, ${st.lng}`;
                     if (idx === selIdx || idx === selIdx + 1) {
                       updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
                     }
@@ -4375,71 +4371,82 @@
 
                 const testNavBtn = document.createElement("button");
                 testNavBtn.type = "button";
-                testNavBtn.className = "mini-btn sky";
-                testNavBtn.textContent = "🧭 測試導航";
+                testNavBtn.className = "mini-btn nav";
+                testNavBtn.textContent = "🧭 測試";
                 testNavBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(st));
 
-                coordBtnRow.append(gpsBtn, testNavBtn);
-                stopBody.appendChild(coordBtnRow);
+                navBox.append(navIn, gpsBtn, testNavBtn);
+                stopBody.appendChild(navBox);
 
-                const nextNavLabel = document.createElement("div");
-                nextNavLabel.style.cssText = "font-size:11px; color:#bae6fd; font-weight:800; margin-top:4px;";
-                const curNextPair = resolveNextNavLatLng(st, nextStop);
-                nextNavLabel.textContent = `🧭 下一站導航定位：${st.nextNavQuery ? st.nextNavQuery : (curNextPair ? `自動跟隨下一站（${curNextPair.lat}, ${curNextPair.lng}）` : "未設定")}`;
-                stopBody.appendChild(nextNavLabel);
+                const nextNavBox = document.createElement("div");
+                nextNavBox.style.cssText = "display:flex; gap:5px; align-items:center;";
 
                 const nextNavIn = document.createElement("input");
                 nextNavIn.className = "edit-input";
-                nextNavIn.placeholder = "🧭 下一站導航經緯度（留白則自動跟隨下一站）";
+                nextNavIn.style.flex = "1";
+                nextNavIn.placeholder = "⏭️ 下一站導航定位（選填，留空則跟隨下一站）";
                 nextNavIn.value = st.nextNavQuery || "";
-                const syncNextNavVal = (rawVal) => {
-                  const trimmed = String(rawVal || "").trim();
-                  st.nextNavQuery = trimmed;
-                  const parsed = parseLatLngPair(trimmed);
+                nextNavIn.addEventListener("input", () => {
+                  const val = nextNavIn.value.trim();
+                  st.nextNavQuery = val;
+                  const parsed = parseLatLngPair(val);
                   if (parsed) {
                     st.nextLat = parsed.lat;
                     st.nextLng = parsed.lng;
-                    nextNavLabel.textContent = `🧭 下一站導航定位：${parsed.lat}, ${parsed.lng}`;
-                  } else if (!trimmed) {
+                  } else {
                     st.nextLat = null;
                     st.nextLng = null;
-                    const fallbackPair = stops[idx + 1] ? resolveDestinationLatLng(stops[idx + 1]) : null;
-                    nextNavLabel.textContent = `🧭 下一站導航定位：${fallbackPair ? `自動跟隨下一站（${fallbackPair.lat}, ${fallbackPair.lng}）` : "未設定"}`;
                   }
-                };
-                nextNavIn.addEventListener("input", () => syncNextNavVal(nextNavIn.value));
-                nextNavIn.addEventListener("change", () => syncNextNavVal(nextNavIn.value));
-                stopBody.appendChild(nextNavIn);
+                });
+
+                const testNextNavBtn = document.createElement("button");
+                testNextNavBtn.type = "button";
+                testNextNavBtn.className = "mini-btn nav";
+                testNextNavBtn.textContent = "🧭 測下一站";
+                testNextNavBtn.addEventListener("click", () => openGoogleNextNavigation(st, stops[idx + 1] || null));
+
+                nextNavBox.append(nextNavIn, testNextNavBtn);
+                stopBody.appendChild(nextNavBox);
 
                 const iconPicker = document.createElement("div");
                 iconPicker.className = "ir-icon-picker";
-                const icLbl = document.createElement("span");
-                icLbl.style.cssText = "font-size:11.5px; color:#bae6fd; font-weight:800; width:100%;";
-                icLbl.textContent = "✨ 站點圖標（可點選或輸入貼圖／Emoji／圖片網址）：";
-                iconPicker.appendChild(icLbl);
 
-                const customStopIcIn = document.createElement("input");
-                customStopIcIn.className = "edit-input";
-                customStopIcIn.style.cssText = "width:100%; padding:4px 7px; font-size:12px; margin-bottom:2px;";
-                customStopIcIn.placeholder = "🎯 自訂圖標（輸入 Emoji、文字或圖片網址）";
-                customStopIcIn.value = st.icon || "";
-                customStopIcIn.addEventListener("input", () => {
-                  st.icon = customStopIcIn.value.trim();
+                const customIconIn = document.createElement("input");
+                customIconIn.className = "edit-input";
+                customIconIn.style.cssText = "width:110px; padding:4px 7px; font-size:12px;";
+                customIconIn.placeholder = "✨ 自訂 Emoji/網址";
+                customIconIn.value = st.icon || "";
+                customIconIn.addEventListener("input", () => {
+                  st.icon = customIconIn.value.trim();
                   titleBtn.textContent = `${stopItemCollapsed[`${activeDay}_${idx}`] ? "▶️" : "🔽"} 第 ${idx + 1} 站｜${st.icon || "📍"} ${st.name}`;
                 });
-                iconPicker.appendChild(customStopIcIn);
+                customIconIn.addEventListener("change", () => {
+                  renderIslandRoutePage(false);
+                });
+
+                const clearIconBtn = document.createElement("button");
+                clearIconBtn.type = "button";
+                clearIconBtn.className = "mini-btn";
+                clearIconBtn.textContent = "🚫 無圖示";
+                clearIconBtn.addEventListener("click", () => {
+                  st.icon = "";
+                  customIconIn.value = "";
+                  renderIslandRoutePage(false);
+                });
+
+                iconPicker.append(customIconIn, clearIconBtn);
 
                 ISLAND_PIN_ICONS.forEach(emo => {
-                  const eBtn = document.createElement("button");
-                  eBtn.type = "button";
-                  eBtn.className = "ir-icon-opt" + (st.icon === emo ? " selected" : "");
-                  eBtn.textContent = emo;
-                  eBtn.addEventListener("click", () => {
+                  const iBtn = document.createElement("button");
+                  iBtn.type = "button";
+                  iBtn.className = "ir-icon-opt" + (st.icon === emo ? " selected" : "");
+                  iBtn.textContent = emo;
+                  iBtn.addEventListener("click", () => {
                     st.icon = emo;
-                    customStopIcIn.value = emo;
-                    renderIslandRoutePage();
+                    customIconIn.value = emo;
+                    renderIslandRoutePage(false);
                   });
-                  iconPicker.appendChild(eBtn);
+                  iconPicker.appendChild(iBtn);
                 });
                 stopBody.appendChild(iconPicker);
 
@@ -4450,33 +4457,18 @@
               const addBtn = document.createElement("button");
               addBtn.type = "button";
               addBtn.className = "add-item-btn";
-              addBtn.textContent = `➕ 新增地點至 ${dayTitles[activeDay]}`;
+              addBtn.textContent = `➕ 新增 ${dayTitles[activeDay]} 路線站點`;
               addBtn.addEventListener("click", () => {
-                const newLat = 22.342;
-                const newLng = 120.372;
+                const newIdx = stops.length;
                 stops.push({
-                  name: "新小琉球地點",
-                  nextLabel: "",
-                  icon: "📍",
-                  photo: "",
-                  photo2: "",
-                  currentMarkerPhoto: "",
-                  flipMarker: false,
-                  time: "",
-                  time2: "",
-                  rideMinutes: 0,
-                  x: 50,
-                  y: 50,
-                  note: "",
-                  navQuery: `${newLat}, ${newLng}`,
-                  lat: newLat,
-                  lng: newLng,
-                  fontFamily: "",
-                  fontSize: 0,
-                  textColor: ""
+                  name: "新站點", nextLabel: "", icon: "📍", photo: "", photo2: "", currentMarkerPhoto: "", flipMarker: false, time: "", time2: "", rideMinutes: 5,
+                  x: 50, y: 50, note: "請輸入備註",
+                  navQuery: "22.345000, 120.375000", lat: 22.345, lng: 120.375,
+                  fontFamily: "", fontSize: 0, textColor: ""
                 });
-                viewStopIdx = stops.length - 1;
-                cloudRouteState.selectedStopIdx = stops.length - 1;
+                stopItemCollapsed[`${activeDay}_${newIdx}`] = false;
+                viewStopIdx = newIdx;
+                cloudRouteState.selectedStopIdx = newIdx;
                 renderIslandRoutePage(true);
               });
               body.appendChild(addBtn);
@@ -4484,15 +4476,15 @@
               const resetBtn = document.createElement("button");
               resetBtn.type = "button";
               resetBtn.className = "reset-default-btn";
-              resetBtn.textContent = "↺ 重設為預設 3 天行程與海洋風格";
+              resetBtn.textContent = "🔄 還原為預設小琉球路線";
               resetBtn.addEventListener("click", () => {
                 cloudRouteState = normalizeIslandRoutes(DEFAULT_ISLAND_ROUTES);
-                viewDay = cloudRouteState.activeDay;
-                viewStopIdx = cloudRouteState.selectedStopIdx;
+                viewDay = "day1";
+                viewStopIdx = 0;
                 applyOceanTheme(cloudRouteState);
                 renderPageTabs();
                 renderIslandRoutePage(true);
-                showToast("已還原預設行程與風格，按「完成並同步」即生效");
+                showToast("已還原預設路線");
               });
               body.appendChild(resetBtn);
             }
@@ -4504,44 +4496,46 @@
         container.appendChild(pageWrap);
 
         requestAnimationFrame(() => {
-          alignToSelected();
+          updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
           applyUnifiedPhotoSizeFromStop2(stripWrap, renderedPhotoBoxes);
-          if (shouldEnsureChipVisible && activePageBtn) {
-            const pLeft = activePageBtn.offsetLeft - (pageNumBar.clientWidth / 2) + (activePageBtn.clientWidth / 2);
-            pageNumBar.scrollTo({ left: Math.max(0, pLeft), behavior: "smooth" });
-          }
-          if (curStop) {
-            updateLeafletRouteMap(leafletDiv, curStop, nextStop, cloudRouteState.mapZoom || 15);
-          }
-        });
-
-        renderedPhotoImgs.forEach((im) => {
-          if (!im.complete) {
-            im.addEventListener("load", () => {
-              applyUnifiedPhotoSizeFromStop2(stripWrap, renderedPhotoBoxes);
-            }, { once: true });
-          }
-        });
-
-        if (window.ResizeObserver) {
-          stripResizeObserver = new ResizeObserver(() => {
-            applyUnifiedPhotoSizeFromStop2(stripWrap, renderedPhotoBoxes);
+          renderedPhotoImgs.forEach(img => {
+            if (!img.complete) {
+              img.addEventListener("load", () => applyUnifiedPhotoSizeFromStop2(stripWrap, renderedPhotoBoxes), { once: true });
+            }
           });
-          stripResizeObserver.observe(stripWrap);
-        }
+          if (typeof ResizeObserver !== "undefined") {
+            stripResizeObserver = new ResizeObserver(() => {
+              applyUnifiedPhotoSizeFromStop2(stripWrap, renderedPhotoBoxes);
+            });
+            stripResizeObserver.observe(stripWrap);
+          }
+          if (shouldEnsureChipVisible) {
+            alignToSelected();
+            if (activePageBtn) {
+              activePageBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+          }
+        });
       } catch (err) {
         showRenderError(container, err);
       }
     }
 
-    function openGuideStopModal(stop, stopIdx, dayKey) {
-      if (!stop) return;
-      const existing = document.getElementById("guide3dModalBackdrop");
+    // === 三日導覽頁面（背景照片 + 呼吸燈熱點 + 觸發顯示地點卡詳情 + 拖曳/編輯熱點大小/內容/顏色） ===
+    let guideEditBarCollapsed = false;
+
+    function openGuidePinModal(dayKey, stopIdx) {
+      const stops = (cloudRouteState.days && cloudRouteState.days[dayKey]) || [];
+      const st = stops[stopIdx];
+      if (!st) return;
+      const nextStop = (stopIdx + 1 < stops.length) ? stops[stopIdx + 1] : null;
+      const rideMin = Number(st.rideMinutes) > 0 ? Number(st.rideMinutes) : 0;
+
+      const existing = document.getElementById("guide3dDetailModal");
       if (existing) existing.remove();
 
-      const dayTitles = { day1: "3/19 Day1", day2: "3/20 Day2", day3: "3/21 Day3" };
       const backdrop = document.createElement("div");
-      backdrop.id = "guide3dModalBackdrop";
+      backdrop.id = "guide3dDetailModal";
       backdrop.className = "guide3d-modal-backdrop";
 
       const card = document.createElement("div");
@@ -4552,14 +4546,18 @@
 
       const title = document.createElement("div");
       title.className = "guide3d-modal-title";
-      title.textContent = `${stopIdx + 1}. ${stop.icon || "📍"} ${stop.name}`;
+      const iconText = (st.icon && !/^https?:\/\//i.test(st.icon) && !st.icon.startsWith("data:")) ? `${st.icon} ` : "";
+      title.textContent = `${iconText}${st.name}`;
 
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "guide3d-modal-close";
       closeBtn.textContent = "✕";
-      closeBtn.addEventListener("click", () => backdrop.remove());
-
+      const closeModal = () => backdrop.remove();
+      closeBtn.addEventListener("click", closeModal);
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeModal();
+      });
       head.append(title, closeBtn);
 
       const body = document.createElement("div");
@@ -4567,78 +4565,59 @@
 
       const meta = document.createElement("div");
       meta.className = "guide3d-modal-meta";
-      const dayPill = document.createElement("span");
-      dayPill.className = "guide3d-modal-pill";
-      dayPill.textContent = dayTitles[dayKey] || dayKey;
-      meta.appendChild(dayPill);
-      if (stop.time || stop.time2) {
-        const timePill = document.createElement("span");
-        timePill.className = "guide3d-modal-pill";
-        timePill.textContent = `🕒 ${[stop.time, stop.time2].filter(Boolean).join(" - ")}`;
-        meta.appendChild(timePill);
+      if (st.time) meta.innerHTML += `<span class="guide3d-modal-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`;
+      if (st.time2) meta.innerHTML += `<span class="guide3d-modal-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`;
+      if (nextStop) {
+        meta.innerHTML += `<span class="guide3d-modal-pill">🛵 下一站路程 ${rideMin} 分</span>`;
+      } else {
+        meta.innerHTML += `<span class="guide3d-modal-pill">🏁 下一站：終點</span>`;
       }
       body.appendChild(meta);
 
-      const validPhotos = [stop.photo, stop.photo2].map(normalizeImageUrl).filter(Boolean);
+      const validPhotos = [st.photo, st.photo2].map(normalizeImageUrl).filter(Boolean);
       if (validPhotos.length > 0) {
-        const pGrid = document.createElement("div");
-        pGrid.className = "guide3d-modal-photo-grid" + (validPhotos.length === 2 ? " has-two" : "");
+        const pg = document.createElement("div");
+        pg.className = "guide3d-modal-photo-grid" + (validPhotos.length === 2 ? " has-two" : "");
         validPhotos.forEach((src) => {
-          const img = document.createElement("img");
-          img.className = "guide3d-modal-photo";
-          img.src = src;
-          img.alt = stop.name;
-          img.referrerPolicy = "no-referrer";
-          pGrid.appendChild(img);
+          const im = document.createElement("img");
+          im.className = "guide3d-modal-photo";
+          im.src = src;
+          im.alt = st.name;
+          im.referrerPolicy = "no-referrer";
+          pg.appendChild(im);
         });
-        body.appendChild(pGrid);
+        body.appendChild(pg);
       }
 
-      if (stop.note && stop.note.trim()) {
+      if (st.note && String(st.note).trim()) {
         const noteBox = document.createElement("div");
         noteBox.className = "guide3d-modal-note";
-        noteBox.textContent = stop.note;
+        noteBox.textContent = st.note;
         body.appendChild(noteBox);
       }
 
-      const btnRow = document.createElement("div");
-      btnRow.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
 
       const navBtn = document.createElement("button");
       navBtn.type = "button";
       navBtn.className = "card-action-btn nav-moto";
       navBtn.style.background = cloudRouteState.navBtnBgColor || "#0284c7";
-      const gIcon = cloudRouteState.guideNavBtnIcon || "🏍️";
-      const gText = cloudRouteState.guideNavBtnText || "機車導航至此站";
-      navBtn.textContent = `${gIcon} ${gText}`;
-      navBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(stop));
-
-      const jumpBtn = document.createElement("button");
-      jumpBtn.type = "button";
-      jumpBtn.className = "mini-btn sky";
-      jumpBtn.style.cssText = "width:100%; padding:8px; font-size:12.5px; border-radius:9px;";
-      jumpBtn.textContent = "🗺️ 前往路線定位頁面查看此站";
-      jumpBtn.addEventListener("click", () => {
-        backdrop.remove();
-        currentTab = "route";
-        viewDay = dayKey;
-        viewStopIdx = stopIdx;
-        renderPageTabs();
-        renderCurrentView();
+      const gNavIcon = (cloudRouteState.guideNavBtnIcon || "🏍️").trim();
+      const gNavText = (cloudRouteState.guideNavBtnText || "機車導航至此站").trim();
+      navBtn.textContent = gNavIcon ? `${gNavIcon} ${gNavText}` : gNavText;
+      navBtn.addEventListener("click", () => {
+        openGoogleMotorbikeNavigation(st);
       });
 
-      btnRow.append(navBtn, jumpBtn);
-      body.appendChild(btnRow);
+      actions.append(navBtn);
+      body.appendChild(actions);
 
       card.append(head, body);
       backdrop.appendChild(card);
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.remove();
-      });
       document.body.appendChild(backdrop);
     }
 
-    let guideEditBarCollapsed = false;
     function renderGuide3dPage() {
       const container = document.getElementById("islandRouteContainer");
       try {
@@ -4663,46 +4642,50 @@
 
         if (!cloudRouteState.guide3d) {
           cloudRouteState.guide3d = {
-            day1: { photo: "", fit: "cover", pins: [] },
-            day2: { photo: "", fit: "cover", pins: [] },
-            day3: { photo: "", fit: "cover", pins: [] }
+            day1: { photo: "", fit: "cover", pinSize: 22, pins: [] },
+            day2: { photo: "", fit: "cover", pinSize: 22, pins: [] },
+            day3: { photo: "", fit: "cover", pinSize: 22, pins: [] }
           };
         }
-        if (!cloudRouteState.guide3d[guideDay]) {
-          cloudRouteState.guide3d[guideDay] = { photo: "", fit: "cover", pins: [] };
+        const gDay = ["day1", "day2", "day3"].includes(guideDay) ? guideDay : "day1";
+        if (!cloudRouteState.guide3d[gDay]) {
+          cloudRouteState.guide3d[gDay] = { photo: "", fit: "cover", pinSize: 22, pins: [] };
         }
-        const gCfg = cloudRouteState.guide3d[guideDay];
+        const gCfg = cloudRouteState.guide3d[gDay];
         if (!Array.isArray(gCfg.pins)) gCfg.pins = [];
-        const stops = (cloudRouteState.days && cloudRouteState.days[guideDay]) ? cloudRouteState.days[guideDay] : [];
-        const canEdit = isAdmin && isEditMode;
+        const pinSize = Math.max(14, Math.min(48, Number(gCfg.pinSize) || 22));
+        gCfg.pinSize = pinSize;
+
+        const stops = (cloudRouteState.days && cloudRouteState.days[gDay]) || [];
+        const canEditGuide = (isAdmin && isEditMode);
 
         const page = document.createElement("div");
         page.className = "guide3d-page";
 
-        // 頂部 Day1 / Day2 / Day3 切換
+        // 上方 Day 1 / Day 2 / Day 3 切換列
         const topbar = document.createElement("div");
         topbar.className = "guide3d-topbar";
-        const dayCard = document.createElement("div");
-        dayCard.className = "ir-day-switcher-card";
+        const daySwitcher = document.createElement("div");
+        daySwitcher.className = "ir-day-switcher-card";
         [
           { id: "day1", label: "🌊 3/19 Day1" },
           { id: "day2", label: "🐢 3/20 Day2" },
           { id: "day3", label: "🚢 3/21 Day3" }
-        ].forEach((d) => {
+        ].forEach(d => {
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "ir-day-btn" + (guideDay === d.id ? " active" : "");
+          b.className = "ir-day-btn" + (gDay === d.id ? " active" : "");
           b.textContent = d.label;
           b.addEventListener("click", () => {
             guideDay = d.id;
             renderGuide3dPage();
           });
-          dayCard.appendChild(b);
+          daySwitcher.appendChild(b);
         });
-        topbar.appendChild(dayCard);
+        topbar.appendChild(daySwitcher);
         page.appendChild(topbar);
 
-        // 主舞台：照片區 + 下方海洋補白區
+        // 主舞台：背景照片 + 呼吸燈熱點 +（圖片未滿版時）海洋風格補白區
         const stage = document.createElement("div");
         stage.className = "guide3d-stage";
 
@@ -4710,78 +4693,73 @@
         photoWrap.className = "guide3d-photo-wrap";
 
         if (gCfg.photo) {
-          const img = document.createElement("img");
-          img.className = "guide3d-bg-img";
-          img.src = normalizeImageUrl(gCfg.photo);
-          img.style.objectFit = gCfg.fit === "contain" ? "contain" : "cover";
-          img.alt = `三日導覽 ${guideDay}`;
-          img.referrerPolicy = "no-referrer";
-          photoWrap.appendChild(img);
+          const bgImg = document.createElement("img");
+          bgImg.className = "guide3d-bg-img";
+          bgImg.src = normalizeImageUrl(gCfg.photo);
+          bgImg.alt = `三日導覽 ${gDay}`;
+          bgImg.style.objectFit = gCfg.fit === "contain" ? "contain" : "cover";
+          bgImg.referrerPolicy = "no-referrer";
+          photoWrap.appendChild(bgImg);
         } else {
           const empty = document.createElement("div");
           empty.className = "guide3d-bg-empty";
           empty.innerHTML = `
-            <div style="font-size:40px;">🧭</div>
-            <div style="font-size:15px; font-weight:900;">尚未上傳 ${guideDay.toUpperCase()} 導覽底圖</div>
-            <div style="font-size:12px; color:#bae6fd;">${canEdit ? "請點擊下方「📁 選擇底圖」上傳 3D 地圖或行程總覽圖" : "管理者解鎖編輯後即可上傳底圖與設定閃爍熱點"}</div>
+            <div style="font-size:42px;">🧭</div>
+            <div style="font-size:16px; font-weight:900;">三日導覽｜${gDay.toUpperCase()}</div>
+            <div style="font-size:12.5px; color:#bae6fd; line-height:1.5; max-width:300px;">
+              ${canEditGuide ? "請點擊下方「📁 選擇背景照片」或輸入網址，並可拖曳呼吸燈調整位置與編輯文字／顏色。" : "管理者尚未上傳本日導覽圖，請稍候。"}
+            </div>
           `;
           photoWrap.appendChild(empty);
         }
 
-        // 渲染每個呼吸燈熱點（可拖曳調整位置、自訂大小、標示框內容與顏色）
-        const pinSize = Math.max(14, Math.min(48, Number(gCfg.pinSize) || 22));
-        const ringSize = Math.round(pinSize * 1.65);
-        const fontSize = Math.max(9, Math.round(pinSize * 0.52));
-        const labelFontSize = Math.max(10, Math.round(pinSize * 0.52));
-        const applyPinSizeCss = (el) => {
-          el.style.setProperty("--pin-core-size", `${pinSize}px`);
+        // 渲染每個呼吸燈熱點（圓點無號碼＋標示框位內容，皆閃爍）
+        const hotspotEls = [];
+        const applyPinSizeVars = (el, sizeVal) => {
+          const ringSize = Math.round(sizeVal * 1.55);
+          const fontSize = Math.max(9, Math.round(sizeVal * 0.48));
+          const labelFontSize = Math.max(10, Math.round(sizeVal * 0.5));
+          el.style.setProperty("--pin-core-size", `${sizeVal}px`);
           el.style.setProperty("--pin-ring-size", `${ringSize}px`);
           el.style.setProperty("--pin-font-size", `${fontSize}px`);
           el.style.setProperty("--pin-label-font-size", `${labelFontSize}px`);
         };
-        const applyPinColorCss = (el, pinObj) => {
-          if (pinObj && isHexColor(pinObj.color)) {
-            el.style.setProperty("--pin-color", pinObj.color);
-          } else {
-            el.style.removeProperty("--pin-color");
-          }
-          if (pinObj && isHexColor(pinObj.labelBg)) {
-            el.style.setProperty("--pin-label-bg", pinObj.labelBg);
-          } else {
-            el.style.removeProperty("--pin-label-bg");
-          }
-          if (pinObj && isHexColor(pinObj.labelColor)) {
-            el.style.setProperty("--pin-label-color", pinObj.labelColor);
-          } else {
-            el.style.removeProperty("--pin-label-color");
-          }
+        const applyPinColorVars = (el, pin) => {
+          const defaultColor = "#22d3ee";
+          const mainColor = isHexColor(pin.color) ? pin.color : defaultColor;
+          const labelBg = isHexColor(pin.labelBg) ? pin.labelBg : "rgba(4, 37, 58, 0.9)";
+          const labelColor = isHexColor(pin.labelColor) ? pin.labelColor : "#ffffff";
+          el.style.setProperty("--pin-color", mainColor);
+          el.style.setProperty("--pin-label-bg", labelBg);
+          el.style.setProperty("--pin-label-color", labelColor);
         };
 
         gCfg.pins.forEach((pin, pIdx) => {
-          const stIdx = Math.max(0, Math.min(stops.length - 1, Number(pin.stopIdx) || 0));
-          const st = stops[stIdx];
+          const st = stops[pin.stopIdx];
           if (!st) return;
 
           const hs = document.createElement("button");
           hs.type = "button";
-          hs.className = "guide3d-hotspot" + (canEdit ? " editing" : "");
+          hs.className = "guide3d-hotspot" + (canEditGuide ? " editing" : "");
           hs.style.left = `${pin.x}%`;
           hs.style.top = `${pin.y}%`;
-          hs.dataset.pinIdx = String(pIdx);
-          applyPinSizeCss(hs);
-          applyPinColorCss(hs, pin);
-          const customLabel = (typeof pin.label === "string" && pin.label.trim()) ? pin.label.trim() : st.name;
-          hs.title = canEdit ? `拖曳調整「${customLabel}」位置` : `${stIdx + 1}. ${customLabel}`;
+          applyPinSizeVars(hs, pinSize);
+          applyPinColorVars(hs, pin);
 
-          hs.innerHTML = `
-            <span class="guide3d-hotspot-dot-wrap">
-              <span class="guide3d-hotspot-ring"></span>
-              <span class="guide3d-hotspot-core">${stIdx + 1}</span>
-            </span>
-            <span class="guide3d-hotspot-label">${escapeHtmlAttr(customLabel)}</span>
-          `;
+          const displayLabel = (typeof pin.label === "string" && pin.label.trim()) ? pin.label.trim() : st.name;
+          hs.title = displayLabel;
 
-          if (canEdit) {
+          const dotWrap = document.createElement("span");
+          dotWrap.className = "guide3d-hotspot-dot-wrap";
+          dotWrap.innerHTML = `<span class="guide3d-hotspot-ring"></span><span class="guide3d-hotspot-core"></span>`;
+
+          const lbl = document.createElement("span");
+          lbl.className = "guide3d-hotspot-label";
+          lbl.textContent = displayLabel;
+          hs.append(dotWrap, lbl);
+          hotspotEls.push({ el: hs, lbl, pin });
+
+          if (canEditGuide) {
             let dragging = false;
             let moved = false;
             hs.addEventListener("pointerdown", (ev) => {
@@ -4802,19 +4780,19 @@
               hs.style.left = `${nx}%`;
               hs.style.top = `${ny}%`;
             });
-            hs.addEventListener("pointerup", (ev) => {
+            hs.addEventListener("pointerup", () => {
               if (!dragging) return;
               dragging = false;
               if (!moved) {
-                openGuideStopModal(st, stIdx, guideDay);
+                openGuidePinModal(gDay, pin.stopIdx);
               } else {
-                showToast(`📍 已更新「${st.name}」熱點位置`);
+                showToast(`📍 已更新「${displayLabel}」位置`);
               }
             });
           } else {
             hs.addEventListener("click", (ev) => {
               ev.stopPropagation();
-              openGuideStopModal(st, stIdx, guideDay);
+              openGuidePinModal(gDay, pin.stopIdx);
             });
           }
 
@@ -4823,19 +4801,19 @@
 
         stage.appendChild(photoWrap);
 
-        // 下方海洋風格補白區（僅在非編輯模式顯示，編輯模式把空間留給底部控制面板）
-        if (!canEdit) {
+        // 下方海洋風格補白區（僅在「完整顯示 / contain」且非編輯時顯示，讓畫面更飽滿）
+        if (gCfg.fit === "contain" && !canEditGuide) {
           const oceanFill = document.createElement("div");
           oceanFill.className = "guide3d-ocean-fill";
-          const dayLabelMap = { day1: "3/19 Day1 小琉球探索", day2: "3/20 Day2 海龜與秘境", day3: "3/21 Day3 免稅與返程" };
+          const dayLabel = gDay === "day1" ? "3/19 Day1" : (gDay === "day2" ? "3/20 Day2" : "3/21 Day3");
           oceanFill.innerHTML = `
             <div class="guide3d-ocean-wave"></div>
-            <div class="guide3d-ocean-title">🌊 ${dayLabelMap[guideDay] || "三日導覽"} ・ 共 ${gCfg.pins.length} 個熱點</div>
-            <div class="guide3d-ocean-sub">點擊上方閃爍熱點，即可查看行程照片、時間備註與開啟機車導航</div>
+            <div class="guide3d-ocean-title">🌊 小琉球海洋導覽｜${dayLabel}</div>
+            <div class="guide3d-ocean-sub">點擊上方閃爍呼吸燈，即可查看景點資訊、照片與機車導航</div>
             <div class="guide3d-ocean-chips">
-              <span class="guide3d-ocean-chip">🐢 慢活環島</span>
-              <span class="guide3d-ocean-chip">🛵 注意來車</span>
-              <span class="guide3d-ocean-chip">☀️ 記得防曬</span>
+              <span class="guide3d-ocean-chip">📍 共 ${gCfg.pins.length} 個熱點</span>
+              <span class="guide3d-ocean-chip">🛵 環島輕鬆遊</span>
+              <span class="guide3d-ocean-chip">🐢 遇見綠蠵龜</span>
             </div>
           `;
           stage.appendChild(oceanFill);
@@ -4843,37 +4821,36 @@
 
         page.appendChild(stage);
 
-        // 編輯控制列（獨立底部面板，不遮擋圖片與拖曳區域，可收合）
-        if (canEdit) {
+        // 編輯工具列（獨立底部面板，不遮擋圖片與拖曳區域，可收合）
+        if (canEditGuide) {
           const bar = document.createElement("div");
           bar.className = "guide3d-edit-bar" + (guideEditBarCollapsed ? " collapsed" : "");
 
           const barHead = document.createElement("div");
           barHead.className = "guide3d-edit-bar-head";
-          const barTitle = document.createElement("span");
-          barTitle.textContent = "🛠️ 三日導覽編輯（上方拖曳熱點，下方調整設定）";
+          barHead.innerHTML = `<span>✏️ 三日導覽編輯（${gDay.toUpperCase()}）</span>`;
           const toggleMini = document.createElement("button");
           toggleMini.type = "button";
           toggleMini.className = "guide3d-edit-toggle-mini";
-          toggleMini.textContent = guideEditBarCollapsed ? "▲ 展開工具列" : "▼ 收合工具列";
+          toggleMini.textContent = guideEditBarCollapsed ? "🔼 展開工具列" : "🔽 收合工具列";
           toggleMini.addEventListener("click", () => {
             guideEditBarCollapsed = !guideEditBarCollapsed;
             renderGuide3dPage();
           });
-          barHead.append(barTitle, toggleMini);
+          barHead.appendChild(toggleMini);
           bar.appendChild(barHead);
 
           if (!guideEditBarCollapsed) {
-            const r1 = document.createElement("div");
-            r1.className = "photo-ctrl-row";
+            const row1 = document.createElement("div");
+            row1.className = "photo-ctrl-row";
 
-            const pickBgBtn = document.createElement("button");
-            pickBgBtn.type = "button";
-            pickBgBtn.className = "photo-btn primary";
-            pickBgBtn.textContent = gCfg.photo ? "🔄 更換底圖" : "📁 選擇底圖";
-            pickBgBtn.addEventListener("click", () => {
+            const pickBtn = document.createElement("button");
+            pickBtn.type = "button";
+            pickBtn.className = "photo-btn primary";
+            pickBtn.textContent = gCfg.photo ? "🔄 更換背景照片" : "📁 選擇背景照片";
+            pickBtn.addEventListener("click", () => {
+              activeGuideUploadDay = gDay;
               activeStopPhotoTarget = null;
-              activeGuideUploadDay = guideDay;
               photoFileInput.click();
             });
 
@@ -4886,190 +4863,207 @@
               renderGuide3dPage();
             });
 
-            const delBgBtn = document.createElement("button");
-            delBgBtn.type = "button";
-            delBgBtn.className = "photo-btn danger";
-            delBgBtn.textContent = "🗑️ 清除底圖";
-            delBgBtn.disabled = !gCfg.photo;
-            delBgBtn.addEventListener("click", () => {
+            const clearImgBtn = document.createElement("button");
+            clearImgBtn.type = "button";
+            clearImgBtn.className = "photo-btn danger";
+            clearImgBtn.textContent = "🗑️ 清空圖片";
+            clearImgBtn.disabled = !gCfg.photo;
+            clearImgBtn.addEventListener("click", () => {
               gCfg.photo = "";
               renderGuide3dPage();
             });
 
-            r1.append(pickBgBtn, fitBtn, delBgBtn);
-            bar.appendChild(r1);
+            row1.append(pickBtn, fitBtn, clearImgBtn);
+            bar.appendChild(row1);
 
-            const r1b = document.createElement("div");
-            r1b.className = "photo-ctrl-row";
-            const sizeLbl = document.createElement("span");
-            sizeLbl.className = "photo-scale-label";
-            sizeLbl.textContent = `🔘 熱點大小 ${pinSize}px`;
-            const sizeRange = document.createElement("input");
-            sizeRange.type = "range";
-            sizeRange.className = "photo-scale-range";
-            sizeRange.min = "14";
-            sizeRange.max = "48";
-            sizeRange.step = "1";
-            sizeRange.value = String(pinSize);
-            sizeRange.addEventListener("input", () => {
-              const nv = Math.max(14, Math.min(48, Number(sizeRange.value) || 22));
+            const rowSize = document.createElement("div");
+            rowSize.className = "photo-ctrl-row";
+            const szLbl = document.createElement("span");
+            szLbl.className = "photo-scale-label";
+            szLbl.textContent = `💡 呼吸燈大小 ${pinSize}px`;
+            const szRange = document.createElement("input");
+            szRange.type = "range";
+            szRange.className = "photo-scale-range";
+            szRange.min = "14";
+            szRange.max = "48";
+            szRange.step = "1";
+            szRange.value = String(pinSize);
+            szRange.style.flex = "1";
+            szRange.addEventListener("input", () => {
+              const nv = Math.max(14, Math.min(48, Number(szRange.value) || 22));
               gCfg.pinSize = nv;
-              sizeLbl.textContent = `🔘 熱點大小 ${nv}px`;
-              const nr = Math.round(nv * 1.65);
-              const nf = Math.max(9, Math.round(nv * 0.52));
-              photoWrap.querySelectorAll(".guide3d-hotspot").forEach((el) => {
-                el.style.setProperty("--pin-core-size", `${nv}px`);
-                el.style.setProperty("--pin-ring-size", `${nr}px`);
-                el.style.setProperty("--pin-font-size", `${nf}px`);
-                el.style.setProperty("--pin-label-font-size", `${nf}px`);
-              });
+              szLbl.textContent = `💡 呼吸燈大小 ${nv}px`;
+              hotspotEls.forEach(item => applyPinSizeVars(item.el, nv));
             });
-            r1b.append(sizeLbl, sizeRange);
-            bar.appendChild(r1b);
+            rowSize.append(szLbl, szRange);
+            bar.appendChild(rowSize);
 
-            const rNav = document.createElement("div");
-            rNav.className = "photo-ctrl-row";
+            const rowNavCfg = document.createElement("div");
+            rowNavCfg.className = "photo-ctrl-row";
             const navLbl = document.createElement("span");
             navLbl.className = "photo-scale-label";
-            navLbl.textContent = "🧭 導航按鈕";
+            navLbl.style.minWidth = "auto";
+            navLbl.textContent = "導航按鈕：";
+
             const navIconIn = document.createElement("input");
             navIconIn.type = "text";
             navIconIn.className = "photo-url-input";
             navIconIn.style.cssText = "flex:0 0 58px; min-width:58px; text-align:center;";
-            navIconIn.placeholder = "圖標";
+            navIconIn.placeholder = "圖示";
             navIconIn.value = cloudRouteState.guideNavBtnIcon || "🏍️";
             navIconIn.addEventListener("input", () => {
-              cloudRouteState.guideNavBtnIcon = navIconIn.value.trim() || "🏍️";
+              cloudRouteState.guideNavBtnIcon = navIconIn.value;
             });
+
             const navTextIn = document.createElement("input");
             navTextIn.type = "text";
             navTextIn.className = "photo-url-input";
-            navTextIn.style.cssText = "flex:1; min-width:120px;";
-            navTextIn.placeholder = "按鈕文字（例：機車導航至此站）";
+            navTextIn.placeholder = "按鈕名稱（例：機車導航至此站）";
             navTextIn.value = cloudRouteState.guideNavBtnText || "機車導航至此站";
             navTextIn.addEventListener("input", () => {
-              cloudRouteState.guideNavBtnText = navTextIn.value.trim() || "機車導航至此站";
+              cloudRouteState.guideNavBtnText = navTextIn.value;
             });
-            rNav.append(navLbl, navIconIn, navTextIn);
-            bar.appendChild(rNav);
 
-            const r2 = document.createElement("div");
-            r2.className = "photo-ctrl-row";
+            rowNavCfg.append(navLbl, navIconIn, navTextIn);
+            bar.appendChild(rowNavCfg);
 
+            const rowUrl = document.createElement("div");
+            rowUrl.className = "photo-ctrl-row";
+            const urlIn = document.createElement("input");
+            urlIn.type = "url";
+            urlIn.className = "photo-url-input";
+            urlIn.placeholder = "🔗 背景圖片網址";
+            urlIn.value = (gCfg.photo && !gCfg.photo.startsWith("data:")) ? gCfg.photo : "";
+            const urlApply = document.createElement("button");
+            urlApply.type = "button";
+            urlApply.className = "photo-btn primary";
+            urlApply.textContent = "✅ 套用";
+            urlApply.addEventListener("click", () => {
+              gCfg.photo = normalizeImageUrl(urlIn.value);
+              renderGuide3dPage();
+            });
+            rowUrl.append(urlIn, urlApply);
+            bar.appendChild(rowUrl);
+
+            const rowAdd = document.createElement("div");
+            rowAdd.className = "photo-ctrl-row";
             const sel = document.createElement("select");
             sel.className = "photo-url-input";
-            sel.style.flex = "1";
             stops.forEach((st, idx) => {
               const opt = document.createElement("option");
               opt.value = String(idx);
-              opt.textContent = `${idx + 1}. ${st.icon || "📍"} ${st.name}`;
+              opt.textContent = `第 ${idx + 1} 站｜${st.name}`;
               sel.appendChild(opt);
             });
-
             const addPinBtn = document.createElement("button");
             addPinBtn.type = "button";
             addPinBtn.className = "photo-btn primary";
-            addPinBtn.textContent = "➕ 新增熱點";
+            addPinBtn.textContent = "➕ 新增呼吸燈";
             addPinBtn.addEventListener("click", () => {
-              const targetIdx = Number(sel.value) || 0;
-              gCfg.pins.push({ stopIdx: targetIdx, x: 50, y: 50, label: "", color: "", labelBg: "", labelColor: "" });
+              const idx = Number(sel.value) || 0;
+              const st = stops[idx];
+              gCfg.pins.push({ stopIdx: idx, x: 50, y: 50, label: st ? st.name : "", color: "", labelBg: "", labelColor: "" });
               renderGuide3dPage();
-              showToast("✨ 已新增熱點，可直接拖曳至底圖對應位置");
+              showToast("✨ 已新增呼吸燈，可直接拖曳到圖片上的位置");
             });
 
             const clearPinsBtn = document.createElement("button");
             clearPinsBtn.type = "button";
             clearPinsBtn.className = "photo-btn danger";
-            clearPinsBtn.textContent = "清空熱點";
+            clearPinsBtn.textContent = "清除全部";
             clearPinsBtn.disabled = gCfg.pins.length === 0;
             clearPinsBtn.addEventListener("click", () => {
               gCfg.pins = [];
               renderGuide3dPage();
             });
+            rowAdd.append(sel, addPinBtn, clearPinsBtn);
+            bar.appendChild(rowAdd);
 
-            r2.append(sel, addPinBtn, clearPinsBtn);
-            bar.appendChild(r2);
-
+            // 每個呼吸燈的標示文字與顏色編輯列表
             if (gCfg.pins.length > 0) {
-              const pinList = document.createElement("div");
-              pinList.className = "guide3d-pin-editor-list";
+              const list = document.createElement("div");
+              list.className = "guide3d-pin-editor-list";
               gCfg.pins.forEach((pin, pIdx) => {
-                const stIdx = Math.max(0, Math.min(stops.length - 1, Number(pin.stopIdx) || 0));
-                const st = stops[stIdx];
-                if (!st) return;
-
+                const st = stops[pin.stopIdx];
                 const row = document.createElement("div");
                 row.className = "guide3d-pin-editor-row";
 
-                const idxBadge = document.createElement("span");
-                idxBadge.className = "guide3d-pin-editor-idx";
-                idxBadge.textContent = `#${stIdx + 1}`;
+                const idxTag = document.createElement("span");
+                idxTag.className = "guide3d-pin-editor-idx";
+                idxTag.textContent = `#${pin.stopIdx + 1}`;
 
-                const lblIn = document.createElement("input");
-                lblIn.type = "text";
-                lblIn.className = "guide3d-pin-editor-input";
-                lblIn.placeholder = `框位內容（預設：${st.name}）`;
-                lblIn.value = pin.label || "";
-                lblIn.addEventListener("input", () => {
-                  pin.label = lblIn.value;
-                  const targetEl = photoWrap.querySelector(`.guide3d-hotspot[data-pin-idx="${pIdx}"] .guide3d-hotspot-label`);
-                  if (targetEl) targetEl.textContent = (pin.label && pin.label.trim()) ? pin.label.trim() : st.name;
+                const txtIn = document.createElement("input");
+                txtIn.type = "text";
+                txtIn.className = "guide3d-pin-editor-input";
+                txtIn.placeholder = st ? st.name : "標示文字";
+                txtIn.value = (typeof pin.label === "string" && pin.label.trim()) ? pin.label : (st ? st.name : "");
+                txtIn.addEventListener("input", () => {
+                  pin.label = txtIn.value;
+                  const target = hotspotEls[pIdx];
+                  if (target) {
+                    const nextText = txtIn.value.trim() || (st ? st.name : "");
+                    target.lbl.textContent = nextText;
+                    target.el.title = nextText;
+                  }
                 });
 
-                const pinClrLbl = document.createElement("label");
-                pinClrLbl.className = "guide3d-pin-color-lbl";
-                pinClrLbl.textContent = "圓點";
-                const pinClrIn = document.createElement("input");
-                pinClrIn.type = "color";
-                pinClrIn.value = isHexColor(pin.color) ? pin.color : "#22d3ee";
-                pinClrIn.addEventListener("input", () => {
-                  pin.color = pinClrIn.value;
-                  const targetEl = photoWrap.querySelector(`.guide3d-hotspot[data-pin-idx="${pIdx}"]`);
-                  if (targetEl) applyPinColorCss(targetEl, pin);
+                const dotColorLbl = document.createElement("label");
+                dotColorLbl.className = "guide3d-pin-color-lbl";
+                dotColorLbl.textContent = "燈";
+                const dotColorIn = document.createElement("input");
+                dotColorIn.type = "color";
+                dotColorIn.value = isHexColor(pin.color) ? pin.color : "#22d3ee";
+                dotColorIn.title = "呼吸燈顏色";
+                dotColorIn.addEventListener("input", () => {
+                  pin.color = dotColorIn.value;
+                  const target = hotspotEls[pIdx];
+                  if (target) applyPinColorVars(target.el, pin);
                 });
-                pinClrLbl.appendChild(pinClrIn);
+                dotColorLbl.appendChild(dotColorIn);
 
-                const bgClrLbl = document.createElement("label");
-                bgClrLbl.className = "guide3d-pin-color-lbl";
-                bgClrLbl.textContent = "底色";
-                const bgClrIn = document.createElement("input");
-                bgClrIn.type = "color";
-                bgClrIn.value = isHexColor(pin.labelBg) ? pin.labelBg : "#04253a";
-                bgClrIn.addEventListener("input", () => {
-                  pin.labelBg = bgClrIn.value;
-                  const targetEl = photoWrap.querySelector(`.guide3d-hotspot[data-pin-idx="${pIdx}"]`);
-                  if (targetEl) applyPinColorCss(targetEl, pin);
+                const bgColorLbl = document.createElement("label");
+                bgColorLbl.className = "guide3d-pin-color-lbl";
+                bgColorLbl.textContent = "框";
+                const bgColorIn = document.createElement("input");
+                bgColorIn.type = "color";
+                bgColorIn.value = isHexColor(pin.labelBg) ? pin.labelBg : "#04253a";
+                bgColorIn.title = "標示框底色";
+                bgColorIn.addEventListener("input", () => {
+                  pin.labelBg = bgColorIn.value;
+                  const target = hotspotEls[pIdx];
+                  if (target) applyPinColorVars(target.el, pin);
                 });
-                bgClrLbl.appendChild(bgClrIn);
+                bgColorLbl.appendChild(bgColorIn);
 
-                const txtClrLbl = document.createElement("label");
-                txtClrLbl.className = "guide3d-pin-color-lbl";
-                txtClrLbl.textContent = "字色";
-                const txtClrIn = document.createElement("input");
-                txtClrIn.type = "color";
-                txtClrIn.value = isHexColor(pin.labelColor) ? pin.labelColor : "#ffffff";
-                txtClrIn.addEventListener("input", () => {
-                  pin.labelColor = txtClrIn.value;
-                  const targetEl = photoWrap.querySelector(`.guide3d-hotspot[data-pin-idx="${pIdx}"]`);
-                  if (targetEl) applyPinColorCss(targetEl, pin);
+                const txtColorLbl = document.createElement("label");
+                txtColorLbl.className = "guide3d-pin-color-lbl";
+                txtColorLbl.textContent = "字";
+                const txtColorIn = document.createElement("input");
+                txtColorIn.type = "color";
+                txtColorIn.value = isHexColor(pin.labelColor) ? pin.labelColor : "#ffffff";
+                txtColorIn.title = "標示文字顏色";
+                txtColorIn.addEventListener("input", () => {
+                  pin.labelColor = txtColorIn.value;
+                  const target = hotspotEls[pIdx];
+                  if (target) applyPinColorVars(target.el, pin);
                 });
-                txtClrLbl.appendChild(txtClrIn);
+                txtColorLbl.appendChild(txtColorIn);
 
                 const delBtn = document.createElement("button");
                 delBtn.type = "button";
                 delBtn.className = "photo-btn danger";
                 delBtn.style.padding = "2px 6px";
                 delBtn.textContent = "✕";
-                delBtn.title = "刪除此熱點";
+                delBtn.title = "刪除此呼吸燈";
                 delBtn.addEventListener("click", () => {
                   gCfg.pins.splice(pIdx, 1);
                   renderGuide3dPage();
                 });
 
-                row.append(idxBadge, lblIn, pinClrLbl, bgClrLbl, txtClrLbl, delBtn);
-                pinList.appendChild(row);
+                row.append(idxTag, txtIn, dotColorLbl, bgColorLbl, txtColorLbl, delBtn);
+                list.appendChild(row);
               });
-              bar.appendChild(pinList);
+              bar.appendChild(list);
             }
           }
 
