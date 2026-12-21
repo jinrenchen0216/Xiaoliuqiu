@@ -773,11 +773,10 @@
       background: rgba(34, 211, 238, 0.18); border: 1px solid rgba(165, 243, 252, 0.45);
       color: #e0f7ff; font-size: 10.5px; font-weight: 800;
     }
-    /* 呼吸燈熱點（僅顯示固定圓型編號＋閃爍效果，可拖曳與調整大小） */
+    /* 呼吸燈熱點（圓型編號＋標示框位內容，皆閃爍效果，可拖曳、調整大小、編輯內容及顏色） */
     .guide3d-hotspot {
       position: absolute; transform: translate(-50%, -50%);
-      width: var(--pin-ring-size, 34px); height: var(--pin-ring-size, 34px);
-      display: flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; gap: 4px;
       cursor: pointer; z-index: 15; touch-action: none;
       background: transparent; border: none; padding: 0;
     }
@@ -788,30 +787,68 @@
     .guide3d-hotspot.editing:active {
       cursor: grabbing;
     }
+    .guide3d-hotspot-dot-wrap {
+      position: relative; flex-shrink: 0;
+      width: var(--pin-ring-size, 34px); height: var(--pin-ring-size, 34px);
+      display: flex; align-items: center; justify-content: center;
+    }
     .guide3d-hotspot-ring {
       position: absolute; inset: 0; border-radius: 50%;
       background: rgba(34, 211, 238, 0.35);
-      border: 2px solid #67e8f9;
+      border: 2px solid var(--pin-color, #67e8f9);
       animation: nextBeaconRing 1.35s ease-out infinite;
     }
     .guide3d-hotspot-core {
       width: var(--pin-core-size, 20px); height: var(--pin-core-size, 20px); border-radius: 50%;
-      background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
+      background: var(--pin-color, #22d3ee);
       border: 2.5px solid #ffffff;
-      color: #04253a; font-size: var(--pin-font-size, 11px); font-weight: 900; line-height: 1;
+      color: var(--pin-text-color, #04253a); font-size: var(--pin-font-size, 11px); font-weight: 900; line-height: 1;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.95), 0 0 20px rgba(2, 132, 199, 0.75);
+      box-shadow: 0 0 12px var(--pin-color, rgba(34, 211, 238, 0.95));
       position: relative; z-index: 2;
       animation: nextLampBlink 1.1s ease-in-out infinite;
     }
+    .guide3d-hotspot-label {
+      padding: 2px 7px; border-radius: 8px;
+      background: var(--pin-label-bg, rgba(4, 37, 58, 0.9));
+      color: var(--pin-label-color, #ffffff);
+      border: 1.5px solid var(--pin-color, #67e8f9);
+      font-size: var(--pin-label-font-size, 11px); font-weight: 900; line-height: 1.25;
+      white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 8px var(--pin-color, rgba(34, 211, 238, 0.55));
+      animation: none;
+      pointer-events: none;
+    }
     .guide3d-hotspot.editing .guide3d-hotspot-ring {
-      border-color: #fde047;
-      background: rgba(250, 204, 21, 0.35);
+      border-color: var(--pin-color, #fde047);
+      background: rgba(250, 204, 21, 0.25);
     }
     .guide3d-hotspot.editing .guide3d-hotspot-core {
-      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
-      color: #451a03;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.95);
+      box-shadow: 0 0 14px var(--pin-color, rgba(250, 204, 21, 0.95));
+    }
+    .guide3d-pin-editor-list {
+      display: flex; flex-direction: column; gap: 5px; margin-top: 2px;
+    }
+    .guide3d-pin-editor-row {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      border-radius: 9px; padding: 4px 6px;
+    }
+    .guide3d-pin-editor-idx {
+      font-size: 11px; font-weight: 900; color: #67e8f9; min-width: 28px; flex-shrink: 0;
+    }
+    .guide3d-pin-editor-input {
+      flex: 1; min-width: 90px; padding: 3px 6px; border-radius: 7px;
+      border: 1px solid #7dd3fc; font-size: 11.5px; background: #fff; color: #04253a;
+    }
+    .guide3d-pin-color-lbl {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 800; color: #bae6fd; cursor: pointer;
+    }
+    .guide3d-pin-color-lbl input[type="color"] {
+      width: 22px; height: 22px; padding: 0; border: 1px solid #7dd3fc;
+      border-radius: 5px; background: transparent; cursor: pointer;
     }
     /* 編輯控制列（改為獨立底部面板，不遮擋圖片與拖曳區域） */
     .guide3d-edit-bar {
@@ -1101,6 +1138,8 @@
       stopCardBorderColor: "#38bdf8",
       navBtnText: "🏍️ 機車導航",
       navBtnBgColor: "#0284c7",
+      guideNavBtnText: "機車導航至此站",
+      guideNavBtnIcon: "🏍️",
       mapHeight: 320,
       mapZoom: 15,
       mapLocked: true,
@@ -1361,6 +1400,8 @@
       res.borderColor = isHexColor(raw.borderColor) ? raw.borderColor : "#38bdf8";
       res.stopCardBorderColor = isHexColor(raw.stopCardBorderColor) ? raw.stopCardBorderColor : res.borderColor;
       res.navBtnText = (typeof raw.navBtnText === "string" && raw.navBtnText.trim()) ? raw.navBtnText.trim() : "🏍️ 機車導航";
+      res.guideNavBtnText = (typeof raw.guideNavBtnText === "string" && raw.guideNavBtnText.trim()) ? raw.guideNavBtnText.trim() : "機車導航至此站";
+      res.guideNavBtnIcon = (typeof raw.guideNavBtnIcon === "string" && raw.guideNavBtnIcon.trim()) ? raw.guideNavBtnIcon.trim() : "🏍️";
       res.navBtnBgColor = isHexColor(raw.navBtnBgColor) ? raw.navBtnBgColor : "#0284c7";
       const rawMapHeight = Number(raw.mapHeight);
       res.mapHeight = (Number.isFinite(rawMapHeight) && rawMapHeight >= 160 && rawMapHeight <= 650) ? Math.round(rawMapHeight) : 320;
@@ -1398,7 +1439,11 @@
           ? g.pins.map(p => ({
               stopIdx: (typeof p.stopIdx === "number" && p.stopIdx >= 0) ? Math.floor(p.stopIdx) : 0,
               x: Math.max(5, Math.min(95, Number(p.x) || 50)),
-              y: Math.max(5, Math.min(95, Number(p.y) || 50))
+              y: Math.max(5, Math.min(95, Number(p.y) || 50)),
+              label: (typeof p.label === "string") ? p.label : "",
+              color: isHexColor(p.color) ? p.color : "",
+              labelBg: isHexColor(p.labelBg) ? p.labelBg : "",
+              labelColor: isHexColor(p.labelColor) ? p.labelColor : ""
             }))
           : [];
         return {
@@ -4156,6 +4201,93 @@
                 navCtrlRow.append(gpsBtn, testNavBtn);
                 stopBody.appendChild(navCtrlRow);
 
+                const guideNavBox = document.createElement("div");
+                guideNavBox.style.cssText = "display:flex; flex-direction:column; gap:5px; background:rgba(2,132,199,0.14); border:1px solid rgba(125,211,252,0.35); border-radius:9px; padding:6px 7px; margin-top:4px;";
+                const guideNavTitle = document.createElement("div");
+                guideNavTitle.style.cssText = "font-size:11.5px; font-weight:900; color:#67e8f9;";
+                guideNavTitle.textContent = "🧭 三日導覽「機車導航至此站」自訂（名稱 / 圖標 / 定位）";
+
+                const guideNavTopRow = document.createElement("div");
+                guideNavTopRow.className = "ir-grid-2";
+
+                const gIconIn = document.createElement("input");
+                gIconIn.className = "edit-input";
+                gIconIn.placeholder = "圖標（例：🏍️）";
+                gIconIn.value = st.guideNavIcon || cloudRouteState.guideNavBtnIcon || "🏍️";
+                gIconIn.addEventListener("input", () => {
+                  st.guideNavIcon = gIconIn.value.trim();
+                  cloudRouteState.guideNavBtnIcon = gIconIn.value.trim() || "🏍️";
+                });
+
+                const gLabelIn = document.createElement("input");
+                gLabelIn.className = "edit-input";
+                gLabelIn.placeholder = "按鈕名稱（例：機車導航至此站）";
+                gLabelIn.value = st.guideNavLabel || cloudRouteState.guideNavBtnText || "機車導航至此站";
+                gLabelIn.addEventListener("input", () => {
+                  st.guideNavLabel = gLabelIn.value.trim();
+                  cloudRouteState.guideNavBtnText = gLabelIn.value.trim() || "機車導航至此站";
+                });
+
+                guideNavTopRow.append(gIconIn, gLabelIn);
+
+                const gCoordIn = document.createElement("input");
+                gCoordIn.className = "edit-input";
+                gCoordIn.placeholder = "導航定位經緯度（留空則跟隨本站定位）";
+                gCoordIn.value = st.guideNavQuery || "";
+                gCoordIn.addEventListener("input", () => {
+                  st.guideNavQuery = gCoordIn.value.trim();
+                  const p = parseLatLngPair(st.guideNavQuery);
+                  if (p) { st.guideNavLat = p.lat; st.guideNavLng = p.lng; }
+                });
+
+                const gActionRow = document.createElement("div");
+                gActionRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+
+                const gGpsBtn = document.createElement("button");
+                gGpsBtn.type = "button";
+                gGpsBtn.className = "mini-btn sky";
+                gGpsBtn.textContent = "📡 定位導航位置";
+                gGpsBtn.addEventListener("click", () => {
+                  if (!navigator.geolocation) {
+                    showToast("⚠️ 目前裝置不支援 GPS 定位");
+                    return;
+                  }
+                  showToast("📡 正在定位此站導航經緯度...");
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                      const lat = Number(pos.coords.latitude.toFixed(6));
+                      const lng = Number(pos.coords.longitude.toFixed(6));
+                      st.guideNavLat = lat;
+                      st.guideNavLng = lng;
+                      st.guideNavQuery = `${lat}, ${lng}`;
+                      gCoordIn.value = st.guideNavQuery;
+                      showToast(`📍 已定位導航位置：${lat}, ${lng}`);
+                    },
+                    (err) => showToast(`⚠️ 定位失敗：${err.message || "請確認定位權限"}`),
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 5000 }
+                  );
+                });
+
+                const gResetBtn = document.createElement("button");
+                gResetBtn.type = "button";
+                gResetBtn.className = "mini-btn";
+                gResetBtn.textContent = "↺ 跟隨本站";
+                gResetBtn.addEventListener("click", () => {
+                  st.guideNavQuery = "";
+                  st.guideNavLat = null;
+                  st.guideNavLng = null;
+                  st.guideNavLabel = "";
+                  st.guideNavIcon = "";
+                  gCoordIn.value = "";
+                  gLabelIn.value = cloudRouteState.guideNavBtnText || "機車導航至此站";
+                  gIconIn.value = cloudRouteState.guideNavBtnIcon || "🏍️";
+                  showToast("已恢復跟隨本站定位與預設按鈕設定");
+                });
+
+                gActionRow.append(gGpsBtn, gResetBtn);
+                guideNavBox.append(guideNavTitle, guideNavTopRow, gCoordIn, gActionRow);
+                stopBody.appendChild(guideNavBox);
+
                 const nextCoordPair = resolveNextNavLatLng(st, stops[idx + 1] || null);
                 const nextCoordInfoRow = document.createElement("div");
                 nextCoordInfoRow.style.cssText = "font-size:11px; color:#5eead4; font-weight:800; margin-top:4px;";
@@ -4451,8 +4583,23 @@
       navBtn.type = "button";
       navBtn.className = "ir-map-nav-btn";
       navBtn.style.cssText = `background:${cloudRouteState.navBtnBgColor || "#0284c7"}; flex:1;`;
-      navBtn.textContent = "🏍️ 機車導航至此站";
-      navBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(stop));
+      const gIcon = (stop.guideNavIcon || cloudRouteState.guideNavBtnIcon || "🏍️").trim();
+      const gLabel = (stop.guideNavLabel || cloudRouteState.guideNavBtnText || "機車導航至此站").trim();
+      navBtn.textContent = `${gIcon} ${gLabel}`.trim();
+      navBtn.addEventListener("click", () => {
+        const navTarget = Object.assign({}, stop);
+        const parsedGuide = parseLatLngPair(stop.guideNavQuery);
+        if (parsedGuide) {
+          navTarget.lat = parsedGuide.lat;
+          navTarget.lng = parsedGuide.lng;
+          navTarget.navQuery = `${parsedGuide.lat}, ${parsedGuide.lng}`;
+        } else if (isValidCoord(stop.guideNavLat, stop.guideNavLng)) {
+          navTarget.lat = stop.guideNavLat;
+          navTarget.lng = stop.guideNavLng;
+          navTarget.navQuery = `${stop.guideNavLat}, ${stop.guideNavLng}`;
+        }
+        openGoogleMotorbikeNavigation(navTarget);
+      });
 
       actRow.append(navBtn);
       body.appendChild(actRow);
@@ -4555,9 +4702,22 @@
         const applyPinSizeVars = (el, sz) => {
           const ring = Math.round(sz * 1.55);
           const font = Math.max(9, Math.round(sz * 0.52));
+          const lblFont = Math.max(10, Math.round(sz * 0.5));
           el.style.setProperty("--pin-core-size", `${sz}px`);
           el.style.setProperty("--pin-ring-size", `${ring}px`);
           el.style.setProperty("--pin-font-size", `${font}px`);
+          el.style.setProperty("--pin-label-font-size", `${lblFont}px`);
+        };
+
+        const applyPinColorVars = (el, pinObj) => {
+          const pinColor = isHexColor(pinObj.color) ? pinObj.color : (canEdit ? "#f59e0b" : "#22d3ee");
+          const lblBg = isHexColor(pinObj.labelBg) ? pinObj.labelBg : "rgba(4, 37, 58, 0.92)";
+          const lblColor = isHexColor(pinObj.labelColor) ? pinObj.labelColor : "#ffffff";
+          const coreText = isHexColor(pinObj.color) ? "#ffffff" : (canEdit ? "#451a03" : "#04253a");
+          el.style.setProperty("--pin-color", pinColor);
+          el.style.setProperty("--pin-text-color", coreText);
+          el.style.setProperty("--pin-label-bg", lblBg);
+          el.style.setProperty("--pin-label-color", lblColor);
         };
 
         const hotspotEls = [];
@@ -4570,15 +4730,25 @@
           hs.className = "guide3d-hotspot" + (canEdit ? " editing" : "");
           hs.style.left = `${pin.x}%`;
           hs.style.top = `${pin.y}%`;
+          hs.dataset.pinIdx = String(pIdx);
           applyPinSizeVars(hs, currentPinSize);
-          hs.title = `${pin.stopIdx + 1}. ${stop.name}`;
+          applyPinColorVars(hs, pin);
+          const displayLabel = (typeof pin.label === "string" && pin.label.trim()) ? pin.label.trim() : (stop.name || "");
+          hs.title = `${pin.stopIdx + 1}. ${displayLabel}`;
 
+          const dotWrap = document.createElement("span");
+          dotWrap.className = "guide3d-hotspot-dot-wrap";
           const ring = document.createElement("span");
           ring.className = "guide3d-hotspot-ring";
           const core = document.createElement("span");
           core.className = "guide3d-hotspot-core";
-          core.textContent = `${pin.stopIdx + 1}`;
-          hs.append(ring, core);
+          dotWrap.append(ring, core);
+
+          const labelBox = document.createElement("span");
+          labelBox.className = "guide3d-hotspot-label";
+          labelBox.textContent = displayLabel;
+
+          hs.append(dotWrap, labelBox);
           hotspotEls.push(hs);
 
           let dragged = false;
@@ -4778,20 +4948,67 @@
           row2.append(sel, addPinBtn);
 
           const list = document.createElement("div");
-          list.style.cssText = "display:flex; flex-wrap:wrap; gap:4px; margin-top:2px;";
+          list.className = "guide3d-pin-editor-list";
           gCfg.pins.forEach((pin, pIdx) => {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "photo-btn danger";
-            chip.style.padding = "3px 7px";
-            chip.style.fontSize = "11px";
-            chip.textContent = `✕ #${pin.stopIdx + 1}`;
-            chip.title = "點擊移除此圓點";
-            chip.addEventListener("click", () => {
+            const stop = dayStops[pin.stopIdx];
+            const row = document.createElement("div");
+            row.className = "guide3d-pin-editor-row";
+
+            const idxTag = document.createElement("span");
+            idxTag.className = "guide3d-pin-editor-idx";
+            idxTag.textContent = `#${pin.stopIdx + 1}`;
+
+            const lblIn = document.createElement("input");
+            lblIn.type = "text";
+            lblIn.className = "guide3d-pin-editor-input";
+            lblIn.placeholder = stop ? stop.name : "標示框內容";
+            lblIn.value = typeof pin.label === "string" ? pin.label : "";
+            lblIn.addEventListener("input", () => {
+              pin.label = lblIn.value;
+              const liveHs = photoWrap.querySelector(`.guide3d-hotspot[data-pin-idx="${pIdx}"]`);
+              if (liveHs) {
+                const liveLbl = liveHs.querySelector(".guide3d-hotspot-label");
+                const txt = pin.label.trim() || (stop ? stop.name : "");
+                if (liveLbl) liveLbl.textContent = txt;
+                liveHs.title = `${pin.stopIdx + 1}. ${txt}`;
+              }
+            });
+
+            const makeColorCtrl = (titleText, currentHex, fallbackHex, onPick) => {
+              const wrapLbl = document.createElement("label");
+              wrapLbl.className = "guide3d-pin-color-lbl";
+              wrapLbl.title = titleText;
+              wrapLbl.textContent = titleText;
+              const cIn = document.createElement("input");
+              cIn.type = "color";
+              cIn.value = isHexColor(currentHex) ? currentHex : fallbackHex;
+              cIn.addEventListener("input", () => {
+                onPick(cIn.value);
+                const liveHs = photoWrap.querySelector(`.guide3d-hotspot[data-pin-idx="${pIdx}"]`);
+                if (liveHs) applyPinColorVars(liveHs, pin);
+              });
+              wrapLbl.appendChild(cIn);
+              return wrapLbl;
+            };
+
+            const pinColorCtrl = makeColorCtrl("圈", pin.color, "#22d3ee", (v) => { pin.color = v; });
+            const bgColorCtrl = makeColorCtrl("底", pin.labelBg, "#04253a", (v) => { pin.labelBg = v; });
+            const txtColorCtrl = makeColorCtrl("字", pin.labelColor, "#ffffff", (v) => { pin.labelColor = v; });
+
+            const delChip = document.createElement("button");
+            delChip.type = "button";
+            delChip.className = "photo-btn danger";
+            delChip.style.padding = "3px 7px";
+            delChip.style.fontSize = "11px";
+            delChip.textContent = "✕";
+            delChip.title = "點擊移除此標記";
+            delChip.addEventListener("click", () => {
               gCfg.pins.splice(pIdx, 1);
               renderGuide3dPage();
             });
-            list.appendChild(chip);
+
+            row.append(idxTag, lblIn, pinColorCtrl, bgColorCtrl, txtColorCtrl, delChip);
+            list.appendChild(row);
           });
 
           bar.append(row1, urlRow, sizeRow, row2, list);
