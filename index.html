@@ -102,6 +102,8 @@
     .topbar.topbar-overlay-mode .sync-status-bar {
       pointer-events: auto;
     }
+    .topbar.topbar-overlay-mode .topbar-left { display: none; }
+    .topbar.topbar-overlay-mode .topbar-ctrl-row { justify-content: flex-end; }
     .topbar.topbar-overlay-mode .sub-view-name {
       display: inline-flex;
       align-items: center;
@@ -161,12 +163,12 @@
     .bottom-nav-shell {
       flex-shrink: 0;
       display: flex;
-      align-items: stretch;
-      background: var(--tabbar-bg);
-      border-top: 2px solid var(--accent);
-      box-shadow: 0 -4px 16px rgba(2, 24, 39, 0.35);
-      padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
-      gap: 6px;
+      align-items: center;
+      background: linear-gradient(180deg, #06324d 0%, #031c2e 100%);
+      border-top: 2px solid rgba(56, 189, 248, 0.72);
+      box-shadow: 0 -6px 20px rgba(2, 24, 39, 0.5);
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
       z-index: 1000;
     }
     .page-tab-bar {
@@ -174,7 +176,7 @@
       min-width: 0;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -185,24 +187,26 @@
     .page-tab-bar::-webkit-scrollbar { display: none; }
     .page-tab-btn {
       flex: 1 0 auto;
-      min-width: 64px;
-      border: 1px solid rgba(165, 243, 252, 0.28);
-      background: rgba(14, 116, 144, 0.45);
-      color: #e0f7ff;
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11.5px;
+      min-width: 78px;
+      border: 1.5px solid rgba(125, 211, 252, 0.35);
+      background: rgba(255, 255, 255, 0.11);
+      color: #f0f9ff;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 14px;
       font-weight: 900;
+      letter-spacing: 0.3px;
       cursor: pointer;
       white-space: nowrap;
       text-align: center;
-      transition: all 0.14s ease;
+      transition: all 0.15s ease;
     }
     .page-tab-btn.active {
-      background: linear-gradient(135deg, #67e8f9 0%, #38bdf8 100%);
-      color: #04253a;
-      border-color: #cffafe;
-      box-shadow: 0 2px 10px rgba(34, 211, 238, 0.45);
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #ffffff;
+      border-color: #e0f2fe;
+      box-shadow: 0 3px 12px rgba(14, 165, 233, 0.55);
+      text-shadow: 0 1px 2px rgba(4, 37, 58, 0.35);
     }
 
     /* 底部右側固定功能區（頁面總覽＋管理者鎖頭） */
@@ -213,6 +217,86 @@
       gap: 4px;
       padding-left: 6px;
       border-left: 1px solid rgba(165, 243, 252, 0.3);
+    }
+    .btn-hamburger-menu {
+      flex: 0 0 auto;
+      height: 44px;
+      min-width: 46px;
+      padding: 0 12px;
+      border-radius: 13px;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #7dd3fc;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+    }
+    .btn-hamburger-menu.unlocked {
+      border-color: #4ade80;
+      background: rgba(22, 163, 74, 0.78);
+    }
+    .hamburger-menu-sheet {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 2px solid #0284c7;
+      border-radius: 20px;
+      padding: 16px;
+      color: #04253a;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 36px rgba(2, 24, 39, 0.55);
+    }
+    .hamburger-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hamburger-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1.5px solid #7dd3fc;
+      background: #ffffff;
+      color: #04253a;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .hamburger-item-btn:active { transform: scale(0.98); background: #e0f2fe; }
+    .hamburger-item-btn.unlocked {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #14532d;
+    }
+    .hamburger-item-icon {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .hamburger-item-text {
+      font-size: 14px;
+      font-weight: 900;
+      flex: 1;
+    }
+    .hamburger-item-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+    .hamburger-item-btn.unlocked .hamburger-item-sub {
+      color: #15803d;
     }
     .btn-pages-menu,
     .btn-admin-unlock {
@@ -1368,11 +1452,10 @@
     <header class="topbar" id="appTopbar">
       <div class="topbar-ctrl-row">
         <div class="topbar-left">
-          <div class="sub-view-name" id="topViewTitle">🌊 趣小琉球hi三天二夜</div>
+          <div class="sub-view-name" id="topViewTitle" style="display:none;"></div>
         </div>
         <div class="topbar-right">
           <span class="online-pill" id="onlineCountBadge" title="目前線上連線人數">👥 1</span>
-          <button class="btn-share" id="shareAppBtn" title="複製或分享含外部瀏覽器開啟的連結">📤 分享</button>
         </div>
       </div>
 
@@ -1395,8 +1478,7 @@
     <nav class="bottom-nav-shell" aria-label="主要導覽">
       <div class="page-tab-bar" id="pageTabBar"></div>
       <div class="bottom-nav-fixed">
-        <button class="btn-pages-menu" id="pagesMenuBtn" title="所有頁面管理（需管理者密碼）">📑</button>
-        <button class="btn-admin-unlock" id="adminRoleBtn" title="管理者控制">🔐</button>
+        <button class="btn-hamburger-menu" id="hamburgerMenuBtn" title="選單（頁面、分享、管理者）">☰</button>
       </div>
     </nav>
 
@@ -1404,6 +1486,32 @@
   </div>
 
   <div class="toast" id="toastMsg">已儲存</div>
+
+  <div class="modal-backdrop" id="hamburgerMenuModal">
+    <div class="hamburger-menu-sheet">
+      <div class="pages-modal-header">
+        <div class="pages-modal-title">☰ 功能選單</div>
+        <button type="button" class="pages-modal-close-icon" id="hamburgerCloseIcon" title="關閉">✕</button>
+      </div>
+      <div class="hamburger-menu-list">
+        <button type="button" class="hamburger-item-btn" id="pagesMenuBtn">
+          <span class="hamburger-item-icon">📑</span>
+          <span class="hamburger-item-text">所有頁面管理</span>
+          <span class="hamburger-item-sub">切換與顯示設定</span>
+        </button>
+        <button type="button" class="hamburger-item-btn" id="shareAppBtn">
+          <span class="hamburger-item-icon">📤</span>
+          <span class="hamburger-item-text">分享行程連結</span>
+          <span class="hamburger-item-sub">含外部瀏覽器開啟</span>
+        </button>
+        <button type="button" class="hamburger-item-btn" id="adminRoleBtn">
+          <span class="hamburger-item-icon" id="adminRoleIcon">🔐</span>
+          <span class="hamburger-item-text" id="adminRoleText">管理者解鎖</span>
+          <span class="hamburger-item-sub" id="adminRoleSub">同步與編輯權限</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="pagesMenuModal">
     <div class="pages-modal-box">
@@ -2054,14 +2162,10 @@
     function syncTopHeaderTitle() {
       const topbar = document.getElementById("appTopbar");
       const el = document.getElementById("topViewTitle");
-      if (currentTab === "guide3d") {
-        if (topbar) topbar.classList.add("topbar-overlay-mode");
-        if (el) {
-          el.textContent = lastSyncError ? "⚠️ 同步異常" : "📅 3/19(五)～3/21(日) • 🟢 同步中";
-        }
-      } else {
-        if (topbar) topbar.classList.remove("topbar-overlay-mode");
-        if (el) el.textContent = cloudRouteState.headerTitle || DEFAULT_HEADER_TITLE;
+      if (topbar) topbar.classList.add("topbar-overlay-mode");
+      if (el) {
+        el.textContent = "";
+        el.style.display = "none";
       }
       document.title = cloudRouteState.headerTitle || DEFAULT_HEADER_TITLE;
     }
@@ -2090,6 +2194,17 @@
       });
       syncTopHeaderTitle();
     }
+
+    const hamburgerMenuBtn = document.getElementById("hamburgerMenuBtn");
+    const hamburgerMenuModal = document.getElementById("hamburgerMenuModal");
+    const hamburgerCloseIcon = document.getElementById("hamburgerCloseIcon");
+    function openHamburgerMenu() { hamburgerMenuModal.classList.add("open"); }
+    function closeHamburgerMenu() { hamburgerMenuModal.classList.remove("open"); }
+    if (hamburgerMenuBtn) hamburgerMenuBtn.addEventListener("click", openHamburgerMenu);
+    if (hamburgerCloseIcon) hamburgerCloseIcon.addEventListener("click", closeHamburgerMenu);
+    if (hamburgerMenuModal) hamburgerMenuModal.addEventListener("click", (e) => {
+      if (e.target === hamburgerMenuModal) closeHamburgerMenu();
+    });
 
     const pagesMenuBtn = document.getElementById("pagesMenuBtn");
     const pagesMenuModal = document.getElementById("pagesMenuModal");
@@ -2182,6 +2297,7 @@
     }
 
     pagesMenuBtn.addEventListener("click", () => {
+      closeHamburgerMenu();
       if (pagesMenuModal.classList.contains("open")) {
         closePagesMenu();
         return;
@@ -2337,7 +2453,13 @@
         followBtn.style.display = "none";
         if (bar) bar.classList.toggle("has-follow", !!lastSyncError);
         if (adminToolbar) adminToolbar.classList.add("show");
-        adminBtn.textContent = "🔓";
+        const rIcon = document.getElementById("adminRoleIcon");
+        const rText = document.getElementById("adminRoleText");
+        const rSub = document.getElementById("adminRoleSub");
+        if (rIcon) rIcon.textContent = "🔓";
+        if (rText) rText.textContent = "管理者已解鎖";
+        if (rSub) rSub.textContent = "點擊切換回預覽";
+        if (hamburgerMenuBtn) hamburgerMenuBtn.classList.add("unlocked");
         adminBtn.classList.add("unlocked");
         visBtn.classList.add("visible");
         visBtn.textContent = cloudRouteState.showEditBtn ? "👁️ 隱藏編輯" : "👁️ 顯示編輯";
@@ -2350,7 +2472,13 @@
         followBtn.style.display = isPreviewDiverged ? "inline-block" : "none";
         if (bar) bar.classList.toggle("has-follow", isPreviewDiverged || !!lastSyncError);
         if (adminToolbar) adminToolbar.classList.remove("show");
-        adminBtn.textContent = "🔐";
+        const rIcon = document.getElementById("adminRoleIcon");
+        const rText = document.getElementById("adminRoleText");
+        const rSub = document.getElementById("adminRoleSub");
+        if (rIcon) rIcon.textContent = "🔐";
+        if (rText) rText.textContent = "管理者解鎖";
+        if (rSub) rSub.textContent = "同步與編輯權限";
+        if (hamburgerMenuBtn) hamburgerMenuBtn.classList.remove("unlocked");
         adminBtn.classList.remove("unlocked");
         visBtn.classList.remove("visible");
         editBtn.classList.remove("visible");
@@ -2414,6 +2542,7 @@
     }
 
     document.getElementById("shareAppBtn").addEventListener("click", async () => {
+      closeHamburgerMenu();
       const shareUrl = buildExternalBrowserShareUrl();
       const shareTitle = cloudRouteState.headerTitle || DEFAULT_HEADER_TITLE;
 
@@ -2465,6 +2594,7 @@
     document.getElementById("pinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitPin(); });
 
     document.getElementById("adminRoleBtn").addEventListener("click", () => {
+      closeHamburgerMenu();
       if (isAdmin) {
         if (isEditMode) {
           showToast("請先完成或取消目前的路線編輯");
@@ -4954,24 +5084,7 @@
         openGoogleMotorbikeNavigation(stop);
       });
 
-      const goRouteBtn = document.createElement("button");
-      goRouteBtn.type = "button";
-      goRouteBtn.className = "card-action-btn nav-moto";
-      goRouteBtn.style.background = "#0f766e";
-      goRouteBtn.style.padding = "9px 10px";
-      goRouteBtn.style.fontSize = "13px";
-      goRouteBtn.textContent = "🗺️ 在路線地圖查看";
-      goRouteBtn.addEventListener("click", () => {
-        backdrop.remove();
-        viewDay = dayKey;
-        viewStopIdx = stopIdx;
-        currentTab = "route";
-        renderPageTabs();
-        syncTopHeaderTitle();
-        renderCurrentView();
-      });
-
-      actionRow.append(navBtn, goRouteBtn);
+      actionRow.append(navBtn);
       body.appendChild(actionRow);
 
       card.append(head, body);
@@ -5032,28 +5145,7 @@
         const page = document.createElement("div");
         page.className = "guide3d-page";
 
-        const topbar = document.createElement("div");
-        topbar.className = "guide3d-topbar" + (isAdmin ? " admin-open" : "");
-        const switcher = document.createElement("div");
-        switcher.className = "ir-day-switcher-card";
-        [
-          { id: "day1", label: "🌊 3/19 Day1" },
-          { id: "day2", label: "🐢 3/20 Day2" },
-          { id: "day3", label: "🚢 3/21 Day3" }
-        ].forEach(d => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "ir-day-btn" + (guideDay === d.id ? " active" : "");
-          b.textContent = d.label;
-          b.addEventListener("click", () => {
-            const oldIdx = dayOrder.indexOf(guideDay);
-            const newIdx = dayOrder.indexOf(d.id);
-            switchGuideDay(d.id, newIdx > oldIdx ? "right" : "left");
-          });
-          switcher.appendChild(b);
-        });
-        topbar.appendChild(switcher);
-        page.appendChild(topbar);
+        /* 已移除三日導覽上方 Day1~3 版面顯示 */
 
         const stage = document.createElement("div");
         stage.className = "guide3d-stage";
