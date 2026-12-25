@@ -2456,10 +2456,12 @@
             if (isAdmin) {
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+              guideDay = cloudRouteState.activeDay;
               isPreviewDiverged = false;
             } else if (!isPreviewDiverged || targetChanged) {
               viewDay = cloudRouteState.activeDay;
               viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+              guideDay = cloudRouteState.activeDay;
               isPreviewDiverged = false;
             }
             renderCurrentView();
@@ -5119,11 +5121,38 @@
       const card = document.createElement("div");
       card.className = "guide3d-modal-card" + (slideDir === "next" ? " slide-next" : (slideDir === "prev" ? " slide-prev" : ""));
 
+      const syncModalStopToCloud = (targetIdx) => {
+        if (!isAdmin || isEditMode) return;
+        cloudRouteState.activeDay = dk;
+        cloudRouteState.selectedStopIdx = targetIdx;
+        viewDay = dk;
+        viewStopIdx = targetIdx;
+        guideDay = dk;
+        isPreviewDiverged = false;
+        if (cloudRouteState.guide3d) {
+          ["day1", "day2", "day3"].forEach(dKey => {
+            if (!cloudRouteState.guide3d[dKey]) return;
+            if (dKey === dk && Array.isArray(cloudRouteState.guide3d[dKey].pins)) {
+              cloudRouteState.guide3d[dKey].currentPinIdx = cloudRouteState.guide3d[dKey].pins.findIndex(p => Number(p.stopIdx) === targetIdx);
+            } else {
+              cloudRouteState.guide3d[dKey].currentPinIdx = -1;
+            }
+          });
+        }
+        pushCloudState(cloudRouteState, `📍 已同步「我們在這」：第 ${targetIdx + 1} 站`);
+        renderGuide3dPage();
+      };
       const goPrev = () => {
-        if (hasPrev) openGuideStopModal(dayStops[curIdx - 1], curIdx - 1, dk, "prev");
+        if (hasPrev) {
+          syncModalStopToCloud(curIdx - 1);
+          openGuideStopModal(dayStops[curIdx - 1], curIdx - 1, dk, "prev");
+        }
       };
       const goNext = () => {
-        if (hasNext) openGuideStopModal(dayStops[curIdx + 1], curIdx + 1, dk, "next");
+        if (hasNext) {
+          syncModalStopToCloud(curIdx + 1);
+          openGuideStopModal(dayStops[curIdx + 1], curIdx + 1, dk, "next");
+        }
       };
 
       const head = document.createElement("div");
@@ -5951,7 +5980,15 @@
                 hereBtn.className = "guide3d-here-btn" + (isHereNow ? " active" : "");
                 hereBtn.textContent = isHereNow ? `${curIcon} 目前位置` : "設為目前位置";
                 hereBtn.addEventListener("click", () => {
-                  gCfg.currentPinIdx = isHereNow ? -1 : pIdx;
+                  if (isHereNow) {
+                    gCfg.currentPinIdx = -1;
+                  } else {
+                    gCfg.currentPinIdx = pIdx;
+                    cloudRouteState.activeDay = guideDay;
+                    cloudRouteState.selectedStopIdx = pin.stopIdx;
+                    viewDay = guideDay;
+                    viewStopIdx = pin.stopIdx;
+                  }
                   renderGuide3dPage();
                   showToast(isHereNow ? "已移除目前位置標記" : `已將第 ${pin.stopIdx + 1} 站設為目前位置`);
                 });
