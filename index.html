@@ -298,6 +298,25 @@
     .hamburger-item-btn.unlocked .hamburger-item-sub {
       color: #15803d;
     }
+    .hamburger-item-btn.is-hidden-item {
+      display: none;
+    }
+    .hamburger-item-btn.edit-active {
+      border-color: #0d9488;
+      background: #ccfbf1;
+      color: #115e59;
+    }
+    .hamburger-item-btn.edit-active .hamburger-item-sub {
+      color: #0f766e;
+    }
+    .hamburger-item-btn.cancel-edit-item {
+      border-color: #f87171;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .hamburger-item-btn.cancel-edit-item .hamburger-item-sub {
+      color: #dc2626;
+    }
     .btn-pages-menu,
     .btn-admin-unlock {
       flex: 0 0 auto;
@@ -814,8 +833,8 @@
     .ir-chip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
     .ir-chip-top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-chip-main-row { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
-    .ir-chip-name { font-size: 15px; font-weight: 900; line-height: 1.25; word-break: break-word; min-width: 0; width: 100%; }
-    .ir-chip-meta-row { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; font-weight: 800; }
+    .ir-chip-name { font-size: 17px; font-weight: 900; line-height: 1.3; word-break: break-word; min-width: 0; width: 100%; }
+    .ir-chip-meta-row { display: flex; flex-wrap: wrap; gap: 5px; font-size: 13px; font-weight: 800; }
     .ir-chip-time-pill { padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.72); border: 1px solid currentColor; line-height: 1.3; }
     .ir-chip-icon-badge {
       display: inline-flex; align-items: center; justify-content: center;
@@ -862,7 +881,7 @@
       flex: 1; min-width: 0; word-break: break-word; white-space: pre-wrap; line-height: 1.25;
     }
     .ir-chip-note {
-      font-size: 13px; line-height: 1.5; opacity: 0.98; width: 100%;
+      font-size: 15.5px; font-weight: 700; line-height: 1.55; opacity: 1; width: 100%;
       flex: 1; padding: 8px 10px 10px 12px;
       background: rgba(240, 249, 255, 0.94);
       color: inherit;
@@ -1408,20 +1427,21 @@
     }
     .guide3d-modal-head {
       background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
-      color: #fff; padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 1.5px solid rgba(165, 243, 252, 0.55);
+      color: #fff; padding: 13px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 2px solid rgba(165, 243, 252, 0.65);
     }
     .guide3d-modal-title {
-      font-size: 15px; font-weight: 900; min-width: 0; word-break: break-word;
+      font-size: 20px; line-height: 1.3; font-weight: 900; min-width: 0; word-break: break-word;
+      letter-spacing: 0.3px;
     }
     .guide3d-modal-close {
       border: 1.5px solid rgba(165, 243, 252, 0.7); background: rgba(4, 37, 58, 0.7);
-      color: #fff; width: 30px; height: 30px; border-radius: 999px;
-      font-size: 14px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      color: #fff; width: 36px; height: 36px; border-radius: 999px;
+      font-size: 17px; font-weight: 900; cursor: pointer; flex-shrink: 0;
     }
     .guide3d-modal-body {
-      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
     }
     .guide3d-modal-photo-grid {
       display: grid; grid-template-columns: 1fr; gap: 8px;
@@ -1434,16 +1454,54 @@
       border-radius: 12px; border: 1.5px solid #7dd3fc; display: block;
     }
     .guide3d-modal-meta {
-      display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 800; color: #0369a1;
+      display: flex; flex-wrap: wrap; gap: 8px; font-size: 15.5px; font-weight: 900; color: #075985;
     }
     .guide3d-modal-pill {
-      padding: 2px 9px; border-radius: 999px;
-      background: rgba(2, 132, 199, 0.14); border: 1px solid #38bdf8;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(2, 132, 199, 0.15); border: 1.5px solid #38bdf8;
+    }
+    .guide3d-modal-nav-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; background: #e0f2fe;
+      border-top: 1.5px solid #bae6fd; flex-shrink: 0;
+    }
+    .guide3d-modal-nav-btn {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 9px 10px; border-radius: 12px;
+      border: 1.5px solid #38bdf8; background: #ffffff; color: #0369a1;
+      font-size: 13.5px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.14);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .guide3d-modal-nav-btn:active:not(:disabled) {
+      transform: scale(0.96); background: #bae6fd;
+    }
+    .guide3d-modal-nav-btn:disabled {
+      opacity: 0.38; cursor: not-allowed; box-shadow: none;
+    }
+    .guide3d-modal-nav-counter {
+      font-size: 12.5px; font-weight: 900; color: #075985;
+      white-space: nowrap; min-width: 58px; text-align: center;
+    }
+    .guide3d-modal-card.slide-next {
+      animation: guideModalSlideNext 0.22s ease-out;
+    }
+    .guide3d-modal-card.slide-prev {
+      animation: guideModalSlidePrev 0.22s ease-out;
+    }
+    @keyframes guideModalSlideNext {
+      from { transform: translateX(38px); opacity: 0.55; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes guideModalSlidePrev {
+      from { transform: translateX(-38px); opacity: 0.55; }
+      to { transform: translateX(0); opacity: 1; }
     }
     .guide3d-modal-note {
-      background: rgba(255, 255, 255, 0.86); border: 1.5px solid #bae6fd;
-      border-radius: 12px; padding: 9px 11px; font-size: 13px; line-height: 1.55;
-      white-space: pre-wrap; word-break: break-word; color: #062c43;
+      background: #ffffff; border: 2px solid #7dd3fc;
+      border-radius: 14px; padding: 13px 15px; font-size: 17px; font-weight: 700; line-height: 1.65;
+      white-space: pre-wrap; word-break: break-word; color: #04253a;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
     }
   </style>
 </head>
@@ -1459,11 +1517,7 @@
         </div>
       </div>
 
-      <div class="admin-toolbar-row" id="adminToolbarRow">
-        <button class="btn-sm btn-cancel-edit" id="cancelEditBtn" title="放棄本次修改並復原">↩️ 取消</button>
-        <button class="btn-sm btn-vis-toggle" id="editVisBtn" title="隱藏或顯示編輯路線按鈕">👁️ 隱藏編輯</button>
-        <button class="btn-sm btn-edit" id="editToggleBtn">✏️ 編輯路線</button>
-      </div>
+
 
       <div class="sync-status-bar" id="syncStatusBar">
         <div class="sync-status-left">
@@ -1503,6 +1557,21 @@
           <span class="hamburger-item-icon">📤</span>
           <span class="hamburger-item-text">分享行程連結</span>
           <span class="hamburger-item-sub">含外部瀏覽器開啟</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="editVisBtn" title="隱藏或顯示編輯路線按鈕">
+          <span class="hamburger-item-icon" id="editVisIcon">👁️</span>
+          <span class="hamburger-item-text" id="editVisText">隱藏編輯</span>
+          <span class="hamburger-item-sub">控制編輯選項顯示</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="editToggleBtn">
+          <span class="hamburger-item-icon" id="editToggleIcon">✏️</span>
+          <span class="hamburger-item-text" id="editToggleText">編輯路線</span>
+          <span class="hamburger-item-sub" id="editToggleSub">修改內容並同步</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="cancelEditBtn" title="放棄本次修改並復原">
+          <span class="hamburger-item-icon">↩️</span>
+          <span class="hamburger-item-text">取消編輯</span>
+          <span class="hamburger-item-sub">放棄修改並復原</span>
         </button>
         <button type="button" class="hamburger-item-btn" id="adminRoleBtn">
           <span class="hamburger-item-icon" id="adminRoleIcon">🔐</span>
@@ -1723,9 +1792,9 @@
         photo4: { slides: ["", "", ""], fit: "contain", scaleX: 100, scaleY: 100 }
       },
       guide3d: {
-        day1: { photo: "", fit: "cover", pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] },
-        day2: { photo: "", fit: "cover", pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] },
-        day3: { photo: "", fit: "cover", pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] }
+        day1: { photo: "", fit: "cover", scaleX: 100, scaleY: 100, pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] },
+        day2: { photo: "", fit: "cover", scaleX: 100, scaleY: 100, pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] },
+        day3: { photo: "", fit: "cover", scaleX: 100, scaleY: 100, pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] }
       },
       days: {
         day1: [
@@ -2029,6 +2098,8 @@
         return {
           photo: (g && typeof g.photo === "string") ? normalizeImageUrl(g.photo) : "",
           fit: (g && g.fit === "contain") ? "contain" : "cover",
+          scaleX: clampScale(g && g.scaleX),
+          scaleY: clampScale(g && g.scaleY),
           pinSize,
           currentPinIdx,
           currentIcon,
@@ -2449,10 +2520,15 @@
       }
 
       const adminToolbar = document.getElementById("adminToolbarRow");
+      const cancelBtnEl = document.getElementById("cancelEditBtn");
       if (isAdmin) {
         followBtn.style.display = "none";
         if (bar) bar.classList.toggle("has-follow", !!lastSyncError);
-        if (adminToolbar) adminToolbar.classList.add("show");
+        if (adminToolbar) adminToolbar.classList.remove("show");
+        if (cancelBtnEl) {
+          cancelBtnEl.classList.toggle("is-hidden-item", !isEditMode);
+          cancelBtnEl.classList.toggle("cancel-edit-item", isEditMode);
+        }
         const rIcon = document.getElementById("adminRoleIcon");
         const rText = document.getElementById("adminRoleText");
         const rSub = document.getElementById("adminRoleSub");
@@ -2461,12 +2537,15 @@
         if (rSub) rSub.textContent = "點擊切換回預覽";
         if (hamburgerMenuBtn) hamburgerMenuBtn.classList.add("unlocked");
         adminBtn.classList.add("unlocked");
-        visBtn.classList.add("visible");
-        visBtn.textContent = cloudRouteState.showEditBtn ? "👁️ 隱藏編輯" : "👁️ 顯示編輯";
+        visBtn.classList.remove("is-hidden-item");
+        const vIcon = document.getElementById("editVisIcon");
+        const vText = document.getElementById("editVisText");
+        if (vIcon) vIcon.textContent = cloudRouteState.showEditBtn ? "👁️" : "🙈";
+        if (vText) vText.textContent = cloudRouteState.showEditBtn ? "隱藏編輯" : "顯示編輯";
         if (cloudRouteState.showEditBtn) {
-          editBtn.classList.add("visible");
+          editBtn.classList.remove("is-hidden-item");
         } else {
-          editBtn.classList.remove("visible");
+          editBtn.classList.add("is-hidden-item");
         }
       } else {
         followBtn.style.display = isPreviewDiverged ? "inline-block" : "none";
@@ -2480,8 +2559,9 @@
         if (rSub) rSub.textContent = "同步與編輯權限";
         if (hamburgerMenuBtn) hamburgerMenuBtn.classList.remove("unlocked");
         adminBtn.classList.remove("unlocked");
-        visBtn.classList.remove("visible");
-        editBtn.classList.remove("visible");
+        visBtn.classList.add("is-hidden-item");
+        editBtn.classList.add("is-hidden-item");
+        if (cancelBtnEl) cancelBtnEl.classList.add("is-hidden-item");
       }
 
       const gTop = document.querySelector(".guide3d-topbar");
@@ -2648,6 +2728,7 @@
 
     document.getElementById("editToggleBtn").addEventListener("click", () => {
       if (!isAdmin) return;
+      closeHamburgerMenu();
       if (!isEditMode) {
         if (currentTab === "route") {
           enterEditModeAndFocusStop(null);
@@ -2671,6 +2752,7 @@
 
     document.getElementById("cancelEditBtn").addEventListener("click", () => {
       if (!isEditMode) return;
+      closeHamburgerMenu();
       if (editSnapshot) {
         try {
           cloudRouteState = normalizeIslandRoutes(JSON.parse(editSnapshot));
@@ -3118,13 +3200,16 @@
         const editBtn = document.getElementById("editToggleBtn");
         const cancelBtn = document.getElementById("cancelEditBtn");
         if (isAdmin && cloudRouteState.showEditBtn) {
-          editBtn.classList.add("visible");
-          editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯照片";
-          editBtn.classList.toggle("active", isEditMode);
-          cancelBtn.classList.toggle("show", isEditMode);
+          editBtn.classList.remove("is-hidden-item");
+          const eIcon = document.getElementById("editToggleIcon");
+          const eText = document.getElementById("editToggleText");
+          if (eIcon) eIcon.textContent = isEditMode ? "✅" : "✏️";
+          if (eText) eText.textContent = isEditMode ? "完成並同步" : "編輯照片";
+          editBtn.classList.toggle("edit-active", isEditMode);
+          if (cancelBtn) { cancelBtn.classList.toggle("is-hidden-item", !isEditMode); cancelBtn.classList.toggle("cancel-edit-item", isEditMode); }
         } else {
-          editBtn.classList.remove("visible");
-          cancelBtn.classList.remove("show");
+          editBtn.classList.add("is-hidden-item");
+          if (cancelBtn) cancelBtn.classList.add("is-hidden-item");
         }
 
         container.classList.add("full-photo-mode");
@@ -3529,9 +3614,12 @@
 
         const editBtn = document.getElementById("editToggleBtn");
         const cancelBtn = document.getElementById("cancelEditBtn");
-        editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯路線";
-        editBtn.classList.toggle("active", isEditMode);
-        cancelBtn.classList.toggle("show", isEditMode);
+        const eIcon = document.getElementById("editToggleIcon");
+        const eText = document.getElementById("editToggleText");
+        if (eIcon) eIcon.textContent = isEditMode ? "✅" : "✏️";
+        if (eText) eText.textContent = isEditMode ? "完成並同步" : "編輯路線";
+        editBtn.classList.toggle("edit-active", isEditMode);
+        if (cancelBtn) { cancelBtn.classList.toggle("is-hidden-item", !isEditMode); cancelBtn.classList.toggle("cancel-edit-item", isEditMode); }
 
         container.classList.remove("full-photo-mode");
         container.innerHTML = "";
@@ -3932,7 +4020,7 @@
 
           const noteDiv = document.createElement("div");
           noteDiv.className = "ir-chip-note";
-          const noteFontSize = stopSize ? Math.max(12, stopSize - 2) : 13;
+          const noteFontSize = stopSize ? Math.max(14, stopSize - 1) : 15.5;
           noteDiv.style.fontSize = `${noteFontSize}px`;
 
           const rawNote = String(st.note || "");
@@ -4999,17 +5087,31 @@
       }
     }
 
-    function openGuideStopModal(stop, stopIdx, dayKey) {
+    function openGuideStopModal(stop, stopIdx, dayKey, slideDir = "") {
       if (!stop) return;
       const old = document.getElementById("guide3dStopModal");
       if (old) old.remove();
+
+      const dk = (dayKey && cloudRouteState.days && cloudRouteState.days[dayKey]) ? dayKey : (guideDay || "day1");
+      const dayStops = (cloudRouteState.days && Array.isArray(cloudRouteState.days[dk])) ? cloudRouteState.days[dk] : [stop];
+      const totalStops = dayStops.length;
+      const curIdx = Math.max(0, Math.min(totalStops - 1, Number(stopIdx) || 0));
+      const hasPrev = curIdx > 0;
+      const hasNext = curIdx < totalStops - 1;
 
       const backdrop = document.createElement("div");
       backdrop.id = "guide3dStopModal";
       backdrop.className = "guide3d-modal-backdrop";
 
       const card = document.createElement("div");
-      card.className = "guide3d-modal-card";
+      card.className = "guide3d-modal-card" + (slideDir === "next" ? " slide-next" : (slideDir === "prev" ? " slide-prev" : ""));
+
+      const goPrev = () => {
+        if (hasPrev) openGuideStopModal(dayStops[curIdx - 1], curIdx - 1, dk, "prev");
+      };
+      const goNext = () => {
+        if (hasNext) openGuideStopModal(dayStops[curIdx + 1], curIdx + 1, dk, "next");
+      };
 
       const head = document.createElement("div");
       head.className = "guide3d-modal-head";
@@ -5017,7 +5119,7 @@
       const title = document.createElement("div");
       title.className = "guide3d-modal-title";
       const iconText = (stop.icon && !/^https?:\/\//i.test(stop.icon) && !stop.icon.startsWith("data:")) ? `${stop.icon} ` : "";
-      title.textContent = `${iconText}第 ${stopIdx + 1} 站｜${String(stop.name || "").replace(/\r?\n/g, " ")}`;
+      title.textContent = `${iconText}第 ${curIdx + 1} 站｜${String(stop.name || "").replace(/\r?\n/g, " ")}`;
 
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
@@ -5075,8 +5177,8 @@
       navBtn.type = "button";
       navBtn.className = "card-action-btn nav-moto";
       navBtn.style.background = cloudRouteState.navBtnBgColor || "#0284c7";
-      navBtn.style.padding = "9px 10px";
-      navBtn.style.fontSize = "13px";
+      navBtn.style.padding = "12px 14px";
+      navBtn.style.fontSize = "16.5px";
       const gIcon = cloudRouteState.guideNavBtnIcon || "🏍️";
       const gText = cloudRouteState.guideNavBtnText || "機車導航至此站";
       navBtn.textContent = `${gIcon} ${gText}`;
@@ -5087,7 +5189,59 @@
       actionRow.append(navBtn);
       body.appendChild(actionRow);
 
-      card.append(head, body);
+      // 前後一站切換列
+      if (totalStops > 1) {
+        const navRow = document.createElement("div");
+        navRow.className = "guide3d-modal-nav-row";
+
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "guide3d-modal-nav-btn";
+        prevBtn.textContent = "‹ 上一站";
+        prevBtn.disabled = !hasPrev;
+        prevBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          goPrev();
+        });
+
+        const counter = document.createElement("div");
+        counter.className = "guide3d-modal-nav-counter";
+        counter.textContent = `${curIdx + 1} / ${totalStops}`;
+
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "guide3d-modal-nav-btn";
+        nextBtn.textContent = "下一站 ›";
+        nextBtn.disabled = !hasNext;
+        nextBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          goNext();
+        });
+
+        navRow.append(prevBtn, counter, nextBtn);
+        card.append(head, body, navRow);
+
+        // 支援左右滑動切換前後一站
+        let touchStartX = 0;
+        let touchStartY = 0;
+        card.addEventListener("touchstart", (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        card.addEventListener("touchend", (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goNext();
+            else goPrev();
+          }
+        }, { passive: true });
+      } else {
+        card.append(head, body);
+      }
+
       backdrop.appendChild(card);
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) backdrop.remove();
@@ -5108,13 +5262,16 @@
         const editBtn = document.getElementById("editToggleBtn");
         const cancelBtn = document.getElementById("cancelEditBtn");
         if (isAdmin && cloudRouteState.showEditBtn) {
-          editBtn.classList.add("visible");
-          editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯導覽";
-          editBtn.classList.toggle("active", isEditMode);
-          cancelBtn.classList.toggle("show", isEditMode);
+          editBtn.classList.remove("is-hidden-item");
+          const eIcon = document.getElementById("editToggleIcon");
+          const eText = document.getElementById("editToggleText");
+          if (eIcon) eIcon.textContent = isEditMode ? "✅" : "✏️";
+          if (eText) eText.textContent = isEditMode ? "完成並同步" : "編輯導覽";
+          editBtn.classList.toggle("edit-active", isEditMode);
+          if (cancelBtn) { cancelBtn.classList.toggle("is-hidden-item", !isEditMode); cancelBtn.classList.toggle("cancel-edit-item", isEditMode); }
         } else {
-          editBtn.classList.remove("visible");
-          cancelBtn.classList.remove("show");
+          editBtn.classList.add("is-hidden-item");
+          if (cancelBtn) cancelBtn.classList.add("is-hidden-item");
         }
 
         container.classList.add("full-photo-mode");
@@ -5182,13 +5339,19 @@
           }, { passive: true });
         }
 
+        let guideBgImgEl = null;
         if (gCfg.photo) {
           const img = document.createElement("img");
           img.className = "guide3d-bg-img";
           img.src = gCfg.photo;
           img.alt = `三日導覽 ${guideDay}`;
           img.style.objectFit = gCfg.fit === "contain" ? "contain" : "cover";
+          const gx = clampScale(gCfg.scaleX);
+          const gy = clampScale(gCfg.scaleY);
+          img.style.transformOrigin = "center center";
+          img.style.transform = `scale(${gx / 100}, ${gy / 100})`;
           img.referrerPolicy = "no-referrer";
+          guideBgImgEl = img;
           photoWrap.appendChild(img);
         } else {
           const empty = document.createElement("div");
@@ -5469,6 +5632,70 @@
 
             row1.append(pickBgBtn, fitToggleBtn, delBgBtn);
             editBar.appendChild(row1);
+
+            const gScaleX = clampScale(gCfg.scaleX);
+            const gScaleY = clampScale(gCfg.scaleY);
+            const stretchRow = document.createElement("div");
+            stretchRow.className = "photo-ctrl-row";
+
+            const sxLbl = document.createElement("span");
+            sxLbl.className = "photo-scale-label";
+            sxLbl.textContent = `↔️ 拉寬 ${gScaleX}%`;
+
+            const sxRange = document.createElement("input");
+            sxRange.type = "range";
+            sxRange.className = "photo-scale-range";
+            sxRange.min = "50";
+            sxRange.max = "200";
+            sxRange.step = "5";
+            sxRange.value = String(gScaleX);
+
+            const syLbl = document.createElement("span");
+            syLbl.className = "photo-scale-label";
+            syLbl.textContent = `↕️ 拉長 ${gScaleY}%`;
+
+            const syRange = document.createElement("input");
+            syRange.type = "range";
+            syRange.className = "photo-scale-range";
+            syRange.min = "50";
+            syRange.max = "200";
+            syRange.step = "5";
+            syRange.value = String(gScaleY);
+
+            const applyGuideStretch = () => {
+              const nx = clampScale(gCfg.scaleX);
+              const ny = clampScale(gCfg.scaleY);
+              if (guideBgImgEl) {
+                guideBgImgEl.style.transformOrigin = "center center";
+                guideBgImgEl.style.transform = `scale(${nx / 100}, ${ny / 100})`;
+              }
+              sxLbl.textContent = `↔️ 拉寬 ${nx}%`;
+              syLbl.textContent = `↕️ 拉長 ${ny}%`;
+            };
+
+            sxRange.addEventListener("input", () => {
+              gCfg.scaleX = clampScale(sxRange.value);
+              applyGuideStretch();
+            });
+            syRange.addEventListener("input", () => {
+              gCfg.scaleY = clampScale(syRange.value);
+              applyGuideStretch();
+            });
+
+            const resetScaleBtn = document.createElement("button");
+            resetScaleBtn.type = "button";
+            resetScaleBtn.className = "photo-btn";
+            resetScaleBtn.textContent = "↺ 復原比例";
+            resetScaleBtn.addEventListener("click", () => {
+              gCfg.scaleX = 100;
+              gCfg.scaleY = 100;
+              sxRange.value = "100";
+              syRange.value = "100";
+              applyGuideStretch();
+            });
+
+            stretchRow.append(sxLbl, sxRange, syLbl, syRange, resetScaleBtn);
+            editBar.appendChild(stretchRow);
 
             const navEditRow = document.createElement("div");
             navEditRow.className = "photo-ctrl-row";
