@@ -5017,8 +5017,7 @@
         <text x="336" y="472" font-size="20" opacity="0.75">⛵</text>
       </svg>`;
     }
-
-    function renderGuide3dPage() {
+function renderGuide3dPage() {
       const container = document.getElementById("islandRouteContainer");
       try {
         updateSyncBanner();
@@ -5036,6 +5035,10 @@
           editBtn.classList.remove("visible");
           cancelBtn.classList.remove("show");
         }
+
+        // 記錄底部編輯列目前的捲軸位置，避免重繪後跳回最上方
+        const prevEditBar = container.querySelector(".guide3d-edit-bar");
+        const prevEditBarScrollTop = prevEditBar ? prevEditBar.scrollTop : 0;
 
         container.classList.add("full-photo-mode");
         container.innerHTML = "";
@@ -5631,8 +5634,17 @@
 
         container.appendChild(page);
 
+        // 還原底部編輯列的捲動位置，避免點擊呼吸燈開關後跳回最前面
+        const newEditBar = page.querySelector(".guide3d-edit-bar");
+        if (newEditBar && prevEditBarScrollTop > 0) {
+          newEditBar.scrollTop = prevEditBarScrollTop;
+        }
+
         // 渲染後自動計算並縮減碰邊的三日導覽文字框字體
         requestAnimationFrame(() => {
+          if (newEditBar && prevEditBarScrollTop > 0) {
+            newEditBar.scrollTop = prevEditBarScrollTop;
+          }
           renderedPinLabels.forEach(({ labelEl, pinBtnEl }) => {
             fitGuideLabelFontSize(labelEl, pinBtnEl, photoWrap, labelFontSize);
           });
@@ -5641,8 +5653,8 @@
         showRenderError(container, err);
       }
     }
-
-    function renderCurrentView() {
+ 
+      function renderCurrentView() {
       if (currentTab === "route") {
         renderIslandRoutePage(true);
       } else if (currentTab === "guide3d") {
