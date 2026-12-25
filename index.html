@@ -802,10 +802,16 @@
       background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 45%, #082f49 100%);
     }
     .guide3d-topbar {
-      flex-shrink: 0; padding: 6px 8px;
+      flex-shrink: 0; padding: 3px 6px;
       background: rgba(4, 37, 58, 0.88);
-      border-bottom: 1.5px solid rgba(56, 189, 248, 0.5);
-      display: flex; flex-direction: column; gap: 6px; z-index: 20;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex; flex-direction: column; gap: 3px; z-index: 20;
+    }
+    .guide3d-topbar .ir-day-switcher-card {
+      padding: 2px; border-radius: 9px; gap: 4px;
+    }
+    .guide3d-topbar .ir-day-btn {
+      padding: 3px 4px; font-size: 11px; border-radius: 7px; line-height: 1.2;
     }
     .guide3d-stage {
       position: relative; flex: 1; width: 100%; overflow: hidden;
@@ -819,7 +825,7 @@
       border: none; border-radius: 0; margin: 0;
     }
     .guide3d-bg-img {
-      width: 100%; height: 100%; object-fit: cover; object-position: center center;
+      width: 100%; height: 100%; object-fit: contain; object-position: center center;
       display: block; user-select: none; -webkit-user-drag: none; border-radius: 0;
     }
     .guide3d-bg-empty {
@@ -827,13 +833,13 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 8px; text-align: center; color: #e0f7ff;
     }
-    /* 下方海洋風格補白區 */
+    /* 下方精簡目前位置列（不壓縮上方圖片） */
     .guide3d-ocean-fill {
-      position: relative; width: 100%; flex-shrink: 0; min-height: 76px;
-      background: linear-gradient(180deg, rgba(2, 132, 199, 0.92) 0%, #0369a1 38%, #082f49 100%);
-      border-top: 2px solid rgba(125, 211, 252, 0.45);
-      padding: 10px 12px 12px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      position: relative; width: 100%; flex-shrink: 0;
+      background: #04253a;
+      border-top: 1.5px solid rgba(125, 211, 252, 0.45);
+      padding: 6px 10px;
+      display: flex; align-items: center; justify-content: center;
       overflow: hidden; color: #e0f7ff;
     }
     .guide3d-ocean-wave {
@@ -858,6 +864,74 @@
       background: rgba(34, 211, 238, 0.18); border: 1px solid rgba(165, 243, 252, 0.45);
       color: #e0f7ff; font-size: 10.5px; font-weight: 800;
     }
+    /* 三日導覽左右滑動切換動畫與箭頭提示 */
+    .guide3d-photo-wrap.slide-from-right {
+      animation: guideSlideFromRight 0.24s ease-out;
+    }
+    .guide3d-photo-wrap.slide-from-left {
+      animation: guideSlideFromLeft 0.24s ease-out;
+    }
+    @keyframes guideSlideFromRight {
+      from { transform: translateX(36px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes guideSlideFromLeft {
+      from { transform: translateX(-36px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .guide3d-day-swipe-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 18;
+      width: 30px; height: 42px; border-radius: 999px;
+      border: 1.5px solid rgba(165, 243, 252, 0.65);
+      background: rgba(4, 37, 58, 0.62); color: #67e8f9;
+      font-size: 20px; font-weight: 900; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(2px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .guide3d-day-swipe-arrow:active { transform: translateY(-50%) scale(0.92); }
+    .guide3d-day-swipe-arrow.prev { left: 6px; }
+    .guide3d-day-swipe-arrow.next { right: 6px; }
+    /* 三日導覽最下方：管理者目前選擇位置站點（清楚明示） */
+    .guide3d-admin-current-bar {
+      position: relative; z-index: 2; width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 2px; padding: 7px 11px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(254, 240, 138, 0.24) 0%, rgba(249, 115, 22, 0.28) 100%);
+      border: 2px solid #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #fefce8;
+    }
+    .guide3d-admin-current-left {
+      display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1;
+    }
+    .guide3d-admin-pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+      background: #4ade80; border: 2px solid #ffffff;
+      box-shadow: 0 0 8px #4ade80, 0 0 14px #22c55e;
+      animation: nextLampBlink 1.1s ease-in-out infinite;
+    }
+    .guide3d-admin-current-text {
+      display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; text-align: left;
+    }
+    .guide3d-admin-current-label {
+      font-size: 10px; font-weight: 900; color: #fde047; letter-spacing: 0.3px; line-height: 1.2;
+    }
+    .guide3d-admin-current-stop {
+      font-size: 13px; font-weight: 900; color: #ffffff; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .guide3d-admin-jump-btn {
+      flex-shrink: 0; border: 1.5px solid #fef08a;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      color: #04253a; border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 900;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .guide3d-admin-jump-btn:active { transform: scale(0.95); }
     /* 呼吸燈熱點（可個別隱藏/顯示燈、框、字，並支援透明與關閉閃爍） */
     .guide3d-hotspot {
       position: absolute; transform: translate(-50%, -50%);
@@ -4810,6 +4884,7 @@
 
     let guideModalStopIdx = null;
     let guideEditBarCollapsed = false;
+    let guideSlideDir = "";
 
     function fitGuideLabelFontSize(labelEl, pinBtnEl, containerEl, baseFontPx) {
       if (!labelEl || !pinBtnEl || !containerEl) return;
@@ -5067,17 +5142,23 @@ function renderGuide3dPage() {
         const dayCard = document.createElement("div");
         dayCard.className = "ir-day-switcher-card";
         [
-          { id: "day1", label: "🌊 3/19 Day1" },
-          { id: "day2", label: "🐢 3/20 Day2" },
-          { id: "day3", label: "🚢 3/21 Day3" }
+          { id: "day1", label: "day1" },
+          { id: "day2", label: "day2" },
+          { id: "day3", label: "day3" }
         ].forEach(d => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "ir-day-btn" + (guideDay === d.id ? " active" : "");
           b.textContent = d.label;
           b.addEventListener("click", () => {
-            guideDay = d.id;
-            renderGuide3dPage();
+            const order = ["day1", "day2", "day3"];
+            const oldIdx = order.indexOf(guideDay);
+            const newIdx = order.indexOf(d.id);
+            if (newIdx !== oldIdx) {
+              guideSlideDir = newIdx > oldIdx ? "right" : "left";
+              guideDay = d.id;
+              renderGuide3dPage();
+            }
           });
           dayCard.appendChild(b);
         });
@@ -5089,7 +5170,68 @@ function renderGuide3dPage() {
         stage.className = "guide3d-stage";
 
         const photoWrap = document.createElement("div");
-        photoWrap.className = "guide3d-photo-wrap";
+        photoWrap.className = "guide3d-photo-wrap" +
+          (guideSlideDir === "right" ? " slide-from-right" : (guideSlideDir === "left" ? " slide-from-left" : ""));
+        guideSlideDir = "";
+
+        // 左右滑動切換 Day1 ~ Day3（編輯模式下停用，避免與拖曳呼吸燈衝突）
+        if (!(isAdmin && isEditMode)) {
+          const dayOrder = ["day1", "day2", "day3"];
+          const curDayOrderIdx = dayOrder.indexOf(guideDay);
+          const switchGuideDayByDelta = (delta) => {
+            const nextOrderIdx = curDayOrderIdx + delta;
+            if (nextOrderIdx < 0 || nextOrderIdx >= dayOrder.length) return;
+            guideSlideDir = delta > 0 ? "right" : "left";
+            guideDay = dayOrder[nextOrderIdx];
+            renderGuide3dPage();
+          };
+
+          let swipeStartX = 0;
+          let swipeStartY = 0;
+          let swipeTracking = false;
+
+          photoWrap.addEventListener("touchstart", (ev) => {
+            if (!ev.touches || ev.touches.length !== 1) return;
+            swipeStartX = ev.touches[0].clientX;
+            swipeStartY = ev.touches[0].clientY;
+            swipeTracking = true;
+          }, { passive: true });
+
+          photoWrap.addEventListener("touchend", (ev) => {
+            if (!swipeTracking || !ev.changedTouches || ev.changedTouches.length !== 1) return;
+            swipeTracking = false;
+            const dx = ev.changedTouches[0].clientX - swipeStartX;
+            const dy = ev.changedTouches[0].clientY - swipeStartY;
+            if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              switchGuideDayByDelta(dx < 0 ? 1 : -1);
+            }
+          }, { passive: true });
+
+          if (curDayOrderIdx > 0) {
+            const prevDayBtn = document.createElement("button");
+            prevDayBtn.type = "button";
+            prevDayBtn.className = "guide3d-day-swipe-arrow prev";
+            prevDayBtn.title = "切換到前一天";
+            prevDayBtn.textContent = "‹";
+            prevDayBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              switchGuideDayByDelta(-1);
+            });
+            photoWrap.appendChild(prevDayBtn);
+          }
+          if (curDayOrderIdx < dayOrder.length - 1) {
+            const nextDayBtn = document.createElement("button");
+            nextDayBtn.type = "button";
+            nextDayBtn.className = "guide3d-day-swipe-arrow next";
+            nextDayBtn.title = "切換到隔一天";
+            nextDayBtn.textContent = "›";
+            nextDayBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              switchGuideDayByDelta(1);
+            });
+            photoWrap.appendChild(nextDayBtn);
+          }
+        }
 
         const bgSrc = normalizeImageUrl(gCfg.photo || "");
         if (bgSrc) {
@@ -5217,6 +5359,10 @@ function renderGuide3dPage() {
               ev.stopPropagation();
               if (isAdmin) {
                 gCfg.currentPinIdx = pIdx;
+                cloudRouteState.activeDay = guideDay;
+                cloudRouteState.selectedStopIdx = pin.stopIdx;
+                viewDay = guideDay;
+                viewStopIdx = pin.stopIdx;
                 if (typeof gCfg.currentIcon !== "string" || !gCfg.currentIcon.trim()) {
                   gCfg.currentIcon = "🐢";
                 }
@@ -5235,26 +5381,68 @@ function renderGuide3dPage() {
 
         stage.appendChild(photoWrap);
 
-        // 下方固定放一個漂亮的海洋風格補白區塊
+        // 下方僅保留「管理者目前選擇位置站點」，其餘移除讓圖片整張呈現
         if (!(isAdmin && isEditMode)) {
           const oceanFill = document.createElement("div");
           oceanFill.className = "guide3d-ocean-fill";
-          const dayLabel = guideDay === "day1" ? "Day 1｜海龜與夕陽海風" : (guideDay === "day2" ? "Day 2｜珊瑚秘境與環島" : "Day 3｜免稅採買與返航");
-          const curPin = (Number(gCfg.currentPinIdx) >= 0 && gCfg.pins[gCfg.currentPinIdx]) ? gCfg.pins[gCfg.currentPinIdx] : null;
-          const curStopName = curPin && stops[curPin.stopIdx] ? String(stops[curPin.stopIdx].name || "").replace(/\r?\n/g, " ") : "";
-          const curChipHtml = curPin
-            ? `<span class="guide3d-ocean-chip" style="background:rgba(254,240,138,0.28);border-color:#facc15;color:#fef08a;">${escapeHtmlAttr(gCfg.currentIcon || "🐢")} 目前：#${curPin.stopIdx + 1} ${escapeHtmlAttr(curStopName)}</span>`
-            : `<span class="guide3d-ocean-chip">📍 共 ${gCfg.pins.length} 個導覽點</span>`;
-          oceanFill.innerHTML = `
-            <div class="guide3d-ocean-wave"></div>
-            <div class="guide3d-ocean-title">🐢 ${dayLabel} 🌊</div>
-            <div class="guide3d-ocean-sub">點擊上方閃爍呼吸燈，即可查看該站照片與一鍵機車導航</div>
-            <div class="guide3d-ocean-chips">
-              ${curChipHtml}
-              <span class="guide3d-ocean-chip">🏝️ 趣小琉球</span>
-              <span class="guide3d-ocean-chip">🛵 環島漫遊</span>
-            </div>
-          `;
+
+          // 管理者全域同步選擇的天數與站點（優先與上方「我們在這」標記一致）
+          let adminDay = ["day1", "day2", "day3"].includes(cloudRouteState.activeDay) ? cloudRouteState.activeDay : "day1";
+          let adminIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+          const activePinHere = (Number(gCfg.currentPinIdx) >= 0 && gCfg.pins && gCfg.pins[Number(gCfg.currentPinIdx)])
+            ? gCfg.pins[Number(gCfg.currentPinIdx)]
+            : null;
+          if (activePinHere) {
+            adminDay = guideDay;
+            adminIdx = Number(activePinHere.stopIdx) || 0;
+          }
+          const adminDayShort = adminDay === "day1" ? "Day 1" : (adminDay === "day2" ? "Day 2" : "Day 3");
+          const adminStops = (cloudRouteState.days && cloudRouteState.days[adminDay]) || [];
+          adminIdx = Math.min(Math.max(0, adminIdx), Math.max(0, adminStops.length - 1));
+          const adminStop = adminStops[adminIdx] || null;
+          const adminStopName = adminStop ? String(adminStop.name || "").replace(/\r?\n/g, " ") : "尚未設定";
+          const adminStopIcon = (adminStop && adminStop.icon) ? adminStop.icon : "📍";
+
+          // 清楚明示：管理者目前選擇位置站點橫幅
+          const adminBar = document.createElement("div");
+          adminBar.className = "guide3d-admin-current-bar";
+
+          const adminLeft = document.createElement("div");
+          adminLeft.className = "guide3d-admin-current-left";
+
+          const pulseDot = document.createElement("span");
+          pulseDot.className = "guide3d-admin-pulse-dot";
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "guide3d-admin-current-text";
+
+          const lblEl = document.createElement("span");
+          lblEl.className = "guide3d-admin-current-label";
+          lblEl.textContent = "👑 管理者目前選擇位置站點";
+
+          const stopEl = document.createElement("span");
+          stopEl.className = "guide3d-admin-current-stop";
+          stopEl.textContent = `${adminDayShort} 第 ${adminIdx + 1} 站｜${adminStopIcon} ${adminStopName}`;
+
+          textWrap.append(lblEl, stopEl);
+          adminLeft.append(pulseDot, textWrap);
+          adminBar.appendChild(adminLeft);
+
+          if (guideDay !== adminDay) {
+            const jumpBtn = document.createElement("button");
+            jumpBtn.type = "button";
+            jumpBtn.className = "guide3d-admin-jump-btn";
+            jumpBtn.textContent = `切換至 ${adminDayShort}`;
+            jumpBtn.addEventListener("click", () => {
+              const order = ["day1", "day2", "day3"];
+              guideSlideDir = order.indexOf(adminDay) > order.indexOf(guideDay) ? "right" : "left";
+              guideDay = adminDay;
+              renderGuide3dPage();
+            });
+            adminBar.appendChild(jumpBtn);
+          }
+
+          oceanFill.appendChild(adminBar);
           stage.appendChild(oceanFill);
         }
 
@@ -5559,7 +5747,15 @@ function renderGuide3dPage() {
                 hereBtn.className = "guide3d-here-btn" + (isPinHere ? " active" : "");
                 hereBtn.textContent = isPinHere ? `${gCfg.currentIcon || "🐢"} 目前在這` : "📍 設為目前位置";
                 hereBtn.addEventListener("click", () => {
-                  gCfg.currentPinIdx = isPinHere ? -1 : pIdx;
+                  if (isPinHere) {
+                    gCfg.currentPinIdx = -1;
+                  } else {
+                    gCfg.currentPinIdx = pIdx;
+                    cloudRouteState.activeDay = guideDay;
+                    cloudRouteState.selectedStopIdx = pin.stopIdx;
+                    viewDay = guideDay;
+                    viewStopIdx = pin.stopIdx;
+                  }
                   renderGuide3dPage();
                   showToast(isPinHere ? "已隱藏可愛位置圖標" : `已將「#${pin.stopIdx + 1}」設為目前位置`);
                 });
@@ -5669,4 +5865,3 @@ function renderGuide3dPage() {
   </script>
 </body>
 </html>
-
