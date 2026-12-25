@@ -741,7 +741,7 @@
       box-shadow: var(--clay-shadow);
       padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px;
     }
-    .ir-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+    .ir-strip-header { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; }
     .ir-strip-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .ir-strip-sub { font-size: 11px; font-weight: 900; white-space: nowrap; }
     .ir-step-nav-btn {
@@ -1632,8 +1632,8 @@
     const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
 
     const DEFAULT_PAGES = [
-      { id: "route", title: "🗺️ 路線定位", visible: true },
       { id: "guide3d", title: "🧭 三日導覽", visible: true },
+      { id: "route", title: "🗺️ 路線定位", visible: true },
       { id: "photo1", title: "🖼️ 照片 1", visible: true },
       { id: "photo2", title: "🖼️ 照片 2", visible: true },
       { id: "photo3", title: "🖼️ 照片 3", visible: true },
@@ -2183,7 +2183,7 @@
       container.appendChild(box);
     }
 
-    let currentTab = "route";
+    let currentTab = "guide3d";
     let activeUploadPhotoKey = "photo1";
     let activeUploadSlideIdx = 0;
     let activeStopPhotoTarget = null;
@@ -2257,6 +2257,9 @@
         btn.textContent = pg.title;
         btn.addEventListener("click", () => {
           currentTab = pg.id;
+          if (pg.id === "guide3d" && ["day1", "day2", "day3"].includes(cloudRouteState.activeDay)) {
+            guideDay = cloudRouteState.activeDay;
+          }
           renderPageTabs();
           syncTopHeaderTitle();
           renderCurrentView();
@@ -2949,6 +2952,17 @@
       if (isAdmin) {
         cloudRouteState.activeDay = dayId;
         cloudRouteState.selectedStopIdx = 0;
+        guideDay = dayId;
+        if (cloudRouteState.guide3d) {
+          ["day1", "day2", "day3"].forEach(dk => {
+            if (!cloudRouteState.guide3d[dk]) return;
+            if (dk === dayId && Array.isArray(cloudRouteState.guide3d[dk].pins)) {
+              cloudRouteState.guide3d[dk].currentPinIdx = cloudRouteState.guide3d[dk].pins.findIndex(p => Number(p.stopIdx) === 0);
+            } else {
+              cloudRouteState.guide3d[dk].currentPinIdx = -1;
+            }
+          });
+        }
         isPreviewDiverged = false;
         if (!isEditMode) {
           pushCloudState(cloudRouteState, `📡 已同步切換至 ${dayId.toUpperCase()}`);
@@ -2971,6 +2985,17 @@
       if (isAdmin) {
         cloudRouteState.activeDay = viewDay;
         cloudRouteState.selectedStopIdx = targetIdx;
+        guideDay = viewDay;
+        if (cloudRouteState.guide3d) {
+          ["day1", "day2", "day3"].forEach(dk => {
+            if (!cloudRouteState.guide3d[dk]) return;
+            if (dk === viewDay && Array.isArray(cloudRouteState.guide3d[dk].pins)) {
+              cloudRouteState.guide3d[dk].currentPinIdx = cloudRouteState.guide3d[dk].pins.findIndex(p => Number(p.stopIdx) === targetIdx);
+            } else {
+              cloudRouteState.guide3d[dk].currentPinIdx = -1;
+            }
+          });
+        }
         isPreviewDiverged = false;
         const st = stops[targetIdx];
         if (!isEditMode) {
@@ -3834,19 +3859,7 @@
         const stripHdr = document.createElement("div");
         stripHdr.className = "ir-strip-header";
 
-        const isAdminHereNow = isAdmin ? true : (selIdx === adminStopIdx);
-        const lightsWrap = document.createElement("div");
-        lightsWrap.className = "ir-stop-lights";
 
-        const userLed = document.createElement("span");
-        userLed.className = "ir-led-item user on";
-        userLed.innerHTML = `<span class="ir-led-dot"></span><span>🟢 你的選取</span>`;
-
-        const adminLed = document.createElement("span");
-        adminLed.className = "ir-led-item admin" + (isAdminHereNow ? " on" : "");
-        adminLed.innerHTML = `<span class="ir-led-dot"></span><span>👑 管理者</span>`;
-
-        lightsWrap.append(userLed, adminLed);
 
         const stripRightDiv = document.createElement("div");
         stripRightDiv.className = "ir-strip-right";
@@ -3890,7 +3903,7 @@
           stripRightDiv.appendChild(sEditBtn);
         }
 
-        stripHdr.append(lightsWrap, stripRightDiv);
+        stripHdr.append(stripRightDiv);
         stripWrap.appendChild(stripHdr);
 
         const hScroll = document.createElement("div");
@@ -5369,12 +5382,14 @@
         const pinFontSize = Math.max(9, Math.round(pinSize * 0.5));
         const labelFontSize = Math.max(10, Math.round(pinSize * 0.5));
         const curPinIdx = (typeof gCfg.currentPinIdx === "number" && gCfg.currentPinIdx >= 0 && gCfg.currentPinIdx < gCfg.pins.length) ? gCfg.currentPinIdx : -1;
+        const adminActiveDay = ["day1", "day2", "day3"].includes(cloudRouteState.activeDay) ? cloudRouteState.activeDay : "day1";
+        const adminActiveStopIdx = Math.max(0, Number(cloudRouteState.selectedStopIdx) || 0);
         const curIcon = (typeof gCfg.currentIcon === "string" && gCfg.currentIcon.trim()) ? gCfg.currentIcon.trim() : "🐢";
         const curLabel = (typeof gCfg.currentLabel === "string") ? gCfg.currentLabel.trim() : "我們在這";
 
         gCfg.pins.forEach((pin, pIdx) => {
           const st = stops[pin.stopIdx] || null;
-          const isHere = (pIdx === curPinIdx);
+          const isHere = (guideDay === adminActiveDay && Number(pin.stopIdx) === adminActiveStopIdx);
           const hs = document.createElement("button");
           hs.type = "button";
           hs.className = "guide3d-hotspot" + (canEdit ? " editing" : "") + (pin.blink === false ? " no-blink" : "") + (isHere ? " is-current-here" : "");
@@ -5479,10 +5494,37 @@
             });
           } else {
             hs.addEventListener("click", () => {
-              if (st) {
+              if (!st) {
+                showToast("⚠️ 該呼吸燈尚未綁定有效站點");
+                return;
+              }
+              if (isAdmin) {
+                // 同步到雲端：三日導覽「我們在這」與下方狀態列立即跟著切換
+                cloudRouteState.activeDay = guideDay;
+                cloudRouteState.selectedStopIdx = pin.stopIdx;
+                viewDay = guideDay;
+                viewStopIdx = pin.stopIdx;
+
+                if (cloudRouteState.guide3d) {
+                  ["day1", "day2", "day3"].forEach(dk => {
+                    if (!cloudRouteState.guide3d[dk]) return;
+                    if (dk === guideDay && Array.isArray(cloudRouteState.guide3d[dk].pins)) {
+                      cloudRouteState.guide3d[dk].currentPinIdx = pIdx;
+                    } else {
+                      cloudRouteState.guide3d[dk].currentPinIdx = -1;
+                    }
+                  });
+                }
+
+                isPreviewDiverged = false;
+                pushCloudState(
+                  cloudRouteState,
+                  `📍 已同步「我們在這」：第 ${pin.stopIdx + 1} 站「${String(st.name || "").replace(/\r?\n/g, " ")}」`
+                );
+                renderGuide3dPage();
                 openGuideStopModal(st, pin.stopIdx, guideDay);
               } else {
-                showToast("⚠️ 該呼吸燈尚未綁定有效站點");
+                openGuideStopModal(st, pin.stopIdx, guideDay);
               }
             });
           }
