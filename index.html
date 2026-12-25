@@ -923,6 +923,95 @@
       border-color: var(--pin-color, #fde047);
       background: rgba(250, 204, 21, 0.2);
     }
+        /* === 三日導覽可愛「目前位置」跳動圖標 === */
+    .guide3d-hotspot.is-current-here {
+      z-index: 22;
+    }
+    .guide3d-cute-marker {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 4px);
+      transform: translateX(-50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 30;
+      animation: cuteMarkerBounce 1.15s ease-in-out infinite;
+    }
+    .guide3d-cute-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff7ed 0%, #fef08a 100%);
+      border: 2px solid #f97316;
+      color: #9a3412;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(249, 115, 22, 0.45);
+      line-height: 1.2;
+    }
+    .guide3d-cute-emoji {
+      font-size: 18px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(4, 37, 58, 0.45));
+    }
+    .guide3d-cute-arrow {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #f97316;
+      margin-top: -1px;
+    }
+    @keyframes cuteMarkerBounce {
+      0%, 100% { transform: translate(-50%, 0px); }
+      50% { transform: translate(-50%, -6px); }
+    }
+    .guide3d-here-btn {
+      border: 1px solid rgba(253, 224, 71, 0.7);
+      background: rgba(234, 88, 12, 0.25);
+      color: #fef08a;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .guide3d-here-btn.active {
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+      color: #04253a;
+      border-color: #ffffff;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.65);
+    }
+    .guide3d-cute-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 9px;
+      padding: 5px 7px;
+    }
+    .guide3d-cute-opt {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .guide3d-cute-opt.active {
+      background: #fef08a;
+      border-color: #f97316;
+      transform: scale(1.08);
+    }
     .guide3d-hotspot.editing .guide3d-hotspot-core {
       box-shadow: 0 0 14px var(--pin-color, rgba(250, 204, 21, 0.95));
     }
@@ -1310,9 +1399,9 @@
         photo4: { slides: ["", "", ""], fit: "contain", scaleX: 100, scaleY: 100 }
       },
       guide3d: {
-        day1: { photo: "", fit: "cover", pinSize: 22, pins: [] },
-        day2: { photo: "", fit: "cover", pinSize: 22, pins: [] },
-        day3: { photo: "", fit: "cover", pinSize: 22, pins: [] }
+        day1: { photo: "", fit: "cover", pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] },
+        day2: { photo: "", fit: "cover", pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] },
+        day3: { photo: "", fit: "cover", pinSize: 22, currentPinIdx: -1, currentIcon: "🐢", currentLabel: "我們在這", pins: [] }
       },
       days: {
         day1: [
@@ -1609,10 +1698,17 @@
               blink: typeof p.blink === "boolean" ? p.blink : true
             }))
           : [];
+        const rawCurPin = (g && typeof g.currentPinIdx === "number") ? Math.floor(g.currentPinIdx) : -1;
+        const currentPinIdx = (rawCurPin >= 0 && rawCurPin < pins.length) ? rawCurPin : -1;
+        const currentIcon = (g && typeof g.currentIcon === "string" && g.currentIcon.trim()) ? g.currentIcon.trim() : "🐢";
+        const currentLabel = (g && typeof g.currentLabel === "string") ? g.currentLabel.trim() : "我們在這";
         return {
           photo: (g && typeof g.photo === "string") ? normalizeImageUrl(g.photo) : "",
           fit: (g && g.fit === "contain") ? "contain" : "cover",
           pinSize,
+          currentPinIdx,
+          currentIcon,
+          currentLabel,
           pins
         };
       };
@@ -4041,6 +4137,43 @@
                 showToast("💾 已下載完整 index.html 檔案");
               });
 
+              // 新增：直接選擇 .json 檔案匯入
+              const importFileInput = document.createElement("input");
+              importFileInput.type = "file";
+              importFileInput.accept = ".json,application/json";
+              importFileInput.style.display = "none";
+
+              importFileInput.addEventListener("change", (ev) => {
+                const file = ev.target.files && ev.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  try {
+                    const rawTxt = String(reader.result || "").trim();
+                    const parsed = JSON.parse(rawTxt);
+                    cloudRouteState = normalizeIslandRoutes(parsed);
+                    viewDay = cloudRouteState.activeDay;
+                    viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+                    applyOceanTheme(cloudRouteState);
+                    renderPageTabs();
+                    renderIslandRoutePage();
+                    showToast(`📂 已匯入「${file.name}」，按「完成並同步」即上雲`);
+                  } catch (err) {
+                    showToast("❌ 檔案格式不是有效的 JSON");
+                  }
+                };
+                reader.readAsText(file, "utf-8");
+                importFileInput.value = "";
+              });
+
+              const importFileBtn = document.createElement("button");
+              importFileBtn.type = "button";
+              importFileBtn.className = "mini-btn nav";
+              importFileBtn.textContent = "📂 選擇檔案匯入";
+              importFileBtn.addEventListener("click", () => {
+                importFileInput.click();
+              });
+
               const importBtn = document.createElement("button");
               importBtn.type = "button";
               importBtn.className = "mini-btn nav";
@@ -4065,7 +4198,7 @@
                 }
               });
 
-              ioBtnRow.append(exportCopyBtn, exportDlBtn, exportHtmlBtn, importBtn);
+              ioBtnRow.append(exportCopyBtn, exportDlBtn, exportHtmlBtn, importFileBtn, importBtn, importFileInput);
               body.append(ioBtnRow, ioTextarea);
             }
           ));
@@ -4782,6 +4915,109 @@
       document.body.appendChild(backdrop);
     }
 
+    function buildXiaoliuqiuGuideSvg(dayKey) {
+      const palettes = {
+        day1: {
+          skyTop: "#0ea5e9", skyMid: "#0284c7", seaDeep: "#0369a1",
+          sand: "#fde68a", land1: "#4ade80", land2: "#16a34a",
+          route: "#67e8f9", label: "DAY 1・海龜與夕陽海風"
+        },
+        day2: {
+          skyTop: "#06b6d4", skyMid: "#0891b2", seaDeep: "#0e7490",
+          sand: "#fef08a", land1: "#34d399", land2: "#059669",
+          route: "#fde047", label: "DAY 2・珊瑚秘境與環島"
+        },
+        day3: {
+          skyTop: "#38bdf8", skyMid: "#0369a1", seaDeep: "#0c4a6e",
+          sand: "#fed7aa", land1: "#86efac", land2: "#15803d",
+          route: "#fca5a5", label: "DAY 3・免稅採買與返航"
+        }
+      };
+      const p = palettes[dayKey] || palettes.day1;
+
+      return `
+      <svg viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg"
+           style="width:100%;height:100%;display:block;object-fit:cover;user-select:none;">
+        <defs>
+          <linearGradient id="seaGrad_${dayKey}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${p.skyTop}" />
+            <stop offset="50%" stop-color="${p.skyMid}" />
+            <stop offset="100%" stop-color="${p.seaDeep}" />
+          </linearGradient>
+          <radialGradient id="reefGlow_${dayKey}" cx="50%" cy="48%" r="42%">
+            <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.55" />
+            <stop offset="65%" stop-color="#22d3ee" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="islandGrad_${dayKey}" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+            <stop offset="0%" stop-color="${p.land1}" />
+            <stop offset="100%" stop-color="${p.land2}" />
+          </linearGradient>
+          <filter id="islandShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#04253a" flood-opacity="0.45" />
+          </filter>
+        </defs>
+
+        <!-- 海洋底色與珊瑚礁淺灘光暈 -->
+        <rect width="400" height="560" fill="url(#seaGrad_${dayKey})" />
+        <ellipse cx="205" cy="272" rx="168" ry="205" fill="url(#reefGlow_${dayKey})" />
+
+        <!-- 背景海浪紋路 -->
+        <g fill="none" stroke="rgba(224,247,255,0.22)" stroke-width="2" stroke-linecap="round">
+          <path d="M22 68 q14 -8 28 0 t28 0" />
+          <path d="M300 92 q14 -8 28 0 t28 0" />
+          <path d="M18 240 q14 -8 28 0 t28 0" />
+          <path d="M322 310 q14 -8 28 0 t28 0" />
+          <path d="M28 450 q14 -8 28 0 t28 0" />
+          <path d="M292 490 q14 -8 28 0 t28 0" />
+        </g>
+
+        <!-- 小琉球沙灘外緣 -->
+        <path filter="url(#islandShadow)"
+          d="M208,68 C248,66 286,92 302,134 C318,176 310,224 298,274
+             C286,324 274,386 244,432 C222,466 196,478 168,466
+             C136,452 114,412 104,366 C94,320 98,266 116,214
+             C134,162 156,112 184,84 C192,74 200,69 208,68 Z"
+          fill="${p.sand}" />
+
+        <!-- 小琉球綠地主體 -->
+        <path
+          d="M208,82 C242,80 274,104 288,142 C302,180 295,224 284,270
+             C273,316 262,374 235,416 C216,446 194,458 171,448
+             C144,436 125,400 116,358 C107,316 110,266 126,218
+             C142,170 162,124 187,98 C194,88 201,83 208,82 Z"
+          fill="url(#islandGrad_${dayKey})" />
+
+        <!-- 島內環島虛線公路 -->
+        <path
+          d="M214,102 C250,112 272,150 274,198 C276,252 256,332 232,388
+             C214,424 184,432 158,412 C132,390 124,332 132,276
+             C140,214 166,142 214,102 Z"
+          fill="none" stroke="${p.route}" stroke-width="3.5"
+          stroke-dasharray="7 6" stroke-linecap="round" opacity="0.88" />
+
+        <!-- 簡易地標裝飾文字（可依喜好增刪） -->
+        <g font-family="Noto Sans TC, sans-serif" font-weight="900" text-anchor="middle">
+          <text x="218" y="96" font-size="11" fill="#04253a">🪨 花瓶岩</text>
+          <text x="266" y="138" font-size="10.5" fill="#04253a">🚢 白沙尾港</text>
+          <text x="150" y="294" font-size="10.5" fill="#04253a">🏖️ 蛤板灣</text>
+          <text x="210" y="424" font-size="10.5" fill="#04253a">🌊 厚石魚澳</text>
+          <text x="200" y="34" font-size="13" fill="#ffffff" opacity="0.95">${p.label}</text>
+        </g>
+
+        <!-- 指北針 -->
+        <g transform="translate(352, 50)">
+          <circle r="18" fill="rgba(4,37,58,0.65)" stroke="#a5f3fc" stroke-width="1.5" />
+          <polygon points="0,-12 5,4 0,1 -5,4" fill="#67e8f9" />
+          <text y="-22" font-size="9" font-weight="900" fill="#e0f7ff" text-anchor="middle">N</text>
+        </g>
+
+        <!-- 底部小海龜裝飾 -->
+        <text x="64" y="510" font-size="24" opacity="0.8">🐢</text>
+        <text x="336" y="472" font-size="20" opacity="0.75">⛵</text>
+      </svg>`;
+    }
+
     function renderGuide3dPage() {
       const container = document.getElementById("islandRouteContainer");
       try {
@@ -4862,14 +5098,10 @@
           img.referrerPolicy = "no-referrer";
           photoWrap.appendChild(img);
         } else {
-          const empty = document.createElement("div");
-          empty.className = "guide3d-bg-empty";
-          empty.innerHTML = `
-            <div style="font-size:40px;">🧭</div>
-            <div style="font-size:15px; font-weight:900;">${guideDay === "day1" ? "3/19 Day1" : (guideDay === "day2" ? "3/20 Day2" : "3/21 Day3")} 導覽圖</div>
-            <div style="font-size:12px; opacity:0.85;">${(isAdmin && isEditMode) ? "請使用下方控制列上傳或貼上此日背景照片，並新增呼吸燈定位點。" : "尚未設定此日導覽背景照片。"}</div>
-          `;
-          photoWrap.appendChild(empty);
+          const svgBox = document.createElement("div");
+          svgBox.style.cssText = "width:100%;height:100%;position:relative;";
+          svgBox.innerHTML = buildXiaoliuqiuGuideSvg(guideDay);
+          photoWrap.appendChild(svgBox);
         }
 
         // 繪製呼吸燈熱點（依據 pinSize 動態調整圓點、外圈、字體大小，並支援自訂顏色/透明度與個別開關）
@@ -4886,7 +5118,8 @@
           pinBtn.type = "button";
           const isEditingThis = (isAdmin && isEditMode);
           const isBlink = pin.blink !== false;
-          pinBtn.className = "guide3d-hotspot" + (isEditingThis ? " editing" : "") + (isBlink ? "" : " no-blink");
+          const isHere = (Number(gCfg.currentPinIdx) === pIdx);
+          pinBtn.className = "guide3d-hotspot" + (isEditingThis ? " editing" : "") + (isBlink ? "" : " no-blink") + (isHere ? " is-current-here" : "");
           pinBtn.style.left = `${pin.x}%`;
           pinBtn.style.top = `${pin.y}%`;
           pinBtn.style.setProperty("--pin-core-size", `${pinSize}px`);
@@ -4922,6 +5155,16 @@
             : (st ? String(st.name || `站點 ${pin.stopIdx + 1}`) : `站點 ${pin.stopIdx + 1}`);
 
           let innerHtml = "";
+          if (isHere) {
+            const cIcon = (typeof gCfg.currentIcon === "string" && gCfg.currentIcon.trim()) ? gCfg.currentIcon.trim() : "🐢";
+            const cLabel = (typeof gCfg.currentLabel === "string") ? gCfg.currentLabel.trim() : "我們在這";
+            innerHtml += `
+              <span class="guide3d-cute-marker" aria-label="目前位置">
+                ${cLabel ? `<span class="guide3d-cute-bubble"><span class="guide3d-cute-emoji">${escapeHtmlAttr(cIcon)}</span><span>${escapeHtmlAttr(cLabel)}</span></span>` : `<span class="guide3d-cute-emoji">${escapeHtmlAttr(cIcon)}</span>`}
+                <span class="guide3d-cute-arrow"></span>
+              </span>
+            `;
+          }
           if (showDot) {
             innerHtml += `
               <span class="guide3d-hotspot-dot-wrap">
@@ -4969,6 +5212,17 @@
           } else {
             pinBtn.addEventListener("click", (ev) => {
               ev.stopPropagation();
+              if (isAdmin) {
+                gCfg.currentPinIdx = pIdx;
+                if (typeof gCfg.currentIcon !== "string" || !gCfg.currentIcon.trim()) {
+                  gCfg.currentIcon = "🐢";
+                }
+                if (typeof gCfg.currentLabel !== "string") {
+                  gCfg.currentLabel = "我們在這";
+                }
+                pushCloudState(cloudRouteState, `已將「#${pin.stopIdx + 1}」設為目前位置並同步`);
+                renderGuide3dPage();
+              }
               openGuideStopModal(guideDay, pin.stopIdx);
             });
           }
@@ -4983,12 +5237,17 @@
           const oceanFill = document.createElement("div");
           oceanFill.className = "guide3d-ocean-fill";
           const dayLabel = guideDay === "day1" ? "Day 1｜海龜與夕陽海風" : (guideDay === "day2" ? "Day 2｜珊瑚秘境與環島" : "Day 3｜免稅採買與返航");
+          const curPin = (Number(gCfg.currentPinIdx) >= 0 && gCfg.pins[gCfg.currentPinIdx]) ? gCfg.pins[gCfg.currentPinIdx] : null;
+          const curStopName = curPin && stops[curPin.stopIdx] ? String(stops[curPin.stopIdx].name || "").replace(/\r?\n/g, " ") : "";
+          const curChipHtml = curPin
+            ? `<span class="guide3d-ocean-chip" style="background:rgba(254,240,138,0.28);border-color:#facc15;color:#fef08a;">${escapeHtmlAttr(gCfg.currentIcon || "🐢")} 目前：#${curPin.stopIdx + 1} ${escapeHtmlAttr(curStopName)}</span>`
+            : `<span class="guide3d-ocean-chip">📍 共 ${gCfg.pins.length} 個導覽點</span>`;
           oceanFill.innerHTML = `
             <div class="guide3d-ocean-wave"></div>
             <div class="guide3d-ocean-title">🐢 ${dayLabel} 🌊</div>
             <div class="guide3d-ocean-sub">點擊上方閃爍呼吸燈，即可查看該站照片與一鍵機車導航</div>
             <div class="guide3d-ocean-chips">
-              <span class="guide3d-ocean-chip">📍 共 ${gCfg.pins.length} 個導覽點</span>
+              ${curChipHtml}
               <span class="guide3d-ocean-chip">🏝️ 趣小琉球</span>
               <span class="guide3d-ocean-chip">🛵 環島漫遊</span>
             </div>
@@ -5127,6 +5386,63 @@
             navCfgRow.append(navIconIn, navTextIn);
             editBar.appendChild(navCfgRow);
 
+            // 目前位置可愛圖標與文字設定
+            const cuteRow = document.createElement("div");
+            cuteRow.className = "guide3d-cute-row";
+            const cuteLbl = document.createElement("span");
+            cuteLbl.style.cssText = "font-size:11px; font-weight:900; color:#fef08a;";
+            cuteLbl.textContent = "可愛位置圖標：";
+            cuteRow.appendChild(cuteLbl);
+
+            const CUTE_HERE_ICONS = ["🐢", "📍", "🛵", "🐬", "🦀", "⭐", "🚩", "👑", "🐻", "🐥"];
+            CUTE_HERE_ICONS.forEach(emo => {
+              const ob = document.createElement("button");
+              ob.type = "button";
+              ob.className = "guide3d-cute-opt" + ((gCfg.currentIcon || "🐢") === emo ? " active" : "");
+              ob.textContent = emo;
+              ob.addEventListener("click", () => {
+                gCfg.currentIcon = emo;
+                renderGuide3dPage();
+              });
+              cuteRow.appendChild(ob);
+            });
+
+            const cuteIconIn = document.createElement("input");
+            cuteIconIn.type = "text";
+            cuteIconIn.className = "photo-url-input";
+            cuteIconIn.style.cssText = "flex:0 0 54px; min-width:54px; text-align:center; padding:3px 4px;";
+            cuteIconIn.placeholder = "自訂";
+            cuteIconIn.value = gCfg.currentIcon || "🐢";
+            cuteIconIn.addEventListener("change", () => {
+              gCfg.currentIcon = cuteIconIn.value.trim() || "🐢";
+              renderGuide3dPage();
+            });
+
+            const cuteTextIn = document.createElement("input");
+            cuteTextIn.type = "text";
+            cuteTextIn.className = "photo-url-input";
+            cuteTextIn.style.cssText = "flex:1; min-width:96px; padding:3px 6px;";
+            cuteTextIn.placeholder = "氣泡文字（如：我們在這）";
+            cuteTextIn.value = (typeof gCfg.currentLabel === "string") ? gCfg.currentLabel : "我們在這";
+            cuteTextIn.addEventListener("change", () => {
+              gCfg.currentLabel = cuteTextIn.value.trim();
+              renderGuide3dPage();
+            });
+
+            const clearHereBtn = document.createElement("button");
+            clearHereBtn.type = "button";
+            clearHereBtn.className = "photo-btn danger";
+            clearHereBtn.style.cssText = "padding:3px 7px; font-size:10.5px;";
+            clearHereBtn.textContent = "隱藏圖標";
+            clearHereBtn.disabled = !(Number(gCfg.currentPinIdx) >= 0);
+            clearHereBtn.addEventListener("click", () => {
+              gCfg.currentPinIdx = -1;
+              renderGuide3dPage();
+            });
+
+            cuteRow.append(cuteIconIn, cuteTextIn, clearHereBtn);
+            editBar.appendChild(cuteRow);
+
             const row3 = document.createElement("div");
             row3.className = "photo-ctrl-row";
             const stopSel = document.createElement("select");
@@ -5211,6 +5527,11 @@
                 pDelBtn.textContent = "✕";
                 pDelBtn.title = "刪除此呼吸燈";
                 pDelBtn.addEventListener("click", () => {
+                  if (Number(gCfg.currentPinIdx) === pIdx) {
+                    gCfg.currentPinIdx = -1;
+                  } else if (Number(gCfg.currentPinIdx) > pIdx) {
+                    gCfg.currentPinIdx = Number(gCfg.currentPinIdx) - 1;
+                  }
                   gCfg.pins.splice(pIdx, 1);
                   renderGuide3dPage();
                 });
@@ -5229,7 +5550,19 @@
                   return b;
                 };
 
+                const isPinHere = (Number(gCfg.currentPinIdx) === pIdx);
+                const hereBtn = document.createElement("button");
+                hereBtn.type = "button";
+                hereBtn.className = "guide3d-here-btn" + (isPinHere ? " active" : "");
+                hereBtn.textContent = isPinHere ? `${gCfg.currentIcon || "🐢"} 目前在這` : "📍 設為目前位置";
+                hereBtn.addEventListener("click", () => {
+                  gCfg.currentPinIdx = isPinHere ? -1 : pIdx;
+                  renderGuide3dPage();
+                  showToast(isPinHere ? "已隱藏可愛位置圖標" : `已將「#${pin.stopIdx + 1}」設為目前位置`);
+                });
+
                 pCtrls.append(
+                  hereBtn,
                   makeToggleBtn("💡 燈", pin.showDot !== false, () => {
                     pin.showDot = !(pin.showDot !== false);
                     renderGuide3dPage();
