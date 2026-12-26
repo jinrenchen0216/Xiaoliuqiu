@@ -1611,7 +1611,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, onDisconnect, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBLJn39czBITz2GIIIIqGqFyoSF-sQnBlE",
@@ -2414,27 +2414,67 @@
       const clientId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
       const myPresenceRef = ref(db, `${PRESENCE_ROOT}/${clientId}`);
       const allPresenceRef = ref(db, PRESENCE_ROOT);
+      const connectedRef = ref(db, ".info/connected");
 
-      set(myPresenceRef, { onlineAt: Date.now() }).catch(() => {});
-      onDisconnect(myPresenceRef).remove().catch(() => {});
+      let presenceHeartbeatTimer = null;
+      const sendPresencePing = () => {
+        set(myPresenceRef, { onlineAt: serverTimestamp() }).catch(() => {});
+      };
+
+      onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myPresenceRef).remove().catch(() => {});
+          sendPresencePing();
+          if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+          presenceHeartbeatTimer = setInterval(sendPresencePing, 30000);
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          sendPresencePing();
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+        remove(myPresenceRef).catch(() => {});
+      });
       window.addEventListener("beforeunload", () => {
+        if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
         remove(myPresenceRef).catch(() => {});
       });
 
-      onValue(allPresenceRef, (snap) => {
-        const data = snap.val();
-        if (data && typeof data === "object") {
-          const now = Date.now();
-          const activeKeys = Object.keys(data).filter(k => {
-            const item = data[k];
-            return item && (!item.onlineAt || (now - Number(item.onlineAt)) < 1000 * 60 * 60 * 12);
+      let serverTimeOffset = 0;
+      const offsetRef = ref(db, ".info/serverTimeOffset");
+      onValue(offsetRef, (snap) => {
+        serverTimeOffset = Number(snap.val()) || 0;
+      });
+
+      const PRESENCE_TTL_MS = 1000 * 90;
+      let lastPresenceSnapshot = null;
+
+      const recalcOnlineCount = () => {
+        if (lastPresenceSnapshot && typeof lastPresenceSnapshot === "object") {
+          const estServerNow = Date.now() + serverTimeOffset;
+          const activeKeys = Object.keys(lastPresenceSnapshot).filter(k => {
+            const item = lastPresenceSnapshot[k];
+            if (!item || typeof item !== "object" || !item.onlineAt) return false;
+            return (estServerNow - Number(item.onlineAt)) < PRESENCE_TTL_MS;
           });
           onlineCount = Math.max(1, activeKeys.length);
         } else {
           onlineCount = 1;
         }
         updateOnlineBadge();
+      };
+
+      onValue(allPresenceRef, (snap) => {
+        lastPresenceSnapshot = snap.val();
+        recalcOnlineCount();
       });
+
+      setInterval(recalcOnlineCount, 15000);
 
       onValue(routeRef, (snapshot) => {
         lastSyncError = "";
