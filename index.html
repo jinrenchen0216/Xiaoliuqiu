@@ -2142,6 +2142,7 @@
             flipMarker: !!(st && st.flipMarker),
             time: String((st && st.time) || ""),
             time2: String((st && st.time2) || ""),
+            stayTime: String((st && st.stayTime) || "").trim(),
             rideMinutes: Number.isFinite(Number(st && st.rideMinutes)) && Number(st && st.rideMinutes) >= 0 ? Math.round(Number(st && st.rideMinutes)) : 0,
             x,
             y,
@@ -4064,6 +4065,8 @@
           const timeParts = [];
           if (st.time) timeParts.push(`<span class="ir-chip-time-pill">🕒 ${escapeHtmlAttr(st.time)}</span>`);
           if (st.time2) timeParts.push(`<span class="ir-chip-time-pill">🕓 ${escapeHtmlAttr(st.time2)}</span>`);
+          const chipStayText = getStayDurationDisplay(st);
+          if (chipStayText) timeParts.push(`<span class="ir-chip-time-pill" style="background:rgba(13,148,136,0.16);border-color:#14b8a6;color:#0f766e;">⏱️ ${escapeHtmlAttr(chipStayText)}</span>`);
 
           if (timeParts.length) {
             const metaRow = document.createElement("div");
@@ -5000,6 +5003,19 @@
                 t2In.addEventListener("input", () => { st.time2 = t2In.value; });
                 timeRow.append(t1In, t2In);
 
+                const stayTimeRow = document.createElement("div");
+                stayTimeRow.className = "ir-style-row";
+                stayTimeRow.innerHTML = `<span class="ir-style-lbl">⏱️ 停留時間</span>`;
+                const stayTimeIn = document.createElement("input");
+                stayTimeIn.className = "edit-input";
+                stayTimeIn.style.flex = "1";
+                stayTimeIn.value = st.stayTime || "";
+                stayTimeIn.placeholder = "例如：停留 1 小時（留空則依時間 1、2 自動計算）";
+                stayTimeIn.addEventListener("input", () => {
+                  st.stayTime = stayTimeIn.value;
+                });
+                stayTimeRow.appendChild(stayTimeIn);
+
                 const navIn = document.createElement("input");
                 navIn.className = "edit-input";
                 navIn.value = st.navQuery;
@@ -5064,6 +5080,7 @@
                   buildPhotoEditorRow("photo2", "🖼️ 站點圖片 2"),
                   styleBox,
                   timeRow,
+                  stayTimeRow,
                   navIn,
                   nextNavIn,
                   rideMinRow,
@@ -5081,7 +5098,7 @@
               addBtn.addEventListener("click", () => {
                 stops.push({
                   name: "新地點", nextLabel: "", icon: "📍", photo: "", photo2: "", currentMarkerPhoto: "", flipMarker: false,
-                  time: "", time2: "", rideMinutes: 5, x: 50, y: 50, note: "",
+                  time: "", time2: "", stayTime: "", rideMinutes: 5, x: 50, y: 50, note: "",
                   navQuery: "22.345000, 120.370000", lat: 22.345, lng: 120.37,
                   fontFamily: "", fontSize: 0, textColor: ""
                 });
@@ -5140,6 +5157,35 @@
       } catch (err) {
         showRenderError(container, err);
       }
+    }
+
+    function calcStayDurationText(t1, t2) {
+      const parseMin = (str) => {
+        const m = String(str || "").trim().match(/^(\d{1,2})\s*[:：]\s*(\d{2})$/);
+        if (!m) return null;
+        const h = Number(m[1]);
+        const min = Number(m[2]);
+        if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+        return h * 60 + min;
+      };
+      const m1 = parseMin(t1);
+      const m2 = parseMin(t2);
+      if (m1 === null || m2 === null) return "";
+      let diff = m2 - m1;
+      if (diff < 0) diff += 1440; // 處理跨午夜情況
+      if (diff === 0) return "";
+      const hours = Math.floor(diff / 60);
+      const mins = diff % 60;
+      if (hours > 0 && mins > 0) return `停留 ${hours} 小時 ${mins} 分`;
+      if (hours > 0) return `停留 ${hours} 小時`;
+      return `停留 ${mins} 分`;
+    }
+
+    function getStayDurationDisplay(st) {
+      if (!st) return "";
+      const custom = String(st.stayTime || "").trim();
+      if (custom) return custom;
+      return calcStayDurationText(st.time, st.time2);
     }
 
     function openGuideStopModal(stop, stopIdx, dayKey, slideDir = "") {
@@ -5237,6 +5283,16 @@
         const p = document.createElement("span");
         p.className = "guide3d-modal-pill";
         p.textContent = `🕒 ${stop.time}${stop.time2 ? " ～ " + stop.time2 : ""}`;
+        meta.appendChild(p);
+      }
+      const stayText = getStayDurationDisplay(stop);
+      if (stayText) {
+        const p = document.createElement("span");
+        p.className = "guide3d-modal-pill";
+        p.style.background = "rgba(13, 148, 136, 0.16)";
+        p.style.borderColor = "#14b8a6";
+        p.style.color = "#0f766e";
+        p.textContent = `⏱️ ${stayText}`;
         meta.appendChild(p);
       }
       if (stop.rideMinutes > 0) {
