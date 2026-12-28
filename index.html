@@ -6037,7 +6037,16 @@
                 nameIn.style.minHeight = "44px";
                 nameIn.value = st.name;
                 nameIn.placeholder = "🏷️ 地點名稱（支援 Enter 換行顯示）";
-                nameIn.addEventListener("input", () => { st.name = nameIn.value; });
+                nameIn.addEventListener("input", () => {
+                  st.name = nameIn.value;
+                  if (cloudRouteState && cloudRouteState.guide3d && cloudRouteState.guide3d[activeDay] && Array.isArray(cloudRouteState.guide3d[activeDay].pins)) {
+                    cloudRouteState.guide3d[activeDay].pins.forEach((p) => {
+                      if (Number(p.stopIdx) === idx) {
+                        p.label = String(st.name || "").trim();
+                      }
+                    });
+                  }
+                });
 
                 const nextLabelRow = document.createElement("div");
                 nextLabelRow.className = "ir-style-row";
@@ -7150,6 +7159,13 @@
           if (cloudRouteState && cloudRouteState.days && cloudRouteState.days[dk] && cloudRouteState.days[dk][curIdx]) {
             cloudRouteState.days[dk][curIdx] = stop;
           }
+          if (cloudRouteState && cloudRouteState.guide3d && cloudRouteState.guide3d[dk] && Array.isArray(cloudRouteState.guide3d[dk].pins)) {
+            cloudRouteState.guide3d[dk].pins.forEach((p) => {
+              if (Number(p.stopIdx) === curIdx) {
+                p.label = String(stop.name || "").trim();
+              }
+            });
+          }
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
           if (isAdmin) {
             pushCloudState(cloudRouteState, `✅ 已儲存並同步第 ${curIdx + 1} 站「${String(stop.name).replace(/\r?\n/g, " ")}」`);
@@ -7970,8 +7986,8 @@
                 eInput.addEventListener("input", () => {
                   pin.label = eInput.value;
                   const domPins = photoWrap.querySelectorAll(".guide3d-hotspot");
-                  const lblEl = domPins[pIdx] && domPins[pIdx].querySelector(".guide3d-hotspot-label");
-                  if (lblEl) lblEl.textContent = pin.label;
+                  const lblEl = domPins[pIdx] && (domPins[pIdx].querySelector(".guide3d-hotspot-label-text") || domPins[pIdx].querySelector(".guide3d-hotspot-label"));
+                  if (lblEl) lblEl.textContent = String(pin.label || "").replace(/^\s*\d+\s*[.、．｜|]\s*/, "").trim() || pin.label;
                 });
 
                 const eDel = document.createElement("button");
