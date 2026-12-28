@@ -1849,6 +1849,189 @@
       font-size: 12px; font-weight: 900; color: #ffffff;
       letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0;
     }
+
+    /* === 三日總覽彈窗內直接編輯樣式 === */
+    .guide3d-modal-head-actions {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .guide3d-modal-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: rgba(13, 148, 136, 0.85);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .guide3d-modal-edit-btn:active {
+      transform: scale(0.94);
+    }
+    .guide3d-modal-edit-btn.is-saving {
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      border-color: #bbf7d0;
+    }
+    .guide3d-modal-edit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .guide3d-modal-edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .guide3d-modal-edit-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--card-theme-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .guide3d-modal-edit-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .guide3d-modal-edit-input,
+    .guide3d-modal-edit-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--card-theme-border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: #04253a;
+      font-size: 14px;
+      font-weight: 700;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .guide3d-modal-edit-input:focus,
+    .guide3d-modal-edit-textarea:focus {
+      border-color: var(--card-theme-primary);
+      box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.22);
+    }
+    .guide3d-modal-edit-textarea {
+      min-height: 110px;
+      line-height: 1.55;
+      resize: vertical;
+      font-weight: 600;
+    }
+    .guide3d-modal-edit-name-textarea {
+      min-height: 52px;
+      line-height: 1.35;
+      resize: vertical;
+      font-weight: 700;
+    }
+    .guide3d-modal-name-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .guide3d-modal-note-blocks-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid var(--card-theme-border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .guide3d-modal-note-blocks-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--card-theme-dark);
+    }
+    .guide3d-modal-note-block-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: #ffffff;
+      border: 1.5px solid var(--card-theme-border);
+      border-left: 4px solid var(--card-theme-accent);
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    .guide3d-modal-note-block-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--card-theme-dark);
+    }
+    .guide3d-modal-note-block-item textarea {
+      width: 100%;
+      min-height: 62px;
+      padding: 6px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #04253a;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      resize: vertical;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .guide3d-modal-note-block-item textarea:focus {
+      border-color: var(--card-theme-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+    }
+    .guide3d-modal-edit-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      background: var(--card-theme-soft);
+      border-top: 1.5px solid var(--card-theme-border);
+      flex-shrink: 0;
+    }
+    .guide3d-modal-edit-save-btn {
+      flex: 2;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #15803d;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+    }
+    .guide3d-modal-edit-cancel-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     .guide3d-modal-close {
       border: 1.5px solid rgba(255, 255, 255, 0.65); background: rgba(0, 0, 0, 0.26);
       color: #fff; width: 34px; height: 34px; border-radius: 999px;
@@ -6509,12 +6692,13 @@
       const title = document.createElement("div");
       title.className = "guide3d-modal-title";
       const iconText = (stop.icon && !/^https?:\/\//i.test(stop.icon) && !stop.icon.startsWith("data:")) ? `${stop.icon}` : "";
-      const cleanName = String(stop.name || "").replace(/\r?\n/g, " ").replace(/^\s*\d+\s*[.、．｜|]\s*/, "").trim();
+      const cleanName = String(stop.name || "").replace(/\r\n/g, "\n").replace(/^\s*\d+\s*[.、．｜|]\s*/, "").trim();
       const stepBadge = document.createElement("span");
       stepBadge.className = "guide3d-modal-step-badge";
       stepBadge.textContent = `${iconText ? iconText + " " : ""}第 ${curIdx + 1} 站`;
       const nameSpan = document.createElement("span");
-      nameSpan.textContent = cleanName || String(stop.name || "").replace(/\r?\n/g, " ");
+      nameSpan.className = "guide3d-modal-name-text";
+      nameSpan.textContent = cleanName || String(stop.name || "").replace(/\r\n/g, "\n");
       title.append(stepBadge, nameSpan);
 
       const closeBtn = document.createElement("button");
@@ -6523,10 +6707,24 @@
       closeBtn.textContent = "✕";
       closeBtn.addEventListener("click", () => backdrop.remove());
 
+      const headActions = document.createElement("div");
+      headActions.className = "guide3d-modal-head-actions";
+
+      const inlineEditBtn = document.createElement("button");
+      inlineEditBtn.type = "button";
+      inlineEditBtn.className = "guide3d-modal-edit-btn";
+      inlineEditBtn.textContent = "✏️ 編輯";
+      inlineEditBtn.title = "直接編輯此站點內容";
+      if (isAdmin) {
+        headActions.append(inlineEditBtn, closeBtn);
+      } else {
+        headActions.append(closeBtn);
+      }
+
       head.classList.add("has-xlq-anim");
       const headerAnim = buildXlqCardAnimBanner(stop, cloudRouteState.themeId);
       headerAnim.classList.add("in-header");
-      head.append(headerAnim, title, closeBtn);
+      head.append(headerAnim, title, headActions);
 
       const body = document.createElement("div");
       body.className = "guide3d-modal-body";
@@ -6758,6 +6956,223 @@
       } else {
         card.append(head, body);
       }
+
+      // === 點擊編輯按鈕：直接於彈窗內編輯此站點內容 ===
+      const enterInlineEdit = () => {
+        inlineEditBtn.style.display = "none";
+        const origNavRow = card.querySelector(".guide3d-modal-nav-row");
+        if (origNavRow) origNavRow.style.display = "none";
+
+        body.innerHTML = "";
+        const form = document.createElement("div");
+        form.className = "guide3d-modal-edit-form";
+
+        const makeField = (labelText, inputEl) => {
+          const wrap = document.createElement("div");
+          wrap.className = "guide3d-modal-edit-field";
+          const lbl = document.createElement("label");
+          lbl.className = "guide3d-modal-edit-label";
+          lbl.textContent = labelText;
+          wrap.append(lbl, inputEl);
+          return wrap;
+        };
+
+        const nameIn = document.createElement("textarea");
+        nameIn.className = "guide3d-modal-edit-input guide3d-modal-edit-name-textarea";
+        nameIn.rows = 2;
+        nameIn.value = String(stop.name || "");
+        nameIn.placeholder = "輸入站點名稱（可按 Enter 跨行）";
+
+        const iconIn = document.createElement("input");
+        iconIn.type = "text";
+        iconIn.className = "guide3d-modal-edit-input";
+        iconIn.value = String(stop.icon || "");
+        iconIn.placeholder = "例如：🚢、🍜";
+
+        const topRow = document.createElement("div");
+        topRow.className = "guide3d-modal-edit-row-2";
+        topRow.style.gridTemplateColumns = "2fr 1fr";
+        topRow.append(
+          makeField("🏷️ 站點名稱（可 Enter 跨行）", nameIn),
+          makeField("✨ 圖示", iconIn)
+        );
+
+        const t1In = document.createElement("input");
+        t1In.type = "text";
+        t1In.className = "guide3d-modal-edit-input";
+        t1In.value = String(stop.time || "");
+        t1In.placeholder = "例：11:15";
+
+        const t2In = document.createElement("input");
+        t2In.type = "text";
+        t2In.className = "guide3d-modal-edit-input";
+        t2In.value = String(stop.time2 || "");
+        t2In.placeholder = "例：11:45";
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "guide3d-modal-edit-row-2";
+        timeRow.append(
+          makeField("🕒 開始時間", t1In),
+          makeField("🕓 結束時間", t2In)
+        );
+
+        const stayIn = document.createElement("input");
+        stayIn.type = "text";
+        stayIn.className = "guide3d-modal-edit-input";
+        stayIn.value = String(stop.stayTime || "");
+        stayIn.placeholder = "留空自動計算（例：停留 1 小時）";
+
+        const rideIn = document.createElement("input");
+        rideIn.type = "number";
+        rideIn.min = "0";
+        rideIn.max = "180";
+        rideIn.className = "guide3d-modal-edit-input";
+        rideIn.value = String(stop.rideMinutes || 0);
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "guide3d-modal-edit-row-2";
+        metaRow.append(
+          makeField("⏱️ 停留時間", stayIn),
+          makeField("🛵 到下一站(分)", rideIn)
+        );
+
+        const phoneIn = document.createElement("input");
+        phoneIn.type = "tel";
+        phoneIn.className = "guide3d-modal-edit-input";
+        phoneIn.value = String(stop.phone || "");
+        phoneIn.placeholder = "選填（例：08-8611234）";
+
+        const noteBlocksWrap = document.createElement("div");
+        noteBlocksWrap.className = "guide3d-modal-note-blocks-wrap";
+
+        const noteBlocksArr = (() => {
+          const raw = String(stop.note || "").replace(/\r\n/g, "\n");
+          const arr = raw.split(/\n\s*\n+/);
+          return arr.length > 0 ? arr : [""];
+        })();
+
+        const renderNoteBlocksEditor = () => {
+          noteBlocksWrap.innerHTML = "";
+          const hdr = document.createElement("div");
+          hdr.className = "guide3d-modal-note-blocks-hdr";
+          hdr.innerHTML = `<span>📝 內文區塊（每區塊可 Enter 跨行）</span>`;
+
+          const addBlockBtn = document.createElement("button");
+          addBlockBtn.type = "button";
+          addBlockBtn.className = "mini-btn sky";
+          addBlockBtn.textContent = "➕ 新增區塊";
+          addBlockBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            noteBlocksArr.push("");
+            renderNoteBlocksEditor();
+            const allTa = noteBlocksWrap.querySelectorAll("textarea");
+            if (allTa.length > 0) allTa[allTa.length - 1].focus();
+          });
+          hdr.appendChild(addBlockBtn);
+          noteBlocksWrap.appendChild(hdr);
+
+          noteBlocksArr.forEach((bText, bIdx) => {
+            const bItem = document.createElement("div");
+            bItem.className = "guide3d-modal-note-block-item";
+
+            const bTop = document.createElement("div");
+            bTop.className = "guide3d-modal-note-block-top";
+
+            const bLbl = document.createElement("span");
+            bLbl.textContent = `區塊 ${bIdx + 1}`;
+
+            const bDel = document.createElement("button");
+            bDel.type = "button";
+            bDel.className = "mini-btn del";
+            bDel.textContent = "🗑️ 刪除";
+            bDel.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (noteBlocksArr.length <= 1) {
+                noteBlocksArr[0] = "";
+              } else {
+                noteBlocksArr.splice(bIdx, 1);
+              }
+              renderNoteBlocksEditor();
+            });
+
+            bTop.append(bLbl, bDel);
+
+            const bTa = document.createElement("textarea");
+            bTa.value = bText;
+            bTa.placeholder = `輸入區塊 ${bIdx + 1} 文字（可按 Enter 跨行）`;
+            bTa.addEventListener("input", () => {
+              noteBlocksArr[bIdx] = bTa.value;
+            });
+
+            bItem.append(bTop, bTa);
+            noteBlocksWrap.appendChild(bItem);
+          });
+        };
+        renderNoteBlocksEditor();
+
+        form.append(
+          topRow,
+          timeRow,
+          metaRow,
+          makeField("📞 聯絡電話", phoneIn),
+          noteBlocksWrap
+        );
+        body.appendChild(form);
+
+        const actRow = document.createElement("div");
+        actRow.className = "guide3d-modal-edit-actions";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "guide3d-modal-edit-cancel-btn";
+        cancelBtn.textContent = "取消";
+        cancelBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openGuideStopModal(stop, curIdx, dk);
+        });
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "guide3d-modal-edit-save-btn";
+        saveBtn.textContent = "💾 儲存修改";
+        saveBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          stop.name = nameIn.value.trim() || stop.name || "新地點";
+          stop.icon = iconIn.value.trim();
+          stop.time = t1In.value.trim();
+          stop.time2 = t2In.value.trim();
+          stop.stayTime = stayIn.value.trim();
+          const rm = Number(rideIn.value);
+          stop.rideMinutes = (Number.isFinite(rm) && rm >= 0) ? Math.round(rm) : 0;
+          stop.phone = phoneIn.value.trim();
+          stop.note = noteBlocksArr.map(s => String(s || "").trim()).filter(s => s.length > 0).join("\n\n");
+
+          if (cloudRouteState && cloudRouteState.days && cloudRouteState.days[dk] && cloudRouteState.days[dk][curIdx]) {
+            cloudRouteState.days[dk][curIdx] = stop;
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+          if (isAdmin) {
+            pushCloudState(cloudRouteState, `✅ 已儲存並同步第 ${curIdx + 1} 站「${String(stop.name).replace(/\r?\n/g, " ")}」`);
+          } else {
+            showToast(`✅ 已儲存第 ${curIdx + 1} 站修改（本機已保存）`);
+          }
+          renderGuide3dPage();
+          openGuideStopModal(stop, curIdx, dk);
+        });
+
+        actRow.append(cancelBtn, saveBtn);
+        card.appendChild(actRow);
+        setTimeout(() => {
+          const firstTa = noteBlocksWrap.querySelector("textarea");
+          if (firstTa) firstTa.focus();
+        }, 60);
+      };
+
+      inlineEditBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (!isAdmin) return;
+        enterInlineEdit();
+      });
 
       backdrop.appendChild(card);
       backdrop.addEventListener("click", (e) => {
@@ -7160,15 +7575,17 @@
           const stopTxt = document.createElement("div");
           stopTxt.className = "guide3d-admin-current-stop";
           if (adminStop) {
-            const cleanStopName = String(adminStop.name || "").replace(/\r?\n/g, " ").trim();
-            lbl.textContent = `📍 第 ${adminIdx + 1} 站｜${cleanStopName}`;
+            const cleanStopName = String(adminStop.name || "")
+              .replace(/\r?\n/g, " ")
+              .replace(/^\s*\d+\s*[.、．｜|]\s*/, "")
+              .trim();
+            lbl.textContent = `第${adminIdx + 1}站${cleanStopName}`;
 
-            const noteFirstLine = String(adminStop.note || "").replace(/\r\n/g, "\n").split(/\n/).map(s => s.trim()).filter(Boolean)[0] || "準備出發";
-            const timePart = adminStop.time ? `${adminStop.time} ` : "";
-            stopTxt.textContent = `⏰ ${timePart}${noteFirstLine}`;
+            const timePart = adminStop.time ? `${adminStop.time}${adminStop.time2 ? " ～ " + adminStop.time2 : ""}` : "時間待定";
+            stopTxt.textContent = `⏰ ${timePart}`;
           } else {
             lbl.textContent = "📍 尚未選擇站點";
-            stopTxt.textContent = "⏰ 請點選地圖站點查看行程";
+            stopTxt.textContent = "";
           }
 
           txtWrap.append(lbl, stopTxt);
