@@ -74,10 +74,19 @@
     }
     .online-pill {
       flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900;
-      background: rgba(6, 78, 59, 0.72); color: #bbf7d0;
-      border: 1px solid rgba(134, 239, 172, 0.55); white-space: nowrap;
+      padding: 2px 4px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+      background: transparent; color: #f8fafc;
+      border: none; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.78);
     }
+    .topbar-share-icon-btn {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border-radius: 999px;
+      background: transparent; border: none; color: #f8fafc;
+      cursor: pointer; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.78));
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .topbar-share-icon-btn:active { transform: scale(0.88); opacity: 0.75; }
     .topbar-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     /* === 三日導覽專屬：透明/極簡浮動頂部列 === */
@@ -121,14 +130,15 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
     .topbar.topbar-overlay-mode .online-pill {
-      padding: 3px 8px;
-      font-size: 11px;
-      background: rgba(4, 37, 58, 0.52);
-      color: #bbf7d0;
-      border: 1px solid rgba(134, 239, 172, 0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      padding: 2px 4px;
+      font-size: 11.5px;
+      background: transparent;
+      color: #f8fafc;
+      border: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82);
     }
     .topbar.topbar-overlay-mode .btn-share {
       padding: 3px 9px;
@@ -176,30 +186,50 @@
       min-width: 0;
       display: flex;
       align-items: center;
-      gap: 7px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      gap: 6px;
+      overflow: hidden;
       background: transparent;
       border: none;
       padding: 0;
     }
     .page-tab-bar::-webkit-scrollbar { display: none; }
     .page-tab-btn {
-      flex: 1 0 auto;
-      min-width: 78px;
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
       border: 1.5px solid rgba(125, 211, 252, 0.35);
       background: rgba(255, 255, 255, 0.11);
       color: #f0f9ff;
       border-radius: 13px;
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 6px 2px;
+      font-size: 11.5px;
       font-weight: 900;
-      letter-spacing: 0.3px;
+      letter-spacing: 0px;
+      line-height: 1.15;
       cursor: pointer;
       white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
       text-align: center;
       transition: all 0.15s ease;
+    }
+    .page-tab-icon {
+      font-size: 18px;
+      line-height: 1;
+      display: block;
+    }
+    .page-tab-label {
+      font-size: 11px;
+      line-height: 1.15;
+      display: block;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
     }
     .page-tab-btn.active {
       background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
@@ -220,9 +250,11 @@
     }
     .btn-hamburger-menu {
       flex: 0 0 auto;
+      flex-shrink: 0;
+      width: 46px;
       height: 44px;
       min-width: 46px;
-      padding: 0 12px;
+      padding: 0;
       border-radius: 13px;
       font-size: 22px;
       font-weight: 900;
@@ -454,6 +486,38 @@
     .pages-list-item.active .pages-list-badge {
       background: rgba(255, 255, 255, 0.24); color: #ffffff;
     }
+    .pages-list-edit-row {
+      display: flex; align-items: center; gap: 5px; width: 100%;
+    }
+    .pages-list-icon-input {
+      width: 42px; height: 30px; border-radius: 8px;
+      border: 1.5px solid #7dd3fc; background: #ffffff; color: #04253a;
+      font-size: 16px; text-align: center; padding: 0 2px; flex-shrink: 0;
+    }
+    .pages-list-title-input {
+      flex: 1; min-width: 0; height: 30px; border-radius: 8px;
+      border: 1.5px solid #7dd3fc; background: #ffffff; color: #04253a;
+      font-size: 13px; font-weight: 800; padding: 0 8px;
+    }
+    .pages-list-edit-btn {
+      border: 1px solid #0284c7; background: #e0f2fe; color: #0369a1;
+      border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+    }
+    .pages-list-edit-btn.is-save {
+      border-color: #0d9488; background: #0d9488; color: #ffffff;
+    }
+    .pages-list-item.active .pages-list-edit-btn:not(.is-save) {
+      border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.22); color: #ffffff;
+    }
+    .pages-modal-icon-quick {
+      display: flex; flex-wrap: wrap; gap: 4px; width: 100%; padding-top: 4px;
+    }
+    .pages-modal-icon-opt {
+      border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 7px;
+      padding: 2px 5px; font-size: 14px; cursor: pointer; line-height: 1.2;
+    }
+    .pages-modal-icon-opt:hover { background: #cffafe; border-color: #0284c7; }
 
     .btn-sm {
       height: 28px; padding: 0 7px; border-radius: 8px; border: none;
@@ -1198,12 +1262,14 @@
       display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; text-align: left;
     }
     .guide3d-admin-current-label {
-      font-size: 10px; font-weight: 900; color: #fde047; letter-spacing: 0.3px; line-height: 1.2;
-    }
-    .guide3d-admin-current-stop {
-      font-size: 13px; font-weight: 900; color: #ffffff; line-height: 1.25;
+      font-size: 13px; font-weight: 900; color: #ffffff; letter-spacing: 0.2px; line-height: 1.25;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .guide3d-admin-current-stop {
+      font-size: 11px; font-weight: 800; color: #fde047; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
     .guide3d-admin-jump-btn {
       flex-shrink: 0; border: 1.5px solid #fef08a;
@@ -1245,17 +1311,120 @@
     }
     .guide3d-hotspot.no-blink .guide3d-hotspot-ring { animation: none; opacity: 0.75; }
     .guide3d-hotspot.no-blink .guide3d-hotspot-core { animation: none; }
+    /* === 四大視覺升級：亮白微透明底 + 細邊框、彩色圓形小徽章、向下指示小尖角 + 地面光點、點擊選中動態回饋 === */
     .guide3d-hotspot-label {
-      padding: 3px 7px; border-radius: 8px;
-      background: var(--pin-label-bg, rgba(4, 37, 58, 0.9));
-      color: var(--pin-label-color, #ffffff);
-      border: 1.5px solid var(--pin-label-border, var(--pin-color, #67e8f9));
-      font-size: var(--pin-label-font-size, 11px); font-weight: 900; line-height: 1.3;
-      white-space: pre; word-break: normal; overflow-wrap: normal; text-align: left;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 5px;
+      border-radius: 999px;
+      background: var(--pin-label-bg, rgba(255, 255, 255, 0.92));
+      color: var(--pin-label-color, #0f172a);
+      border: 1px solid var(--pin-label-border, rgba(15, 23, 42, 0.16));
+      font-size: var(--pin-label-font-size, 11px);
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: pre;
+      word-break: normal;
+      overflow-wrap: normal;
+      text-align: left;
       max-width: none;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 8px var(--pin-color, rgba(34, 211, 238, 0.55));
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       animation: none;
       pointer-events: none;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    /* 向下指示小尖角 */
+    .guide3d-hotspot-label:not(.no-box)::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--pin-label-bg, rgba(255, 255, 255, 0.92));
+      filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.18));
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* 地面光點 */
+    .guide3d-hotspot-label:not(.no-box)::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 7px);
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pin-cat-color, #0ea5e9);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 8px var(--pin-cat-color, rgba(14, 165, 233, 0.85)), 0 0 3px rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* 彩色圓形小徽章（立體小球） */
+    .guide3d-hotspot-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      min-width: 19px;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      background: linear-gradient(145deg, var(--pin-cat-light, #38bdf8) 0%, var(--pin-cat-color, #0284c7) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18),
+        0 2px 4px rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+    }
+    .guide3d-hotspot-label-text {
+      display: inline-block;
+      line-height: 1.25;
+    }
+    /* 類別配色 */
+    .guide3d-hotspot.cat-food {
+      --pin-cat-light: #fb923c;
+      --pin-cat-color: #ea580c;
+    }
+    .guide3d-hotspot.cat-water {
+      --pin-cat-light: #38bdf8;
+      --pin-cat-color: #0284c7;
+    }
+    .guide3d-hotspot.cat-stay {
+      --pin-cat-light: #34d399;
+      --pin-cat-color: #059669;
+    }
+    .guide3d-hotspot.cat-spot {
+      --pin-cat-light: #a78bfa;
+      --pin-cat-color: #7c3aed;
+    }
+    /* 點擊與選中動態回饋：微微放大並亮起暖黃色光圈 */
+    .guide3d-hotspot:active .guide3d-hotspot-label,
+    .guide3d-hotspot.is-selected .guide3d-hotspot-label {
+      transform: scale(1.06);
+      border-color: #facc15 !important;
+      box-shadow:
+        0 0 0 3px rgba(250, 204, 21, 0.72),
+        0 6px 18px rgba(245, 158, 11, 0.45),
+        0 2px 6px rgba(15, 23, 42, 0.15) !important;
+      z-index: 30;
+    }
+    .guide3d-hotspot:active,
+    .guide3d-hotspot.is-selected {
+      z-index: 30;
     }
     .guide3d-hotspot-label.no-box {
       background: transparent !important;
@@ -1457,100 +1626,62 @@
       border-radius: 10px;
     }
 
-    /* === 1. 精簡經典定位針（Pin）：紅金色 📍 +「目前位置」+ 輕微跳動 === */
-    .guide3d-cute-marker {
+    /* === 1. 方案一：路牌「微徽章 + 雷達波紋」融合法（移除上方大膠囊，改為右上角迷你 NOW 小圓標 + 正下方橘紅色雷達波紋） === */
+    .guide3d-now-mini-badge {
       position: absolute;
-      left: 50%;
-      bottom: calc(100% + 4px);
-      transform: translateX(-50%);
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-      z-index: 40;
-      animation: cuteMarkerBounce 1.1s ease-in-out infinite alternate;
-      filter: drop-shadow(0 4px 8px rgba(124, 45, 18, 0.45));
-    }
-    .guide3d-cute-bubble {
-      position: relative;
+      top: -9px;
+      right: -10px;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 2px 8px 2px 5px;
+      justify-content: center;
+      height: 17px;
+      padding: 0 5px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #ef4444 0%, #d97706 100%);
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
       border: 1.5px solid #fef08a;
       color: #ffffff;
-      font-size: 10.5px;
+      font-size: 8.5px;
       font-weight: 900;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      box-shadow:
-        0 2px 8px rgba(234, 88, 12, 0.6),
-        0 0 8px rgba(250, 204, 21, 0.5);
-      line-height: 1.2;
-    }
-    .guide3d-cute-pin-icon {
-      font-size: 13px;
+      letter-spacing: 0.4px;
       line-height: 1;
-      display: inline-block;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.55), 0 0 8px rgba(250, 204, 21, 0.65);
+      pointer-events: none;
+      z-index: 42;
+      animation: nowMiniBadgePop 1.4s ease-in-out infinite alternate;
     }
-    .guide3d-cute-text-wrap {
-      display: inline-flex;
-      align-items: center;
+    @keyframes nowMiniBadgePop {
+      0% { transform: scale(1) rotate(3deg); }
+      100% { transform: scale(1.08) rotate(3deg); }
     }
-    .guide3d-cute-arrow {
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 6px solid #fef08a;
-      margin-top: -1px;
-      position: relative;
-      z-index: 2;
+    /* 路牌正下方定位點改成同色系橘紅色雷達波紋（Pulse） */
+    .guide3d-hotspot.is-current-here .guide3d-hotspot-label:not(.no-box)::after {
+      border-top-color: #ea580c;
     }
-    .guide3d-pin-pulse {
-      position: relative;
-      width: 7px;
-      height: 7px;
-      margin-top: -2px;
-      border-radius: 50%;
-      background: #facc15;
-      border: 1.5px solid #ef4444;
-      box-shadow: 0 0 6px rgba(250, 204, 21, 0.95);
-      z-index: 1;
+    .guide3d-hotspot.is-current-here .guide3d-hotspot-label:not(.no-box)::before {
+      width: 9px;
+      height: 9px;
+      top: calc(100% + 7px);
+      background: radial-gradient(circle, #fef08a 0%, #f97316 52%, #ef4444 100%);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8), 0 0 10px rgba(249, 115, 22, 0.95);
+      animation: orangeRedGroundRadar 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      z-index: 3;
     }
-    .guide3d-pin-pulse::before,
-    .guide3d-pin-pulse::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      border: 1.5px solid #facc15;
-      background: rgba(250, 204, 21, 0.25);
-      transform: translate(-50%, -50%) scale(1);
-      animation: coralRadarPulse 1.6s ease-out infinite;
-    }
-    .guide3d-pin-pulse::after {
-      animation-delay: 0.8s;
+    @keyframes orangeRedGroundRadar {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 0 0 rgba(249, 115, 22, 0.65), 0 0 8px rgba(249, 115, 22, 0.9);
+      }
+      70% {
+        box-shadow: 0 0 0 14px rgba(239, 68, 68, 0), 0 0 0 24px rgba(249, 115, 22, 0), 0 0 12px rgba(239, 68, 68, 0.75);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 0 0 rgba(249, 115, 22, 0), 0 0 8px rgba(249, 115, 22, 0.9);
+      }
     }
     @keyframes coralRadarPulse {
       0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.95; }
       100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; }
-    }
-    @keyframes cuteEmojiMove {
-      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-      25% { transform: translateY(-1px) rotate(10deg) scale(1.06); }
-      50% { transform: translateY(1px) rotate(0deg) scale(1); }
-      75% { transform: translateY(-1px) rotate(-10deg) scale(1.06); }
-    }
-    @keyframes cuteMarkerBounce {
-      0% { transform: translate(-50%, 0px); }
-      100% { transform: translate(-50%, -7px); }
     }
     .guide3d-here-btn {
       border: 1px solid rgba(253, 224, 71, 0.7);
@@ -1684,67 +1815,119 @@
       display: flex; align-items: center; justify-content: center; padding: 10px;
     }
     .guide3d-modal-card {
+      --card-theme-primary: #0369a1;
+      --card-theme-dark: #075985;
+      --card-theme-grad: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+      --card-theme-soft: #e0f2fe;
+      --card-theme-border: #bae6fd;
+      --card-theme-accent: #0284c7;
       width: 100%; max-width: 480px; max-height: 92dvh;
-      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
-      border: 2px solid #22d3ee; border-radius: 18px;
+      background: linear-gradient(180deg, #f0f9ff 0%, var(--card-theme-soft) 100%);
+      border: 2px solid var(--card-theme-accent); border-radius: 18px;
       box-shadow: 0 12px 36px rgba(2, 24, 39, 0.65);
       overflow: hidden; display: flex; flex-direction: column; color: #04253a;
     }
-    .guide3d-modal-head {
-      background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+
+    .guide3d-modal-head,
+    .card-header {
+      background: var(--card-theme-grad);
       color: #fff; padding: 12px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-bottom: 2px solid rgba(165, 243, 252, 0.55);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.35);
     }
     .guide3d-modal-title {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
       font-size: 19px; line-height: 1.25; font-weight: 900; min-width: 0; word-break: break-word;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.2px; flex: 1;
     }
     .guide3d-modal-step-badge {
       display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 8px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      font-size: 12px; font-weight: 800; color: #e0f2fe;
-      letter-spacing: 0.3px; white-space: nowrap;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      font-size: 12px; font-weight: 900; color: #ffffff;
+      letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0;
     }
     .guide3d-modal-close {
-      border: 1.5px solid rgba(165, 243, 252, 0.7); background: rgba(4, 37, 58, 0.7);
-      color: #fff; width: 36px; height: 36px; border-radius: 999px;
-      font-size: 17px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.65); background: rgba(0, 0, 0, 0.26);
+      color: #fff; width: 34px; height: 34px; border-radius: 999px;
+      font-size: 16px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.12s ease, background 0.12s ease;
     }
+    .guide3d-modal-close:active { transform: scale(0.92); background: rgba(0, 0, 0, 0.45); }
     .guide3d-modal-body {
-      padding: 16px 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px;
+      padding: 12px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
     }
+    /* 2. 時間與共用提醒合併條 */
+    .card-notice,
+    .guide3d-modal-notice {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px;
+      width: 100%; padding: 7px 12px; border-radius: 999px;
+      background: #ffffff; border: 1.5px solid var(--card-theme-border);
+      color: var(--card-theme-dark);
+      font-size: 13px; font-weight: 800; line-height: 1.35; text-align: center;
+      box-shadow: 0 2px 6px rgba(4, 37, 58, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+    .guide3d-modal-meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px;
+      font-size: 12px; font-weight: 800; color: #04253a;
+      padding: 0;
+    }
+    .guide3d-modal-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 26px; padding: 0 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85); border: 1.2px solid var(--card-theme-accent);
+      color: var(--card-theme-dark);
+      line-height: 1; white-space: nowrap; flex-shrink: 0;
+      font-variant-numeric: tabular-nums; box-sizing: border-box;
+    }
+    /* 3. 主圖與導航按鈕 */
+    .card-hero,
     .guide3d-modal-photo-grid {
       position: relative;
       display: grid; grid-template-columns: 1fr; gap: 8px;
     }
-    .guide3d-modal-photo-nav-btn {
+    .guide3d-modal-hero-actions {
       position: absolute;
       right: 10px;
       bottom: 10px;
       z-index: 5;
       display: inline-flex;
       align-items: center;
+      gap: 7px;
+    }
+    .guide3d-modal-photo-nav-btn,
+    .guide3d-modal-photo-call-btn {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
       color: #ffffff;
       font-size: 12.5px;
       font-weight: 900;
       line-height: 1.1;
       white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(4, 37, 58, 0.5);
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(4, 37, 58, 0.42), 0 1px 2px rgba(0, 0, 0, 0.25);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       transition: transform 0.12s ease;
     }
-    .guide3d-modal-photo-nav-btn:active {
+    .guide3d-modal-photo-nav-btn {
+      background: var(--card-theme-primary, #0284c7);
+    }
+    .guide3d-modal-photo-call-btn {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    }
+    .guide3d-modal-photo-nav-btn:active,
+    .guide3d-modal-photo-call-btn:active {
       transform: scale(0.93);
     }
     .guide3d-modal-photo-grid.has-two {
@@ -1752,75 +1935,82 @@
     }
     .guide3d-modal-photo {
       width: 100%; max-height: 44dvh; min-height: 200px; object-fit: cover; object-position: center center;
-      border-radius: 12px; border: 1.5px solid #7dd3fc; display: block;
+      border-radius: 14px; border: 1.5px solid var(--card-theme-border); display: block;
     }
-    .guide3d-modal-meta {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px;
-      font-size: 12px; font-weight: 800; color: #04253a;
-      padding: 2px 0 0;
-    }
-    .guide3d-modal-pill {
-      display: inline-flex; align-items: center; gap: 3px;
-      height: 26px; padding: 0 9px; border-radius: 999px;
-      background: rgba(2, 132, 199, 0.12); border: 1.2px solid #0284c7;
-      line-height: 1; white-space: nowrap; flex-shrink: 0;
-      font-variant-numeric: tabular-nums; box-sizing: border-box;
-    }
+    /* 4. 內容資訊雙區塊 */
     .guide3d-modal-note {
       background: transparent; border: none;
-      border-radius: 14px; padding: 0; font-size: 17px; font-weight: 600; line-height: 1.7;
-      letter-spacing: 0.35px;
+      border-radius: 14px; padding: 0; font-size: 16px; font-weight: 600; line-height: 1.65;
+      letter-spacing: 0.2px;
       white-space: pre-wrap; word-break: break-word; color: #0f172a;
       box-shadow: none;
       display: flex; flex-direction: column; gap: 10px;
     }
     .guide3d-modal-note-line {
-      font-size: 17px; font-weight: 600; line-height: 1.68; color: #0f172a;
-      background: #ffffff; border: 1.5px solid #bae6fd; border-left: 5px solid #0284c7;
-      border-radius: 12px; padding: 11px 14px;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+      font-size: 15.5px; font-weight: 600; line-height: 1.6; color: #0f172a;
+      background: #ffffff; border: 1.5px solid var(--card-theme-border); border-left: 5px solid var(--card-theme-accent);
+      border-radius: 14px; padding: 11px 14px;
+      box-shadow: 0 2px 6px rgba(4, 37, 58, 0.06);
     }
     .guide3d-modal-note-line.is-hint {
-      font-size: 15.5px; font-weight: 800; color: #075985;
-      background: #e0f2fe; border: 1.5px solid #38bdf8; border-left: 5px solid #0284c7;
-      border-radius: 12px; padding: 10px 14px;
-      margin-bottom: 0;
+      font-size: 14.5px; font-weight: 800; color: var(--card-theme-dark);
+      background: rgba(255, 255, 255, 0.9); border: 1.5px solid var(--card-theme-accent); border-left: 5px solid var(--card-theme-primary);
+      border-radius: 14px; padding: 9px 14px;
     }
+    .info-box,
     .guide3d-modal-note-group {
-      background: #ffffff; border: 1.5px solid #5eead4; border-left: 5px solid #0d9488;
-      border-radius: 12px; padding: 12px 14px; margin-top: 2px;
-      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.08);
+      background: #ffffff; border: 1.5px solid var(--card-theme-border); border-left: 5px solid var(--card-theme-accent);
+      border-radius: 14px; padding: 12px 14px; margin-top: 0;
+      box-shadow: 0 2px 6px rgba(4, 37, 58, 0.07);
       display: flex; flex-direction: column; gap: 6px;
     }
     .guide3d-modal-note-group-title {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 16.5px; font-weight: 900; color: #0f766e;
+      font-size: 16px; font-weight: 900; color: var(--card-theme-dark);
+      letter-spacing: 0.3px;
     }
     .guide3d-modal-note-group-body {
-      font-size: 16.5px; font-weight: 600; color: #0f172a; line-height: 1.68;
+      font-size: 14.5px; font-weight: 600; color: #0f172a; line-height: 1.65;
     }
+    .guide3d-modal-note-group-body.is-route-line {
+      font-size: 14px; letter-spacing: -0.25px; white-space: nowrap;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .guide3d-modal-note-group-body.is-route-line::-webkit-scrollbar { display: none; }
+    /* 5. 底部切換列 */
+    .card-footer,
     .guide3d-modal-nav-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 13px 10px; background: #e0f2fe;
-      border-top: 1.5px solid #bae6fd; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px 12px; background: var(--card-theme-soft);
+      border-top: 1.5px solid var(--card-theme-border); flex-shrink: 0;
     }
     .guide3d-modal-nav-btn {
       flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 8px 10px; border-radius: 11px;
-      border: 1.5px solid #38bdf8; background: #ffffff; color: #0369a1;
+      padding: 9px 10px; border-radius: 12px;
+      border: 1.5px solid var(--card-theme-border); background: #ffffff; color: var(--card-theme-dark);
       font-size: 13.5px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);
-      transition: transform 0.12s ease, background 0.12s ease;
+      box-shadow: 0 2px 6px rgba(4, 37, 58, 0.08);
+      transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+    }
+    .guide3d-modal-nav-btn.is-next:not(:disabled) {
+      background: var(--card-theme-primary);
+      border-color: var(--card-theme-primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(4, 37, 58, 0.22);
     }
     .guide3d-modal-nav-btn:active:not(:disabled) {
-      transform: scale(0.96); background: #bae6fd;
+      transform: scale(0.96); opacity: 0.9;
     }
     .guide3d-modal-nav-btn:disabled {
-      opacity: 0.3; cursor: not-allowed; box-shadow: none; background: #f8fafc;
+      opacity: 0.35; cursor: not-allowed; box-shadow: none; background: rgba(255, 255, 255, 0.65);
+      color: #64748b; border-color: #cbd5e1;
     }
     .guide3d-modal-nav-counter {
-      font-size: 12.5px; font-weight: 900; color: #075985;
-      white-space: nowrap; min-width: 58px; text-align: center;
+      font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+      font-size: 15px; font-weight: 900; color: var(--card-theme-dark);
+      white-space: nowrap; min-width: 62px; text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
     }
     .guide3d-modal-card.slide-next {
       animation: guideModalSlideNext 0.22s ease-out;
@@ -1837,6 +2027,105 @@
       to { transform: translateX(0); opacity: 1; }
     }
 
+  
+    /* === 各分頁底部生動跑動／飛行／潛水圖標跑道 === */
+    .mascot-track {
+      flex-shrink: 0;
+      position: relative;
+      height: 28px;
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(4, 37, 58, 0.35) 0%, rgba(3, 28, 46, 0.92) 100%);
+      border-top: 1px solid rgba(125, 211, 252, 0.28);
+      pointer-events: none;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+    }
+    .mascot-track::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.15) 0%, rgba(34, 211, 238, 0.65) 50%, rgba(56, 189, 248, 0.15) 100%);
+    }
+    .mascot-runner {
+      position: absolute;
+      left: 0;
+      bottom: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 19px;
+      line-height: 1;
+      will-change: transform;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+      user-select: none;
+      white-space: nowrap;
+    }
+    .mascot-runner-inner {
+      display: inline-block;
+      will-change: transform;
+    }
+    .mascot-trail {
+      font-size: 11px;
+      opacity: 0.78;
+      letter-spacing: -1px;
+    }
+
+    /* 潛水（海龜 / 潛水員）：由左至右波浪上下浮沉 */
+    .mascot-runner.mode-dive {
+      animation: mascotCrossLR 14s linear infinite;
+    }
+    .mascot-runner.mode-dive .mascot-runner-inner {
+      animation: mascotDiveBob 2.2s ease-in-out infinite;
+    }
+
+    /* 飛行（海鷗 / 小飛機）：高空輕盈滑翔 + 偶爾振翅 */
+    .mascot-runner.mode-fly {
+      bottom: 6px;
+      animation: mascotCrossLR 11s linear infinite;
+    }
+    .mascot-runner.mode-fly .mascot-runner-inner {
+      animation: mascotFlyGlide 1.6s ease-in-out infinite;
+    }
+
+    /* 跑動（小螃蟹 / 機車）：貼地快跑 + 彈跳感 */
+    .mascot-runner.mode-run {
+      animation: mascotCrossRL 9.5s linear infinite;
+    }
+    .mascot-runner.mode-run .mascot-runner-inner {
+      animation: mascotRunBounce 0.48s ease-in-out infinite;
+    }
+
+    /* 悠游（魚群）：輕快悠游 */
+    .mascot-runner.mode-swim {
+      animation: mascotCrossRL 12.5s linear infinite;
+    }
+    .mascot-runner.mode-swim .mascot-runner-inner {
+      animation: mascotDiveBob 1.8s ease-in-out infinite;
+    }
+
+    @keyframes mascotCrossLR {
+      0%   { transform: translateX(-64px); }
+      100% { transform: translateX(calc(100vw + 64px)); }
+    }
+    @keyframes mascotCrossRL {
+      0%   { transform: translateX(calc(min(100vw, 520px) + 64px)); }
+      100% { transform: translateX(-64px); }
+    }
+    @keyframes mascotDiveBob {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50%      { transform: translateY(-6px) rotate(5deg); }
+    }
+    @keyframes mascotFlyGlide {
+      0%, 100% { transform: translateY(0px) rotate(-3deg) scale(1); }
+      50%      { transform: translateY(-5px) rotate(4deg) scale(1.06); }
+    }
+    @keyframes mascotRunBounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50%      { transform: translateY(-3.5px) rotate(-4deg); }
+    }
   </style>
 </head>
 <body>
@@ -1847,7 +2136,8 @@
           <div class="sub-view-name" id="topViewTitle" style="display:none;"></div>
         </div>
         <div class="topbar-right">
-          <span class="online-pill" id="onlineCountBadge" title="目前線上連線人數">👥 1</span>
+          <span class="online-pill" id="onlineCountBadge" title="目前線上連線人數"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> 1</span>
+          <button type="button" class="topbar-share-icon-btn" id="topbarShareBtn" title="分享行程連結" aria-label="分享行程連結"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
         </div>
       </div>
 
@@ -1862,6 +2152,13 @@
     </header>
 
     <div class="info-page" id="islandRouteContainer"></div>
+
+    <div class="mascot-track" id="mascotTrack" aria-hidden="true">
+      <div class="mascot-runner mode-dive" id="mascotRunner">
+        <span class="mascot-trail" id="mascotTrail">🫧🫧</span>
+        <span class="mascot-runner-inner" id="mascotIcon">🐢</span>
+      </div>
+    </div>
 
     <nav class="bottom-nav-shell" aria-label="主要導覽">
       <div class="page-tab-bar" id="pageTabBar"></div>
@@ -2588,7 +2885,25 @@
         btn.type = "button";
         btn.className = "page-tab-btn" + (currentTab === pg.id ? " active" : "");
         btn.dataset.tab = pg.id;
-        btn.textContent = pg.title;
+        const cleanTitle = String(pg.title || "").trim();
+        let { icon, text } = splitNoteLineEmoji(cleanTitle);
+        if (cleanTitle.includes("住宿")) {
+          text = "住宿資訊";
+          if (!icon) icon = "🏡";
+        } else if (!icon) {
+          if (cleanTitle.includes("行前") || cleanTitle.includes("準備")) icon = "📋";
+          else if (cleanTitle.includes("交通") || cleanTitle.includes("分組")) icon = "🛵";
+          else if (cleanTitle.includes("導覽")) icon = "🧭";
+          else if (cleanTitle.includes("位置") || cleanTitle.includes("地圖")) icon = "📍";
+          else icon = "🖼️";
+        }
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "page-tab-icon";
+        iconSpan.textContent = icon;
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "page-tab-label";
+        labelSpan.textContent = text || cleanTitle;
+        btn.append(iconSpan, labelSpan);
         btn.addEventListener("click", () => {
           currentTab = pg.id;
           if (pg.id === "guide3d" && ["day1", "day2", "day3"].includes(cloudRouteState.activeDay)) {
@@ -2620,15 +2935,106 @@
     const pagesModalCloseBtn = document.getElementById("pagesModalCloseBtn");
     const pagesModalCloseIcon = document.getElementById("pagesModalCloseIcon");
 
+    const PAGE_MENU_QUICK_ICONS = ["🧭", "🖼️", "📋", "🛵", "🏡", "📍", "🗺️", "🍜", "🏖️", "🤿", "🐢", "🚢", "🎒", "📸", "⭐", "🔥"];
+    let editingPageMenuId = null;
+
     function renderPagesMenuList() {
       pagesModalList.innerHTML = "";
       const pages = cloudRouteState.pages || DEFAULT_PAGES;
       pages.forEach((pg, idx) => {
         const isVis = pg.visible !== false;
         const isAct = currentTab === pg.id;
+        const isEditingThis = editingPageMenuId === pg.id;
 
         const row = document.createElement("div");
         row.className = "pages-list-item" + (isAct ? " active" : "") + (isVis ? "" : " is-hidden");
+        if (isEditingThis) {
+          row.style.flexDirection = "column";
+          row.style.alignItems = "stretch";
+          row.style.background = "#e0f2fe";
+          row.style.color = "#04253a";
+          row.style.borderColor = "#0284c7";
+        }
+
+        if (isEditingThis) {
+          const { icon: curIcon, text: curText } = splitNoteLineEmoji(String(pg.title || "").trim());
+
+          const editRow = document.createElement("div");
+          editRow.className = "pages-list-edit-row";
+
+          const iconIn = document.createElement("input");
+          iconIn.type = "text";
+          iconIn.className = "pages-list-icon-input";
+          iconIn.value = curIcon || "";
+          iconIn.placeholder = "圖";
+          iconIn.title = "輸入圖標（Emoji）";
+
+          const titleIn = document.createElement("input");
+          titleIn.type = "text";
+          titleIn.className = "pages-list-title-input";
+          titleIn.value = curText || "";
+          titleIn.placeholder = "輸入頁面名稱";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "pages-list-edit-btn is-save";
+          saveBtn.textContent = "💾 儲存";
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "pages-list-edit-btn";
+          cancelBtn.textContent = "取消";
+
+          const doSave = () => {
+            const ic = iconIn.value.trim();
+            const tx = titleIn.value.trim();
+            const fallbackTitle = (DEFAULT_PAGES.find(d => d.id === pg.id)?.title) || pg.id;
+            const nextTitle = (ic || tx) ? `${ic ? ic + " " : ""}${tx}`.trim() : fallbackTitle;
+            pg.title = nextTitle;
+            editingPageMenuId = null;
+            renderPageTabs();
+            syncTopHeaderTitle();
+            renderPagesMenuList();
+            if (isAdmin) {
+              pushCloudState(cloudRouteState, `✅ 已更新頁面「${pg.title}」並同步`);
+            } else {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (err) {}
+              showToast(`✅ 已更新頁面「${pg.title}」`);
+            }
+          };
+
+          saveBtn.addEventListener("click", (e) => { e.stopPropagation(); doSave(); });
+          cancelBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            editingPageMenuId = null;
+            renderPagesMenuList();
+          });
+          titleIn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); doSave(); }
+            if (e.key === "Escape") { editingPageMenuId = null; renderPagesMenuList(); }
+          });
+
+          editRow.append(iconIn, titleIn, saveBtn, cancelBtn);
+
+          const quickRow = document.createElement("div");
+          quickRow.className = "pages-modal-icon-quick";
+          PAGE_MENU_QUICK_ICONS.forEach(emo => {
+            const qb = document.createElement("button");
+            qb.type = "button";
+            qb.className = "pages-modal-icon-opt";
+            qb.textContent = emo;
+            qb.addEventListener("click", (e) => {
+              e.stopPropagation();
+              iconIn.value = emo;
+            });
+            quickRow.appendChild(qb);
+          });
+
+          row.append(editRow, quickRow);
+          pagesModalList.appendChild(row);
+          setTimeout(() => titleIn.focus(), 40);
+          return;
+        }
 
         const titleBtn = document.createElement("button");
         titleBtn.type = "button";
@@ -2660,6 +3066,17 @@
           actions.appendChild(badge);
         }
 
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "pages-list-edit-btn";
+        editBtn.textContent = "✏️ 編輯";
+        editBtn.title = "編輯此頁面名稱與圖標";
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          editingPageMenuId = pg.id;
+          renderPagesMenuList();
+        });
+
         const visBtn = document.createElement("button");
         visBtn.type = "button";
         visBtn.className = "pages-list-vis-btn" + (isVis ? "" : " is-off");
@@ -2687,7 +3104,7 @@
           }
         });
 
-        actions.appendChild(visBtn);
+        actions.append(editBtn, visBtn);
         row.append(titleBtn, actions);
         pagesModalList.appendChild(row);
       });
@@ -2732,7 +3149,7 @@
 
     function updateOnlineBadge() {
       const el = document.getElementById("onlineCountBadge");
-      if (el) el.textContent = `👥 ${Math.max(1, onlineCount)}`;
+      if (el) el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> ${Math.max(1, onlineCount)}`;
     }
 
     let db = null;
@@ -3000,7 +3417,7 @@
       return ok;
     }
 
-    document.getElementById("shareAppBtn").addEventListener("click", async () => {
+    async function handleShareItinerary() {
       closeHamburgerMenu();
       const shareUrl = buildExternalBrowserShareUrl();
       const shareTitle = cloudRouteState.headerTitle || DEFAULT_HEADER_TITLE;
@@ -3024,7 +3441,10 @@
       } catch (err) {
         window.prompt("請手動複製以下分享連結：", shareUrl);
       }
-    });
+    }
+    document.getElementById("shareAppBtn").addEventListener("click", handleShareItinerary);
+    const topbarShareBtn = document.getElementById("topbarShareBtn");
+    if (topbarShareBtn) topbarShareBtn.addEventListener("click", handleShareItinerary);
 
     function openPinModal(desc, onSuccess) {
       pendingPinCallback = onSuccess;
@@ -5595,6 +6015,23 @@
       return calcStayDurationText(st.time, st.time2);
     }
 
+
+
+    function extractStopPhone(stop) {
+      if (stop && stop.phone && String(stop.phone).trim()) return String(stop.phone).trim();
+      const raw = String((stop && stop.note) || "");
+      const m = raw.match(/(0\d{1,3}[-\s]?\d{3,4}[-\s]?\d{3,4}|09\d{2}[-\s]?\d{3}[-\s]?\d{3})/);
+      return m ? m[1].replace(/\s+/g, "") : "";
+    }
+
+    function formatGroupHeaderText(line) {
+      return String(line || "")
+        .replace(/(\p{Extended_Pictographic}(?:️|︎)?)\s*\[([A-Z]組)\]\s*(\d+人?)/gu, "$1 $2（$3）")
+        .replace(/\[([A-Z]組)\]\s*(\d+人?)/g, " $1（$2）")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
     function openGuideStopModal(stop, stopIdx, dayKey, slideDir = "") {
       if (!stop) return;
       const old = document.getElementById("guide3dStopModal");
@@ -5606,7 +6043,6 @@
       const curIdx = Math.max(0, Math.min(totalStops - 1, Number(stopIdx) || 0));
       const hasPrev = curIdx > 0;
       const hasNext = curIdx < totalStops - 1;
-
       const backdrop = document.createElement("div");
       backdrop.id = "guide3dStopModal";
       backdrop.className = "guide3d-modal-backdrop";
@@ -5648,8 +6084,9 @@
         }
       };
 
+      // 1. 頂部標題列 (.card-header)
       const head = document.createElement("div");
-      head.className = "guide3d-modal-head";
+      head.className = "guide3d-modal-head card-header";
 
       const title = document.createElement("div");
       title.className = "guide3d-modal-title";
@@ -5676,32 +6113,72 @@
       const photos = [stop.photo, stop.photo2]
         .map(s => normalizeImageUrl(s))
         .filter(Boolean);
-      const meta = document.createElement("div");
-      meta.className = "guide3d-modal-meta";
-      if (stop.time) {
-        const p = document.createElement("span");
-        p.className = "guide3d-modal-pill";
-        p.textContent = `🕒 ${stop.time}${stop.time2 ? " ～ " + stop.time2 : ""}`;
-        meta.appendChild(p);
-      }
+
+      // 2. 時間與共用提醒合併條 (.card-notice)
+      const rawModalNote = String(stop.note || "").replace(/\r\n/g, "\n").trim();
+      const rawBlocks = rawModalNote
+        ? rawModalNote.split(/\n\s*\n+/).map(b => b.replace(/⏩/g, " → ").trim()).filter(Boolean)
+        : [];
+      let mergedHintText = "";
+      const remainingBlocks = [];
+      rawBlocks.forEach((blk) => {
+        const lines = blk.split(/\n/).map(l => l.trim()).filter(Boolean);
+        const keepLines = [];
+        lines.forEach((ln) => {
+          if (!mergedHintText && (ln.includes("預計時間參考") || ln.includes("預計時間請參考"))) {
+            mergedHintText = ln.replace(/[！!]+$/, "").trim();
+          } else {
+            keepLines.push(ln);
+          }
+        });
+        if (keepLines.length > 0) remainingBlocks.push(keepLines.join("\n"));
+      });
+
+      const timeStr = String(stop.time || "").trim();
+      const timeDisplay = timeStr
+        ? `🕒 ${timeStr}${stop.time2 ? " ～ " + stop.time2 : ""}`
+        : "🕒 時間待定";
       const stayText = getStayDurationDisplay(stop);
-      if (stayText) {
-        const p = document.createElement("span");
-        p.className = "guide3d-modal-pill";
-        p.style.background = "rgba(13, 148, 136, 0.16)";
-        p.style.borderColor = "#14b8a6";
-        p.style.color = "#0f766e";
-        p.textContent = `⏱️ ${stayText}`;
-        meta.appendChild(p);
+
+      if (mergedHintText || timeStr === "待定" || (!timeStr && mergedHintText)) {
+        const noticeBar = document.createElement("div");
+        noticeBar.className = "guide3d-modal-notice card-notice";
+        const parts = [timeStr === "待定" || !timeStr ? "🕒 時間待定" : timeDisplay];
+        if (stayText) parts.push(`⏱️ ${stayText}`);
+        if (mergedHintText) {
+          const prettyHint = mergedHintText.includes("分組交通") && !mergedHintText.includes("「")
+            ? "預計時間請參考「分組交通」"
+            : mergedHintText;
+          parts.push(prettyHint);
+        }
+        noticeBar.textContent = parts.join(" ｜ ");
+        body.appendChild(noticeBar);
+      } else {
+        const meta = document.createElement("div");
+        meta.className = "guide3d-modal-meta";
+        if (stop.time) {
+          const p = document.createElement("span");
+          p.className = "guide3d-modal-pill";
+          p.textContent = timeDisplay;
+          meta.appendChild(p);
+        }
+        if (stayText) {
+          const p = document.createElement("span");
+          p.className = "guide3d-modal-pill";
+          p.textContent = `⏱️ ${stayText}`;
+          meta.appendChild(p);
+        }
+        if (meta.childElementCount > 0) body.appendChild(meta);
       }
 
-      if (meta.childElementCount > 0) body.appendChild(meta);
-
-      const gIcon = cloudRouteState.guideNavBtnIcon || "🏍️";
+      // 3. 主圖與導航／聯繫按鈕 (.card-hero)
+      const gIcon = cloudRouteState.guideNavBtnIcon || "🐢";
       const gText = cloudRouteState.guideNavBtnText || "導航";
+      const stopPhone = extractStopPhone(stop);
+
       if (photos.length > 0) {
         const grid = document.createElement("div");
-        grid.className = "guide3d-modal-photo-grid" + (photos.length === 2 ? " has-two" : "");
+        grid.className = "guide3d-modal-photo-grid card-hero" + (photos.length === 2 ? " has-two" : "");
         photos.forEach((src) => {
           const im = document.createElement("img");
           im.className = "guide3d-modal-photo";
@@ -5710,6 +6187,18 @@
           im.referrerPolicy = "no-referrer";
           grid.appendChild(im);
         });
+        const heroActions = document.createElement("div");
+        heroActions.className = "guide3d-modal-hero-actions";
+
+        if (stopPhone) {
+          const callBtn = document.createElement("a");
+          callBtn.className = "guide3d-modal-photo-call-btn";
+          callBtn.href = `tel:${stopPhone}`;
+          callBtn.textContent = "📞 聯繫";
+          callBtn.addEventListener("click", (ev) => ev.stopPropagation());
+          heroActions.appendChild(callBtn);
+        }
+
         const photoNavBtn = document.createElement("button");
         photoNavBtn.type = "button";
         photoNavBtn.className = "guide3d-modal-photo-nav-btn";
@@ -5720,42 +6209,45 @@
           ev.stopPropagation();
           openGoogleMotorbikeNavigation(stop);
         });
-        grid.appendChild(photoNavBtn);
+        heroActions.appendChild(photoNavBtn);
+
+        grid.appendChild(heroActions);
         body.appendChild(grid);
       }
 
+      // 4. 內容資訊雙區塊 (.info-box)
       const noteBox = document.createElement("div");
       noteBox.className = "guide3d-modal-note";
-      const rawModalNote = String(stop.note || "").replace(/\r\n/g, "\n").trim();
-      if (!rawModalNote) {
+      if (remainingBlocks.length === 0) {
         const emptyLine = document.createElement("div");
-        emptyLine.className = "guide3d-modal-note-line";
-        emptyLine.style.opacity = "0.6";
+        emptyLine.className = "guide3d-modal-note-line info-box";
+        emptyLine.style.opacity = "0.65";
         emptyLine.textContent = "尚無備註說明";
         noteBox.appendChild(emptyLine);
       } else {
-        const blocks = rawModalNote.split(/\n\s*\n+/).map(b => b.replace(/⏩/g, " → ").trim()).filter(Boolean);
-        blocks.forEach((block, bIdx) => {
+        remainingBlocks.forEach((block, bIdx) => {
           const lines = block.split(/\n/).map(l => l.trim()).filter(Boolean);
           const firstLine = lines[0] || "";
-          const isGroupHeader = /\[[A-Z]組\]/.test(firstLine);
+          const isGroupHeader = /\[[A-Z]組\]/.test(firstLine) || /[A-Z]組（/.test(firstLine);
           if (isGroupHeader) {
             const grp = document.createElement("div");
-            grp.className = "guide3d-modal-note-group";
+            grp.className = "guide3d-modal-note-group info-box";
             const gTitle = document.createElement("div");
             gTitle.className = "guide3d-modal-note-group-title";
-            gTitle.textContent = firstLine;
+            gTitle.textContent = formatGroupHeaderText(firstLine);
             grp.appendChild(gTitle);
             if (lines.length > 1) {
+              const bodyStr = lines.slice(1).join("\n");
               const gBody = document.createElement("div");
-              gBody.className = "guide3d-modal-note-group-body";
-              gBody.textContent = lines.slice(1).join("\n");
+              const isRoute = bodyStr.includes("→") && lines.length === 2;
+              gBody.className = "guide3d-modal-note-group-body" + (isRoute ? " is-route-line" : "");
+              gBody.textContent = bodyStr;
               grp.appendChild(gBody);
             }
             noteBox.appendChild(grp);
           } else {
             const lineEl = document.createElement("div");
-            lineEl.className = "guide3d-modal-note-line" + (bIdx === 0 && (firstLine.includes("預計時間") || firstLine.includes("預計") || firstLine.includes("時間")) ? " is-hint" : "");
+            lineEl.className = "guide3d-modal-note-line info-box" + (bIdx === 0 && (firstLine.includes("預計時間") || firstLine.includes("預計")) ? " is-hint" : "");
             lineEl.textContent = block;
             noteBox.appendChild(lineEl);
           }
@@ -5766,6 +6258,14 @@
       if (photos.length === 0) {
         const actionRow = document.createElement("div");
         actionRow.style.cssText = "display:flex; gap:8px; justify-content:flex-end;";
+
+        if (stopPhone) {
+          const callBtn = document.createElement("a");
+          callBtn.className = "guide3d-modal-photo-call-btn";
+          callBtn.href = `tel:${stopPhone}`;
+          callBtn.textContent = "📞 聯繫";
+          actionRow.appendChild(callBtn);
+        }
 
         const navBtn = document.createElement("button");
         navBtn.type = "button";
@@ -5784,14 +6284,14 @@
         body.appendChild(actionRow);
       }
 
-      // 前後一站切換列
+      // 5. 底部切換列 (.card-footer)
       if (totalStops > 1) {
         const navRow = document.createElement("div");
-        navRow.className = "guide3d-modal-nav-row";
+        navRow.className = "guide3d-modal-nav-row card-footer";
 
         const prevBtn = document.createElement("button");
         prevBtn.type = "button";
-        prevBtn.className = "guide3d-modal-nav-btn";
+        prevBtn.className = "guide3d-modal-nav-btn is-prev";
         prevBtn.textContent = "‹ 上一站";
         prevBtn.disabled = !hasPrev;
         prevBtn.addEventListener("click", (ev) => {
@@ -5805,8 +6305,8 @@
 
         const nextBtn = document.createElement("button");
         nextBtn.type = "button";
-        nextBtn.className = "guide3d-modal-nav-btn";
-        nextBtn.textContent = (hasNext && stop.rideMinutes > 0) ? `下一站${stop.rideMinutes}分 ›` : "下一站 ›";
+        nextBtn.className = "guide3d-modal-nav-btn is-next";
+        nextBtn.textContent = (hasNext && stop.rideMinutes > 0) ? `下一站 ${stop.rideMinutes}分 ›` : "下一站 ›";
         nextBtn.disabled = !hasNext;
         nextBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -5816,7 +6316,6 @@
         navRow.append(prevBtn, counter, nextBtn);
         card.append(head, body, navRow);
 
-        // 支援左右滑動切換前後一站
         let touchStartX = 0;
         let touchStartY = 0;
         card.addEventListener("touchstart", (e) => {
@@ -5972,7 +6471,7 @@
         const dayOrderIndex = (d) => ["day1", "day2", "day3"].indexOf(d);
 
         // === 2. 路線進度連線 SVG（已走過：亮金橘發光虛線｜未走過：半透明虛線） ===
-        if (gCfg.pins.length > 1) {
+        if (gCfg.pins.length > 1 && guideDay !== "day3") {
           const sortedPins = [...gCfg.pins].sort((a, b) => Number(a.stopIdx) - Number(b.stopIdx));
           const svgNS = "http://www.w3.org/2000/svg";
           const routeSvg = document.createElementNS(svgNS, "svg");
@@ -5987,23 +6486,7 @@
               dayOrderIndex(guideDay) < dayOrderIndex(adminActiveDay) ||
               (guideDay === adminActiveDay && Number(p2.stopIdx) <= adminActiveStopIdx);
 
-            if (isSegmentDone) {
-              const glowLine = document.createElementNS(svgNS, "line");
-              glowLine.setAttribute("x1", p1.x);
-              glowLine.setAttribute("y1", p1.y);
-              glowLine.setAttribute("x2", p2.x);
-              glowLine.setAttribute("y2", p2.y);
-              glowLine.classList.add("guide3d-route-done-glow");
-              routeSvg.appendChild(glowLine);
-
-              const doneLine = document.createElementNS(svgNS, "line");
-              doneLine.setAttribute("x1", p1.x);
-              doneLine.setAttribute("y1", p1.y);
-              doneLine.setAttribute("x2", p2.x);
-              doneLine.setAttribute("y2", p2.y);
-              doneLine.classList.add("guide3d-route-done-line");
-              routeSvg.appendChild(doneLine);
-            } else {
+            if (!isSegmentDone) {
               const todoLine = document.createElementNS(svgNS, "line");
               todoLine.setAttribute("x1", p1.x);
               todoLine.setAttribute("y1", p1.y);
@@ -6027,7 +6510,16 @@
           hs.type = "button";
           const rawPinText = String((typeof pin.label === "string" && pin.label.length > 0) ? pin.label : (st ? st.name || "" : ""));
           const isHomestayNudge = rawPinText.includes("回民宿");
-          hs.className = "guide3d-hotspot" + (canEdit ? " editing" : "") + (pin.blink === false ? " no-blink" : "") + (isHere ? " is-current-here" : "") + (isCompleted ? " is-completed" : "") + (isHomestayNudge ? " nudge-homestay" : "");
+          const getPinCategoryClass = (txt) => {
+            const s = String(txt || "");
+            if (/民宿|入住|退房|謐之境|回民宿|住宿/.test(s)) return "cat-stay";
+            if (/餐|麵|滷味|BBQ|烤|冰|愛玉|麻花|魷魚|梨小龍|香村|Sea Daze|晚餐|午餐|早餐|吃/.test(s)) return "cat-food";
+            if (/港|船|獨木舟|玻璃船|深潛|浮潛|海龜|花瓶岩|沙灘|蛤板灣|望海亭|厚石魚澳|登船|玩水|海/.test(s)) return "cat-water";
+            return "cat-spot";
+          };
+          const pinCatClass = getPinCategoryClass(rawPinText);
+          const isSelectedPin = (window._selectedGuidePinKey === `${guideDay}_${pIdx}`);
+          hs.className = "guide3d-hotspot " + pinCatClass + (canEdit ? " editing" : "") + (pin.blink === false ? " no-blink" : "") + (isHere ? " is-current-here" : "") + (isCompleted ? " is-completed" : "") + (isHomestayNudge ? " nudge-homestay" : "") + (isSelectedPin ? " is-selected" : "");
           hs.style.left = `${pin.x}%`;
           hs.style.top = `${pin.y}%`;
           hs.style.setProperty("--pin-core-size", `${pinSize}px`);
@@ -6057,7 +6549,10 @@
             const lbl = document.createElement("div");
             lbl.className = "guide3d-hotspot-label" + (pin.showBox === false ? " no-box" : "");
             if (pin.showBox !== false) {
-              if (pin.labelBg === "transparent") {
+              if (guideDay === "day2" || guideDay === "day3") {
+                lbl.style.setProperty("--pin-label-bg", "rgba(255, 255, 255, 0.92)");
+                lbl.style.setProperty("--pin-label-border", "rgba(15, 23, 42, 0.16)");
+              } else if (pin.labelBg === "transparent") {
                 lbl.style.setProperty("--pin-label-bg", "transparent");
                 lbl.style.setProperty("--pin-label-border", "transparent");
                 lbl.style.boxShadow = "none";
@@ -6065,49 +6560,45 @@
                 lbl.style.setProperty("--pin-label-bg", pin.labelBg);
               }
             }
-            if (pin.labelColor === "transparent") {
+            if (guideDay === "day2" || guideDay === "day3") {
+              lbl.style.setProperty("--pin-label-color", "#0f172a");
+            } else if (pin.labelColor === "transparent") {
               lbl.style.setProperty("--pin-label-color", "transparent");
             } else if (isHexColor(pin.labelColor)) {
               lbl.style.setProperty("--pin-label-color", pin.labelColor);
             }
             const rawLbl = (typeof pin.label === "string" && pin.label.length > 0) ? pin.label : (st ? String(st.name || "") : `站點 ${pin.stopIdx + 1}`);
+            const cleanLblText = rawLbl.replace(/^\s*\d+\s*[.、．｜|]\s*/, "").trim() || rawLbl;
+            const badge = document.createElement("span");
+            badge.className = "guide3d-hotspot-badge";
+            badge.textContent = isCompleted ? "✓" : String(pin.stopIdx + 1);
+
+            const txtSpan = document.createElement("span");
+            txtSpan.className = "guide3d-hotspot-label-text";
+            txtSpan.textContent = cleanLblText;
+
             if (isCompleted) {
               lbl.style.position = "relative";
-              const chk = document.createElement("span");
-              chk.className = "guide3d-completed-check";
-              chk.textContent = "✔";
               const stamp = document.createElement("span");
               stamp.className = "guide3d-arrived-stamp";
               stamp.textContent = "🐢已抵達";
-              lbl.append(chk, document.createTextNode(rawLbl), stamp);
+              lbl.append(badge, txtSpan, stamp);
             } else {
-              lbl.textContent = rawLbl;
+              lbl.append(badge, txtSpan);
             }
             hs.appendChild(lbl);
           }
 
           if (isHere) {
-            const cuteWrap = document.createElement("div");
-            cuteWrap.className = "guide3d-cute-marker";
-            const bubble = document.createElement("div");
-            bubble.className = "guide3d-cute-bubble";
-
-            const pinIcon = document.createElement("span");
-            pinIcon.className = "guide3d-cute-pin-icon";
-            pinIcon.textContent = "📍";
-            bubble.appendChild(pinIcon);
-
-            const txtWrap = document.createElement("span");
-            txtWrap.className = "guide3d-cute-text-wrap";
-            txtWrap.textContent = "目前位置";
-            bubble.appendChild(txtWrap);
-
-            const arrow = document.createElement("div");
-            arrow.className = "guide3d-cute-arrow";
-            const pulseTip = document.createElement("div");
-            pulseTip.className = "guide3d-pin-pulse";
-            cuteWrap.append(bubble, arrow, pulseTip);
-            hs.appendChild(cuteWrap);
+            const nowBadge = document.createElement("span");
+            nowBadge.className = "guide3d-now-mini-badge";
+            nowBadge.textContent = "NOW";
+            const targetLbl = hs.querySelector(".guide3d-hotspot-label");
+            if (targetLbl) {
+              targetLbl.appendChild(nowBadge);
+            } else {
+              hs.appendChild(nowBadge);
+            }
           }
 
           if (canEdit) {
@@ -6148,6 +6639,9 @@
                 showToast("⚠️ 該呼吸燈尚未綁定有效站點");
                 return;
               }
+              window._selectedGuidePinKey = `${guideDay}_${pIdx}`;
+              photoWrap.querySelectorAll(".guide3d-hotspot.is-selected").forEach(el => el.classList.remove("is-selected"));
+              hs.classList.add("is-selected");
               if (isAdmin) {
                 // 同步到雲端：三日導覽「我們在這」與下方狀態列立即跟著切換
                 cloudRouteState.activeDay = guideDay;
@@ -6240,15 +6734,18 @@
 
           const lbl = document.createElement("div");
           lbl.className = "guide3d-admin-current-label";
-          lbl.textContent = `👑 管理者目前位置（${dayShortMap[adminDayId]}）`;
-
           const stopTxt = document.createElement("div");
           stopTxt.className = "guide3d-admin-current-stop";
           if (adminStop) {
-            const ic = (adminStop.icon && !/^https?:\/\//i.test(adminStop.icon) && !adminStop.icon.startsWith("data:")) ? `${adminStop.icon} ` : "";
-            stopTxt.textContent = `${ic}第 ${adminIdx + 1} 站｜${String(adminStop.name || "").replace(/\r?\n/g, " ")}`;
+            const cleanStopName = String(adminStop.name || "").replace(/\r?\n/g, " ").trim();
+            lbl.textContent = `📍 第 ${adminIdx + 1} 站｜${cleanStopName}`;
+
+            const noteFirstLine = String(adminStop.note || "").replace(/\r\n/g, "\n").split(/\n/).map(s => s.trim()).filter(Boolean)[0] || "準備出發";
+            const timePart = adminStop.time ? `${adminStop.time} ` : "";
+            stopTxt.textContent = `⏰ ${timePart}${noteFirstLine}`;
           } else {
-            stopTxt.textContent = "尚未選擇站點";
+            lbl.textContent = "📍 尚未選擇站點";
+            stopTxt.textContent = "⏰ 請點選地圖站點查看行程";
           }
 
           txtWrap.append(lbl, stopTxt);
@@ -6747,6 +7244,31 @@
       }
     }
 
+
+    function updateMascotForTab(tabId) {
+      const runner = document.getElementById("mascotRunner");
+      const iconEl = document.getElementById("mascotIcon");
+      const trailEl = document.getElementById("mascotTrail");
+      if (!runner || !iconEl || !trailEl) return;
+
+      const presets = {
+        guide3d: { icon: "🐢", trail: "🫧🫧", mode: "mode-dive" },
+        photo1:  { icon: "🕊️", trail: "✨",   mode: "mode-fly"  },
+        photo2:  { icon: "🦀", trail: "💨",   mode: "mode-run"  },
+        photo3:  { icon: "🐠", trail: "🫧",   mode: "mode-swim" },
+        photo4:  { icon: "✈️", trail: "☁️",   mode: "mode-fly"  }
+      };
+      const cfg = presets[tabId] || presets.guide3d;
+      runner.className = "mascot-runner " + cfg.mode;
+      iconEl.textContent = cfg.icon;
+      trailEl.textContent = cfg.trail;
+
+      // Restart animation cleanly when switching tabs
+      runner.style.animation = "none";
+      void runner.offsetWidth;
+      runner.style.animation = "";
+    }
+
     function renderCurrentView() {
       if (currentTab.startsWith("photo")) {
         renderFullPhotoPage(currentTab);
@@ -6754,6 +7276,7 @@
         currentTab = "guide3d";
         renderGuide3dPage();
       }
+      updateMascotForTab(currentTab);
     }
 
     renderPageTabs();
