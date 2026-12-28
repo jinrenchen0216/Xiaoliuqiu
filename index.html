@@ -2028,27 +2028,61 @@
     }
 
   
-    /* === 各分頁底部生動跑動／飛行／潛水圖標跑道 === */
+    /* === 各分頁底部海洋動畫跑道（海裡波光 + 氣泡 + 可自訂圖標與重複時間） === */
     .mascot-track {
       flex-shrink: 0;
       position: relative;
-      height: 28px;
+      height: 36px;
       width: 100%;
       overflow: hidden;
-      background: linear-gradient(180deg, rgba(4, 37, 58, 0.35) 0%, rgba(3, 28, 46, 0.92) 100%);
-      border-top: 1px solid rgba(125, 211, 252, 0.28);
-      pointer-events: none;
+      background: linear-gradient(180deg, #0096c7 0%, #023e8a 58%, #031c2e 100%);
+      border-top: 1.5px solid rgba(125, 211, 252, 0.55);
+      pointer-events: auto;
       z-index: 999;
       display: flex;
       align-items: center;
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.22);
+    }
+    .mascot-track::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        -22deg,
+        rgba(255, 255, 255, 0.13) 0px,
+        rgba(255, 255, 255, 0.13) 10px,
+        transparent 10px,
+        transparent 32px
+      );
+      animation: xlqBeamShift 8s ease-in-out infinite alternate;
     }
     .mascot-track::after {
       content: "";
       position: absolute;
       left: 0; right: 0; bottom: 0;
-      height: 3px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.15) 0%, rgba(34, 211, 238, 0.65) 50%, rgba(56, 189, 248, 0.15) 100%);
+      height: 4px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.2) 0%, rgba(34, 211, 238, 0.85) 50%, rgba(56, 189, 248, 0.2) 100%);
     }
+    .mascot-ocean-bubbles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .mascot-ocean-bubbles span {
+      position: absolute;
+      bottom: -8px;
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
+      animation: xlqRiseBubble 3.6s infinite ease-in;
+    }
+    .mascot-ocean-bubbles span:nth-child(1) { width: 5px; height: 5px; left: 10%; animation-duration: 3.1s; }
+    .mascot-ocean-bubbles span:nth-child(2) { width: 7px; height: 7px; left: 32%; animation-duration: 4.0s; animation-delay: 0.7s; }
+    .mascot-ocean-bubbles span:nth-child(3) { width: 4px; height: 4px; left: 58%; animation-duration: 2.9s; animation-delay: 1.4s; }
+    .mascot-ocean-bubbles span:nth-child(4) { width: 6px; height: 6px; left: 78%; animation-duration: 3.8s; animation-delay: 0.4s; }
+    .mascot-ocean-bubbles span:nth-child(5) { width: 5px; height: 5px; left: 91%; animation-duration: 3.3s; animation-delay: 1.9s; }
     .mascot-runner {
       position: absolute;
       left: 0;
@@ -2075,7 +2109,7 @@
 
     /* 潛水（海龜 / 潛水員）：由左至右波浪上下浮沉 */
     .mascot-runner.mode-dive {
-      animation: mascotCrossLR 14s linear infinite;
+      animation: mascotCrossLR var(--mascot-duration, 14s) linear infinite;
     }
     .mascot-runner.mode-dive .mascot-runner-inner {
       animation: mascotDiveBob 2.2s ease-in-out infinite;
@@ -2084,7 +2118,7 @@
     /* 飛行（海鷗 / 小飛機）：高空輕盈滑翔 + 偶爾振翅 */
     .mascot-runner.mode-fly {
       bottom: 6px;
-      animation: mascotCrossLR 11s linear infinite;
+      animation: mascotCrossLR var(--mascot-duration, 11s) linear infinite;
     }
     .mascot-runner.mode-fly .mascot-runner-inner {
       animation: mascotFlyGlide 1.6s ease-in-out infinite;
@@ -2092,7 +2126,7 @@
 
     /* 跑動（小螃蟹 / 機車）：貼地快跑 + 彈跳感 */
     .mascot-runner.mode-run {
-      animation: mascotCrossRL 9.5s linear infinite;
+      animation: mascotCrossRL var(--mascot-duration, 9.5s) linear infinite;
     }
     .mascot-runner.mode-run .mascot-runner-inner {
       animation: mascotRunBounce 0.48s ease-in-out infinite;
@@ -2100,7 +2134,7 @@
 
     /* 悠游（魚群）：輕快悠游 */
     .mascot-runner.mode-swim {
-      animation: mascotCrossRL 12.5s linear infinite;
+      animation: mascotCrossRL var(--mascot-duration, 12.5s) linear infinite;
     }
     .mascot-runner.mode-swim .mascot-runner-inner {
       animation: mascotDiveBob 1.8s ease-in-out infinite;
@@ -2126,6 +2160,226 @@
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50%      { transform: translateY(-3.5px) rotate(-4deg); }
     }
+  
+    /* === 站點卡片內迷你動態橫幅（依主題風格變化） === */
+    .xlq-anim-bg {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--xlq-bg, linear-gradient(165deg, #2ec4b6 0%, #0096c7 52%, #023e8a 100%));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.25), 0 2px 8px rgba(4, 37, 58, 0.14);
+    }
+
+    /* 主題風格切換 */
+    .xlq-anim-bg.theme-ocean {
+      --xlq-bg: linear-gradient(165deg, #2ec4b6 0%, #0096c7 52%, #023e8a 100%);
+    }
+    .xlq-anim-bg.theme-sunset {
+      --xlq-bg: linear-gradient(165deg, #fb923c 0%, #f97316 42%, #0c4a6e 100%);
+    }
+    .xlq-anim-bg.theme-mint {
+      --xlq-bg: linear-gradient(165deg, #5eead4 0%, #14b8a6 48%, #0f766e 100%);
+    }
+    .xlq-anim-bg.theme-night {
+      --xlq-bg: linear-gradient(165deg, #0284c7 0%, #082f49 52%, #021827 100%);
+    }
+    .xlq-anim-bg.theme-clay {
+      --xlq-bg: linear-gradient(165deg, #7dd3fc 0%, #38bdf8 50%, #0284c7 100%);
+    }
+    .xlq-anim-bg.theme-food {
+      --xlq-bg: linear-gradient(165deg, #fbbf24 0%, #f97316 55%, #b45309 100%);
+    }
+    .xlq-anim-bg.theme-stay {
+      --xlq-bg: linear-gradient(165deg, #6ee7b7 0%, #10b981 55%, #047857 100%);
+    }
+
+    /* 陽光波光 */
+    .xlq-sunbeams {
+      position: absolute;
+      inset: -35%;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        -22deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 14px,
+        transparent 14px,
+        transparent 42px
+      );
+      animation: xlqBeamShift 7.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes xlqBeamShift {
+      0%   { transform: translateX(-4%) rotate(0deg); }
+      100% { transform: translateX(4%) rotate(2.5deg); }
+    }
+
+    /* 上升氣泡 */
+    .xlq-bubbles span {
+      position: absolute;
+      bottom: -10px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 50%;
+      animation: xlqRiseBubble 4.2s infinite ease-in;
+    }
+    .xlq-bubbles span:nth-child(1) { width: 6px; height: 6px; left: 16%; animation-duration: 3.6s; }
+    .xlq-bubbles span:nth-child(2) { width: 8px; height: 8px; left: 48%; animation-duration: 4.5s; animation-delay: 0.9s; }
+    .xlq-bubbles span:nth-child(3) { width: 5px; height: 5px; left: 72%; animation-duration: 3.2s; animation-delay: 1.7s; }
+    .xlq-bubbles span:nth-child(4) { width: 7px; height: 7px; left: 86%; animation-duration: 4.1s; animation-delay: 0.5s; }
+
+    @keyframes xlqRiseBubble {
+      0%   { transform: translateY(0); opacity: 0; }
+      30%  { opacity: 0.85; }
+      100% { transform: translateY(-72px); opacity: 0; }
+    }
+
+    /* 海龜右往左悠游 */
+    .xlq-swim-rtl {
+      position: absolute;
+      top: 18%;
+      right: -54px;
+      pointer-events: none;
+      animation: xlqRtl 10s linear infinite;
+    }
+
+    .xlq-flipper {
+      transform-origin: 55px 50px;
+      animation: xlqPaddle 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes xlqRtl {
+      0%   { transform: translateX(0) translateY(0px); }
+      50%  { transform: translateX(-240px) translateY(-4px); }
+      100% { transform: translateX(-520px) translateY(1px); }
+    }
+
+    @keyframes xlqPaddle {
+      0%   { transform: rotate(-10deg); }
+      100% { transform: rotate(25deg); }
+    }
+
+    /* 熱帶魚左往右游動 */
+    .xlq-swim-ltr {
+      position: absolute;
+      top: 46%;
+      left: -46px;
+      pointer-events: none;
+      animation: xlqLtr 8.5s linear infinite;
+    }
+
+    @keyframes xlqLtr {
+      0%   { transform: translateX(0) translateY(0px); }
+      50%  { transform: translateX(220px) translateY(-4px); }
+      100% { transform: translateX(500px) translateY(1px); }
+    }
+
+    /* 站點卡片內嵌動畫標籤 */
+    .xlq-anim-badge {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(4, 37, 58, 0.38);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* === 卡片動畫移至標題列底層呈現（標題浮於動畫上方） === */
+    .xlq-anim-bg.in-header {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .xlq-anim-bg.in-header .xlq-anim-badge {
+      display: none !important;
+    }
+    .guide3d-modal-head.has-xlq-anim {
+      position: relative;
+      overflow: hidden;
+    }
+    .guide3d-modal-head.has-xlq-anim > .guide3d-modal-title,
+    .guide3d-modal-head.has-xlq-anim > .guide3d-modal-close {
+      position: relative;
+      z-index: 2;
+    }
+    .guide3d-modal-head.has-xlq-anim > .guide3d-modal-title {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* === 卡片動畫風格與底部海洋動畫風格擴充 === */
+    .mascot-runner-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+    .xlq-custom-icon-img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      display: block;
+    }
+    /* 底部海洋跑道背景風格 */
+    .mascot-track.ocean-style-ocean {
+      background: linear-gradient(180deg, #0096c7 0%, #023e8a 58%, #031c2e 100%);
+    }
+    .mascot-track.ocean-style-sunset {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 45%, #0c4a6e 100%);
+    }
+    .mascot-track.ocean-style-mint {
+      background: linear-gradient(180deg, #5eead4 0%, #0d9488 52%, #042f2e 100%);
+    }
+    .mascot-track.ocean-style-night {
+      background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 58%, #020617 100%);
+    }
+    .mascot-track.ocean-style-coral {
+      background: linear-gradient(180deg, #f472b6 0%, #0284c7 55%, #082f49 100%);
+    }
+    .mascot-track.ocean-style-abyss {
+      background: linear-gradient(180deg, #0369a1 0%, #082f49 52%, #010e17 100%);
+    }
+    /* 卡片動畫擴充風格 */
+    .xlq-anim-bg.theme-coral {
+      --xlq-bg: linear-gradient(165deg, #f472b6 0%, #fb7185 45%, #0284c7 100%);
+    }
+    .xlq-anim-bg.theme-aurora {
+      --xlq-bg: linear-gradient(165deg, #34d399 0%, #06b6d4 50%, #3b82f6 100%);
+    }
+    .xlq-anim-bg.theme-sakura {
+      --xlq-bg: linear-gradient(165deg, #fbcfe8 0%, #f472b6 50%, #be185d 100%);
+    }
+    .xlq-anim-bg.theme-starry {
+      --xlq-bg: linear-gradient(165deg, #312e81 0%, #1e1b4b 55%, #020617 100%);
+    }
+    .xlq-anim-bg.theme-tropical {
+      --xlq-bg: linear-gradient(165deg, #facc15 0%, #10b981 52%, #0284c7 100%);
+    }
+
   </style>
 </head>
 <body>
@@ -2153,7 +2407,11 @@
 
     <div class="info-page" id="islandRouteContainer"></div>
 
+
     <div class="mascot-track" id="mascotTrack" aria-hidden="true">
+      <div class="mascot-ocean-bubbles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
       <div class="mascot-runner mode-dive" id="mascotRunner">
         <span class="mascot-trail" id="mascotTrail">🫧🫧</span>
         <span class="mascot-runner-inner" id="mascotIcon">🐢</span>
@@ -2163,11 +2421,12 @@
     <nav class="bottom-nav-shell" aria-label="主要導覽">
       <div class="page-tab-bar" id="pageTabBar"></div>
       <div class="bottom-nav-fixed">
-        <button class="btn-hamburger-menu" id="hamburgerMenuBtn" title="選單（頁面、分享、管理者）">☰</button>
+        <button class="btn-hamburger-menu" id="hamburgerMenuBtn" title="點擊輸入管理者密碼">🔒</button>
       </div>
     </nav>
 
     <input type="file" id="photoFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.svg,.bmp,.ico,.tif,.tiff" style="display:none;" />
+    <input type="file" id="animIconFileInput" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.svg,.ico,.bmp" style="display:none;" />
   </div>
 
   <div class="toast" id="toastMsg">已儲存</div>
@@ -2184,11 +2443,6 @@
           <span class="hamburger-item-text">所有頁面管理</span>
           <span class="hamburger-item-sub">切換與顯示設定</span>
         </button>
-        <button type="button" class="hamburger-item-btn" id="shareAppBtn">
-          <span class="hamburger-item-icon">📤</span>
-          <span class="hamburger-item-text">分享行程連結</span>
-          <span class="hamburger-item-sub">含外部瀏覽器開啟</span>
-        </button>
         <button type="button" class="hamburger-item-btn is-hidden-item" id="editVisBtn" title="隱藏或顯示編輯路線按鈕">
           <span class="hamburger-item-icon" id="editVisIcon">👁️</span>
           <span class="hamburger-item-text" id="editVisText">隱藏編輯</span>
@@ -2203,6 +2457,11 @@
           <span class="hamburger-item-icon">↩️</span>
           <span class="hamburger-item-text">取消編輯</span>
           <span class="hamburger-item-sub">放棄修改並復原</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="mascotSettingsBtn">
+          <span class="hamburger-item-icon">🌊</span>
+          <span class="hamburger-item-text">卡片與海洋動畫設定</span>
+          <span class="hamburger-item-sub">風格、圖標上傳與速度</span>
         </button>
         <button type="button" class="hamburger-item-btn" id="adminRoleBtn">
           <span class="hamburger-item-icon" id="adminRoleIcon">🔐</span>
@@ -2222,6 +2481,20 @@
       <div class="pages-list-grid" id="pagesModalList"></div>
       <div class="modal-btns">
         <button type="button" class="modal-btn modal-cancel" id="pagesModalCloseBtn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mascotSettingsModal">
+    <div class="pages-modal-box">
+      <div class="pages-modal-header">
+        <div class="pages-modal-title">🎨 卡片與海洋動畫設定</div>
+        <button type="button" class="pages-modal-close-icon" id="mascotModalCloseIcon" title="關閉">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; max-height:60dvh; overflow-y:auto;" id="mascotModalList"></div>
+      <div class="modal-btns">
+        <button type="button" class="modal-btn modal-cancel" id="mascotModalResetBtn">↺ 恢復預設</button>
+        <button type="button" class="modal-btn modal-confirm" id="mascotModalCloseBtn">完成</button>
       </div>
     </div>
   </div>
@@ -2777,6 +3050,7 @@
             x,
             y,
             note: String((st && st.note) || ""),
+            phone: String((st && st.phone) || "").trim(),
             navQuery: String((st && st.navQuery) || `${coord.lat}, ${coord.lng}`),
             lat: coord.lat,
             lng: coord.lng,
@@ -2789,6 +3063,12 @@
           };
         });
       });
+      if (raw.mascotConfigs && typeof raw.mascotConfigs === "object") {
+        res.mascotConfigs = JSON.parse(JSON.stringify(raw.mascotConfigs));
+      }
+      if (raw.cardAnimConfig && typeof raw.cardAnimConfig === "object") {
+        res.cardAnimConfig = JSON.parse(JSON.stringify(raw.cardAnimConfig));
+      }
       const curList = res.days[res.activeDay] || [];
       if (res.selectedStopIdx >= curList.length) res.selectedStopIdx = Math.max(0, curList.length - 1);
       return res;
@@ -2923,7 +3203,21 @@
     const hamburgerCloseIcon = document.getElementById("hamburgerCloseIcon");
     function openHamburgerMenu() { hamburgerMenuModal.classList.add("open"); }
     function closeHamburgerMenu() { hamburgerMenuModal.classList.remove("open"); }
-    if (hamburgerMenuBtn) hamburgerMenuBtn.addEventListener("click", openHamburgerMenu);
+    if (hamburgerMenuBtn) hamburgerMenuBtn.addEventListener("click", () => {
+      if (isAdmin) {
+        openHamburgerMenu();
+      } else {
+        openPinModal("請輸入管理者密碼，解鎖後即可開啟功能選單並同步編輯。", () => {
+          isAdmin = true;
+          isPreviewDiverged = false;
+          viewDay = cloudRouteState.activeDay;
+          viewStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+          renderCurrentView();
+          openHamburgerMenu();
+          showToast("👑 已解鎖管理者權限，開啟功能選單");
+        });
+      }
+    });
     if (hamburgerCloseIcon) hamburgerCloseIcon.addEventListener("click", closeHamburgerMenu);
     if (hamburgerMenuModal) hamburgerMenuModal.addEventListener("click", (e) => {
       if (e.target === hamburgerMenuModal) closeHamburgerMenu();
@@ -3306,6 +3600,7 @@
       const adminBtn = document.getElementById("adminRoleBtn");
       const visBtn = document.getElementById("editVisBtn");
       const editBtn = document.getElementById("editToggleBtn");
+      const mascotBtn = document.getElementById("mascotSettingsBtn");
 
       if (lastSyncError) {
         badge.style.display = "inline-flex";
@@ -3315,12 +3610,10 @@
         badge.style.display = "none";
       }
 
-      const adminToolbar = document.getElementById("adminToolbarRow");
       const cancelBtnEl = document.getElementById("cancelEditBtn");
       if (isAdmin) {
         followBtn.style.display = "none";
         if (bar) bar.classList.toggle("has-follow", !!lastSyncError);
-        if (adminToolbar) adminToolbar.classList.remove("show");
         if (cancelBtnEl) {
           cancelBtnEl.classList.toggle("is-hidden-item", !isEditMode);
           cancelBtnEl.classList.toggle("cancel-edit-item", isEditMode);
@@ -3331,9 +3624,14 @@
         if (rIcon) rIcon.textContent = "🔓";
         if (rText) rText.textContent = "管理者已解鎖";
         if (rSub) rSub.textContent = "點擊切換回預覽";
-        if (hamburgerMenuBtn) hamburgerMenuBtn.classList.add("unlocked");
+        if (hamburgerMenuBtn) {
+          hamburgerMenuBtn.classList.add("unlocked");
+          hamburgerMenuBtn.textContent = "🔓";
+          hamburgerMenuBtn.title = "管理者已解鎖（點擊開啟功能選單）";
+        }
         adminBtn.classList.add("unlocked");
         visBtn.classList.remove("is-hidden-item");
+        if (mascotBtn) mascotBtn.classList.remove("is-hidden-item");
         const vIcon = document.getElementById("editVisIcon");
         const vText = document.getElementById("editVisText");
         if (vIcon) vIcon.textContent = cloudRouteState.showEditBtn ? "👁️" : "🙈";
@@ -3346,17 +3644,21 @@
       } else {
         followBtn.style.display = isPreviewDiverged ? "inline-block" : "none";
         if (bar) bar.classList.toggle("has-follow", isPreviewDiverged || !!lastSyncError);
-        if (adminToolbar) adminToolbar.classList.remove("show");
         const rIcon = document.getElementById("adminRoleIcon");
         const rText = document.getElementById("adminRoleText");
         const rSub = document.getElementById("adminRoleSub");
         if (rIcon) rIcon.textContent = "🔐";
         if (rText) rText.textContent = "管理者解鎖";
         if (rSub) rSub.textContent = "同步與編輯權限";
-        if (hamburgerMenuBtn) hamburgerMenuBtn.classList.remove("unlocked");
+        if (hamburgerMenuBtn) {
+          hamburgerMenuBtn.classList.remove("unlocked");
+          hamburgerMenuBtn.textContent = "🔒";
+          hamburgerMenuBtn.title = "點擊輸入管理者密碼";
+        }
         adminBtn.classList.remove("unlocked");
         visBtn.classList.add("is-hidden-item");
         editBtn.classList.add("is-hidden-item");
+        if (mascotBtn) mascotBtn.classList.add("is-hidden-item");
         if (cancelBtnEl) cancelBtnEl.classList.add("is-hidden-item");
       }
 
@@ -3442,7 +3744,8 @@
         window.prompt("請手動複製以下分享連結：", shareUrl);
       }
     }
-    document.getElementById("shareAppBtn").addEventListener("click", handleShareItinerary);
+    const shareAppBtn = document.getElementById("shareAppBtn");
+    if (shareAppBtn) shareAppBtn.addEventListener("click", handleShareItinerary);
     const topbarShareBtn = document.getElementById("topbarShareBtn");
     if (topbarShareBtn) topbarShareBtn.addEventListener("click", handleShareItinerary);
 
@@ -4902,6 +5205,15 @@
 
           renderedPhotoBoxes.push(photoBox);
           headRow.append(headLeft, photoBox);
+          const chipAnim = buildXlqCardAnimBanner(st, cloudRouteState.themeId);
+          chipAnim.classList.add("in-header");
+          headRow.style.position = "relative";
+          headRow.style.overflow = "hidden";
+          headLeft.style.position = "relative";
+          headLeft.style.zIndex = "2";
+          photoBox.style.position = "relative";
+          photoBox.style.zIndex = "2";
+          headRow.insertBefore(chipAnim, headLeft);
           chip.append(headRow, noteDiv);
 
           chip.addEventListener("click", (ev) => {
@@ -6032,6 +6344,112 @@
         .trim();
     }
 
+    
+    const DEFAULT_CARD_ANIM_CONFIG = {
+      themeStyle: "auto", // auto | theme-ocean | theme-sunset | theme-mint | theme-night | theme-clay | theme-food | theme-stay | theme-coral | theme-aurora | theme-sakura | theme-starry | theme-tropical
+      turtleIcon: "",     // 空字串代表使用預設 SVG 海龜，否則為 Emoji 或 data:image / URL
+      fishIcon: "",       // 空字串代表使用預設 SVG 熱帶魚，否則為 Emoji 或 data:image / URL
+      showSunbeams: true,
+      showBubbles: true
+    };
+
+    function getCardAnimConfig() {
+      const saved = (cloudRouteState && cloudRouteState.cardAnimConfig && typeof cloudRouteState.cardAnimConfig === "object")
+        ? cloudRouteState.cardAnimConfig
+        : null;
+      let localSaved = null;
+      try {
+        const raw = localStorage.getItem("xlq_card_anim_config_v1");
+        if (raw) localSaved = JSON.parse(raw);
+      } catch (e) {}
+      const s = saved || localSaved || {};
+      return {
+        themeStyle: (typeof s.themeStyle === "string" && s.themeStyle.trim()) ? s.themeStyle.trim() : "auto",
+        turtleIcon: (typeof s.turtleIcon === "string") ? s.turtleIcon.trim() : "",
+        fishIcon: (typeof s.fishIcon === "string") ? s.fishIcon.trim() : "",
+        showSunbeams: typeof s.showSunbeams === "boolean" ? s.showSunbeams : true,
+        showBubbles: typeof s.showBubbles === "boolean" ? s.showBubbles : true
+      };
+    }
+
+    function saveCardAnimConfig(cfg) {
+      try { localStorage.setItem("xlq_card_anim_config_v1", JSON.stringify(cfg)); } catch (e) {}
+      if (cloudRouteState && typeof cloudRouteState === "object") {
+        cloudRouteState.cardAnimConfig = cfg;
+        if (isAdmin && !isEditMode) {
+          pushCloudState(cloudRouteState, "🎨 已更新卡片動畫設定並同步");
+        }
+      }
+      // 即時刷新目前畫面上的卡片動畫
+      if (currentTab === "route") {
+        renderIslandRoutePage(false);
+      } else if (currentTab === "guide3d") {
+        renderGuide3dPage();
+      }
+    }
+
+    function renderAnimIconHtml(val, defaultSvgHtml) {
+      if (!val) return defaultSvgHtml;
+      if (/^https?:\/\//i.test(val) || val.startsWith("data:image/")) {
+        return `<img class="xlq-custom-icon-img" src="${escapeHtmlAttr(val)}" alt="" referrerpolicy="no-referrer" />`;
+      }
+      return `<span style="font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));">${escapeHtmlAttr(val)}</span>`;
+    }
+
+    function buildXlqCardAnimBanner(stop, themeId) {
+      const cfg = getCardAnimConfig();
+      const nameStr = String((stop && stop.name) || "");
+      let themeClass = "theme-ocean";
+
+      if (cfg.themeStyle && cfg.themeStyle !== "auto") {
+        themeClass = cfg.themeStyle;
+      } else {
+        // 預設 auto：依站點類型變化主題，再依全域主題風格調整
+        if (/餐|麵|滷味|BBQ|烤|冰|愛玉|麻花|魷魚|梨小龍|香村|Sea Daze|晚餐|午餐|早餐|吃/.test(nameStr)) {
+          themeClass = "theme-food";
+        } else if (/民宿|入住|退房|謐之境|回民宿|住宿/.test(nameStr)) {
+          themeClass = "theme-stay";
+        } else if (themeId === "sunset_bay") {
+          themeClass = "theme-sunset";
+        } else if (themeId === "mint_lagoon") {
+          themeClass = "theme-mint";
+        } else if (themeId === "deep_abyss") {
+          themeClass = "theme-night";
+        } else if (themeId === "clay_3d") {
+          themeClass = "theme-clay";
+        }
+      }
+
+      const defaultTurtleSvg = `<svg viewBox="0 0 120 80" width="44" height="30">
+            <path d="M105 42 L116 40 L106 47 Z" fill="#52b788" />
+            <ellipse class="xlq-flipper" cx="55" cy="55" rx="16" ry="7" transform="rotate(-20 55 55)" fill="#52b788" />
+            <path d="M35 45 C35 20, 95 20, 98 45 Z" fill="#2d6a4f" />
+            <path d="M48 38 Q66 25 84 38" stroke="#74c69d" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="33" y="43" width="67" height="6" rx="3" fill="#b7e4c7" />
+            <circle cx="24" cy="40" r="13" fill="#52b788" />
+            <circle cx="19" cy="37" r="2.5" fill="#1b4332" />
+            <ellipse cx="23" cy="42" rx="3" ry="1.5" fill="#ff8fa3" opacity="0.85" />
+          </svg>`;
+      const defaultFishSvg = `<svg viewBox="0 0 40 24" width="20" height="12" style="transform: scaleX(-1);">
+            <path d="M28 12 L38 4 L35 12 L38 20 Z" fill="#ff9f1c" />
+            <ellipse cx="16" cy="12" rx="14" ry="9" fill="#ffbf69" />
+            <circle cx="9" cy="10" r="1.8" fill="#1d3557" />
+          </svg>`;
+
+      const wrap = document.createElement("div");
+      wrap.className = "xlq-anim-bg " + themeClass;
+      wrap.innerHTML = `
+        ${cfg.showSunbeams ? '<div class="xlq-sunbeams"></div>' : ''}
+        ${cfg.showBubbles ? '<div class="xlq-bubbles"><span></span><span></span><span></span><span></span></div>' : ''}
+        <div class="xlq-swim-rtl">
+          ${renderAnimIconHtml(cfg.turtleIcon, defaultTurtleSvg)}
+        </div>
+        <div class="xlq-swim-ltr">
+          ${renderAnimIconHtml(cfg.fishIcon, defaultFishSvg)}
+        </div>
+      `;
+      return wrap;
+    }
     function openGuideStopModal(stop, stopIdx, dayKey, slideDir = "") {
       if (!stop) return;
       const old = document.getElementById("guide3dStopModal");
@@ -6105,10 +6523,15 @@
       closeBtn.textContent = "✕";
       closeBtn.addEventListener("click", () => backdrop.remove());
 
-      head.append(title, closeBtn);
+      head.classList.add("has-xlq-anim");
+      const headerAnim = buildXlqCardAnimBanner(stop, cloudRouteState.themeId);
+      headerAnim.classList.add("in-header");
+      head.append(headerAnim, title, closeBtn);
 
       const body = document.createElement("div");
       body.className = "guide3d-modal-body";
+
+      // 卡片動畫已移至標題列呈現
 
       const photos = [stop.photo, stop.photo2]
         .map(s => normalizeImageUrl(s))
@@ -7245,29 +7668,419 @@
     }
 
 
+    const DEFAULT_MASCOT_PRESETS = {
+      guide3d: { icon: "🐢", trail: "🫧🫧", mode: "mode-dive", duration: 14, oceanStyle: "ocean-style-ocean" },
+      photo1:  { icon: "🕊️", trail: "✨",   mode: "mode-fly",  duration: 11, oceanStyle: "ocean-style-sunset" },
+      photo2:  { icon: "🦀", trail: "💨",   mode: "mode-run",  duration: 9.5, oceanStyle: "ocean-style-mint" },
+      photo3:  { icon: "🐠", trail: "🫧",   mode: "mode-swim", duration: 12.5, oceanStyle: "ocean-style-coral" },
+      photo4:  { icon: "✈️", trail: "☁️",   mode: "mode-fly",  duration: 11, oceanStyle: "ocean-style-night" }
+    };
+
+    const OCEAN_STYLE_OPTIONS = [
+      ["ocean-style-ocean",  "🌊 蔚藍海洋"],
+      ["ocean-style-sunset", "🌅 夕陽橘海"],
+      ["ocean-style-mint",   "🐚 薄荷潟湖"],
+      ["ocean-style-coral",  "🪸 珊瑚粉藍"],
+      ["ocean-style-night",  "🌌 深邃夜海"],
+      ["ocean-style-abyss",  "⚓ 幽暗深淵"]
+    ];
+
+    const CARD_ANIM_STYLE_OPTIONS = [
+      ["auto",           "🔄 依站點自動變化"],
+      ["theme-ocean",    "🌊 海洋小琉球"],
+      ["theme-sunset",   "🌅 夕陽海灣"],
+      ["theme-mint",     "🐚 薄荷潟湖"],
+      ["theme-coral",    "🪸 珊瑚粉藍"],
+      ["theme-aurora",   "✨ 極光漸層"],
+      ["theme-sakura",   "🌸 櫻花粉紅"],
+      ["theme-tropical", "🌴 熱帶黃綠"],
+      ["theme-night",    "⚓ 深海夜航"],
+      ["theme-starry",   "🌌 星空紫夜"],
+      ["theme-clay",     "🧸 澎潤海島"],
+      ["theme-food",     "🍽️ 美食暖橘"],
+      ["theme-stay",     "🏡 休憩翠綠"]
+    ];
+
+    let animIconUploadCallback = null;
+    const animIconFileInput = document.getElementById("animIconFileInput");
+    if (animIconFileInput) {
+      animIconFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          if (dataUrl && typeof animIconUploadCallback === "function") {
+            animIconUploadCallback(dataUrl);
+          }
+          animIconUploadCallback = null;
+        };
+        reader.readAsDataURL(file);
+        animIconFileInput.value = "";
+      });
+    }
+
+    function getMascotConfigs() {
+      const saved = (cloudRouteState && cloudRouteState.mascotConfigs && typeof cloudRouteState.mascotConfigs === "object")
+        ? cloudRouteState.mascotConfigs
+        : null;
+      let localSaved = null;
+      try {
+        const raw = localStorage.getItem("xlq_mascot_configs_v1");
+        if (raw) localSaved = JSON.parse(raw);
+      } catch (e) {}
+      const out = {};
+      Object.keys(DEFAULT_MASCOT_PRESETS).forEach(k => {
+        const d = DEFAULT_MASCOT_PRESETS[k];
+        const s = (saved && saved[k]) || (localSaved && localSaved[k]) || {};
+        out[k] = {
+          icon: (typeof s.icon === "string" && s.icon.trim()) ? s.icon.trim() : d.icon,
+          trail: (typeof s.trail === "string") ? s.trail : d.trail,
+          mode: ["mode-dive", "mode-fly", "mode-run", "mode-swim"].includes(s.mode) ? s.mode : d.mode,
+          oceanStyle: (typeof s.oceanStyle === "string" && s.oceanStyle.trim()) ? s.oceanStyle.trim() : d.oceanStyle,
+          duration: (Number.isFinite(Number(s.duration)) && Number(s.duration) >= 3 && Number(s.duration) <= 60)
+            ? Number(s.duration)
+            : d.duration
+        };
+      });
+      return out;
+    }
+
+    function saveMascotConfigs(cfgs) {
+      try { localStorage.setItem("xlq_mascot_configs_v1", JSON.stringify(cfgs)); } catch (e) {}
+      if (cloudRouteState && typeof cloudRouteState === "object") {
+        cloudRouteState.mascotConfigs = cfgs;
+        if (isAdmin && !isEditMode) {
+          pushCloudState(cloudRouteState, "🌊 已更新底部海洋動畫設定並同步");
+        }
+      }
+      updateMascotForTab(currentTab);
+    }
+
     function updateMascotForTab(tabId) {
+      const track = document.getElementById("mascotTrack");
       const runner = document.getElementById("mascotRunner");
       const iconEl = document.getElementById("mascotIcon");
       const trailEl = document.getElementById("mascotTrail");
       if (!runner || !iconEl || !trailEl) return;
 
-      const presets = {
-        guide3d: { icon: "🐢", trail: "🫧🫧", mode: "mode-dive" },
-        photo1:  { icon: "🕊️", trail: "✨",   mode: "mode-fly"  },
-        photo2:  { icon: "🦀", trail: "💨",   mode: "mode-run"  },
-        photo3:  { icon: "🐠", trail: "🫧",   mode: "mode-swim" },
-        photo4:  { icon: "✈️", trail: "☁️",   mode: "mode-fly"  }
-      };
-      const cfg = presets[tabId] || presets.guide3d;
+      const cfgs = getMascotConfigs();
+      const cfg = cfgs[tabId] || cfgs.guide3d;
+      if (track) {
+        track.className = "mascot-track " + (cfg.oceanStyle || "ocean-style-ocean");
+      }
       runner.className = "mascot-runner " + cfg.mode;
-      iconEl.textContent = cfg.icon;
+      runner.style.setProperty("--mascot-duration", `${cfg.duration}s`);
+
+      if (/^https?:\/\//i.test(cfg.icon) || cfg.icon.startsWith("data:image/")) {
+        iconEl.innerHTML = `<img class="mascot-runner-img" src="${escapeHtmlAttr(cfg.icon)}" alt="" referrerpolicy="no-referrer" />`;
+      } else {
+        iconEl.textContent = cfg.icon;
+      }
       trailEl.textContent = cfg.trail;
 
-      // Restart animation cleanly when switching tabs
+      // Restart animation cleanly when switching tabs or settings
       runner.style.animation = "none";
       void runner.offsetWidth;
       runner.style.animation = "";
     }
+
+    let mascotModalActiveTab = "ocean"; // "ocean" | "card"
+
+    function openMascotSettingsModal() {
+      const modal = document.getElementById("mascotSettingsModal");
+      const list = document.getElementById("mascotModalList");
+      if (!modal || !list) return;
+      const cfgs = getMascotConfigs();
+      const cardCfg = getCardAnimConfig();
+      const pages = (cloudRouteState && Array.isArray(cloudRouteState.pages)) ? cloudRouteState.pages : DEFAULT_PAGES;
+
+      list.innerHTML = "";
+
+      // 頂部分頁切換：底部海洋動畫 / 卡片動畫風格
+      const tabRow = document.createElement("div");
+      tabRow.style.cssText = "display:flex; gap:6px; margin-bottom:2px;";
+      const oceanTabBtn = document.createElement("button");
+      oceanTabBtn.type = "button";
+      oceanTabBtn.className = "style-chip-btn" + (mascotModalActiveTab === "ocean" ? " active" : "");
+      oceanTabBtn.style.cssText = "flex:1; justify-content:center; padding:6px;";
+      oceanTabBtn.textContent = "🌊 底部海洋動畫";
+      oceanTabBtn.addEventListener("click", () => {
+        mascotModalActiveTab = "ocean";
+        openMascotSettingsModal();
+      });
+
+      const cardTabBtn = document.createElement("button");
+      cardTabBtn.type = "button";
+      cardTabBtn.className = "style-chip-btn" + (mascotModalActiveTab === "card" ? " active" : "");
+      cardTabBtn.style.cssText = "flex:1; justify-content:center; padding:6px;";
+      cardTabBtn.textContent = "🎴 卡片頂部動畫";
+      cardTabBtn.addEventListener("click", () => {
+        mascotModalActiveTab = "card";
+        openMascotSettingsModal();
+      });
+      tabRow.append(oceanTabBtn, cardTabBtn);
+      list.appendChild(tabRow);
+
+      if (mascotModalActiveTab === "card") {
+        // 卡片動畫設定 UI
+        const card = document.createElement("div");
+        card.style.cssText = "background:#fff; border:1.5px solid #7dd3fc; border-radius:12px; padding:11px; display:flex; flex-direction:column; gap:10px;";
+
+        const styleRow = document.createElement("div");
+        styleRow.style.cssText = "display:flex; flex-direction:column; gap:4px;";
+        const styleLbl = document.createElement("label");
+        styleLbl.style.cssText = "font-size:12px; font-weight:900; color:#04253a;";
+        styleLbl.textContent = "🎨 卡片動畫背景風格";
+        const styleSel = document.createElement("select");
+        styleSel.className = "edit-input";
+        styleSel.style.cssText = "width:100%; padding:6px 8px; font-size:12.5px; font-weight:800;";
+        CARD_ANIM_STYLE_OPTIONS.forEach(([val, lbl]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = lbl;
+          if (cardCfg.themeStyle === val) opt.selected = true;
+          styleSel.appendChild(opt);
+        });
+        styleSel.addEventListener("change", () => {
+          cardCfg.themeStyle = styleSel.value;
+          saveCardAnimConfig(cardCfg);
+          showToast("🎨 已套用卡片動畫風格");
+        });
+        styleRow.append(styleLbl, styleSel);
+        card.appendChild(styleRow);
+
+        const buildIconPickerRow = (lblText, key, placeholderTxt) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex; flex-direction:column; gap:5px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:9px; padding:8px;";
+          const lbl = document.createElement("div");
+          lbl.style.cssText = "font-size:11.5px; font-weight:900; color:#0369a1;";
+          lbl.textContent = lblText;
+
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; align-items:center; gap:6px; flex-wrap:wrap;";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "edit-input";
+          inp.style.cssText = "flex:1; min-width:90px; padding:4px 6px; font-size:12px;";
+          inp.placeholder = placeholderTxt;
+          inp.value = (cardCfg[key] && !cardCfg[key].startsWith("data:")) ? cardCfg[key] : (cardCfg[key] ? "(已上傳圖片)" : "");
+          inp.addEventListener("change", () => {
+            if (inp.value.trim() !== "(已上傳圖片)") {
+              cardCfg[key] = inp.value.trim();
+              saveCardAnimConfig(cardCfg);
+            }
+          });
+
+          const uploadBtn = document.createElement("button");
+          uploadBtn.type = "button";
+          uploadBtn.className = "mini-btn sky";
+          uploadBtn.textContent = "📁 上傳圖標";
+          uploadBtn.addEventListener("click", () => {
+            animIconUploadCallback = (dataUrl) => {
+              cardCfg[key] = dataUrl;
+              saveCardAnimConfig(cardCfg);
+              openMascotSettingsModal();
+              showToast("✅ 已上傳自訂卡片動畫圖標");
+            };
+            if (animIconFileInput) animIconFileInput.click();
+          });
+
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "mini-btn";
+          resetBtn.textContent = "預設";
+          resetBtn.addEventListener("click", () => {
+            cardCfg[key] = "";
+            saveCardAnimConfig(cardCfg);
+            openMascotSettingsModal();
+          });
+
+          row.append(inp, uploadBtn, resetBtn);
+          wrap.append(lbl, row);
+          return wrap;
+        };
+
+        card.appendChild(buildIconPickerRow("🐢 右→左游動圖標（預設海龜）", "turtleIcon", "留空=海龜，或輸入 Emoji/網址"));
+        card.appendChild(buildIconPickerRow("🐠 左→右游動圖標（預設熱帶魚）", "fishIcon", "留空=熱帶魚，或輸入 Emoji/網址"));
+
+        const toggleRow = document.createElement("div");
+        toggleRow.style.cssText = "display:flex; gap:10px; align-items:center; flex-wrap:wrap;";
+        const beamLbl = document.createElement("label");
+        beamLbl.style.cssText = "display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#04253a; cursor:pointer;";
+        const beamChk = document.createElement("input");
+        beamChk.type = "checkbox";
+        beamChk.checked = cardCfg.showSunbeams !== false;
+        beamChk.addEventListener("change", () => {
+          cardCfg.showSunbeams = beamChk.checked;
+          saveCardAnimConfig(cardCfg);
+        });
+        beamLbl.append(beamChk, document.createTextNode("☀️ 陽光波光"));
+
+        const bubLbl = document.createElement("label");
+        bubLbl.style.cssText = "display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:#04253a; cursor:pointer;";
+        const bubChk = document.createElement("input");
+        bubChk.type = "checkbox";
+        bubChk.checked = cardCfg.showBubbles !== false;
+        bubChk.addEventListener("change", () => {
+          cardCfg.showBubbles = bubChk.checked;
+          saveCardAnimConfig(cardCfg);
+        });
+        bubLbl.append(bubChk, document.createTextNode("🫧 上升氣泡"));
+
+        toggleRow.append(beamLbl, bubLbl);
+        card.appendChild(toggleRow);
+
+        list.appendChild(card);
+        modal.classList.add("open");
+        return;
+      }
+
+      // 底部海洋動畫設定 UI（含風格切換與自行上傳圖標）
+      pages.forEach(pg => {
+        const k = pg.id;
+        if (!cfgs[k]) return;
+        const c = cfgs[k];
+        const card = document.createElement("div");
+        card.style.cssText = "background:#fff; border:1.5px solid #7dd3fc; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:7px;";
+
+        const title = document.createElement("div");
+        title.style.cssText = "font-size:13px; font-weight:900; color:#04253a;";
+        title.textContent = pg.title;
+
+        const row1 = document.createElement("div");
+        row1.style.cssText = "display:flex; align-items:center; gap:6px; flex-wrap:wrap;";
+
+        const iconLbl = document.createElement("label");
+        iconLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#0369a1;";
+        iconLbl.textContent = "圖標";
+        const iconIn = document.createElement("input");
+        iconIn.type = "text";
+        iconIn.className = "edit-input";
+        iconIn.style.cssText = "width:64px; text-align:center; padding:4px;";
+        iconIn.value = c.icon.startsWith("data:") ? "(圖片)" : c.icon;
+        iconIn.addEventListener("input", () => {
+          const val = iconIn.value.trim();
+          if (val && val !== "(圖片)") {
+            cfgs[k].icon = val;
+            saveMascotConfigs(cfgs);
+          }
+        });
+
+        const uploadBtn = document.createElement("button");
+        uploadBtn.type = "button";
+        uploadBtn.className = "mini-btn sky";
+        uploadBtn.textContent = "📁 上傳圖標";
+        uploadBtn.addEventListener("click", () => {
+          animIconUploadCallback = (dataUrl) => {
+            cfgs[k].icon = dataUrl;
+            saveMascotConfigs(cfgs);
+            openMascotSettingsModal();
+            showToast(`✅ 已上傳「${pg.title}」海洋動畫圖標`);
+          };
+          if (animIconFileInput) animIconFileInput.click();
+        });
+
+        const modeSel = document.createElement("select");
+        modeSel.className = "edit-input";
+        modeSel.style.cssText = "flex:1; min-width:100px; padding:4px 6px; font-size:12px; font-weight:800;";
+        [
+          ["mode-dive", "🐢 潛水浮沉"],
+          ["mode-swim", "🐠 悠游右→左"],
+          ["mode-fly",  "🕊️ 滑翔飛行"],
+          ["mode-run",  "🦀 貼地快跑"]
+        ].forEach(([val, lbl]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = lbl;
+          if (c.mode === val) opt.selected = true;
+          modeSel.appendChild(opt);
+        });
+        modeSel.addEventListener("change", () => {
+          cfgs[k].mode = modeSel.value;
+          saveMascotConfigs(cfgs);
+        });
+
+        row1.append(iconLbl, iconIn, uploadBtn, modeSel);
+
+        const styleRow = document.createElement("div");
+        styleRow.style.cssText = "display:flex; align-items:center; gap:6px;";
+        const styleLbl = document.createElement("span");
+        styleLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#0369a1; min-width:56px;";
+        styleLbl.textContent = "背景風格";
+        const oceanSel = document.createElement("select");
+        oceanSel.className = "edit-input";
+        oceanSel.style.cssText = "flex:1; padding:4px 6px; font-size:12px; font-weight:800;";
+        OCEAN_STYLE_OPTIONS.forEach(([val, lbl]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = lbl;
+          if ((c.oceanStyle || "ocean-style-ocean") === val) opt.selected = true;
+          oceanSel.appendChild(opt);
+        });
+        oceanSel.addEventListener("change", () => {
+          cfgs[k].oceanStyle = oceanSel.value;
+          saveMascotConfigs(cfgs);
+        });
+        styleRow.append(styleLbl, oceanSel);
+
+        const row2 = document.createElement("div");
+        row2.style.cssText = "display:flex; align-items:center; gap:8px;";
+        const durLbl = document.createElement("span");
+        durLbl.style.cssText = "font-size:11.5px; font-weight:800; color:#0369a1; min-width:84px;";
+        durLbl.textContent = `重複時間 ${c.duration}s`;
+        const durRange = document.createElement("input");
+        durRange.type = "range";
+        durRange.min = "3";
+        durRange.max = "30";
+        durRange.step = "0.5";
+        durRange.value = String(c.duration);
+        durRange.style.cssText = "flex:1; cursor:pointer;";
+        durRange.addEventListener("input", () => {
+          const v = Number(durRange.value);
+          cfgs[k].duration = v;
+          durLbl.textContent = `重複時間 ${v}s`;
+        });
+        durRange.addEventListener("change", () => {
+          saveMascotConfigs(cfgs);
+        });
+
+        row2.append(durLbl, durRange);
+        card.append(title, row1, styleRow, row2);
+        list.appendChild(card);
+      });
+
+      modal.classList.add("open");
+    }
+
+    const mascotSettingsBtn = document.getElementById("mascotSettingsBtn");
+    const mascotSettingsModal = document.getElementById("mascotSettingsModal");
+    const mascotModalCloseIcon = document.getElementById("mascotModalCloseIcon");
+    const mascotModalCloseBtn = document.getElementById("mascotModalCloseBtn");
+    const mascotModalResetBtn = document.getElementById("mascotModalResetBtn");
+    if (mascotSettingsBtn) {
+      mascotSettingsBtn.addEventListener("click", () => {
+        if (!isAdmin) return;
+        closeHamburgerMenu();
+        openMascotSettingsModal();
+      });
+    }
+    const closeMascotModal = () => { if (mascotSettingsModal) mascotSettingsModal.classList.remove("open"); };
+    if (mascotModalCloseIcon) mascotModalCloseIcon.addEventListener("click", closeMascotModal);
+    if (mascotModalCloseBtn) mascotModalCloseBtn.addEventListener("click", closeMascotModal);
+    if (mascotSettingsModal) mascotSettingsModal.addEventListener("click", (e) => {
+      if (e.target === mascotSettingsModal) closeMascotModal();
+    });
+    if (mascotModalResetBtn) mascotModalResetBtn.addEventListener("click", () => {
+      if (mascotModalActiveTab === "card") {
+        saveCardAnimConfig(JSON.parse(JSON.stringify(DEFAULT_CARD_ANIM_CONFIG)));
+        showToast("↺ 已恢復預設卡片動畫設定");
+      } else {
+        saveMascotConfigs(JSON.parse(JSON.stringify(DEFAULT_MASCOT_PRESETS)));
+        showToast("↺ 已恢復預設海洋動畫設定");
+      }
+      openMascotSettingsModal();
+    });
 
     function renderCurrentView() {
       if (currentTab.startsWith("photo")) {
