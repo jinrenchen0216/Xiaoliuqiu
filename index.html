@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>趣小琉球 hi~ 海洋風三日導覽</title>
+  <title>🌊 趣小琉球hi三天二夜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --ocean-deep: #072A40;
@@ -15,629 +18,991 @@
       --text-sub: #4B6B7F;
       --shadow-ocean: 0 10px 28px rgba(7, 42, 64, 0.14);
       --shadow-pin: 0 3px 10px rgba(7, 42, 64, 0.32);
+
+      --primary: #0284c7;
+      --primary-dark: #075985;
+      --deep-navy: #04253a;
+      --accent: #22d3ee;
+      --bg: #dff6ff;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #062c43;
+      --muted: #275d7a;
+      --border: #38bdf8;
+      --font-family: "Zen Maru Gothic", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      font-family: var(--font-family);
       background: linear-gradient(180deg, #B2EBF2 0%, #E0F7FA 48%, #FFF8E7 100%);
       color: var(--text-main);
-      height: 100dvh;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
+      display: flex; justify-content: center;
     }
-
     body::before {
-      content: "";
-      position: fixed;
-      top: -10%;
-      left: -20%;
-      width: 140%;
-      height: 45%;
+      content: ""; position: fixed; top: -10%; left: -20%; width: 140%; height: 45%;
       background: radial-gradient(ellipse at center, rgba(19, 155, 176, 0.25) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
+      pointer-events: none; z-index: 0;
     }
+    button, input, textarea, select { font-family: var(--font-family); }
 
-    /* 手機 App 外框容器（已移除底部導覽列，釋放完整高度） */
+    /* 整合右邊版面比例與左邊功能外框 */
     .app-shell {
-      width: 100%;
-      max-width: 430px;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
-      gap: 12px;
-      position: relative;
-      z-index: 1;
+      width: 100%; max-width: 460px; height: 100dvh;
+      display: flex; flex-direction: column; position: relative; z-index: 1;
+      background: transparent; overflow: hidden;
     }
 
-    /* ==================== 1. 上半部：海洋珍珠白框地圖卡 ==================== */
+    /* 精簡頂部狀態列（保留線上人數、分享、管理者浮動列） */
+    .topbar {
+      flex-shrink: 0; z-index: 30;
+      padding: max(8px, env(safe-area-inset-top)) 14px 0;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .topbar-ctrl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 28px;
+    }
+    .topbar-brand {
+      font-size: 13px; font-weight: 900; color: var(--ocean-deep);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .online-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+      background: rgba(255, 255, 255, 0.85); color: var(--ocean-deep);
+      border: 1px solid rgba(19, 155, 176, 0.35);
+    }
+    .topbar-share-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(19, 155, 176, 0.35);
+      color: var(--ocean-mid); cursor: pointer;
+    }
+    .sync-status-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 6px;
+      background: #04253a; color: #fff; border-radius: 10px; padding: 4px 10px; font-size: 11px; font-weight: 800;
+    }
+    .sync-status-bar.has-follow { display: flex; }
+    .sync-badge.error { color: #fecaca; }
+    .btn-follow {
+      border: 1px solid #38bdf8; background: #0284c7; color: #fff;
+      border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 900; cursor: pointer;
+    }
+
+    /* 主內容區 */
+    .info-page {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      padding: 6px 14px 8px; gap: 10px; overflow: hidden;
+    }
+    .info-page.full-photo-mode { padding: 6px 14px 8px; }
+
+    /* 右邊版面：上半部海洋珍珠白框地圖卡 */
+    .guide3d-page {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    }
     .map-card {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      border-radius: 26px;
-      overflow: hidden;
+      position: relative; flex: 1; min-height: 0;
+      border-radius: 26px; overflow: hidden;
       background: linear-gradient(180deg, #29B6F6 0%, #81D4FA 45%, #80CBC4 100%);
-      border: 3px solid rgba(255, 255, 255, 0.9);
+      border: 3px solid rgba(255, 255, 255, 0.92);
       box-shadow: var(--shadow-ocean);
     }
-
     .map-bg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-      user-select: none;
-      transition: opacity 0.2s ease;
+      width: 100%; height: 100%; object-fit: cover; object-position: center;
+      display: block; user-select: none; transform-origin: center center;
+      transition: opacity 0.2s ease, transform 0.15s ease;
     }
-
     .map-fallback-hint {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #072A40;
-      font-size: 14px;
-      font-weight: 800;
-      pointer-events: none;
-      text-align: center;
-      padding: 20px;
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #072A40;
+      font-size: 14px; font-weight: 800; pointer-events: none; text-align: center; padding: 20px;
     }
-
     .map-top-bar {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 20;
-      pointer-events: none;
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 20; pointer-events: none;
     }
-
     .glass-pill {
       pointer-events: auto;
       background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border: 1.5px solid rgba(255, 255, 255, 0.95);
       border-radius: 999px;
       box-shadow: 0 4px 14px rgba(7, 42, 64, 0.14);
-      display: flex;
-      align-items: center;
-      height: 36px;
+      display: flex; align-items: center; height: 36px;
     }
-
-    .day-switcher {
-      margin: 0 auto;
-      padding: 0 6px;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 14.5px;
-      color: var(--ocean-deep);
-    }
-
+    .day-switcher { margin: 0 auto; padding: 0 6px; gap: 10px; font-weight: 800; font-size: 14.5px; color: var(--ocean-deep); }
     .day-btn {
-      border: none;
-      background: rgba(19, 155, 176, 0.14);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ocean-mid);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: opacity 0.2s, background 0.2s;
+      border: none; background: rgba(19, 155, 176, 0.14); width: 26px; height: 26px;
+      border-radius: 50%; font-size: 15px; font-weight: 800; color: var(--ocean-mid);
+      cursor: pointer; display: grid; place-items: center;
     }
+    .day-btn:disabled { opacity: 0.25; cursor: default; }
+    .top-tools { position: absolute; right: 0; padding: 0 11px; font-size: 12px; font-weight: 800; color: var(--ocean-lagoon); }
 
-    .day-btn:disabled {
-      opacity: 0.25;
-      cursor: default;
-    }
-
-    .day-btn:not(:disabled):active {
-      background: rgba(19, 155, 176, 0.28);
-    }
-
-    .top-tools {
-      position: absolute;
-      right: 0;
-      padding: 0 11px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ocean-lagoon);
-    }
-
-    /* 純數字圓點標籤 */
+    /* 純數字圓點標籤 + NOW 標記 */
     .pin-dot {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 2.5px solid var(--pin-color, #139BB0);
-      color: var(--pin-color, #139BB0);
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-pin);
-      cursor: pointer;
-      z-index: 10;
+      position: absolute; transform: translate(-50%, -50%);
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #FFFFFF; border: 2.5px solid var(--pin-color, #139BB0);
+      color: var(--pin-color, #139BB0); font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-pin); cursor: pointer; z-index: 10; touch-action: none;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
     }
-
     .pin-dot.is-active {
       transform: translate(-50%, -50%) scale(1.26);
       background: linear-gradient(135deg, #FF7E36, #FF5500);
-      border-color: #FFFFFF;
-      color: #FFFFFF;
-      z-index: 15;
+      border-color: #FFFFFF; color: #FFFFFF; z-index: 15;
       box-shadow: 0 0 0 5px rgba(255, 107, 43, 0.32), 0 4px 12px rgba(255, 85, 0, 0.45);
     }
-
     .pin-dot.is-active::after {
-      content: "NOW";
-      position: absolute;
-      top: -15px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #FF4D00;
-      color: #FFFFFF;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 999px;
-      border: 1.5px solid #FFFFFF;
-      letter-spacing: 0.5px;
+      content: "NOW"; position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+      background: #FF4D00; color: #FFFFFF; font-size: 9px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; border: 1.5px solid #FFFFFF; letter-spacing: 0.5px;
     }
+    .pin-dot.editing { cursor: grab; outline: 2px dashed #fde047; }
 
-    /* ==================== 2. 下半部：海浪紋理橫向滑動卡片列 ==================== */
-    .carousel-section {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    /* 右邊版面：下半部橫向滑動行程卡片列 */
+    .carousel-section { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
     .cards-track {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      padding: 4px 2px 6px;
-      scrollbar-width: none;
+      display: flex; gap: 12px; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      padding: 3px 2px 4px; scrollbar-width: none;
     }
-
-    .cards-track::-webkit-scrollbar {
-      display: none;
-    }
-
+    .cards-track::-webkit-scrollbar { display: none; }
     .stop-card {
-      flex: 0 0 84%;
-      scroll-snap-align: center;
+      flex: 0 0 84%; scroll-snap-align: center;
       background: linear-gradient(180deg, #FFFFFF 0%, #F4FCFD 100%);
-      border-radius: 22px;
-      padding: 15px 16px;
-      box-shadow: var(--shadow-ocean);
+      border-radius: 22px; padding: 13px 15px; box-shadow: var(--shadow-ocean);
       border: 2px solid rgba(19, 155, 176, 0.18);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
-      overflow: hidden;
-      transition: border-color 0.25s, transform 0.25s;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      position: relative; overflow: hidden;
     }
-
     .stop-card::before {
-      content: "🌊";
-      position: absolute;
-      right: -6px;
-      bottom: 34px;
-      font-size: 42px;
-      opacity: 0.08;
-      pointer-events: none;
+      content: "🌊"; position: absolute; right: -6px; bottom: 28px;
+      font-size: 40px; opacity: 0.08; pointer-events: none;
     }
-
     .stop-card.is-active {
       border-color: var(--ocean-lagoon);
       background: linear-gradient(180deg, #FFFFFF 0%, #E6F8FA 100%);
     }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .card-header { display: flex; align-items: center; gap: 8px; }
     .card-badge {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--pin-color, #139BB0);
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(19, 155, 176, 0.3);
+      width: 24px; height: 24px; border-radius: 50%; background: var(--pin-color, #139BB0);
+      color: #FFF; font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
     }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ocean-deep);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
+    .card-title { font-size: 15.5px; font-weight: 800; color: var(--ocean-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status-pill {
-      margin-left: auto;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: #E0F7FA;
-      color: #00796B;
-      border: 1px solid rgba(0, 121, 107, 0.15);
-      flex-shrink: 0;
+      margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: #E0F7FA; color: #00796B; border: 1px solid rgba(0, 121, 107, 0.15); flex-shrink: 0;
     }
-
     .card-desc {
-      font-size: 13px;
-      color: var(--text-sub);
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      font-size: 12.5px; color: var(--text-sub); line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-
     .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 7px;
-      border-top: 1px dashed rgba(19, 155, 176, 0.25);
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 6px; border-top: 1px dashed rgba(19, 155, 176, 0.25);
     }
-
-    .card-meta {
-      font-size: 12px;
-      color: var(--ocean-mid);
-      font-weight: 700;
-    }
-
+    .card-meta { font-size: 11.5px; color: var(--ocean-mid); font-weight: 700; }
     .btn-detail {
-      border: none;
-      background: linear-gradient(135deg, #16A6BC, #0D7A94);
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(13, 122, 148, 0.3);
+      border: none; background: linear-gradient(135deg, #16A6BC, #0D7A94); color: #FFF;
+      font-size: 12px; font-weight: 800; padding: 5px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .pagination-dots { display: flex; justify-content: center; gap: 5px; }
+    .page-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(14, 90, 122, 0.25); transition: width 0.25s, background 0.25s; }
+    .page-dot.is-active { width: 18px; background: var(--ocean-lagoon); }
+
+    /* 管理者編輯列（僅在解鎖且開啟編輯時顯示） */
+    .guide3d-edit-bar {
+      flex-shrink: 0; background: rgba(4, 37, 58, 0.96); border: 1.5px solid #22d3ee;
+      border-radius: 16px; padding: 8px 10px; color: #e0f7ff;
+      display: flex; flex-direction: column; gap: 6px; max-height: 36dvh; overflow-y: auto;
+    }
+    .photo-ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .photo-btn {
+      border: 1px solid rgba(165, 243, 252, 0.35); background: rgba(255, 255, 255, 0.14);
+      color: #fff; border-radius: 9px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .photo-btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .photo-btn.danger { background: rgba(220, 38, 38, 0.78); border-color: #fca5a5; }
+    .photo-url-input {
+      flex: 1; min-width: 120px; padding: 5px 8px; border-radius: 8px;
+      border: 1px solid #7dd3fc; font-size: 12px; background: #fff; color: #04253a;
     }
 
-    .btn-detail:active {
-      transform: scale(0.96);
+    /* 底部海洋跑道（左邊特色） */
+    .mascot-track {
+      flex-shrink: 0; position: relative; height: 30px; width: 100%; overflow: hidden;
+      background: linear-gradient(180deg, #0096c7 0%, #023e8a 65%, #031c2e 100%);
+      border-top: 1.5px solid rgba(125, 211, 252, 0.55);
+      display: flex; align-items: center;
+    }
+    .mascot-runner {
+      position: absolute; left: 0; bottom: 3px; display: inline-flex; align-items: center; gap: 4px;
+      font-size: 18px; line-height: 1; animation: mascotCrossLR var(--mascot-duration, 14s) linear infinite;
+    }
+    @keyframes mascotCrossLR {
+      0% { transform: translateX(-60px); }
+      100% { transform: translateX(calc(min(100vw, 460px) + 60px)); }
     }
 
-    .pagination-dots {
-      display: flex;
-      justify-content: center;
-      gap: 5px;
+    /* 底部導覽列（左邊特色） */
+    .bottom-nav-shell {
+      flex-shrink: 0; display: flex; align-items: stretch;
+      background: linear-gradient(180deg, #06324d 0%, #031c2e 100%);
+      border-top: 2px solid rgba(56, 189, 248, 0.72);
+      padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px;
     }
-
-    .page-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(14, 90, 122, 0.25);
-      transition: width 0.25s, background 0.25s;
+    .page-tab-bar { flex: 1; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+    .page-tab-bar::-webkit-scrollbar { display: none; }
+    .page-tab-btn {
+      flex: 1 0 auto; min-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border: 1.5px solid rgba(125, 211, 252, 0.35); background: rgba(255, 255, 255, 0.1);
+      color: #f0f9ff; border-radius: 12px; padding: 5px 6px; font-size: 10.5px; font-weight: 900; cursor: pointer;
     }
-
-    .page-dot.is-active {
-      width: 18px;
-      background: var(--ocean-lagoon);
+    .page-tab-btn.active { background: linear-gradient(135deg, #38bdf8, #0ea5e9); border-color: #e0f2fe; }
+    .btn-hamburger-menu {
+      width: 42px; border-radius: 12px; border: 1.5px solid #7dd3fc;
+      background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-size: 16px; cursor: pointer;
     }
+    .btn-hamburger-menu.unlocked { border-color: #4ade80; background: rgba(22, 163, 74, 0.85); }
 
-    /* ==================== 站點詳細彈窗 (Modal) ==================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 42, 64, 0.55);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
+    /* 照片分頁 */
+    .full-photo-page {
+      position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
+      background: #021827; border: 3px solid rgba(255, 255, 255, 0.92); box-shadow: var(--shadow-ocean);
+      display: flex; align-items: center; justify-content: center;
     }
+    .full-photo-img { width: 100%; height: 100%; object-fit: contain; }
 
-    .modal-backdrop.is-open {
-      display: flex;
+    /* 右邊版面：底部滑出詳情彈窗 */
+    .detail-backdrop {
+      position: fixed; inset: 0; background: rgba(7, 42, 64, 0.55); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 4200;
     }
-
+    .detail-backdrop.is-open { display: flex; }
     .modal-sheet {
-      width: 100%;
-      max-width: 430px;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F0FAFC 100%);
-      border-radius: 28px 28px 0 0;
-      padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 30px rgba(7, 42, 64, 0.25);
-      animation: slideUp 0.28s ease-out;
+      width: 100%; max-width: 460px; background: linear-gradient(180deg, #FFFFFF 0%, #F0FAFC 100%);
+      border-radius: 28px 28px 0 0; padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 30px rgba(7, 42, 64, 0.25); animation: slideUp 0.26s ease-out;
     }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 40px; height: 4px; background: #B2EBF2; border-radius: 999px; margin: 0 auto 14px; }
 
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+    /* 左邊功能 Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 4300;
+      display: none; align-items: center; justify-content: center; padding: 20px;
     }
-
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      background: #B2EBF2;
-      border-radius: 999px;
-      margin: 0 auto 14px;
+    .modal-backdrop.open { display: flex; }
+    .hamburger-menu-sheet, .pages-modal-box, .modal-box {
+      width: 100%; max-width: 340px; background: #f0f9ff; border: 2px solid #0284c7;
+      border-radius: 20px; padding: 16px; color: #04253a; display: flex; flex-direction: column; gap: 10px;
     }
+    .pages-modal-header { display: flex; align-items: center; justify-content: space-between; font-weight: 900; }
+    .hamburger-item-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid #7dd3fc; background: #fff;
+      font-weight: 900; cursor: pointer;
+    }
+    .hamburger-item-btn.is-hidden-item { display: none; }
+    .pages-list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #fff; border: 1.5px solid #7dd3fc; border-radius: 12px; padding: 8px 10px; font-weight: 800;
+    }
+    .pin-input { width: 100%; padding: 10px; font-size: 20px; text-align: center; letter-spacing: 6px; border: 2px solid #38bdf8; border-radius: 12px; }
+    .modal-btns { display: flex; gap: 8px; }
+    .modal-btn { flex: 1; padding: 10px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; }
+    .modal-cancel { background: #cbd5e1; color: #0f172a; }
+    .modal-confirm { background: #0284c7; color: #fff; }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(4, 37, 58, 0.95); color: #fff; padding: 8px 16px; border-radius: 20px;
+      font-size: 12.5px; font-weight: 700; z-index: 4500; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-
   <div class="app-shell">
-    <!-- 1. 上半部：純圓點地圖卡 -->
-    <section class="map-card" id="mapCard">
-      <div class="map-fallback-hint" id="mapFallback">
-        <span>🐢 小琉球 3D 黏土海洋路線圖</span>
-        <span style="font-size: 11px; margin-top: 4px; font-weight: 600; opacity: 0.75;">（請將程式碼中 MAP_DAY1~3 替換為你的圖片路徑）</span>
-      </div>
-      <img class="map-bg" id="mapBgImg" src="MAP_DAY1.webp" alt="小琉球 3D 黏土路線圖" onerror="this.style.opacity='0'" onload="this.style.opacity='1'; document.getElementById('mapFallback').style.display='none';" />
-
-      <div class="map-top-bar">
-        <div class="glass-pill day-switcher">
-          <button class="day-btn" id="prevDayBtn" aria-label="前一天">‹</button>
-          <span id="dayLabel">🌊 Day 1</span>
-          <button class="day-btn" id="nextDayBtn" aria-label="後一天">›</button>
-        </div>
-        <div class="glass-pill top-tools">
-          <span id="stopCounter">1 / 12</span>
+    <header class="topbar" id="appTopbar">
+      <div class="topbar-ctrl-row">
+        <div class="topbar-brand" id="topbarBrand">🌊 趣小琉球hi三天二夜</div>
+        <div class="topbar-right">
+          <span class="online-pill" id="onlineCountBadge">👁 1</span>
+          <button type="button" class="topbar-share-icon-btn" id="topbarShareBtn" title="分享連結">⤴</button>
         </div>
       </div>
+      <div class="sync-status-bar" id="syncStatusBar">
+        <span class="sync-badge" id="syncStatusBadge"></span>
+        <button type="button" class="btn-follow" id="followLeaderBtn" style="display:none;">🔄 跟隨管理者</button>
+      </div>
+    </header>
 
-      <div id="pinsLayer"></div>
-    </section>
+    <main class="info-page" id="islandRouteContainer"></main>
 
-    <!-- 2. 下半部：橫向滑動行程卡片列 -->
-    <section class="carousel-section">
-      <div class="cards-track" id="cardsTrack"></div>
-      <div class="pagination-dots" id="paginationDots"></div>
-    </section>
+    <div class="mascot-track" id="mascotTrack" aria-hidden="true">
+      <div class="mascot-runner" id="mascotRunner">
+        <span id="mascotTrail">🫧🫧</span>
+        <span id="mascotIcon">🐢</span>
+      </div>
+    </div>
+
+    <nav class="bottom-nav-shell" aria-label="主要導覽">
+      <div class="page-tab-bar" id="pageTabBar"></div>
+      <button type="button" class="btn-hamburger-menu" id="hamburgerMenuBtn" title="管理者鎖頭 / 功能選單">🔒</button>
+    </nav>
+
+    <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
   </div>
 
-  <!-- 點擊「前往查看」展開的細節彈窗 -->
-  <div class="modal-backdrop" id="detailModal">
+  <!-- 右邊版面：站點詳情彈窗 -->
+  <div class="detail-backdrop" id="detailModal">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
-      <h3 id="modalTitle" style="font-size: 18px; color: #072A40; margin-bottom: 6px;"></h3>
-      <p id="modalTime" style="font-size: 13px; color: #139BB0; font-weight: 800; margin-bottom: 10px;"></p>
-      <p id="modalBody" style="font-size: 14px; color: #33556B; line-height: 1.65; margin-bottom: 18px;"></p>
-      <button id="closeModalBtn" style="width: 100%; padding: 12px; border: none; border-radius: 14px; background: linear-gradient(135deg, #073B56, #139BB0); color: #FFF; font-weight: 800; font-size: 15px; cursor: pointer;">
-        關閉視窗
-      </button>
+      <h3 id="modalTitle" style="font-size:18px; color:#072A40; margin-bottom:6px;"></h3>
+      <p id="modalTime" style="font-size:13px; color:#139BB0; font-weight:800; margin-bottom:10px;"></p>
+      <p id="modalBody" style="font-size:14px; color:#33556B; line-height:1.65; margin-bottom:14px;"></p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="modalNavBtn" style="flex:1; padding:11px; border:none; border-radius:14px; background:#0284c7; color:#fff; font-weight:800; cursor:pointer;">🏍️ 機車導航</button>
+        <button type="button" id="closeModalBtn" style="flex:1; padding:11px; border:none; border-radius:14px; background:linear-gradient(135deg,#073B56,#139BB0); color:#fff; font-weight:800; cursor:pointer;">關閉視窗</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    // 三日導覽完整資料（請將各天的 mapImage 替換為你的圖片檔名或網址）
-    const tripDays = {
-      1: {
-        label: "🌊 Day 1",
-        mapImage: "MAP_DAY1.webp",
-        stops: [
-          { id: 1, title: "前往小琉球", status: "集合出發", time: "第 1 站・預估 08:30", color: "#FF6B2B", top: 14, left: 26, desc: "集合出發前往東港碼頭，準備搭乘交通船展開小琉球三日遊！", detail: "請大家準時於集合點會合，隨身攜帶身分證件以利碼頭取票與登船。" },
-          { id: 2, title: "東琉線聯營處", status: "碼頭取票", time: "第 2 站・預估 09:30", color: "#0284C7", top: 14, left: 66, desc: "抵達東港碼頭辦理船票領取與行李托運，準備登船。", detail: "取票後依現場廣播排隊登船，船程約 25～30 分鐘，會暈船者建議提前 30 分鐘服藥。" },
-          { id: 3, title: "白沙尾觀光港", status: "登島領車", time: "第 3 站・預估 10:15", color: "#0EA5E9", top: 26, left: 73, desc: "抵達小琉球白沙尾港！前往合作車行領取機車。", detail: "下船後跟著導覽人員前往車行領取機車，請務必攜帶普通重型機車駕照並檢查車況。" },
-          { id: 4, title: "香村滷味麵食館", status: "午餐時間", time: "第 4 站・預估 11:30", color: "#F97316", top: 30, left: 32, desc: "登島第一餐！品嚐在地人氣古早味麵食與招牌滷味。", detail: "推薦必點乾拌麵與現切綜合滷味，用餐尖峰人潮較多可先找座位再點餐。" },
-          { id: 5, title: "望海亭看海龜", status: "海景拍照", time: "第 5 站・預估 13:00", color: "#06B6D4", top: 41, left: 73, desc: "俯瞰清澈珊瑚礁海灣，尋找低頭吃海藻的野生綠蠵龜。", detail: "站在涼亭高處往下看就能清楚看到海龜浮出水面換氣，請勿觸摸或驚嚇海龜。" },
-          { id: 6, title: "花瓶岩", status: "必訪地標", time: "第 6 站・預估 13:45", color: "#0D9488", top: 44, left: 16, desc: "小琉球最具代表性珊瑚礁岩地標，拍團體大合照。", detail: "潮間帶礁石較滑，走近沙灘拍照時請注意腳步與防曬補水。" },
-          { id: 7, title: "寶哥麻花捲 & 琉冰", status: "伴手禮・冰品", time: "第 7 站・預估 14:30", color: "#F59E0B", top: 55, left: 33, desc: "試吃手工烘烤麻花捲，順便吃碗消暑海龜造型雪花冰。", detail: "麻花捲可先登記數量，回程當天再請店家直接送到碼頭免提重物。" },
-          { id: 8, title: "謐之境民宿入住", status: "辦理入住", time: "第 8 站・預估 15:15", color: "#10B981", top: 55, left: 72, desc: "先回包棟民宿放行李、吹冷氣休息，換裝準備下午水上活動。", detail: "依照房型分配表入住並結清尾款，貴重物品請鎖好或隨身保管。" },
-          { id: 9, title: "玻璃船・獨木舟", status: "分組水上活動", time: "第 9 站・預估 16:00", color: "#2563EB", top: 68, left: 26, desc: "[A組] 搭乘半潛艇玻璃船賞海底世界 / [B組] 海岸獨木舟體驗。", detail: "A組免下水輕鬆透過船底玻璃看海龜與珊瑚；B組請穿戴救生衣並做好防曬。" },
-          { id: 10, title: "回民宿梳洗", status: "休息整裝", time: "第 10 站・預估 17:30", color: "#10B981", top: 61, left: 79, desc: "結束水上活動返回民宿沖洗換裝，準備迎接豐盛晚餐。", detail: "換下的濕衣物可使用民宿脫水機與陽台晾曬。" },
-          { id: 11, title: "家興 BBQ 晚餐", status: "吃到飽晚餐", time: "第 11 站・預估 18:30", color: "#EF4444", top: 78, left: 70, desc: "炭火燒烤吃到飽！新鮮牡蠣、肉串與飲料無限享用。", detail: "食材務必烤熟再食用，夜間騎車前往餐廳請注意行車安全。" },
-          { id: 12, title: "逛市區・禾豐魷魚", status: "宵夜採買", time: "第 12 站・預估 20:30", color: "#EC4899", top: 86, left: 31, desc: "夜晚散步逛小琉球最熱鬧民生路商圈，買現烤香酥魷魚。", detail: "可順道購買隔天早餐或宵夜飲品，結束充實的第一天行程！" }
-        ]
+  <!-- 管理者功能選單 -->
+  <div class="modal-backdrop" id="hamburgerMenuModal">
+    <div class="hamburger-menu-sheet">
+      <div class="pages-modal-header">
+        <span>☰ 功能選單</span>
+        <button type="button" id="hamburgerCloseIcon" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button>
+      </div>
+      <button type="button" class="hamburger-item-btn" id="pagesMenuBtn">📑 所有頁面管理</button>
+      <button type="button" class="hamburger-item-btn is-hidden-item" id="editToggleBtn">✏️ 編輯導覽</button>
+      <button type="button" class="hamburger-item-btn is-hidden-item" id="cancelEditBtn">↩️ 取消編輯</button>
+      <button type="button" class="hamburger-item-btn" id="adminRoleBtn">🔐 管理者解鎖</button>
+    </div>
+  </div>
+
+  <!-- 所有頁面管理 -->
+  <div class="modal-backdrop" id="pagesMenuModal">
+    <div class="pages-modal-box">
+      <div class="pages-modal-header">
+        <span>📑 所有頁面</span>
+        <button type="button" id="pagesModalCloseIcon" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button>
+      </div>
+      <div id="pagesModalList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <button type="button" class="modal-btn modal-cancel" id="pagesModalCloseBtn">關閉</button>
+    </div>
+  </div>
+
+  <!-- PIN 驗證 -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <div style="font-size:17px;font-weight:900;">🔒 管理者身份驗證</div>
+      <div id="pinModalDesc" style="font-size:13px;color:#275d7a;">請輸入管理者密碼</div>
+      <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" />
+      <div id="pinError" style="color:#dc2626;font-size:12.5px;font-weight:700;min-height:18px;"></div>
+      <div class="modal-btns">
+        <button type="button" class="modal-btn modal-cancel" id="pinCancelBtn">取消</button>
+        <button type="button" class="modal-btn modal-confirm" id="pinConfirmBtn">確認解鎖</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg">已儲存</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, onDisconnect, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLJn39czBITz2GIIIIqGqFyoSF-sQnBlE",
+      authDomain: "xiaoliuqiu-7d169.firebaseapp.com",
+      databaseURL: "https://xiaoliuqiu-7d169-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "xiaoliuqiu-7d169",
+      storageBucket: "xiaoliuqiu-7d169.firebasedatabase.app",
+      messagingSenderId: "59360740580",
+      appId: "1:59360740580:web:7351b6c98d68ae868398f1",
+      measurementId: "G-41HFWR4YP6"
+    };
+
+    const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
+    const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
+    const EDIT_PIN = "3701";
+    const STORAGE_KEY = "xlq_merged_layout_v1";
+
+    const DEFAULT_PAGES = [
+      { id: "guide3d", title: "🧭 三日導覽", visible: true },
+      { id: "photo1", title: "🖼️ 照片 1", visible: true },
+      { id: "photo2", title: "🖼️ 照片 2", visible: true },
+      { id: "photo3", title: "🖼️ 照片 3", visible: true },
+      { id: "photo4", title: "🖼️ 照片 4", visible: true }
+    ];
+
+    const DEFAULT_STATE = {
+      headerTitle: "🌊 趣小琉球hi三天二夜",
+      activeDay: "day1",
+      selectedStopIdx: 0,
+      updatedAt: 0,
+      pages: DEFAULT_PAGES,
+      photos: {
+        photo1: { src: "" },
+        photo2: { src: "" },
+        photo3: { src: "" },
+        photo4: { src: "" }
       },
-      2: {
-        label: "🐢 Day 2",
-        mapImage: "MAP_DAY2.webp",
-        stops: [
-          { id: 1, title: "深潛／浮潛找海龜", status: "分組活動", time: "第 1 站・預估 08:30", color: "#0284C7", top: 16, left: 25, desc: "早上出發進行水肺深潛與浮潛體驗，與海龜近距離共游！", detail: "請穿著泳衣、攜帶大毛巾與更換衣物，下水前勿擦拭防曬乳以保護珊瑚礁。" },
-          { id: 2, title: "12 花浪捲", status: "伴手禮採買", time: "第 2 站・預估 10:30", color: "#F59E0B", top: 14, left: 62, desc: "採買特色口味花浪捲，多種酥脆口感一次滿足。", detail: "可現場試吃挑選喜歡的口味，建議提前預訂避免熱門口味售完。" },
-          { id: 3, title: "梨小龍午餐", status: "午餐時間", time: "第 3 站・預估 12:00", color: "#F97316", top: 28, left: 31, desc: "享用超人氣中式麵食與創意料理，補充上午體力。", detail: "店內冷氣開放舒適，推薦招牌乾麵與特製小菜拼盤。" },
-          { id: 4, title: "百年老榕樹", status: "秘境拍照", time: "第 4 站・預估 13:30", color: "#16A34A", top: 31, left: 73, desc: "走訪氣根盤結的壯觀百年老榕樹與白燈塔周邊秘境。", detail: "林蔭涼爽適合拍照，騎乘林間小路請放慢車速留意會車。" },
-          { id: 5, title: "厚石魚澳", status: "天然潟湖", time: "第 5 站・預估 14:15", color: "#06B6D4", top: 45, left: 76, desc: "被珊瑚礁群環抱的天然小海灣，海水清澈見底。", detail: "適合在岸邊踏浪拍美照，礁岩區域行走請注意防滑。" },
-          { id: 6, title: "海找冰", status: "海景冰店", time: "第 6 站・預估 15:00", color: "#0EA5E9", top: 47, left: 26, desc: "面對無敵海景享用手工海燕窩與清爽剉冰消暑。", detail: "戶外海景座位拍照非常出片，午後陽光強請記得補充水分。" },
-          { id: 7, title: "紅番石", status: "奇岩地標", time: "第 7 站・預估 15:45", color: "#D97706", top: 61, left: 79, desc: "環島公路旁酷似印第安人頭像的天然珊瑚礁岩。", detail: "路邊停車拍照時請將機車停妥在白線內，避免影響後方來車。" },
-          { id: 8, title: "小本愛玉旗艦店", status: "下午茶甜點", time: "第 8 站・預估 16:15", color: "#EAB308", top: 64, left: 28, desc: "必吃超可愛海龜造型手洗愛玉冰，酸甜清爽又好拍。", detail: "推薦海龜愛玉搭配檸檬與百香果口味，消暑解渴。" },
-          { id: 9, title: "蛤板灣威尼斯沙灘", status: "夕陽踏浪", time: "第 9 站・預估 17:00", color: "#F97316", top: 79, left: 32, desc: "小琉球最美白色貝殼沙灘，漫步聽海浪聲等待日落。", detail: "傍晚夕陽灑落海面非常浪漫，離場時可使用入口處沖腳區清理細沙。" },
-          { id: 10, title: "Sea Daze 夕陽晚餐", status: "海景餐酒館", time: "第 10 站・預估 18:30", color: "#EC4899", top: 81, left: 67, desc: "超 Chill 戶外沙灘海景餐廳，吹海風享用晚餐與飲品。", detail: "入夜後氣氛極佳，建議早點入座欣賞晚霞變化。" }
-        ]
+      guide3d: {
+        day1: { photo: "MAP_DAY1.webp", label: "🌊 Day 1", scaleX: 100, scaleY: 100 },
+        day2: { photo: "MAP_DAY2.webp", label: "🐢 Day 2", scaleX: 100, scaleY: 100 },
+        day3: { photo: "MAP_DAY3.webp", label: "⛵ Day 3", scaleX: 100, scaleY: 100 }
       },
-      3: {
-        label: "⛵ Day 3",
-        mapImage: "MAP_DAY3.webp",
-        stops: [
-          { id: 1, title: "謐之境退房寄行李", status: "整理退房", time: "第 1 站・預估 10:00", color: "#10B981", top: 55, left: 72, desc: "收拾行李辦理退房，將大件行李集中交由業者載運至碼頭。", detail: "退房前請再次檢查床頭插座、浴室與陽台衣物是否遺漏。" },
-          { id: 2, title: "澎坊免稅商店", status: "免稅購物", time: "第 2 站・預估 10:45", color: "#0284C7", top: 85, left: 33, desc: "把握離島免稅額度！選購香水、保養品、精品與伴手禮。", detail: "結帳時需出示本人身分證件與來回船票，商品將於碼頭提領區領取。" },
-          { id: 3, title: "還機車 & 提領免稅品", status: "碼頭準備", time: "第 3 站・預估 12:30", color: "#F59E0B", top: 27, left: 71, desc: "騎車返回車行歸還機車，並至碼頭免稅品提領處領貨。", detail: "請預留至少 30 分鐘還車、提領免稅品與領取托運行李。" },
-          { id: 4, title: "白沙尾登船返東港", status: "平安賦歸", time: "第 4 站・預估 13:30", color: "#0EA5E9", top: 14, left: 26, desc: "搭乘交通船返回東港碼頭，結束愉快的小琉球三日旅程！", detail: "依現場排隊順序登船，回到東港後確認隨身行李與伴手禮齊全再各自返程。" }
+      days: {
+        day1: [
+          { id: 1, title: "前往小琉球", status: "集合出發", time: "第 1 站・預估 08:30", color: "#FF6B2B", top: 14, left: 26, desc: "集合出發前往東港碼頭，準備搭乘交通船展開小琉球三日遊！", detail: "請大家準時於集合點會合，隨身攜帶身分證件以利碼頭取票與登船。", lat: 22.469, lng: 120.449 },
+          { id: 2, title: "東琉線聯營處", status: "碼頭取票", time: "第 2 站・預估 09:30", color: "#0284C7", top: 14, left: 66, desc: "抵達東港碼頭辦理船票領取與行李托運，準備登船。", detail: "取票後依現場廣播排隊登船，船程約 25～30 分鐘。", lat: 22.469, lng: 120.449 },
+          { id: 3, title: "白沙尾觀光港", status: "登島領車", time: "第 3 站・預估 10:15", color: "#0EA5E9", top: 26, left: 73, desc: "抵達小琉球白沙尾港！前往合作車行領取機車。", detail: "下船後跟著導覽人員前往車行領取機車，請攜帶駕照。", lat: 22.3522, lng: 120.3818 },
+          { id: 4, title: "香村滷味麵食館", status: "午餐時間", time: "第 4 站・預估 11:30", color: "#F97316", top: 30, left: 32, desc: "登島第一餐！品嚐在地人氣古早味麵食與招牌滷味。", detail: "推薦必點乾拌麵與現切綜合滷味。", lat: 22.3456, lng: 120.3782 },
+          { id: 5, title: "望海亭看海龜", status: "海景拍照", time: "第 5 站・預估 13:00", color: "#06B6D4", top: 41, left: 73, desc: "俯瞰清澈珊瑚礁海灣，尋找低頭吃海藻的野生綠蠵龜。", detail: "請勿觸摸或驚嚇海龜。", lat: 22.353576, lng: 120.373075 },
+          { id: 6, title: "花瓶岩", status: "必訪地標", time: "第 6 站・預估 13:45", color: "#0D9488", top: 44, left: 16, desc: "小琉球最具代表性珊瑚礁岩地標，拍團體大合照。", detail: "礁石較滑，拍照請注意腳步與防曬。", lat: 22.355667, lng: 120.38075 },
+          { id: 7, title: "寶哥麻花捲 & 琉冰", status: "伴手禮・冰品", time: "第 7 站・預估 14:30", color: "#F59E0B", top: 55, left: 33, desc: "試吃手工烘烤麻花捲，順便吃碗消暑海龜造型雪花冰。", detail: "可登記回程配送至碼頭。", lat: 22.3452, lng: 120.3775 },
+          { id: 8, title: "謐之境民宿入住", status: "辦理入住", time: "第 8 站・預估 15:15", color: "#10B981", top: 55, left: 72, desc: "先回包棟民宿放行李、吹冷氣休息，換裝準備下午水上活動。", detail: "依房型分配表入住並保管貴重物品。", lat: 22.340148, lng: 120.367374 },
+          { id: 9, title: "玻璃船・獨木舟", status: "分組水上活動", time: "第 9 站・預估 16:00", color: "#2563EB", top: 68, left: 26, desc: "[A組] 玻璃船賞海底世界 / [B組] 海岸獨木舟體驗。", detail: "A組免下水；B組請穿戴救生衣。", lat: 22.35152, lng: 120.385309 },
+          { id: 10, title: "回民宿梳洗", status: "休息整裝", time: "第 10 站・預估 17:30", color: "#10B981", top: 61, left: 79, desc: "結束水上活動返回民宿沖洗換裝，準備迎接晚餐。", detail: "濕衣物可使用脫水機與陽台晾曬。", lat: 22.340148, lng: 120.367374 },
+          { id: 11, title: "家興 BBQ 晚餐", status: "吃到飽晚餐", time: "第 11 站・預估 18:30", color: "#EF4444", top: 78, left: 70, desc: "炭火燒烤吃到飽！新鮮牡蠣、肉串與飲料無限享用。", detail: "食材務必烤熟再食用。", lat: 22.33914, lng: 120.368377 },
+          { id: 12, title: "逛市區・禾豐魷魚", status: "宵夜採買", time: "第 12 站・預估 20:30", color: "#EC4899", top: 86, left: 31, desc: "夜晚散步逛民生路商圈，買現烤香酥魷魚。", detail: "結束充實的第一天行程！", lat: 22.352614, lng: 120.382329 }
+        ],
+        day2: [
+          { id: 1, title: "深潛／浮潛找海龜", status: "分組活動", time: "第 1 站・預估 08:30", color: "#0284C7", top: 16, left: 25, desc: "早上出發進行水肺深潛與浮潛體驗，與海龜近距離共游！", detail: "下水前勿擦拭防曬乳以保護珊瑚礁。", lat: 22.340228, lng: 120.367379 },
+          { id: 2, title: "12 花浪捲", status: "伴手禮採買", time: "第 2 站・預估 10:30", color: "#F59E0B", top: 14, left: 62, desc: "採買特色口味花浪捲，多種酥脆口感一次滿足。", detail: "可現場試吃挑選。", lat: 22.3485, lng: 120.3765 },
+          { id: 3, title: "梨小龍午餐", status: "午餐時間", time: "第 3 站・預估 12:00", color: "#F97316", top: 28, left: 31, desc: "享用超人氣中式麵食與創意料理。", detail: "推薦招牌乾麵與小菜。", lat: 22.342284, lng: 120.372656 },
+          { id: 4, title: "百年老榕樹", status: "秘境拍照", time: "第 4 站・預估 13:30", color: "#16A34A", top: 31, left: 73, desc: "走訪氣根盤結的百年老榕樹秘境。", detail: "林間小路請放慢車速。", lat: 22.327459, lng: 120.365125 },
+          { id: 5, title: "厚石魚澳", status: "天然潟湖", time: "第 5 站・預估 14:15", color: "#06B6D4", top: 45, left: 76, desc: "天然小海灣，海水清澈見底。", detail: "礁岩區域行走請注意防滑。", lat: 22.325799, lng: 120.366051 },
+          { id: 6, title: "海找冰", status: "海景冰店", time: "第 6 站・預估 15:00", color: "#0EA5E9", top: 47, left: 26, desc: "面對無敵海景享用手工海燕窩與清爽剉冰。", detail: "注意防曬補水。", lat: 22.324279, lng: 120.363952 },
+          { id: 7, title: "紅番石", status: "奇岩地標", time: "第 7 站・預估 15:45", color: "#D97706", top: 61, left: 79, desc: "環島公路旁奇岩地標。", detail: "停車請靠白線內。", lat: 22.322815, lng: 120.361171 },
+          { id: 8, title: "小本愛玉旗艦店", status: "下午茶甜點", time: "第 8 站・預估 16:15", color: "#EAB308", top: 64, left: 28, desc: "海龜造型手洗愛玉冰，酸甜清爽。", detail: "推薦檸檬與百香果口味。", lat: 22.328093, lng: 120.358627 },
+          { id: 9, title: "蛤板灣威尼斯沙灘", status: "夕陽踏浪", time: "第 9 站・預估 17:00", color: "#F97316", top: 79, left: 32, desc: "白色貝殼沙灘，等待日落。", detail: "離場前請沖腳清理細沙。", lat: 22.334341, lng: 120.359962 },
+          { id: 10, title: "Sea Daze 夕陽晚餐", status: "海景餐酒館", time: "第 10 站・預估 18:30", color: "#EC4899", top: 81, left: 67, desc: "戶外沙灘海景餐廳享用晚餐。", detail: "建議早點入座看晚霞。", lat: 22.342705, lng: 120.363623 }
+        ],
+        day3: [
+          { id: 1, title: "謐之境退房寄行李", status: "整理退房", time: "第 1 站・預估 10:00", color: "#10B981", top: 55, left: 72, desc: "辦理退房，行李集中交由業者載運至碼頭。", detail: "檢查隨身物品是否遺漏。", lat: 22.340148, lng: 120.367374 },
+          { id: 2, title: "澎坊免稅商店", status: "免稅購物", time: "第 2 站・預估 10:45", color: "#0284C7", top: 85, left: 33, desc: "選購免稅商品與伴手禮。", detail: "結帳需出示證件與船票。", lat: 22.352325, lng: 120.384639 },
+          { id: 3, title: "還機車 & 提領免稅品", status: "碼頭準備", time: "第 3 站・預估 12:30", color: "#F59E0B", top: 27, left: 71, desc: "歸還機車並至碼頭領取免稅品。", detail: "預留至少 30 分鐘。", lat: 22.3522, lng: 120.3818 },
+          { id: 4, title: "白沙尾登船返東港", status: "平安賦歸", time: "第 4 站・預估 13:30", color: "#0EA5E9", top: 14, left: 26, desc: "搭乘交通船返回東港碼頭。", detail: "確認行李齊全再返程。", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
 
-    const mapBgImg = document.getElementById("mapBgImg");
-    const dayLabel = document.getElementById("dayLabel");
-    const prevDayBtn = document.getElementById("prevDayBtn");
-    const nextDayBtn = document.getElementById("nextDayBtn");
-    const stopCounter = document.getElementById("stopCounter");
-    const pinsLayer = document.getElementById("pinsLayer");
-    const cardsTrack = document.getElementById("cardsTrack");
-    const paginationDots = document.getElementById("paginationDots");
-    const detailModal = document.getElementById("detailModal");
+    const normalizeState = (raw) => {
+      const def = structuredClone(DEFAULT_STATE);
+      if (!raw || typeof raw !== "object") return def;
+      const res = { ...def, ...raw };
+      res.pages = Array.isArray(raw.pages) && raw.pages.length ? raw.pages : def.pages;
+      res.days = {
+        day1: Array.isArray(raw.days?.day1) ? raw.days.day1 : def.days.day1,
+        day2: Array.isArray(raw.days?.day2) ? raw.days.day2 : def.days.day2,
+        day3: Array.isArray(raw.days?.day3) ? raw.days.day3 : def.days.day3
+      };
+      res.guide3d = {
+        day1: { ...def.guide3d.day1, ...(raw.guide3d?.day1 || {}) },
+        day2: { ...def.guide3d.day2, ...(raw.guide3d?.day2 || {}) },
+        day3: { ...def.guide3d.day3, ...(raw.guide3d?.day3 || {}) }
+      };
+      res.photos = { ...def.photos, ...(raw.photos || {}) };
+      return res;
+    };
 
-    let currentDay = 1;
-    let currentIndex = 0;
+    let state = (() => {
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) return normalizeState(JSON.parse(cached));
+      } catch (_) {}
+      return normalizeState(DEFAULT_STATE);
+    })();
+
+    let currentTab = "guide3d";
+    let guideDay = state.activeDay || "day1";
+    let currentIndex = Number(state.selectedStopIdx) || 0;
     let isScrollingFromClick = false;
+    let isAdmin = false;
+    let isEditMode = false;
+    let editSnapshot = null;
+    let isPreviewDiverged = false;
+    let lastPushedAt = 0;
+    let lastSyncError = "";
+    let onlineCount = 1;
+    let pendingPinCallback = null;
+    let activeUploadPhotoKey = "photo1";
+    let activeModalStop = null;
 
-    function renderDay(dayNumber) {
-      currentDay = dayNumber;
-      currentIndex = 0;
-      const dayData = tripDays[dayNumber];
-      const stops = dayData.stops;
+    const container = document.getElementById("islandRouteContainer");
+    const detailModal = document.getElementById("detailModal");
+    const toastMsg = document.getElementById("toastMsg");
 
-      dayLabel.textContent = dayData.label;
-      prevDayBtn.disabled = dayNumber <= 1;
-      nextDayBtn.disabled = dayNumber >= 3;
-      stopCounter.textContent = `1 / ${stops.length}`;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastMsg.classList.remove("show"), 2200);
+    }
 
-      document.getElementById("mapFallback").style.display = "flex";
-      mapBgImg.src = dayData.mapImage;
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
 
-      pinsLayer.innerHTML = "";
-      cardsTrack.innerHTML = "";
-      paginationDots.innerHTML = "";
-      cardsTrack.scrollLeft = 0;
+    // Firebase 同步
+    let routeRef = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      routeRef = ref(db, FIREBASE_PATH);
+      const clientId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const myPres = ref(db, `${PRESENCE_ROOT}/${clientId}`);
+      const allPres = ref(db, PRESENCE_ROOT);
+      onValue(ref(db, ".info/connected"), (s) => {
+        if (s.val() === true) {
+          onDisconnect(myPres).remove().catch(() => {});
+          set(myPres, { onlineAt: serverTimestamp() }).catch(() => {});
+        }
+      });
+      onValue(allPres, (s) => {
+        const v = s.val();
+        onlineCount = v ? Math.max(1, Object.keys(v).length) : 1;
+        document.getElementById("onlineCountBadge").textContent = `👁 ${onlineCount}`;
+      });
+      onValue(routeRef, (snap) => {
+        lastSyncError = "";
+        const val = snap.val();
+        if (!val) return;
+        const incoming = normalizeState(val);
+        if (incoming.updatedAt && incoming.updatedAt === lastPushedAt) return;
+        const targetChanged = incoming.activeDay !== state.activeDay || incoming.selectedStopIdx !== state.selectedStopIdx;
+        state = incoming;
+        saveLocal();
+        renderTabs();
+        if (!isEditMode && (isAdmin || !isPreviewDiverged || targetChanged)) {
+          guideDay = state.activeDay;
+          currentIndex = Math.min(Number(state.selectedStopIdx) || 0, (state.days[guideDay]?.length || 1) - 1);
+          isPreviewDiverged = false;
+          renderCurrentView();
+        }
+        updateSyncUI();
+      }, (err) => {
+        lastSyncError = err.message || "同步錯誤";
+        updateSyncUI();
+      });
+    } catch (_) {}
 
-      stops.forEach((stop, index) => {
+    async function pushCloud(toastText) {
+      const stamp = Date.now();
+      lastPushedAt = stamp;
+      state.updatedAt = stamp;
+      saveLocal();
+      if (routeRef) {
+        try {
+          await set(routeRef, state);
+          if (toastText) showToast(toastText);
+        } catch (err) {
+          showToast(`⚠️ 同步失敗：${err.code || "權限"}`);
+        }
+      } else if (toastText) {
+        showToast(`${toastText}（本機）`);
+      }
+    }
+
+    function updateSyncUI() {
+      const bar = document.getElementById("syncStatusBar");
+      const badge = document.getElementById("syncStatusBadge");
+      const followBtn = document.getElementById("followLeaderBtn");
+      const menuBtn = document.getElementById("hamburgerMenuBtn");
+      const editBtn = document.getElementById("editToggleBtn");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+
+      if (lastSyncError) {
+        badge.textContent = `❌ ${lastSyncError}`;
+        badge.className = "sync-badge error";
+      } else {
+        badge.textContent = "";
+      }
+      followBtn.style.display = (!isAdmin && isPreviewDiverged) ? "inline-block" : "none";
+      bar.classList.toggle("has-follow", Boolean(lastSyncError) || (!isAdmin && isPreviewDiverged));
+
+      menuBtn.classList.toggle("unlocked", isAdmin);
+      menuBtn.textContent = isAdmin ? "🔓" : "🔒";
+      document.getElementById("adminRoleBtn").textContent = isAdmin ? "🔓 管理者已解鎖（切回預覽）" : "🔐 管理者解鎖";
+      editBtn.classList.toggle("is-hidden-item", !isAdmin);
+      editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯導覽";
+      cancelBtn.classList.toggle("is-hidden-item", !(isAdmin && isEditMode));
+    }
+
+    function renderTabs() {
+      const tabBar = document.getElementById("pageTabBar");
+      tabBar.innerHTML = "";
+      state.pages.filter(p => p.visible !== false).forEach(pg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-tab-btn" + (currentTab === pg.id ? " active" : "");
+        btn.textContent = pg.title;
+        btn.addEventListener("click", () => {
+          currentTab = pg.id;
+          renderTabs();
+          renderCurrentView();
+        });
+        tabBar.appendChild(btn);
+      });
+    }
+
+    function selectStop(index, shouldScrollCard = false) {
+      const stops = state.days[guideDay] || [];
+      if (!stops.length) return;
+      currentIndex = Math.max(0, Math.min(stops.length - 1, index));
+
+      const counter = document.getElementById("stopCounter");
+      if (counter) counter.textContent = `${currentIndex + 1} / ${stops.length}`;
+
+      container.querySelectorAll(".pin-dot").forEach((p, i) => p.classList.toggle("is-active", i === currentIndex));
+      container.querySelectorAll(".stop-card").forEach((c, i) => c.classList.toggle("is-active", i === currentIndex));
+      container.querySelectorAll(".page-dot").forEach((d, i) => d.classList.toggle("is-active", i === currentIndex));
+
+      if (shouldScrollCard) {
+        const track = container.querySelector("#cardsTrack");
+        const card = track?.children[currentIndex];
+        if (track && card) {
+          isScrollingFromClick = true;
+          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          setTimeout(() => { isScrollingFromClick = false; }, 450);
+        }
+      }
+
+      if (isAdmin && !isEditMode) {
+        state.activeDay = guideDay;
+        state.selectedStopIdx = currentIndex;
+        pushCloud(`📍 已同步第 ${currentIndex + 1} 站`);
+      } else if (!isAdmin && (guideDay !== state.activeDay || currentIndex !== state.selectedStopIdx)) {
+        isPreviewDiverged = true;
+        updateSyncUI();
+      }
+    }
+
+    function openDetailModal(stop) {
+      activeModalStop = stop;
+      document.getElementById("modalTitle").textContent = `${stop.id}. ${stop.title}`;
+      document.getElementById("modalTime").textContent = `${stop.time}｜狀態：${stop.status}`;
+      document.getElementById("modalBody").textContent = stop.detail || stop.desc;
+      detailModal.classList.add("is-open");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => detailModal.classList.remove("is-open"));
+    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) detailModal.classList.remove("is-open"); });
+    document.getElementById("modalNavBtn").addEventListener("click", () => {
+      if (!activeModalStop) return;
+      const dest = activeModalStop.lat && activeModalStop.lng
+        ? `${activeModalStop.lat},${activeModalStop.lng}`
+        : activeModalStop.title;
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=motorcycling`, "_blank", "noopener");
+    });
+
+    function renderGuide3d() {
+      const dayNum = Number(guideDay.replace("day", "")) || 1;
+      const gCfg = state.guide3d[guideDay] || { photo: "", label: `Day ${dayNum}`, scaleX: 100, scaleY: 100 };
+      const stops = state.days[guideDay] || [];
+      if (currentIndex >= stops.length) currentIndex = 0;
+
+      container.classList.add("full-photo-mode");
+      container.innerHTML = `
+        <div class="guide3d-page">
+          <section class="map-card" id="mapCard">
+            <div class="map-fallback-hint" id="mapFallback">
+              <span>🐢 小琉球 3D 黏土海洋路線圖</span>
+              <span style="font-size:11px;margin-top:4px;opacity:0.75;">（可於管理者編輯模式更換底圖或網址）</span>
+            </div>
+            <img class="map-bg" id="mapBgImg" src="${gCfg.photo || ""}" alt="${gCfg.label}"
+              style="transform:scale(${(gCfg.scaleX || 100) / 100}, ${(gCfg.scaleY || 100) / 100});"
+              onerror="this.style.opacity='0'"
+              onload="this.style.opacity='1';const f=document.getElementById('mapFallback');if(f)f.style.display='none';" />
+            <div class="map-top-bar">
+              <div class="glass-pill day-switcher">
+                <button type="button" class="day-btn" id="prevDayBtn" ${dayNum <= 1 ? "disabled" : ""}>‹</button>
+                <span id="dayLabel">${gCfg.label}</span>
+                <button type="button" class="day-btn" id="nextDayBtn" ${dayNum >= 3 ? "disabled" : ""}>›</button>
+              </div>
+              <div class="glass-pill top-tools"><span id="stopCounter">${currentIndex + 1} / ${stops.length}</span></div>
+            </div>
+            <div id="pinsLayer"></div>
+          </section>
+
+          <section class="carousel-section">
+            <div class="cards-track" id="cardsTrack"></div>
+            <div class="pagination-dots" id="paginationDots"></div>
+          </section>
+
+          ${(isAdmin && isEditMode) ? `
+            <div class="guide3d-edit-bar" id="guideEditBar">
+              <div class="photo-ctrl-row">
+                <button type="button" class="photo-btn primary" id="pickGuideBgBtn">📁 上傳底圖</button>
+                <input type="url" class="photo-url-input" id="guideBgUrlInput" placeholder="貼上底圖網址" value="${(gCfg.photo || "").startsWith("data:") ? "" : (gCfg.photo || "")}" />
+                <button type="button" class="photo-btn primary" id="applyGuideBgUrlBtn">套用</button>
+                <button type="button" class="photo-btn danger" id="clearGuideBgBtn">刪底圖</button>
+              </div>
+              <div class="photo-ctrl-row">
+                <span style="font-size:11px;font-weight:800;">拖曳地圖圓點可調整座標；目前第 ${currentIndex + 1} 站：</span>
+                <input type="text" class="photo-url-input" id="editStopTitleInput" value="${stops[currentIndex]?.title || ""}" placeholder="站點名稱" />
+                <button type="button" class="photo-btn primary" id="saveStopTitleBtn">更新名稱</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      const pinsLayer = container.querySelector("#pinsLayer");
+      const cardsTrack = container.querySelector("#cardsTrack");
+      const paginationDots = container.querySelector("#paginationDots");
+      const mapCard = container.querySelector("#mapCard");
+
+      stops.forEach((stop, idx) => {
         const pin = document.createElement("button");
-        pin.className = `pin-dot ${index === 0 ? "is-active" : ""}`;
+        pin.type = "button";
+        pin.className = `pin-dot ${idx === currentIndex ? "is-active" : ""} ${(isAdmin && isEditMode) ? "editing" : ""}`;
         pin.style.top = `${stop.top}%`;
         pin.style.left = `${stop.left}%`;
-        pin.style.setProperty("--pin-color", stop.color);
-        pin.textContent = stop.id;
-        pin.addEventListener("click", () => selectStop(index, true));
+        pin.style.setProperty("--pin-color", stop.color || "#139BB0");
+        pin.textContent = stop.id || idx + 1;
+
+        if (isAdmin && isEditMode) {
+          let dragging = false;
+          pin.addEventListener("pointerdown", (e) => {
+            e.stopPropagation(); dragging = true; pin.setPointerCapture(e.pointerId);
+          });
+          pin.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const r = mapCard.getBoundingClientRect();
+            stop.left = Math.max(6, Math.min(94, Number((((e.clientX - r.left) / r.width) * 100).toFixed(1))));
+            stop.top = Math.max(8, Math.min(92, Number((((e.clientY - r.top) / r.height) * 100).toFixed(1))));
+            pin.style.left = `${stop.left}%`;
+            pin.style.top = `${stop.top}%`;
+          });
+          pin.addEventListener("pointerup", () => { dragging = false; });
+        } else {
+          pin.addEventListener("click", () => selectStop(idx, true));
+        }
         pinsLayer.appendChild(pin);
 
         const card = document.createElement("article");
-        card.className = `stop-card ${index === 0 ? "is-active" : ""}`;
-        card.style.setProperty("--pin-color", stop.color);
+        card.className = `stop-card ${idx === currentIndex ? "is-active" : ""}`;
+        card.style.setProperty("--pin-color", stop.color || "#139BB0");
         card.innerHTML = `
           <div>
             <div class="card-header">
-              <span class="card-badge">${stop.id}</span>
+              <span class="card-badge">${stop.id || idx + 1}</span>
               <h2 class="card-title">${stop.title}</h2>
-              <span class="status-pill">${stop.status}</span>
+              <span class="status-pill">${stop.status || "行程"}</span>
             </div>
-            <p class="card-desc" style="margin-top: 8px;">${stop.desc}</p>
+            <p class="card-desc" style="margin-top:6px;">${stop.desc || ""}</p>
           </div>
           <div class="card-footer">
-            <span class="card-meta">${stop.time}</span>
-            <button class="btn-detail" data-idx="${index}">前往查看 ›</button>
+            <span class="card-meta">${stop.time || ""}</span>
+            <button type="button" class="btn-detail" data-idx="${idx}">前往查看 ›</button>
           </div>
         `;
         cardsTrack.appendChild(card);
 
         const dot = document.createElement("span");
-        dot.className = `page-dot ${index === 0 ? "is-active" : ""}`;
+        dot.className = `page-dot ${idx === currentIndex ? "is-active" : ""}`;
         paginationDots.appendChild(dot);
       });
 
-      document.querySelectorAll(".btn-detail").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          const idx = Number(e.currentTarget.dataset.idx);
-          openModal(tripDays[currentDay].stops[idx]);
+      cardsTrack.querySelectorAll(".btn-detail").forEach(btn => {
+        btn.addEventListener("click", (e) => openDetailModal(stops[Number(e.currentTarget.dataset.idx)]));
+      });
+
+      cardsTrack.addEventListener("scroll", () => {
+        if (isScrollingFromClick) return;
+        const center = cardsTrack.scrollLeft + cardsTrack.offsetWidth / 2;
+        let closest = 0, minD = Infinity;
+        [...cardsTrack.children].forEach((c, i) => {
+          const d = Math.abs(center - (c.offsetLeft + c.offsetWidth / 2));
+          if (d < minD) { minD = d; closest = i; }
         });
+        if (closest !== currentIndex) selectStop(closest, false);
+      }, { passive: true });
+
+      container.querySelector("#prevDayBtn").addEventListener("click", () => {
+        if (dayNum > 1) { guideDay = `day${dayNum - 1}`; currentIndex = 0; renderGuide3d(); }
       });
-    }
+      container.querySelector("#nextDayBtn").addEventListener("click", () => {
+        if (dayNum < 3) { guideDay = `day${dayNum + 1}`; currentIndex = 0; renderGuide3d(); }
+      });
 
-    function selectStop(index, shouldScrollCard = false) {
-      const stops = tripDays[currentDay].stops;
-      if (index < 0 || index >= stops.length) return;
-      currentIndex = index;
-      stopCounter.textContent = `${index + 1} / ${stops.length}`;
-
-      const pins = pinsLayer.querySelectorAll(".pin-dot");
-      const cards = cardsTrack.querySelectorAll(".stop-card");
-      const dots = paginationDots.querySelectorAll(".page-dot");
-
-      pins.forEach((p, i) => p.classList.toggle("is-active", i === index));
-      cards.forEach((c, i) => c.classList.toggle("is-active", i === index));
-      dots.forEach((d, i) => d.classList.toggle("is-active", i === index));
-
-      if (shouldScrollCard && cards[index]) {
-        isScrollingFromClick = true;
-        cards[index].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        setTimeout(() => { isScrollingFromClick = false; }, 450);
+      if (isAdmin && isEditMode) {
+        container.querySelector("#pickGuideBgBtn").addEventListener("click", () => {
+          activeUploadPhotoKey = `guide_${guideDay}`;
+          document.getElementById("photoFileInput").click();
+        });
+        container.querySelector("#applyGuideBgUrlBtn").addEventListener("click", () => {
+          state.guide3d[guideDay].photo = container.querySelector("#guideBgUrlInput").value.trim();
+          renderGuide3d();
+        });
+        container.querySelector("#clearGuideBgBtn").addEventListener("click", () => {
+          state.guide3d[guideDay].photo = "";
+          renderGuide3d();
+        });
+        container.querySelector("#saveStopTitleBtn").addEventListener("click", () => {
+          if (stops[currentIndex]) {
+            stops[currentIndex].title = container.querySelector("#editStopTitleInput").value.trim() || stops[currentIndex].title;
+            renderGuide3d();
+          }
+        });
       }
     }
 
-    cardsTrack.addEventListener("scroll", () => {
-      if (isScrollingFromClick) return;
-      const trackCenter = cardsTrack.scrollLeft + cardsTrack.offsetWidth / 2;
-      const cards = cardsTrack.querySelectorAll(".stop-card");
-      let closestIdx = 0;
-      let minDist = Infinity;
+    function renderPhotoPage(key) {
+      const cfg = state.photos[key] || { src: "" };
+      container.classList.add("full-photo-mode");
+      container.innerHTML = `
+        <div class="full-photo-page">
+          ${cfg.src
+            ? `<img class="full-photo-img" src="${cfg.src}" alt="${key}" />`
+            : `<div style="color:#bae6fd;text-align:center;padding:20px;">🖼️ ${key} 尚未設定照片</div>`
+          }
+          ${(isAdmin && isEditMode) ? `
+            <div style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(4,37,58,0.92);padding:8px;border-radius:12px;display:flex;gap:6px;">
+              <button type="button" class="photo-btn primary" id="pickSubPhotoBtn">📁 選圖</button>
+              <input type="url" class="photo-url-input" id="subPhotoUrl" placeholder="圖片網址" value="${(cfg.src || "").startsWith("data:") ? "" : (cfg.src || "")}" />
+              <button type="button" class="photo-btn primary" id="saveSubPhotoBtn">套用</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      if (isAdmin && isEditMode) {
+        container.querySelector("#pickSubPhotoBtn").addEventListener("click", () => {
+          activeUploadPhotoKey = key;
+          document.getElementById("photoFileInput").click();
+        });
+        container.querySelector("#saveSubPhotoBtn").addEventListener("click", () => {
+          state.photos[key] = { src: container.querySelector("#subPhotoUrl").value.trim() };
+          renderPhotoPage(key);
+        });
+      }
+    }
 
-      cards.forEach((card, idx) => {
-        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-        const dist = Math.abs(trackCenter - cardCenter);
-        if (dist < minDist) {
-          minDist = dist;
-          closestIdx = idx;
+    function renderCurrentView() {
+      if (currentTab.startsWith("photo")) renderPhotoPage(currentTab);
+      else { currentTab = "guide3d"; renderGuide3d(); }
+      updateSyncUI();
+    }
+
+    // 檔案上傳
+    document.getElementById("photoFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result || "");
+        if (activeUploadPhotoKey.startsWith("guide_")) {
+          const dk = activeUploadPhotoKey.replace("guide_", "");
+          state.guide3d[dk].photo = url;
+        } else {
+          state.photos[activeUploadPhotoKey] = { src: url };
         }
+        renderCurrentView();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    // 選單、頁面管理、PIN
+    const menuModal = document.getElementById("hamburgerMenuModal");
+    document.getElementById("hamburgerMenuBtn").addEventListener("click", () => menuModal.classList.add("open"));
+    document.getElementById("hamburgerCloseIcon").addEventListener("click", () => menuModal.classList.remove("open"));
+    menuModal.addEventListener("click", (e) => { if (e.target === menuModal) menuModal.classList.remove("open"); });
+
+    const pagesModal = document.getElementById("pagesMenuModal");
+    document.getElementById("pagesMenuBtn").addEventListener("click", () => {
+      menuModal.classList.remove("open");
+      const list = document.getElementById("pagesModalList");
+      list.innerHTML = "";
+      state.pages.forEach(pg => {
+        const row = document.createElement("div");
+        row.className = "pages-list-item";
+        row.innerHTML = `<span>${pg.title}</span>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "photo-btn primary";
+        btn.textContent = pg.visible === false ? "顯示" : "前往";
+        btn.addEventListener("click", () => {
+          pg.visible = true; currentTab = pg.id;
+          pagesModal.classList.remove("open");
+          renderTabs(); renderCurrentView();
+        });
+        row.appendChild(btn);
+        list.appendChild(row);
       });
-
-      if (closestIdx !== currentIndex) {
-        selectStop(closestIdx, false);
-      }
-    }, { passive: true });
-
-    prevDayBtn.addEventListener("click", () => {
-      if (currentDay > 1) renderDay(currentDay - 1);
+      pagesModal.classList.add("open");
     });
+    document.getElementById("pagesModalCloseIcon").addEventListener("click", () => pagesModal.classList.remove("open"));
+    document.getElementById("pagesModalCloseBtn").addEventListener("click", () => pagesModal.classList.remove("open"));
 
-    nextDayBtn.addEventListener("click", () => {
-      if (currentDay < 3) renderDay(currentDay + 1);
-    });
-
-    function openModal(stop) {
-      document.getElementById("modalTitle").textContent = `${stop.id}. ${stop.title}`;
-      document.getElementById("modalTime").textContent = `${stop.time}｜狀態：${stop.status}`;
-      document.getElementById("modalBody").textContent = stop.detail;
-      detailModal.classList.add("is-open");
+    function openPin(cb) {
+      pendingPinCallback = cb;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
     }
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      detailModal.classList.remove("is-open");
+    document.getElementById("pinCancelBtn").addEventListener("click", () => document.getElementById("pinModal").classList.remove("open"));
+    document.getElementById("pinConfirmBtn").addEventListener("click", () => {
+      if (document.getElementById("pinInput").value.trim() === EDIT_PIN) {
+        document.getElementById("pinModal").classList.remove("open");
+        if (pendingPinCallback) pendingPinCallback();
+      } else {
+        document.getElementById("pinError").textContent = "❌ 密碼錯誤";
+      }
     });
 
-    detailModal.addEventListener("click", (e) => {
-      if (e.target === detailModal) detailModal.classList.remove("is-open");
+    document.getElementById("adminRoleBtn").addEventListener("click", () => {
+      menuModal.classList.remove("open");
+      if (isAdmin) { isAdmin = false; isEditMode = false; renderCurrentView(); showToast("🔒 已切換為預覽模式"); }
+      else openPin(() => { isAdmin = true; isPreviewDiverged = false; renderCurrentView(); showToast("👑 已解鎖管理者權限"); });
     });
 
-    renderDay(1);
+    document.getElementById("editToggleBtn").addEventListener("click", () => {
+      menuModal.classList.remove("open");
+      if (!isEditMode) { editSnapshot = JSON.stringify(state); isEditMode = true; renderCurrentView(); }
+      else {
+        isEditMode = false; editSnapshot = null;
+        state.activeDay = guideDay; state.selectedStopIdx = currentIndex;
+        pushCloud("☁️ 已儲存並同步");
+        renderCurrentView();
+      }
+    });
+
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      menuModal.classList.remove("open");
+      if (editSnapshot) state = normalizeState(JSON.parse(editSnapshot));
+      isEditMode = false; editSnapshot = null;
+      renderCurrentView(); showToast("↩️ 已取消編輯");
+    });
+
+    document.getElementById("followLeaderBtn").addEventListener("click", () => {
+      isPreviewDiverged = false; guideDay = state.activeDay; currentIndex = state.selectedStopIdx || 0;
+      renderCurrentView();
+    });
+
+    document.getElementById("topbarShareBtn").addEventListener("click", async () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("openExternalBrowser", "1");
+      if (navigator.share) {
+        try { await navigator.share({ title: state.headerTitle, url: url.toString() }); return; } catch (_) {}
+      }
+      navigator.clipboard?.writeText(url.toString()).catch(() => {});
+      showToast("🔗 已複製分享連結");
+    });
+
+    renderTabs();
+    renderCurrentView();
   </script>
 </body>
 </html>
