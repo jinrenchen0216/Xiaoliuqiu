@@ -172,7 +172,7 @@
     .bottom-nav-shell {
       flex-shrink: 0;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       background: linear-gradient(180deg, #06324d 0%, #031c2e 100%);
       border-top: 2px solid rgba(56, 189, 248, 0.72);
       box-shadow: 0 -6px 20px rgba(2, 24, 39, 0.5);
@@ -242,7 +242,8 @@
     .bottom-nav-fixed {
       flex-shrink: 0;
       display: flex;
-      align-items: center;
+      align-items: stretch;
+      align-self: stretch;
       gap: 4px;
       padding-left: 6px;
       border-left: 1px solid rgba(165, 243, 252, 0.3);
@@ -250,12 +251,12 @@
     .btn-hamburger-menu {
       flex: 0 0 auto;
       flex-shrink: 0;
-      width: 46px;
-      height: 44px;
-      min-width: 46px;
-      padding: 0;
+      width: 44px;
+      height: 100%;
+      min-width: 44px;
+      padding: 6px 0;
       border-radius: 13px;
-      font-size: 22px;
+      font-size: 17px;
       font-weight: 900;
       line-height: 1;
       cursor: pointer;
@@ -1225,6 +1226,59 @@
       from { transform: translateX(-36px); opacity: 0.6; }
       to { transform: translateX(0); opacity: 1; }
     }
+    /* === 上方 Day 膠囊切換器（奶油白底 + 深棕色描邊 + 左右切換箭頭） === */
+    .guide3d-day-pill-switcher {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #fff8e7;
+      border: 2px solid #5c4033;
+      border-radius: 999px;
+      padding: 2px 4px;
+      box-shadow: 0 3px 0 rgba(92, 64, 51, 0.35), 0 5px 14px rgba(4, 37, 58, 0.28);
+      pointer-events: auto;
+    }
+    .guide3d-day-pill-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #5c4033;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .guide3d-day-pill-arrow:hover:not(:disabled) {
+      background: rgba(92, 64, 51, 0.1);
+    }
+    .guide3d-day-pill-arrow:active:not(:disabled) {
+      transform: scale(0.88);
+    }
+    .guide3d-day-pill-arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+    .guide3d-day-pill-label {
+      min-width: 58px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #3e2723;
+      letter-spacing: 0.5px;
+      padding: 0 4px;
+      user-select: none;
+    }
     .guide3d-day-swipe-arrow {
       position: absolute; top: 50%; transform: translateY(-50%); z-index: 18;
       width: 30px; height: 42px; border-radius: 999px;
@@ -1274,7 +1328,7 @@
       flex-shrink: 0; border: 1.5px solid #fef08a;
       background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
       color: #04253a; border-radius: 999px;
-      padding: 4px 10px; font-size: 11px; font-weight: 900;
+      padding: 3px 8px; font-size: 10.5px; font-weight: 900;
       cursor: pointer; white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
@@ -1318,9 +1372,9 @@
       gap: 5px;
       padding: 3px 9px 3px 5px;
       border-radius: 999px;
-      background: var(--pin-label-bg, rgba(255, 255, 255, 0.92));
+      background: var(--pin-label-bg, rgba(255, 255, 255, 0.96));
       color: var(--pin-label-color, #0f172a);
-      border: 1px solid var(--pin-label-border, rgba(15, 23, 42, 0.16));
+      border: 1.5px solid var(--pin-label-border, #5c4033);
       font-size: var(--pin-label-font-size, 11px);
       font-weight: 800;
       line-height: 1.25;
@@ -1329,7 +1383,7 @@
       overflow-wrap: normal;
       text-align: left;
       max-width: none;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 3px 0 rgba(92, 64, 51, 0.28), 0 5px 12px rgba(15, 23, 42, 0.28);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       animation: none;
@@ -1392,6 +1446,15 @@
     .guide3d-hotspot-label-text {
       display: inline-block;
       line-height: 1.25;
+    }
+    .guide3d-hotspot-label.is-multiline {
+      align-items: center;
+      padding: 3px 11px 3px 6px;
+      font-size: calc(var(--pin-label-font-size, 11px) * 0.9);
+      border-radius: 14px;
+    }
+    .guide3d-hotspot-label.is-multiline .guide3d-hotspot-label-text {
+      line-height: 1.18;
     }
     /* 類別配色 */
     .guide3d-hotspot.cat-food {
@@ -1463,11 +1526,13 @@
     }
     .guide3d-route-todo-line {
       fill: none;
-      stroke: rgba(226, 232, 240, 0.55);
-      stroke-width: 0.55;
-      stroke-dasharray: 1.8 2.2;
+      stroke: rgba(255, 251, 235, 0.88);
+      stroke-width: 0.72;
+      stroke-dasharray: 2.0 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
+      filter: drop-shadow(0 0 1px rgba(4, 37, 58, 0.65));
+      animation: routeDashFlow 1.6s linear infinite;
     }
 
     /* === 4. 定位置中按鈕與對焦回饋動畫 === */
@@ -1478,13 +1543,13 @@
       flex-shrink: 0;
     }
     .guide3d-admin-center-btn {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
       border: 1.5px solid #fef08a;
       background: rgba(250, 204, 21, 0.24);
       color: #fef08a;
-      font-size: 14px;
+      font-size: 12.5px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -5218,8 +5283,8 @@
 
         const dayOrderIndex = (d) => ["day1", "day2", "day3"].indexOf(d);
 
-        // === 2. 路線進度連線 SVG（已走過：亮金橘發光虛線｜未走過：半透明虛線） ===
-        if (gCfg.pins.length > 1 && guideDay !== "day3") {
+        // === 2. 路線進度連線 SVG（已走過：亮金橘發光虛線｜未走過：白／淺黃動態虛線） ===
+        if (gCfg.pins.length > 1) {
           const sortedPins = [...gCfg.pins].sort((a, b) => Number(a.stopIdx) - Number(b.stopIdx));
           const svgNS = "http://www.w3.org/2000/svg";
           const routeSvg = document.createElementNS(svgNS, "svg");
@@ -5234,7 +5299,23 @@
               dayOrderIndex(guideDay) < dayOrderIndex(adminActiveDay) ||
               (guideDay === adminActiveDay && Number(p2.stopIdx) <= adminActiveStopIdx);
 
-            if (!isSegmentDone) {
+            if (isSegmentDone) {
+              const glowLine = document.createElementNS(svgNS, "line");
+              glowLine.setAttribute("x1", p1.x);
+              glowLine.setAttribute("y1", p1.y);
+              glowLine.setAttribute("x2", p2.x);
+              glowLine.setAttribute("y2", p2.y);
+              glowLine.classList.add("guide3d-route-done-glow");
+              routeSvg.appendChild(glowLine);
+
+              const doneLine = document.createElementNS(svgNS, "line");
+              doneLine.setAttribute("x1", p1.x);
+              doneLine.setAttribute("y1", p1.y);
+              doneLine.setAttribute("x2", p2.x);
+              doneLine.setAttribute("y2", p2.y);
+              doneLine.classList.add("guide3d-route-done-line");
+              routeSvg.appendChild(doneLine);
+            } else {
               const todoLine = document.createElementNS(svgNS, "line");
               todoLine.setAttribute("x1", p1.x);
               todoLine.setAttribute("y1", p1.y);
@@ -5299,7 +5380,7 @@
             if (pin.showBox !== false) {
               if (guideDay === "day2" || guideDay === "day3") {
                 lbl.style.setProperty("--pin-label-bg", "rgba(255, 255, 255, 0.92)");
-                lbl.style.setProperty("--pin-label-border", "rgba(15, 23, 42, 0.16)");
+                lbl.style.setProperty("--pin-label-border", "#5c4033");
               } else if (pin.labelBg === "transparent") {
                 lbl.style.setProperty("--pin-label-bg", "transparent");
                 lbl.style.setProperty("--pin-label-border", "transparent");
@@ -5324,6 +5405,9 @@
             const txtSpan = document.createElement("span");
             txtSpan.className = "guide3d-hotspot-label-text";
             txtSpan.textContent = cleanLblText;
+            if (cleanLblText.includes("\n")) {
+              lbl.classList.add("is-multiline");
+            }
 
             if (isCompleted) {
               lbl.style.position = "relative";
@@ -5425,32 +5509,38 @@
         });
 
         const curDayPos = dayOrder.indexOf(guideDay);
-        if (!canEdit) {
-          if (curDayPos > 0) {
-            const prevArr = document.createElement("button");
-            prevArr.type = "button";
-            prevArr.className = "guide3d-day-swipe-arrow prev";
-            prevArr.textContent = "‹";
-            prevArr.title = `切換至 ${dayOrder[curDayPos - 1].toUpperCase()}`;
-            prevArr.addEventListener("click", (e) => {
-              e.stopPropagation();
-              switchGuideDay(dayOrder[curDayPos - 1], "left");
-            });
-            photoWrap.appendChild(prevArr);
-          }
-          if (curDayPos < dayOrder.length - 1) {
-            const nextArr = document.createElement("button");
-            nextArr.type = "button";
-            nextArr.className = "guide3d-day-swipe-arrow next";
-            nextArr.textContent = "›";
-            nextArr.title = `切換至 ${dayOrder[curDayPos + 1].toUpperCase()}`;
-            nextArr.addEventListener("click", (e) => {
-              e.stopPropagation();
-              switchGuideDay(dayOrder[curDayPos + 1], "right");
-            });
-            photoWrap.appendChild(nextArr);
-          }
-        }
+        const dayPillLabels = { day1: "Day1", day2: "Day2", day3: "Day3" };
+        const dayPillWrap = document.createElement("div");
+        dayPillWrap.className = "guide3d-day-pill-switcher";
+
+        const pillPrevBtn = document.createElement("button");
+        pillPrevBtn.type = "button";
+        pillPrevBtn.className = "guide3d-day-pill-arrow";
+        pillPrevBtn.textContent = "‹";
+        pillPrevBtn.disabled = curDayPos <= 0;
+        pillPrevBtn.title = curDayPos > 0 ? `切換至 ${dayPillLabels[dayOrder[curDayPos - 1]]}` : "";
+        pillPrevBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (curDayPos > 0) switchGuideDay(dayOrder[curDayPos - 1], "left");
+        });
+
+        const pillLbl = document.createElement("span");
+        pillLbl.className = "guide3d-day-pill-label";
+        pillLbl.textContent = dayPillLabels[guideDay] || "Day1";
+
+        const pillNextBtn = document.createElement("button");
+        pillNextBtn.type = "button";
+        pillNextBtn.className = "guide3d-day-pill-arrow";
+        pillNextBtn.textContent = "›";
+        pillNextBtn.disabled = curDayPos >= dayOrder.length - 1;
+        pillNextBtn.title = curDayPos < dayOrder.length - 1 ? `切換至 ${dayPillLabels[dayOrder[curDayPos + 1]]}` : "";
+        pillNextBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (curDayPos < dayOrder.length - 1) switchGuideDay(dayOrder[curDayPos + 1], "right");
+        });
+
+        dayPillWrap.append(pillPrevBtn, pillLbl, pillNextBtn);
+        stage.appendChild(dayPillWrap);
 
         stage.appendChild(photoWrap);
 
@@ -5489,7 +5579,7 @@
               .replace(/\r?\n/g, " ")
               .replace(/^\s*\d+\s*[.、．｜|]\s*/, "")
               .trim();
-            lbl.textContent = `第${adminIdx + 1}站${cleanStopName}`;
+            lbl.textContent = `第${adminIdx + 1}站\u3000${cleanStopName}`;
 
             const timePart = adminStop.time ? `${adminStop.time}${adminStop.time2 ? " ～ " + adminStop.time2 : ""}` : "時間待定";
             stopTxt.textContent = `⏰ ${timePart}`;
