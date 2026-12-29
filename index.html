@@ -3510,7 +3510,8 @@
 
       const head = document.createElement("div");
       head.className = "guide3d-modal-head";
-      head.innerHTML = `<div class="guide3d-modal-title"><span class="guide3d-modal-step-badge">${stop.icon || "📍"} 第 ${curIdx + 1} 站・詳情</span><span>${cleanStopName(stop, curIdx)}</span></div>`;
+      const _modalDispNum = (stop.displayNum !== undefined && String(stop.displayNum).trim() !== "") ? String(stop.displayNum).trim() : (curIdx + 1);
+      head.innerHTML = `<div class="guide3d-modal-title"><span class="guide3d-modal-step-badge">${stop.icon || "📍"} 第 ${_modalDispNum} 站・詳情</span><span>${cleanStopName(stop, curIdx)}</span></div>`;
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "guide3d-modal-close";
@@ -3751,17 +3752,21 @@
             routeTapTimer = setTimeout(() => { routeTapCount = 0; }, 1200);
             if (routeTapCount >= 3) {
               routeTapCount = 0;
-              if (editTabUnlocked || isEditMode) {
+              if (editTabUnlocked || isEditMode || isAdmin) {
+                isAdmin = false;
+                isEditMode = false;
                 editTabUnlocked = false;
-                if (isEditMode) {
-                  isEditMode = false;
-                  saveLocalState("✅ 已儲存所有修改並關閉編輯");
-                }
+                saveLocalState("✅ 已儲存所有修改並關閉管理者模式");
+                updateLockFabIcon();
                 updateFloatingEditBtn();
-                showToast("🔒 已關閉編輯");
+                showToast("🔒 已關閉管理者模式");
               } else {
+                isAdmin = true;
+                isEditMode = true;
                 editTabUnlocked = true;
-                showToast("🔓 已顯示「👑 管理者」按鈕（往右滑即可登入）");
+                updateLockFabIcon();
+                updateFloatingEditBtn();
+                showToast("👑 已開啟管理者模式（免密碼）");
               }
             }
           } else {
@@ -3789,15 +3794,13 @@
             updateFloatingEditBtn();
             renderCurrentView();
           } else {
-            openPinModal("請輸入管理者密碼（3701）以登入管理者模式（可編輯並查看線上人數）：", () => {
-              isAdmin = true;
-              isEditMode = true;
-              editTabUnlocked = true;
-              updateLockFabIcon();
-              updateFloatingEditBtn();
-              renderCurrentView();
-              showToast("👑 已登入管理者模式");
-            });
+            isAdmin = true;
+            isEditMode = true;
+            editTabUnlocked = true;
+            updateLockFabIcon();
+            updateFloatingEditBtn();
+            renderCurrentView();
+            showToast("👑 已登入管理者模式");
           }
         });
         subTabBar.appendChild(editTabBtn);
@@ -4563,7 +4566,7 @@
             subHead.className = "guide3d-strip-ab-head";
             const badge = document.createElement("span");
             badge.className = "guide3d-strip-ab-badge";
-            const displayStopNum = ((guideDay === "day1" && sIdx === 9) || isDay2Split12) ? 9 : (sIdx + 1);
+            const displayStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : (((guideDay === "day1" && sIdx === 9) || isDay2Split12) ? 9 : (sIdx + 1));
             badge.textContent = `${isCompleted ? "✓" : displayStopNum}・${gc.badge}`;
             subHead.appendChild(badge);
             if (isHere) {
@@ -4659,7 +4662,21 @@
 
         const numBadge = document.createElement("span");
         numBadge.className = "guide3d-strip-num";
-        numBadge.textContent = isCompleted ? "✓" : String(sIdx + 1);
+        const customStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : String(sIdx + 1);
+        numBadge.textContent = isCompleted ? "✓" : customStopNum;
+        if (isEditMode) {
+          numBadge.title = "點擊編輯站點圓型號碼";
+          numBadge.style.cursor = "pointer";
+          numBadge.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const nextNum = prompt("請輸入此站圓型號碼（留空則恢復自動編號）：", st.displayNum !== undefined ? String(st.displayNum) : String(sIdx + 1));
+            if (nextNum !== null) {
+              st.displayNum = nextNum.trim();
+              saveLocalState(st.displayNum ? `✅ 已將圓型號碼設為「${st.displayNum}」` : "✅ 已恢復自動編號");
+              renderGuide3dPage();
+            }
+          });
+        }
         timeRow.appendChild(numBadge);
 
 
@@ -4996,13 +5013,17 @@
       const html = `
         <div class="edit-row-2">
           <div class="edit-field">
+            <label>圓型號碼（留空自動編號）</label>
+            <input type="text" id="efDisplayNum" value="${escAttr(st.displayNum !== undefined ? st.displayNum : "")}" placeholder="預設：${isNew ? (dayStops.length + 1) : (stopIdx + 1)}" />
+          </div>
+          <div class="edit-field">
             <label>圖示 (Emoji)</label>
             <input type="text" id="efIcon" value="${escAttr(st.icon || "📍")}" />
           </div>
-          <div class="edit-field">
-            <label>車程時間（幾分）</label>
-            <input type="number" id="efRide" min="0" value="${escAttr(st.rideMinutes != null ? st.rideMinutes : 0)}" />
-          </div>
+        </div>
+        <div class="edit-field">
+          <label>車程時間（幾分）</label>
+          <input type="number" id="efRide" min="0" value="${escAttr(st.rideMinutes != null ? st.rideMinutes : 0)}" />
         </div>
         <div class="edit-field">
           <label>站點名稱</label>
@@ -5137,6 +5158,7 @@
         }
         const updated = Object.assign({}, st, {
           name,
+          displayNum: card.querySelector("#efDisplayNum") ? card.querySelector("#efDisplayNum").value.trim() : (st.displayNum || ""),
           icon: card.querySelector("#efIcon").value.trim() || "📍",
           time: card.querySelector("#efTime1").value.trim(),
           time2: card.querySelector("#efTime2").value.trim(),
