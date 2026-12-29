@@ -2,419 +2,638 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🌊 趣小琉球hi三天二夜</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ocean-deep: #072A40;
-      --ocean-mid: #0E5A7A;
-      --ocean-lagoon: #139BB0;
-      --ocean-foam: #E0F7FA;
-      --coral-orange: #FF6B2B;
-      --text-main: #0F2C3F;
-      --text-sub: #4B6B7F;
-      --shadow-ocean: 0 10px 28px rgba(7, 42, 64, 0.14);
-      --shadow-pin: 0 3px 10px rgba(7, 42, 64, 0.32);
-
       --primary: #0284c7;
       --primary-dark: #075985;
       --deep-navy: #04253a;
       --accent: #22d3ee;
       --bg: #dff6ff;
-      --card: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.92);
       --text: #062c43;
       --muted: #275d7a;
       --border: #38bdf8;
+      --shell-bg: radial-gradient(circle at 50% 0%, #0ea5e9 0%, #075985 45%, #021827 100%);
+      --page-bg: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 32%, #e0f7ff 72%, #f0fbff 100%);
+      --topbar-bg: linear-gradient(135deg, #0369a1 0%, #075985 55%, #0c4a6e 100%);
+      --tabbar-bg: linear-gradient(90deg, #082f49 0%, #075985 50%, #082f49 100%);
+      --title-chip-bg: #f0f9ff;
+      --title-chip-border: #38bdf8;
+      --title-text: #082f49;
+      --clay-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+      --clay-radius: 14px;
       --font-family: "Zen Maru Gothic", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      height: 100%; width: 100%; overflow: hidden;
-      font-family: var(--font-family);
-      background: linear-gradient(180deg, #B2EBF2 0%, #E0F7FA 48%, #FFF8E7 100%);
-      color: var(--text-main);
-      display: flex; justify-content: center;
-    }
-    body::before {
-      content: ""; position: fixed; top: -10%; left: -20%; width: 140%; height: 45%;
-      background: radial-gradient(ellipse at center, rgba(19, 155, 176, 0.25) 0%, transparent 70%);
-      pointer-events: none; z-index: 0;
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      font-family: var(--font-family); background: var(--shell-bg); color: var(--text); overflow: hidden;
     }
     button, input, textarea, select { font-family: var(--font-family); }
 
-    /* 整合右邊版面比例與左邊功能外框 */
     .app-shell {
-      width: 100%; max-width: 460px; height: 100dvh;
-      display: flex; flex-direction: column; position: relative; z-index: 1;
-      background: transparent; overflow: hidden;
+      width: 100%; max-width: 520px; height: 100dvh; margin: 0 auto; background: var(--bg);
+      display: flex; flex-direction: column; position: relative;
+      border: none; border-radius: 0; overflow: hidden;
+      box-shadow: 0 0 44px rgba(2, 24, 39, 0.82);
     }
 
-    /* 精簡頂部狀態列（保留線上人數、分享、管理者浮動列） */
     .topbar {
-      flex-shrink: 0; z-index: 30;
-      padding: max(8px, env(safe-area-inset-top)) 14px 0;
-      display: flex; flex-direction: column; gap: 4px;
+      flex-shrink: 0;
+      background: var(--deep-navy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      border-bottom: 2px solid var(--accent);
+      box-shadow: var(--clay-shadow);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
     .topbar-ctrl-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      min-height: 28px;
+      min-height: 44px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--topbar-bg);
     }
-    .topbar-brand {
-      font-size: 13px; font-weight: 900; color: var(--ocean-deep);
+    .topbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .sub-view-name {
+      font-size: 14px; color: #ffffff; font-weight: 900;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
-    .topbar-right { display: flex; align-items: center; gap: 6px; }
     .online-pill {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
-      background: rgba(255, 255, 255, 0.85); color: var(--ocean-deep);
-      border: 1px solid rgba(19, 155, 176, 0.35);
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 4px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+      background: transparent; color: #f8fafc;
+      border: none; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.78);
     }
     .topbar-share-icon-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 28px; height: 28px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(19, 155, 176, 0.35);
-      color: var(--ocean-mid); cursor: pointer;
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border-radius: 999px;
+      background: transparent; border: none; color: #f8fafc;
+      cursor: pointer; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.78));
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    .sync-status-bar {
-      display: none; align-items: center; justify-content: space-between; gap: 6px;
-      background: #04253a; color: #fff; border-radius: 10px; padding: 4px 10px; font-size: 11px; font-weight: 800;
-    }
-    .sync-status-bar.has-follow { display: flex; }
-    .sync-badge.error { color: #fecaca; }
-    .btn-follow {
-      border: 1px solid #38bdf8; background: #0284c7; color: #fff;
-      border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
+    .topbar-share-icon-btn:active { transform: scale(0.88); opacity: 0.75; }
+    .topbar-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
-    /* 主內容區 */
-    .info-page {
-      flex: 1; min-height: 0; display: flex; flex-direction: column;
-      padding: 6px 14px 8px; gap: 10px; overflow: hidden;
+    .topbar.topbar-overlay-mode {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: transparent;
+      border-bottom: none;
+      box-shadow: none;
+      pointer-events: none;
     }
-    .info-page.full-photo-mode { padding: 6px 14px 8px; }
-
-    /* 右邊版面：上半部海洋珍珠白框地圖卡 */
-    .guide3d-page {
-      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    .topbar.topbar-overlay-mode .topbar-ctrl-row {
+      min-height: 36px;
+      padding: 4px 10px 2px;
+      background: linear-gradient(180deg, rgba(4, 37, 58, 0.48) 0%, rgba(4, 37, 58, 0) 100%);
     }
-    .map-card {
-      position: relative; flex: 1; min-height: 0;
-      border-radius: 26px; overflow: hidden;
-      background: linear-gradient(180deg, #29B6F6 0%, #81D4FA 45%, #80CBC4 100%);
-      border: 3px solid rgba(255, 255, 255, 0.92);
-      box-shadow: var(--shadow-ocean);
-    }
-    .map-bg {
-      width: 100%; height: 100%; object-fit: cover; object-position: center;
-      display: block; user-select: none; transform-origin: center center;
-      transition: opacity 0.2s ease, transform 0.15s ease;
-    }
-    .map-fallback-hint {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: #072A40;
-      font-size: 14px; font-weight: 800; pointer-events: none; text-align: center; padding: 20px;
-    }
-    .map-top-bar {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      z-index: 20; pointer-events: none;
-    }
-    .glass-pill {
+    .topbar.topbar-overlay-mode .topbar-left,
+    .topbar.topbar-overlay-mode .topbar-right,
+    .topbar.topbar-overlay-mode .admin-toolbar-row,
+    .topbar.topbar-overlay-mode .sync-status-bar {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      border-radius: 999px;
-      box-shadow: 0 4px 14px rgba(7, 42, 64, 0.14);
-      display: flex; align-items: center; height: 36px;
     }
-    .day-switcher { margin: 0 auto; padding: 0 6px; gap: 10px; font-weight: 800; font-size: 14.5px; color: var(--ocean-deep); }
-    .day-btn {
-      border: none; background: rgba(19, 155, 176, 0.14); width: 26px; height: 26px;
-      border-radius: 50%; font-size: 15px; font-weight: 800; color: var(--ocean-mid);
-      cursor: pointer; display: grid; place-items: center;
-    }
-    .day-btn:disabled { opacity: 0.25; cursor: default; }
-    .top-tools { position: absolute; right: 0; padding: 0 11px; font-size: 12px; font-weight: 800; color: var(--ocean-lagoon); }
+    .topbar.topbar-overlay-mode .topbar-left { display: none; }
+    .topbar.topbar-overlay-mode .topbar-ctrl-row { justify-content: flex-end; }
 
-    /* 純數字圓點標籤 + NOW 標記 */
-    .pin-dot {
-      position: absolute; transform: translate(-50%, -50%);
-      width: 28px; height: 28px; border-radius: 50%;
-      background: #FFFFFF; border: 2.5px solid var(--pin-color, #139BB0);
-      color: var(--pin-color, #139BB0); font-size: 13px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: var(--shadow-pin); cursor: pointer; z-index: 10; touch-action: none;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
-    }
-    .pin-dot.is-active {
-      transform: translate(-50%, -50%) scale(1.26);
-      background: linear-gradient(135deg, #FF7E36, #FF5500);
-      border-color: #FFFFFF; color: #FFFFFF; z-index: 15;
-      box-shadow: 0 0 0 5px rgba(255, 107, 43, 0.32), 0 4px 12px rgba(255, 85, 0, 0.45);
-    }
-    .pin-dot.is-active::after {
-      content: "NOW"; position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
-      background: #FF4D00; color: #FFFFFF; font-size: 9px; font-weight: 800;
-      padding: 1px 5px; border-radius: 999px; border: 1.5px solid #FFFFFF; letter-spacing: 0.5px;
-    }
-    .pin-dot.editing { cursor: grab; outline: 2px dashed #fde047; }
-
-    /* 右邊版面：下半部橫向滑動行程卡片列 */
-    .carousel-section { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
-    .cards-track {
-      display: flex; gap: 12px; overflow-x: auto;
-      scroll-snap-type: x mandatory; scroll-behavior: smooth;
-      padding: 3px 2px 4px; scrollbar-width: none;
-    }
-    .cards-track::-webkit-scrollbar { display: none; }
-    .stop-card {
-      flex: 0 0 84%; scroll-snap-align: center;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F4FCFD 100%);
-      border-radius: 22px; padding: 13px 15px; box-shadow: var(--shadow-ocean);
-      border: 2px solid rgba(19, 155, 176, 0.18);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-      position: relative; overflow: hidden;
-    }
-    .stop-card::before {
-      content: "🌊"; position: absolute; right: -6px; bottom: 28px;
-      font-size: 40px; opacity: 0.08; pointer-events: none;
-    }
-    .stop-card.is-active {
-      border-color: var(--ocean-lagoon);
-      background: linear-gradient(180deg, #FFFFFF 0%, #E6F8FA 100%);
-    }
-    .card-header { display: flex; align-items: center; gap: 8px; }
-    .card-badge {
-      width: 24px; height: 24px; border-radius: 50%; background: var(--pin-color, #139BB0);
-      color: #FFF; font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
-    }
-    .card-title { font-size: 15.5px; font-weight: 800; color: var(--ocean-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-pill {
-      margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
-      background: #E0F7FA; color: #00796B; border: 1px solid rgba(0, 121, 107, 0.15); flex-shrink: 0;
-    }
-    .card-desc {
-      font-size: 12.5px; color: var(--text-sub); line-height: 1.4;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .card-footer {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-top: 6px; border-top: 1px dashed rgba(19, 155, 176, 0.25);
-    }
-    .card-meta { font-size: 11.5px; color: var(--ocean-mid); font-weight: 700; }
-    .btn-detail {
-      border: none; background: linear-gradient(135deg, #16A6BC, #0D7A94); color: #FFF;
-      font-size: 12px; font-weight: 800; padding: 5px 13px; border-radius: 999px; cursor: pointer;
-    }
-    .pagination-dots { display: flex; justify-content: center; gap: 5px; }
-    .page-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(14, 90, 122, 0.25); transition: width 0.25s, background 0.25s; }
-    .page-dot.is-active { width: 18px; background: var(--ocean-lagoon); }
-
-    /* 管理者編輯列（僅在解鎖且開啟編輯時顯示） */
-    .guide3d-edit-bar {
-      flex-shrink: 0; background: rgba(4, 37, 58, 0.96); border: 1.5px solid #22d3ee;
-      border-radius: 16px; padding: 8px 10px; color: #e0f7ff;
-      display: flex; flex-direction: column; gap: 6px; max-height: 36dvh; overflow-y: auto;
-    }
-    .photo-ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .photo-btn {
-      border: 1px solid rgba(165, 243, 252, 0.35); background: rgba(255, 255, 255, 0.14);
-      color: #fff; border-radius: 9px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
-    .photo-btn.primary { background: #0284c7; border-color: #38bdf8; }
-    .photo-btn.danger { background: rgba(220, 38, 38, 0.78); border-color: #fca5a5; }
-    .photo-url-input {
-      flex: 1; min-width: 120px; padding: 5px 8px; border-radius: 8px;
-      border: 1px solid #7dd3fc; font-size: 12px; background: #fff; color: #04253a;
-    }
-
-    /* 底部海洋跑道（左邊特色） */
-    .mascot-track {
-      flex-shrink: 0; position: relative; height: 30px; width: 100%; overflow: hidden;
-      background: linear-gradient(180deg, #0096c7 0%, #023e8a 65%, #031c2e 100%);
-      border-top: 1.5px solid rgba(125, 211, 252, 0.55);
-      display: flex; align-items: center;
-    }
-    .mascot-runner {
-      position: absolute; left: 0; bottom: 3px; display: inline-flex; align-items: center; gap: 4px;
-      font-size: 18px; line-height: 1; animation: mascotCrossLR var(--mascot-duration, 14s) linear infinite;
-    }
-    @keyframes mascotCrossLR {
-      0% { transform: translateX(-60px); }
-      100% { transform: translateX(calc(min(100vw, 460px) + 60px)); }
-    }
-
-    /* 底部導覽列（左邊特色） */
     .bottom-nav-shell {
-      flex-shrink: 0; display: flex; align-items: stretch;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
       background: linear-gradient(180deg, #06324d 0%, #031c2e 100%);
       border-top: 2px solid rgba(56, 189, 248, 0.72);
-      padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px;
+      box-shadow: 0 -6px 20px rgba(2, 24, 39, 0.5);
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+      z-index: 1000;
     }
-    .page-tab-bar { flex: 1; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-    .page-tab-bar::-webkit-scrollbar { display: none; }
+    .page-tab-bar {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
     .page-tab-btn {
-      flex: 1 0 auto; min-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      border: 1.5px solid rgba(125, 211, 252, 0.35); background: rgba(255, 255, 255, 0.1);
-      color: #f0f9ff; border-radius: 12px; padding: 5px 6px; font-size: 10.5px; font-weight: 900; cursor: pointer;
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1.5px solid rgba(125, 211, 252, 0.35);
+      background: rgba(255, 255, 255, 0.11);
+      color: #f0f9ff;
+      border-radius: 13px;
+      padding: 6px 2px;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .page-tab-btn.active { background: linear-gradient(135deg, #38bdf8, #0ea5e9); border-color: #e0f2fe; }
+    .page-tab-icon { font-size: 18px; line-height: 1; display: block; }
+    .page-tab-label { font-size: 11px; line-height: 1.15; display: block; white-space: nowrap; }
+    .page-tab-btn.active {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #ffffff;
+      border-color: #e0f2fe;
+      box-shadow: 0 3px 12px rgba(14, 165, 233, 0.55);
+    }
+
+    .bottom-nav-fixed {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+      border-left: 1px solid rgba(165, 243, 252, 0.3);
+    }
     .btn-hamburger-menu {
-      width: 42px; border-radius: 12px; border: 1.5px solid #7dd3fc;
-      background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-size: 16px; cursor: pointer;
+      flex: 0 0 auto; width: 46px; height: 44px; min-width: 46px; padding: 0;
+      border-radius: 13px; font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid #7dd3fc; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff;
     }
-    .btn-hamburger-menu.unlocked { border-color: #4ade80; background: rgba(22, 163, 74, 0.85); }
+    .btn-hamburger-menu.unlocked { border-color: #4ade80; background: rgba(22, 163, 74, 0.78); }
 
-    /* 照片分頁 */
-    .full-photo-page {
-      position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
-      background: #021827; border: 3px solid rgba(255, 255, 255, 0.92); box-shadow: var(--shadow-ocean);
-      display: flex; align-items: center; justify-content: center;
+    .hamburger-menu-sheet, .pages-modal-box {
+      width: 100%; max-width: 350px; max-height: 82dvh;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 2px solid #0284c7; border-radius: 20px; padding: 16px; color: #04253a;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 36px rgba(2, 24, 39, 0.55);
     }
-    .full-photo-img { width: 100%; height: 100%; object-fit: contain; }
-
-    /* 右邊版面：底部滑出詳情彈窗 */
-    .detail-backdrop {
-      position: fixed; inset: 0; background: rgba(7, 42, 64, 0.55); backdrop-filter: blur(4px);
-      display: none; align-items: flex-end; justify-content: center; z-index: 4200;
-    }
-    .detail-backdrop.is-open { display: flex; }
-    .modal-sheet {
-      width: 100%; max-width: 460px; background: linear-gradient(180deg, #FFFFFF 0%, #F0FAFC 100%);
-      border-radius: 28px 28px 0 0; padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 30px rgba(7, 42, 64, 0.25); animation: slideUp 0.26s ease-out;
-    }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .sheet-handle { width: 40px; height: 4px; background: #B2EBF2; border-radius: 999px; margin: 0 auto 14px; }
-
-    /* 左邊功能 Modal & Toast */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 4300;
-      display: none; align-items: center; justify-content: center; padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .hamburger-menu-sheet, .pages-modal-box, .modal-box {
-      width: 100%; max-width: 340px; background: #f0f9ff; border: 2px solid #0284c7;
-      border-radius: 20px; padding: 16px; color: #04253a; display: flex; flex-direction: column; gap: 10px;
-    }
-    .pages-modal-header { display: flex; align-items: center; justify-content: space-between; font-weight: 900; }
+    .hamburger-menu-list, .pages-list-grid { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
     .hamburger-item-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border-radius: 12px; border: 1.5px solid #7dd3fc; background: #fff;
-      font-weight: 900; cursor: pointer;
+      width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+      border-radius: 13px; border: 1.5px solid #7dd3fc; background: #ffffff; color: #04253a;
+      cursor: pointer; text-align: left;
     }
+    .hamburger-item-btn.unlocked { border-color: #22c55e; background: #f0fdf4; color: #14532d; }
+    .hamburger-item-icon { font-size: 18px; line-height: 1; }
+    .hamburger-item-text { font-size: 14px; font-weight: 900; flex: 1; }
+    .hamburger-item-sub { font-size: 11px; font-weight: 700; color: #0369a1; white-space: nowrap; }
     .hamburger-item-btn.is-hidden-item { display: none; }
-    .pages-list-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: #fff; border: 1.5px solid #7dd3fc; border-radius: 12px; padding: 8px 10px; font-weight: 800;
+    .hamburger-item-btn.edit-active { border-color: #0d9488; background: #ccfbf1; color: #115e59; }
+    .hamburger-item-btn.cancel-edit-item { border-color: #f87171; background: #fef2f2; color: #991b1b; }
+
+    .pages-modal-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1.5px solid rgba(2, 132, 199, 0.25); padding-bottom: 8px;
     }
-    .pin-input { width: 100%; padding: 10px; font-size: 20px; text-align: center; letter-spacing: 6px; border: 2px solid #38bdf8; border-radius: 12px; }
+    .pages-modal-title { font-size: 16px; font-weight: 900; color: #04253a; }
+    .pages-modal-close-icon {
+      width: 30px; height: 30px; border-radius: 999px; border: 1.5px solid rgba(2, 132, 199, 0.35);
+      background: #ffffff; color: #04253a; font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .pages-list-item {
+      width: 100%; border: 1.5px solid #7dd3fc; background: #ffffff; color: #04253a;
+      border-radius: 12px; padding: 8px 10px; font-size: 13.5px; font-weight: 900;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .pages-list-item.active { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; }
+    .pages-list-item.is-hidden { opacity: 0.78; border-style: dashed; background: #f8fafc; }
+    .pages-list-title-btn { flex: 1; border: none; background: transparent; color: inherit; font-size: 13.5px; font-weight: 900; text-align: left; cursor: pointer; }
+    .pages-list-actions { display: inline-flex; align-items: center; gap: 5px; }
+    .pages-list-vis-btn, .pages-list-edit-btn {
+      border: 1px solid #0284c7; background: #e0f2fe; color: #0369a1;
+      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 900; cursor: pointer;
+    }
+    .pages-list-vis-btn.is-off, .pages-list-edit-btn.is-save { border-color: #0d9488; background: #0d9488; color: #ffffff; }
+    .pages-list-badge { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.24); }
+    .pages-list-edit-row { display: flex; align-items: center; gap: 5px; width: 100%; }
+    .pages-list-icon-input { width: 42px; height: 30px; border-radius: 8px; border: 1.5px solid #7dd3fc; text-align: center; }
+    .pages-list-title-input { flex: 1; height: 30px; border-radius: 8px; border: 1.5px solid #7dd3fc; padding: 0 8px; font-weight: 800; }
+    .pages-modal-icon-quick { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; }
+    .pages-modal-icon-opt { border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 7px; padding: 2px 5px; font-size: 14px; cursor: pointer; }
+
+    .sync-status-bar { background: #04253a; padding: 4px 10px; display: none; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; }
+    .sync-status-bar.has-follow { display: flex; }
+    .sync-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(220, 38, 38, 0.35); color: #fee2e2; }
+    .btn-follow { border: 1px solid #38bdf8; background: #0284c7; color: #ffffff; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 900; cursor: pointer; }
+
+    .info-page { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 18px; background: var(--page-bg); display: flex; flex-direction: column; }
+    .info-page.full-photo-mode { padding: 0; overflow: hidden; background: #021827; }
+
+    .full-photo-page { position: relative; width: 100%; height: 100%; flex: 1; background: #021827; display: flex; flex-direction: column; overflow: hidden; }
+    .photo-carousel-stage { display: flex; width: 100%; flex: 1; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .photo-carousel-stage::-webkit-scrollbar { display: none; }
+    .photo-slide-item { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; display: flex; align-items: center; justify-content: center; position: relative; }
+    .photo-slide-frame { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .full-photo-img { display: block; width: 100%; height: 100%; transform-origin: center center; }
+    .full-photo-img.fit-contain { object-fit: contain; }
+    .full-photo-img.fit-cover { object-fit: cover; }
+    .slide-arrow-hint { position: absolute; top: 50%; transform: translateY(-50%); z-index: 22; width: 36px; height: 46px; border-radius: 999px; border: 1.5px solid rgba(165, 243, 252, 0.75); background: rgba(4, 37, 58, 0.78); color: #67e8f9; font-size: 22px; font-weight: 900; cursor: pointer; }
+    .slide-arrow-hint.prev { left: 12px; }
+    .slide-arrow-hint.next { right: 12px; }
+    .full-photo-empty { width: 100%; height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #bae6fd; }
+    .full-photo-empty-icon { font-size: 44px; }
+    .full-photo-empty-title { font-size: 16px; font-weight: 900; color: #ffffff; }
+    .full-photo-empty-desc { font-size: 12.5px; color: #7dd3fc; max-width: 300px; word-break: break-all; }
+    .photo-ctrl-bar { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 25; display: flex; flex-direction: column; gap: 6px; max-height: 62%; overflow-y: auto; background: rgba(4, 37, 58, 0.94); border: 1.5px solid #22d3ee; border-radius: 16px; padding: 8px 10px; color: #ffffff; }
+    .photo-ctrl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .photo-scale-label { font-size: 11px; font-weight: 800; color: #bae6fd; min-width: 82px; }
+    .photo-scale-range { width: 92px; }
+    .photo-slot-box { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(103, 232, 249, 0.22); border-radius: 11px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+    .photo-btn { border: 1px solid rgba(165, 243, 252, 0.35); background: rgba(255, 255, 255, 0.14); color: #ffffff; border-radius: 9px; padding: 5px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .photo-btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .photo-btn.danger { background: rgba(220, 38, 38, 0.78); border-color: #fca5a5; }
+    .photo-url-input { flex: 1; min-width: 140px; padding: 5px 8px; border-radius: 8px; border: 1px solid #7dd3fc; font-size: 12px; background: #ffffff; color: #04253a; }
+
+    .toast { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); background: rgba(4, 37, 58, 0.96); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; z-index: 4100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 4000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 320px; background: #f0f9ff; border: 2px solid #0284c7; border-radius: 20px; padding: 20px; text-align: center; color: #04253a; }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .modal-desc { font-size: 14px; color: #275d7a; margin-bottom: 14px; line-height: 1.5; }
+    .pin-input { width: 100%; padding: 11px; font-size: 20px; text-align: center; letter-spacing: 6px; border: 2px solid #38bdf8; border-radius: 12px; margin-bottom: 8px; background: #fff; }
+    .pin-err { color: #dc2626; font-size: 13.5px; font-weight: 700; min-height: 20px; margin-bottom: 10px; }
     .modal-btns { display: flex; gap: 8px; }
-    .modal-btn { flex: 1; padding: 10px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; }
+    .modal-btn { flex: 1; padding: 10px; border-radius: 12px; border: none; font-size: 15px; font-weight: 800; cursor: pointer; }
     .modal-cancel { background: #cbd5e1; color: #0f172a; }
     .modal-confirm { background: #0284c7; color: #fff; }
-    .toast {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
-      background: rgba(4, 37, 58, 0.95); color: #fff; padding: 8px 16px; border-radius: 20px;
-      font-size: 12.5px; font-weight: 700; z-index: 4500; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+
+    .guide3d-page { display: flex; flex-direction: column; width: 100%; height: 100%; flex: 1; position: relative; overflow: hidden; background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 45%, #082f49 100%); }
+
+    /* === 1. 三日導覽頂部切換往上移動 === */
+    .guide3d-app-stage { position: relative; flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(160deg, #0284c7 0%, #0369a1 38%, #075985 72%, #082f49 100%); }
+    .guide3d-app-bg-anim { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .guide3d-app-bubble { position: absolute; bottom: -24px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.45), rgba(125, 211, 252, 0.14)); border: 1px solid rgba(255, 255, 255, 0.35); animation: appBubbleRise var(--b-dur, 9s) linear infinite; animation-delay: var(--b-delay, 0s); }
+    @keyframes appBubbleRise {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.75; }
+      100% { transform: translateY(-95vh) scale(1.15); opacity: 0; }
     }
-    .toast.show { opacity: 1; }
+    .guide3d-app-header {
+      position: relative;
+      z-index: 16;
+      padding: 6px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .guide3d-app-header.admin-open {
+      padding-top: 8px;
+    }
+    .guide3d-app-day-bar {
+      display: flex;
+      gap: 6px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(4, 37, 58, 0.62);
+      border: 1.5px solid rgba(165, 243, 252, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .guide3d-app-day-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(240, 249, 255, 0.94);
+      border-radius: 999px;
+      padding: 7px 4px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .guide3d-app-day-btn.active {
+      background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
+      color: #ffffff;
+      border-color: #cffafe;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.55);
+    }
+
+    .guide3d-focus-wrap { position: relative; z-index: 4; padding: 2px 12px 8px; flex-shrink: 0; }
+    .guide3d-focus-card { position: relative; width: 100%; border-radius: 20px; background: rgba(255, 255, 255, 0.96); color: #04253a; border: 2px solid #fef08a; box-shadow: 0 10px 26px rgba(2, 24, 39, 0.36); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; }
+    .guide3d-focus-card.is-preview-mode { border-color: #38bdf8; }
+    .guide3d-focus-top { display: flex; flex-direction: row; align-items: stretch; min-height: 108px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 58%, #075985 100%); color: #ffffff; }
+    .guide3d-focus-card.is-now-card .guide3d-focus-top { background: linear-gradient(135deg, #f97316 0%, #ea580c 58%, #c2410c 100%); }
+    .guide3d-focus-info { flex: 1; min-width: 0; padding: 10px 12px 10px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .guide3d-focus-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .guide3d-focus-status { padding: 2px 8px; border-radius: 999px; background: #facc15; color: #04253a; font-size: 11px; font-weight: 900; }
+    .guide3d-focus-card.is-preview-mode .guide3d-focus-status { background: rgba(255, 255, 255, 0.22); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.55); }
+    .guide3d-focus-time { padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.4); color: #ffffff; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .guide3d-focus-title { font-size: 19px; font-weight: 900; line-height: 1.25; color: #ffffff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .guide3d-focus-hint { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .guide3d-focus-thumb-box { flex: 0 0 112px; width: 112px; background: rgba(4, 37, 58, 0.28); border-left: 1.5px solid rgba(255, 255, 255, 0.28); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .guide3d-focus-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .guide3d-focus-thumb-emoji { font-size: 46px; }
+    .guide3d-focus-actions { display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: #f0f9ff; border-top: 1.5px solid rgba(2, 132, 199, 0.18); }
+    .guide3d-focus-nav-btn { flex: 1.35; height: 36px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.7); background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer; }
+    .guide3d-focus-call-btn { flex: 0.9; height: 36px; border-radius: 999px; border: 1.5px solid #34d399; background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff; font-size: 12.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+    .guide3d-focus-detail-btn { flex: 0.85; height: 36px; border-radius: 999px; border: 1.5px solid #7dd3fc; background: #ffffff; color: #0369a1; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+
+    /* === 2. 下方選單：只顯示原照片、原站名稱、各項時間，大字體清楚呈現 === */
+    .guide3d-app-scroll { position: relative; z-index: 3; flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 16px; -webkit-overflow-scrolling: touch; }
+    .guide3d-strip-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .guide3d-strip-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.94);
+      color: #04253a;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 5px 14px rgba(2, 24, 39, 0.24);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .guide3d-strip-card:active { transform: scale(0.985); }
+    .guide3d-strip-card.is-selected-preview {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.48), 0 6px 16px rgba(2, 24, 39, 0.32);
+    }
+    .guide3d-strip-card.is-current-here {
+      border-color: #fb923c;
+      background: #fff7ed;
+    }
+    .guide3d-strip-card.is-completed {
+      opacity: 0.72;
+      background: rgba(241, 245, 249, 0.88);
+    }
+    .guide3d-strip-thumb {
+      position: relative;
+      flex: 0 0 70px;
+      width: 70px;
+      height: 70px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%);
+      border: 1.5px solid rgba(2, 132, 199, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+    .guide3d-strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .guide3d-strip-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .guide3d-strip-name {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #04253a;
+      word-break: break-word;
+    }
+    .guide3d-strip-times {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide3d-strip-time-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 13.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .guide3d-strip-time-chip.sub {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .guide3d-strip-time-chip.ride {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #c2410c;
+    }
+    .guide3d-app-empty { padding: 40px 16px; text-align: center; color: #e0f7ff; font-size: 15px; font-weight: 800; }
+
+    /* 浮動海龜跑道置於頂部標題列背景層 */
+    .mascot-track {
+      position: absolute !important; top: 0; left: 0; right: 0; height: 42px !important; width: 100%;
+      overflow: hidden; background: transparent !important; border: none !important; pointer-events: none !important; z-index: 8; opacity: 0.78;
+    }
+    .mascot-track::before, .mascot-track::after, .mascot-ocean-bubbles { display: none !important; }
+    .mascot-runner { position: absolute; left: 0; bottom: 8px !important; display: inline-flex; align-items: center; gap: 4px; font-size: 16px !important; white-space: nowrap; }
+    .mascot-runner-img { width: 24px; height: 24px; object-fit: contain; }
+    .mascot-runner.mode-dive { animation: mascotCrossLR var(--mascot-duration, 14s) linear infinite; }
+    .mascot-runner.mode-fly { animation: mascotCrossLR var(--mascot-duration, 11s) linear infinite; }
+    .mascot-runner.mode-run { animation: mascotCrossRL var(--mascot-duration, 9.5s) linear infinite; }
+    .mascot-runner.mode-swim { animation: mascotCrossRL var(--mascot-duration, 12.5s) linear infinite; }
+    @keyframes mascotCrossLR { 0% { transform: translateX(-64px); } 100% { transform: translateX(calc(100vw + 64px)); } }
+    @keyframes mascotCrossRL { 0% { transform: translateX(calc(min(100vw, 520px) + 64px)); } 100% { transform: translateX(-64px); } }
+
+    /* 站點詳情彈窗 */
+    .guide3d-modal-backdrop { position: fixed; inset: 0; z-index: 4200; background: rgba(2, 24, 39, 0.82); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 10px; }
+    .guide3d-modal-card { --card-theme-primary: #0369a1; --card-theme-dark: #075985; --card-theme-grad: linear-gradient(135deg, #0369a1 0%, #075985 100%); --card-theme-soft: #e0f2fe; --card-theme-border: #bae6fd; --card-theme-accent: #0284c7; width: 100%; max-width: 480px; max-height: 92dvh; background: linear-gradient(180deg, #f0f9ff 0%, var(--card-theme-soft) 100%); border: 2px solid var(--card-theme-accent); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; color: #04253a; }
+    .guide3d-modal-head { position: relative; overflow: hidden; background: var(--card-theme-grad); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .guide3d-modal-title { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 19px; font-weight: 900; flex: 1; }
+    .guide3d-modal-step-badge { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); font-size: 12px; font-weight: 900; }
+    .guide3d-modal-name-text { white-space: pre-wrap; word-break: break-word; }
+    .guide3d-modal-head-actions { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; }
+    .guide3d-modal-edit-btn { height: 34px; padding: 0 11px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.72); background: rgba(13, 148, 136, 0.85); color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+    .guide3d-modal-close { border: 1.5px solid rgba(255, 255, 255, 0.65); background: rgba(0, 0, 0, 0.26); color: #fff; width: 34px; height: 34px; border-radius: 999px; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .guide3d-modal-body { padding: 12px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+    .guide3d-modal-notice { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #ffffff; border: 1.5px solid var(--card-theme-border); color: var(--card-theme-dark); font-size: 13px; font-weight: 800; }
+    .guide3d-modal-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 800; }
+    .guide3d-modal-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1.2px solid var(--card-theme-accent); color: var(--card-theme-dark); }
+    .guide3d-modal-photo-grid { position: relative; display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .guide3d-modal-photo { width: 100%; max-height: 44dvh; min-height: 200px; object-fit: cover; border-radius: 14px; border: 1.5px solid var(--card-theme-border); display: block; }
+    .guide3d-modal-hero-actions { position: absolute; right: 10px; bottom: 10px; z-index: 5; display: inline-flex; gap: 7px; }
+    .guide3d-modal-photo-nav-btn, .guide3d-modal-photo-call-btn { padding: 6px 13px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.9); color: #ffffff; font-size: 12.5px; font-weight: 900; cursor: pointer; text-decoration: none; }
+    .guide3d-modal-photo-nav-btn { background: var(--card-theme-primary, #0284c7); }
+    .guide3d-modal-photo-call-btn { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+    .guide3d-modal-note { display: flex; flex-direction: column; gap: 10px; }
+    .guide3d-modal-note-line, .guide3d-modal-note-group { background: #ffffff; border: 1.5px solid var(--card-theme-border); border-left: 5px solid var(--card-theme-accent); border-radius: 14px; padding: 11px 14px; font-size: 15px; font-weight: 600; line-height: 1.6; white-space: pre-wrap; }
+    .guide3d-modal-note-group-title { font-size: 16px; font-weight: 900; color: var(--card-theme-dark); }
+    .guide3d-modal-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 12px; background: var(--card-theme-soft); border-top: 1.5px solid var(--card-theme-border); }
+    .guide3d-modal-nav-btn { flex: 1; padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--card-theme-border); background: #ffffff; color: var(--card-theme-dark); font-size: 13.5px; font-weight: 900; cursor: pointer; }
+    .guide3d-modal-nav-btn.is-next:not(:disabled) { background: var(--card-theme-primary); color: #ffffff; }
+    .guide3d-modal-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .guide3d-modal-nav-counter { font-size: 15px; font-weight: 900; min-width: 62px; text-align: center; }
+
+    .guide3d-modal-edit-form { display: flex; flex-direction: column; gap: 10px; }
+    .guide3d-modal-edit-field { display: flex; flex-direction: column; gap: 4px; }
+    .guide3d-modal-edit-label { font-size: 12px; font-weight: 900; color: var(--card-theme-dark); }
+    .guide3d-modal-edit-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .guide3d-modal-edit-input, .guide3d-modal-edit-textarea { width: 100%; padding: 8px 10px; border: 1.5px solid var(--card-theme-border); border-radius: 10px; background: #ffffff; color: #04253a; font-size: 14px; font-weight: 700; }
+    .guide3d-modal-edit-name-textarea { min-height: 52px; resize: vertical; }
+    .guide3d-modal-note-blocks-wrap { display: flex; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.72); border: 1.5px solid var(--card-theme-border); border-radius: 12px; padding: 9px 10px; }
+    .guide3d-modal-note-blocks-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 900; color: var(--card-theme-dark); }
+    .guide3d-modal-note-block-item { display: flex; flex-direction: column; gap: 5px; background: #ffffff; border: 1.5px solid var(--card-theme-border); border-left: 4px solid var(--card-theme-accent); border-radius: 10px; padding: 7px 8px; }
+    .guide3d-modal-note-block-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
+    .guide3d-modal-note-block-item textarea { width: 100%; min-height: 62px; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .guide3d-modal-edit-actions { display: flex; gap: 8px; padding: 10px 14px 12px; background: var(--card-theme-soft); border-top: 1.5px solid var(--card-theme-border); }
+    .guide3d-modal-edit-save-btn { flex: 2; padding: 10px; border-radius: 12px; border: 1.5px solid #15803d; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .guide3d-modal-edit-cancel-btn { flex: 1; padding: 10px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .mini-btn { padding: 4px 8px; border-radius: 8px; border: 1px solid #0284c7; background: #e0f2fe; color: #075985; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .mini-btn.del { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+    .style-chip-btn { border: 1px solid #7dd3fc; background: #f0f9ff; color: #04253a; border-radius: 9px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .style-chip-btn.active { background: #0284c7; border-color: #67e8f9; color: #ffffff; }
+    .edit-input { width: 100%; padding: 6px 8px; border: 1.5px solid #7dd3fc; border-radius: 9px; font-size: 13px; background: #fff; color: #04253a; }
+    .render-error-box { margin: 12px; padding: 14px; border-radius: 12px; background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; font-size: 12.5px; }
+
+    .xlq-anim-bg { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(165deg, #2ec4b6 0%, #0096c7 52%, #023e8a 100%); }
+    .xlq-anim-bg.in-header { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .xlq-sunbeams { position: absolute; inset: -35%; background: repeating-linear-gradient(-22deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 14px, transparent 14px, transparent 42px); animation: xlqBeamShift 7.5s ease-in-out infinite alternate; }
+    @keyframes xlqBeamShift { 0% { transform: translateX(-4%); } 100% { transform: translateX(4%); } }
+    .xlq-bubbles span { position: absolute; bottom: -10px; background: rgba(255,255,255,0.35); border-radius: 50%; animation: xlqRiseBubble 4.2s infinite ease-in; }
+    .xlq-bubbles span:nth-child(1) { width: 6px; height: 6px; left: 16%; }
+    .xlq-bubbles span:nth-child(2) { width: 8px; height: 8px; left: 48%; animation-delay: 0.9s; }
+    .xlq-bubbles span:nth-child(3) { width: 5px; height: 5px; left: 72%; animation-delay: 1.7s; }
+    .xlq-bubbles span:nth-child(4) { width: 7px; height: 7px; left: 86%; animation-delay: 0.5s; }
+    @keyframes xlqRiseBubble { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 0.85; } 100% { transform: translateY(-72px); opacity: 0; } }
+    .xlq-swim-rtl { position: absolute; top: 18%; right: -54px; animation: xlqRtl 10s linear infinite; }
+    .xlq-swim-ltr { position: absolute; top: 46%; left: -46px; animation: xlqLtr 8.5s linear infinite; }
+    @keyframes xlqRtl { 0% { transform: translateX(0); } 100% { transform: translateX(-520px); } }
+    @keyframes xlqLtr { 0% { transform: translateX(0); } 100% { transform: translateX(500px); } }
+    .xlq-custom-icon-img { width: 32px; height: 32px; object-fit: contain; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar" id="appTopbar">
+    <header class="topbar topbar-overlay-mode" id="appTopbar">
+      <div class="mascot-track" id="mascotTrack" aria-hidden="true">
+        <div class="mascot-runner mode-dive" id="mascotRunner">
+          <span class="mascot-trail" id="mascotTrail">🫧🫧</span>
+          <span class="mascot-runner-inner" id="mascotIcon">🐢</span>
+        </div>
+      </div>
       <div class="topbar-ctrl-row">
-        <div class="topbar-brand" id="topbarBrand">🌊 趣小琉球hi三天二夜</div>
+        <div class="topbar-left"><div class="sub-view-name" id="topViewTitle" style="display:none;"></div></div>
         <div class="topbar-right">
           <span class="online-pill" id="onlineCountBadge">👁 1</span>
-          <button type="button" class="topbar-share-icon-btn" id="topbarShareBtn" title="分享連結">⤴</button>
+          <button type="button" class="topbar-share-icon-btn" id="topbarShareBtn" title="分享行程連結">⤴</button>
         </div>
       </div>
       <div class="sync-status-bar" id="syncStatusBar">
-        <span class="sync-badge" id="syncStatusBadge"></span>
-        <button type="button" class="btn-follow" id="followLeaderBtn" style="display:none;">🔄 跟隨管理者</button>
+        <div class="sync-badge" id="syncStatusBadge" style="display:none;"></div>
+        <button class="btn-follow" id="followLeaderBtn" style="display:none;">🔄 跟隨管理者</button>
       </div>
     </header>
 
-    <main class="info-page" id="islandRouteContainer"></main>
-
-    <div class="mascot-track" id="mascotTrack" aria-hidden="true">
-      <div class="mascot-runner" id="mascotRunner">
-        <span id="mascotTrail">🫧🫧</span>
-        <span id="mascotIcon">🐢</span>
-      </div>
-    </div>
+    <div class="info-page" id="islandRouteContainer"></div>
 
     <nav class="bottom-nav-shell" aria-label="主要導覽">
       <div class="page-tab-bar" id="pageTabBar"></div>
-      <button type="button" class="btn-hamburger-menu" id="hamburgerMenuBtn" title="管理者鎖頭 / 功能選單">🔒</button>
+      <div class="bottom-nav-fixed">
+        <button class="btn-hamburger-menu" id="hamburgerMenuBtn" title="點擊輸入管理者密碼">🔒</button>
+      </div>
     </nav>
 
     <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
-  </div>
-
-  <!-- 右邊版面：站點詳情彈窗 -->
-  <div class="detail-backdrop" id="detailModal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <h3 id="modalTitle" style="font-size:18px; color:#072A40; margin-bottom:6px;"></h3>
-      <p id="modalTime" style="font-size:13px; color:#139BB0; font-weight:800; margin-bottom:10px;"></p>
-      <p id="modalBody" style="font-size:14px; color:#33556B; line-height:1.65; margin-bottom:14px;"></p>
-      <div style="display:flex; gap:8px;">
-        <button type="button" id="modalNavBtn" style="flex:1; padding:11px; border:none; border-radius:14px; background:#0284c7; color:#fff; font-weight:800; cursor:pointer;">🏍️ 機車導航</button>
-        <button type="button" id="closeModalBtn" style="flex:1; padding:11px; border:none; border-radius:14px; background:linear-gradient(135deg,#073B56,#139BB0); color:#fff; font-weight:800; cursor:pointer;">關閉視窗</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 管理者功能選單 -->
-  <div class="modal-backdrop" id="hamburgerMenuModal">
-    <div class="hamburger-menu-sheet">
-      <div class="pages-modal-header">
-        <span>☰ 功能選單</span>
-        <button type="button" id="hamburgerCloseIcon" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-      <button type="button" class="hamburger-item-btn" id="pagesMenuBtn">📑 所有頁面管理</button>
-      <button type="button" class="hamburger-item-btn is-hidden-item" id="editToggleBtn">✏️ 編輯導覽</button>
-      <button type="button" class="hamburger-item-btn is-hidden-item" id="cancelEditBtn">↩️ 取消編輯</button>
-      <button type="button" class="hamburger-item-btn" id="adminRoleBtn">🔐 管理者解鎖</button>
-    </div>
-  </div>
-
-  <!-- 所有頁面管理 -->
-  <div class="modal-backdrop" id="pagesMenuModal">
-    <div class="pages-modal-box">
-      <div class="pages-modal-header">
-        <span>📑 所有頁面</span>
-        <button type="button" id="pagesModalCloseIcon" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-      <div id="pagesModalList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      <button type="button" class="modal-btn modal-cancel" id="pagesModalCloseBtn">關閉</button>
-    </div>
-  </div>
-
-  <!-- PIN 驗證 -->
-  <div class="modal-backdrop" id="pinModal">
-    <div class="modal-box">
-      <div style="font-size:17px;font-weight:900;">🔒 管理者身份驗證</div>
-      <div id="pinModalDesc" style="font-size:13px;color:#275d7a;">請輸入管理者密碼</div>
-      <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" />
-      <div id="pinError" style="color:#dc2626;font-size:12.5px;font-weight:700;min-height:18px;"></div>
-      <div class="modal-btns">
-        <button type="button" class="modal-btn modal-cancel" id="pinCancelBtn">取消</button>
-        <button type="button" class="modal-btn modal-confirm" id="pinConfirmBtn">確認解鎖</button>
-      </div>
-    </div>
+    <input type="file" id="animIconFileInput" accept="image/*" style="display:none;" />
   </div>
 
   <div class="toast" id="toastMsg">已儲存</div>
+
+  <div class="modal-backdrop" id="hamburgerMenuModal">
+    <div class="hamburger-menu-sheet">
+      <div class="pages-modal-header">
+        <div class="pages-modal-title">☰ 功能選單</div>
+        <button type="button" class="pages-modal-close-icon" id="hamburgerCloseIcon">✕</button>
+      </div>
+      <div class="hamburger-menu-list">
+        <button type="button" class="hamburger-item-btn" id="pagesMenuBtn">
+          <span class="hamburger-item-icon">📑</span>
+          <span class="hamburger-item-text">所有頁面管理</span>
+          <span class="hamburger-item-sub">切換與顯示設定</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="editVisBtn">
+          <span class="hamburger-item-icon" id="editVisIcon">👁️</span>
+          <span class="hamburger-item-text" id="editVisText">隱藏編輯</span>
+          <span class="hamburger-item-sub">控制編輯選項顯示</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="editToggleBtn">
+          <span class="hamburger-item-icon" id="editToggleIcon">✏️</span>
+          <span class="hamburger-item-text" id="editToggleText">編輯路線</span>
+          <span class="hamburger-item-sub">修改內容並同步</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="cancelEditBtn">
+          <span class="hamburger-item-icon">↩️</span>
+          <span class="hamburger-item-text">取消編輯</span>
+          <span class="hamburger-item-sub">放棄修改並復原</span>
+        </button>
+        <button type="button" class="hamburger-item-btn is-hidden-item" id="mascotSettingsBtn">
+          <span class="hamburger-item-icon">🌊</span>
+          <span class="hamburger-item-text">卡片與海洋動畫設定</span>
+          <span class="hamburger-item-sub">風格、圖標上傳與速度</span>
+        </button>
+        <button type="button" class="hamburger-item-btn" id="adminRoleBtn">
+          <span class="hamburger-item-icon" id="adminRoleIcon">🔐</span>
+          <span class="hamburger-item-text" id="adminRoleText">管理者解鎖</span>
+          <span class="hamburger-item-sub" id="adminRoleSub">同步與編輯權限</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pagesMenuModal">
+    <div class="pages-modal-box">
+      <div class="pages-modal-header">
+        <div class="pages-modal-title">📑 所有頁面</div>
+        <button type="button" class="pages-modal-close-icon" id="pagesModalCloseIcon">✕</button>
+      </div>
+      <div class="pages-list-grid" id="pagesModalList"></div>
+      <div class="modal-btns"><button type="button" class="modal-btn modal-cancel" id="pagesModalCloseBtn">關閉</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mascotSettingsModal">
+    <div class="pages-modal-box">
+      <div class="pages-modal-header">
+        <div class="pages-modal-title">🎨 卡片與海洋動畫設定</div>
+        <button type="button" class="pages-modal-close-icon" id="mascotModalCloseIcon">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; max-height:60dvh; overflow-y:auto;" id="mascotModalList"></div>
+      <div class="modal-btns">
+        <button type="button" class="modal-btn modal-cancel" id="mascotModalResetBtn">↺ 恢復預設</button>
+        <button type="button" class="modal-btn modal-confirm" id="mascotModalCloseBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <div class="modal-title">🔒 管理者身份驗證</div>
+      <div class="modal-desc" id="pinModalDesc">請輸入管理者密碼。</div>
+      <input type="password" inputmode="numeric" maxlength="8" class="pin-input" id="pinInput" autocomplete="off" />
+      <div class="pin-err" id="pinError"></div>
+      <div class="modal-btns">
+        <button class="modal-btn modal-cancel" id="pinCancelBtn">取消</button>
+        <button class="modal-btn modal-confirm" id="pinConfirmBtn">確認解鎖</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -434,8 +653,8 @@
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const PRESENCE_ROOT = "xiaoliuqiu_island_route/presence";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_merged_layout_v1";
-
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v48";
+    const DEFAULT_HEADER_TITLE = "🌊 趣小琉球hi三天二夜";
     const DEFAULT_PAGES = [
       { id: "guide3d", title: "🧭 三日導覽", visible: true },
       { id: "photo1", title: "🖼️ 照片 1", visible: true },
@@ -444,564 +663,523 @@
       { id: "photo4", title: "🖼️ 照片 4", visible: true }
     ];
 
-    const DEFAULT_STATE = {
-      headerTitle: "🌊 趣小琉球hi三天二夜",
+    const DEFAULT_ISLAND_ROUTES = {
+      headerTitle: DEFAULT_HEADER_TITLE,
       activeDay: "day1",
       selectedStopIdx: 0,
       updatedAt: 0,
-      pages: DEFAULT_PAGES,
+      showEditBtn: true,
+      navBtnText: "🏍️ 機車導航",
+      guideNavBtnText: "機車導航至此站",
+      guideNavBtnIcon: "🏍️",
+      navBtnBgColor: "#0284c7",
+      pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
-        photo1: { src: "" },
-        photo2: { src: "" },
-        photo3: { src: "" },
-        photo4: { src: "" }
-      },
-      guide3d: {
-        day1: { photo: "MAP_DAY1.webp", label: "🌊 Day 1", scaleX: 100, scaleY: 100 },
-        day2: { photo: "MAP_DAY2.webp", label: "🐢 Day 2", scaleX: 100, scaleY: 100 },
-        day3: { photo: "MAP_DAY3.webp", label: "⛵ Day 3", scaleX: 100, scaleY: 100 }
+        photo1: { slides: ["", "", ""], fit: "contain", scaleX: 100, scaleY: 100 },
+        photo2: { slides: ["", "", ""], fit: "contain", scaleX: 100, scaleY: 100 },
+        photo3: { slides: ["", "", ""], fit: "contain", scaleX: 100, scaleY: 100 },
+        photo4: { slides: ["", "", ""], fit: "contain", scaleX: 100, scaleY: 100 }
       },
       days: {
         day1: [
-          { id: 1, title: "前往小琉球", status: "集合出發", time: "第 1 站・預估 08:30", color: "#FF6B2B", top: 14, left: 26, desc: "集合出發前往東港碼頭，準備搭乘交通船展開小琉球三日遊！", detail: "請大家準時於集合點會合，隨身攜帶身分證件以利碼頭取票與登船。", lat: 22.469, lng: 120.449 },
-          { id: 2, title: "東琉線聯營處", status: "碼頭取票", time: "第 2 站・預估 09:30", color: "#0284C7", top: 14, left: 66, desc: "抵達東港碼頭辦理船票領取與行李托運，準備登船。", detail: "取票後依現場廣播排隊登船，船程約 25～30 分鐘。", lat: 22.469, lng: 120.449 },
-          { id: 3, title: "白沙尾觀光港", status: "登島領車", time: "第 3 站・預估 10:15", color: "#0EA5E9", top: 26, left: 73, desc: "抵達小琉球白沙尾港！前往合作車行領取機車。", detail: "下船後跟著導覽人員前往車行領取機車，請攜帶駕照。", lat: 22.3522, lng: 120.3818 },
-          { id: 4, title: "香村滷味麵食館", status: "午餐時間", time: "第 4 站・預估 11:30", color: "#F97316", top: 30, left: 32, desc: "登島第一餐！品嚐在地人氣古早味麵食與招牌滷味。", detail: "推薦必點乾拌麵與現切綜合滷味。", lat: 22.3456, lng: 120.3782 },
-          { id: 5, title: "望海亭看海龜", status: "海景拍照", time: "第 5 站・預估 13:00", color: "#06B6D4", top: 41, left: 73, desc: "俯瞰清澈珊瑚礁海灣，尋找低頭吃海藻的野生綠蠵龜。", detail: "請勿觸摸或驚嚇海龜。", lat: 22.353576, lng: 120.373075 },
-          { id: 6, title: "花瓶岩", status: "必訪地標", time: "第 6 站・預估 13:45", color: "#0D9488", top: 44, left: 16, desc: "小琉球最具代表性珊瑚礁岩地標，拍團體大合照。", detail: "礁石較滑，拍照請注意腳步與防曬。", lat: 22.355667, lng: 120.38075 },
-          { id: 7, title: "寶哥麻花捲 & 琉冰", status: "伴手禮・冰品", time: "第 7 站・預估 14:30", color: "#F59E0B", top: 55, left: 33, desc: "試吃手工烘烤麻花捲，順便吃碗消暑海龜造型雪花冰。", detail: "可登記回程配送至碼頭。", lat: 22.3452, lng: 120.3775 },
-          { id: 8, title: "謐之境民宿入住", status: "辦理入住", time: "第 8 站・預估 15:15", color: "#10B981", top: 55, left: 72, desc: "先回包棟民宿放行李、吹冷氣休息，換裝準備下午水上活動。", detail: "依房型分配表入住並保管貴重物品。", lat: 22.340148, lng: 120.367374 },
-          { id: 9, title: "玻璃船・獨木舟", status: "分組水上活動", time: "第 9 站・預估 16:00", color: "#2563EB", top: 68, left: 26, desc: "[A組] 玻璃船賞海底世界 / [B組] 海岸獨木舟體驗。", detail: "A組免下水；B組請穿戴救生衣。", lat: 22.35152, lng: 120.385309 },
-          { id: 10, title: "回民宿梳洗", status: "休息整裝", time: "第 10 站・預估 17:30", color: "#10B981", top: 61, left: 79, desc: "結束水上活動返回民宿沖洗換裝，準備迎接晚餐。", detail: "濕衣物可使用脫水機與陽台晾曬。", lat: 22.340148, lng: 120.367374 },
-          { id: 11, title: "家興 BBQ 晚餐", status: "吃到飽晚餐", time: "第 11 站・預估 18:30", color: "#EF4444", top: 78, left: 70, desc: "炭火燒烤吃到飽！新鮮牡蠣、肉串與飲料無限享用。", detail: "食材務必烤熟再食用。", lat: 22.33914, lng: 120.368377 },
-          { id: 12, title: "逛市區・禾豐魷魚", status: "宵夜採買", time: "第 12 站・預估 20:30", color: "#EC4899", top: 86, left: 31, desc: "夜晚散步逛民生路商圈，買現烤香酥魷魚。", detail: "結束充實的第一天行程！", lat: 22.352614, lng: 120.382329 }
+          { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 8, note: "抵達領取機車 9 台", lat: 22.3522, lng: 120.3818 },
+          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, note: "全員午餐時間", lat: 22.3456, lng: 120.3782 },
+          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, note: "尋找綠蠵龜", lat: 22.353576, lng: 120.373075 },
+          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, note: "地標拍照", lat: 22.355667, lng: 120.38075 },
+          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, note: "伴手禮採買", lat: 22.3452, lng: 120.3775 },
+          { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, note: "放行李", lat: 22.340148, lng: 120.367374 },
+          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, note: "分組水上活動", lat: 22.35152, lng: 120.385309 },
+          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, note: "海鮮碳烤晚餐", lat: 22.33914, lng: 120.368377 },
+          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, note: "採買伴手禮", lat: 22.352614, lng: 120.382329 }
         ],
         day2: [
-          { id: 1, title: "深潛／浮潛找海龜", status: "分組活動", time: "第 1 站・預估 08:30", color: "#0284C7", top: 16, left: 25, desc: "早上出發進行水肺深潛與浮潛體驗，與海龜近距離共游！", detail: "下水前勿擦拭防曬乳以保護珊瑚礁。", lat: 22.340228, lng: 120.367379 },
-          { id: 2, title: "12 花浪捲", status: "伴手禮採買", time: "第 2 站・預估 10:30", color: "#F59E0B", top: 14, left: 62, desc: "採買特色口味花浪捲，多種酥脆口感一次滿足。", detail: "可現場試吃挑選。", lat: 22.3485, lng: 120.3765 },
-          { id: 3, title: "梨小龍午餐", status: "午餐時間", time: "第 3 站・預估 12:00", color: "#F97316", top: 28, left: 31, desc: "享用超人氣中式麵食與創意料理。", detail: "推薦招牌乾麵與小菜。", lat: 22.342284, lng: 120.372656 },
-          { id: 4, title: "百年老榕樹", status: "秘境拍照", time: "第 4 站・預估 13:30", color: "#16A34A", top: 31, left: 73, desc: "走訪氣根盤結的百年老榕樹秘境。", detail: "林間小路請放慢車速。", lat: 22.327459, lng: 120.365125 },
-          { id: 5, title: "厚石魚澳", status: "天然潟湖", time: "第 5 站・預估 14:15", color: "#06B6D4", top: 45, left: 76, desc: "天然小海灣，海水清澈見底。", detail: "礁岩區域行走請注意防滑。", lat: 22.325799, lng: 120.366051 },
-          { id: 6, title: "海找冰", status: "海景冰店", time: "第 6 站・預估 15:00", color: "#0EA5E9", top: 47, left: 26, desc: "面對無敵海景享用手工海燕窩與清爽剉冰。", detail: "注意防曬補水。", lat: 22.324279, lng: 120.363952 },
-          { id: 7, title: "紅番石", status: "奇岩地標", time: "第 7 站・預估 15:45", color: "#D97706", top: 61, left: 79, desc: "環島公路旁奇岩地標。", detail: "停車請靠白線內。", lat: 22.322815, lng: 120.361171 },
-          { id: 8, title: "小本愛玉旗艦店", status: "下午茶甜點", time: "第 8 站・預估 16:15", color: "#EAB308", top: 64, left: 28, desc: "海龜造型手洗愛玉冰，酸甜清爽。", detail: "推薦檸檬與百香果口味。", lat: 22.328093, lng: 120.358627 },
-          { id: 9, title: "蛤板灣威尼斯沙灘", status: "夕陽踏浪", time: "第 9 站・預估 17:00", color: "#F97316", top: 79, left: 32, desc: "白色貝殼沙灘，等待日落。", detail: "離場前請沖腳清理細沙。", lat: 22.334341, lng: 120.359962 },
-          { id: 10, title: "Sea Daze 夕陽晚餐", status: "海景餐酒館", time: "第 10 站・預估 18:30", color: "#EC4899", top: 81, left: 67, desc: "戶外沙灘海景餐廳享用晚餐。", detail: "建議早點入座看晚霞。", lat: 22.342705, lng: 120.363623 }
+          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 10, note: "分組潛水", lat: 22.340228, lng: 120.367379 },
+          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, note: "伴手禮採買", lat: 22.3485, lng: 120.3765 },
+          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, note: "全員午餐", lat: 22.342284, lng: 120.372656 },
+          { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, note: "拍照", lat: 22.327459, lng: 120.365125 },
+          { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, note: "大合照", lat: 22.325799, lng: 120.366051 },
+          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, note: "吃冰消暑", lat: 22.324279, lng: 120.363952 },
+          { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, note: "奇岩合影", lat: 22.322815, lng: 120.361171 },
+          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, note: "吃愛玉", lat: 22.328093, lng: 120.358627 },
+          { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, note: "踩水看夕陽", lat: 22.334341, lng: 120.359962 },
+          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, note: "海景晚餐", lat: 22.342705, lng: 120.363623 }
         ],
         day3: [
-          { id: 1, title: "謐之境退房寄行李", status: "整理退房", time: "第 1 站・預估 10:00", color: "#10B981", top: 55, left: 72, desc: "辦理退房，行李集中交由業者載運至碼頭。", detail: "檢查隨身物品是否遺漏。", lat: 22.340148, lng: 120.367374 },
-          { id: 2, title: "澎坊免稅商店", status: "免稅購物", time: "第 2 站・預估 10:45", color: "#0284C7", top: 85, left: 33, desc: "選購免稅商品與伴手禮。", detail: "結帳需出示證件與船票。", lat: 22.352325, lng: 120.384639 },
-          { id: 3, title: "還機車 & 提領免稅品", status: "碼頭準備", time: "第 3 站・預估 12:30", color: "#F59E0B", top: 27, left: 71, desc: "歸還機車並至碼頭領取免稅品。", detail: "預留至少 30 分鐘。", lat: 22.3522, lng: 120.3818 },
-          { id: 4, title: "白沙尾登船返東港", status: "平安賦歸", time: "第 4 站・預估 13:30", color: "#0EA5E9", top: 14, left: 26, desc: "搭乘交通船返回東港碼頭。", detail: "確認行李齊全再返程。", lat: 22.3522, lng: 120.3818 }
+          { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 14, note: "退房寄行李", lat: 22.340148, lng: 120.367374 },
+          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 4, note: "免稅結帳", lat: 22.352325, lng: 120.384639 },
+          { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 5, note: "還車提領", lat: 22.3522, lng: 120.3818 },
+          { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 0, note: "返航", lat: 22.3522, lng: 120.3818 }
         ]
       }
     };
 
-    const normalizeState = (raw) => {
-      const def = structuredClone(DEFAULT_STATE);
-      if (!raw || typeof raw !== "object") return def;
-      const res = { ...def, ...raw };
-      res.pages = Array.isArray(raw.pages) && raw.pages.length ? raw.pages : def.pages;
-      res.days = {
-        day1: Array.isArray(raw.days?.day1) ? raw.days.day1 : def.days.day1,
-        day2: Array.isArray(raw.days?.day2) ? raw.days.day2 : def.days.day2,
-        day3: Array.isArray(raw.days?.day3) ? raw.days.day3 : def.days.day3
-      };
-      res.guide3d = {
-        day1: { ...def.guide3d.day1, ...(raw.guide3d?.day1 || {}) },
-        day2: { ...def.guide3d.day2, ...(raw.guide3d?.day2 || {}) },
-        day3: { ...def.guide3d.day3, ...(raw.guide3d?.day3 || {}) }
-      };
-      res.photos = { ...def.photos, ...(raw.photos || {}) };
-      return res;
+    const escapeHtmlAttr = (s) => String(s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const normalizeImageUrl = (u) => {
+      if (typeof u !== "string") return "";
+      let s = u.trim();
+      if (!s) return "";
+      if (s.startsWith("data:image/") || s.startsWith("blob:")) return s;
+      const gDrive = s.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (gDrive && gDrive[1]) return `https://drive.google.com/uc?export=view&id=${gDrive[1]}`;
+      return s;
     };
 
-    let state = (() => {
-      try {
-        const cached = localStorage.getItem(STORAGE_KEY);
-        if (cached) return normalizeState(JSON.parse(cached));
-      } catch (_) {}
-      return normalizeState(DEFAULT_STATE);
-    })();
+    function normalizePhotoPageCfg(p) {
+      const slides = ["", "", ""];
+      if (p && Array.isArray(p.slides)) {
+        for (let i = 0; i < 3; i++) slides[i] = normalizeImageUrl(p.slides[i] || "");
+      }
+      return { slides, fit: p && p.fit === "cover" ? "cover" : "contain", scaleX: Number(p && p.scaleX) || 100, scaleY: Number(p && p.scaleY) || 100 };
+    }
+
+    function normalizeIslandRoutes(raw) {
+      const def = JSON.parse(JSON.stringify(DEFAULT_ISLAND_ROUTES));
+      if (!raw || typeof raw !== "object") return def;
+      const res = Object.assign(def, raw);
+      res.pages = Array.isArray(raw.pages) && raw.pages.length ? raw.pages : def.pages;
+      res.photos = {
+        photo1: normalizePhotoPageCfg(raw.photos && raw.photos.photo1),
+        photo2: normalizePhotoPageCfg(raw.photos && raw.photos.photo2),
+        photo3: normalizePhotoPageCfg(raw.photos && raw.photos.photo3),
+        photo4: normalizePhotoPageCfg(raw.photos && raw.photos.photo4)
+      };
+      ["day1", "day2", "day3"].forEach(dk => {
+        const arr = (raw.days && Array.isArray(raw.days[dk])) ? raw.days[dk] : def.days[dk];
+        res.days[dk] = arr.map((st, i) => Object.assign({}, def.days[dk][i] || {}, st || {}));
+      });
+      return res;
+    }
 
     let currentTab = "guide3d";
-    let guideDay = state.activeDay || "day1";
-    let currentIndex = Number(state.selectedStopIdx) || 0;
-    let isScrollingFromClick = false;
+    let guideDay = "day1";
     let isAdmin = false;
     let isEditMode = false;
-    let editSnapshot = null;
-    let isPreviewDiverged = false;
-    let lastPushedAt = 0;
-    let lastSyncError = "";
     let onlineCount = 1;
-    let pendingPinCallback = null;
     let activeUploadPhotoKey = "photo1";
-    let activeModalStop = null;
+    let activeUploadSlideIdx = 0;
+    let pendingPinCallback = null;
 
-    const container = document.getElementById("islandRouteContainer");
-    const detailModal = document.getElementById("detailModal");
-    const toastMsg = document.getElementById("toastMsg");
+    let cloudRouteState = normalizeIslandRoutes((() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; }
+    })());
 
-    function showToast(msg) {
-      toastMsg.textContent = msg;
-      toastMsg.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastMsg.classList.remove("show"), 2200);
-    }
-
-    function saveLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
-
-    // Firebase 同步
-    let routeRef = null;
+    let db = null, routeRef = null, firebaseReady = false;
     try {
       const app = initializeApp(firebaseConfig);
-      const db = getDatabase(app);
+      db = getDatabase(app);
       routeRef = ref(db, FIREBASE_PATH);
-      const clientId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-      const myPres = ref(db, `${PRESENCE_ROOT}/${clientId}`);
-      const allPres = ref(db, PRESENCE_ROOT);
-      onValue(ref(db, ".info/connected"), (s) => {
-        if (s.val() === true) {
-          onDisconnect(myPres).remove().catch(() => {});
-          set(myPres, { onlineAt: serverTimestamp() }).catch(() => {});
+      firebaseReady = true;
+      const clientId = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,6)}`;
+      const myPresenceRef = ref(db, `${PRESENCE_ROOT}/${clientId}`);
+      onValue(ref(db, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myPresenceRef).remove().catch(() => {});
+          set(myPresenceRef, { onlineAt: serverTimestamp() }).catch(() => {});
         }
       });
-      onValue(allPres, (s) => {
-        const v = s.val();
+      onValue(ref(db, PRESENCE_ROOT), (snap) => {
+        const v = snap.val();
         onlineCount = v ? Math.max(1, Object.keys(v).length) : 1;
-        document.getElementById("onlineCountBadge").textContent = `👁 ${onlineCount}`;
+        const el = document.getElementById("onlineCountBadge");
+        if (el) el.textContent = `👁 ${onlineCount}`;
       });
       onValue(routeRef, (snap) => {
-        lastSyncError = "";
-        const val = snap.val();
-        if (!val) return;
-        const incoming = normalizeState(val);
-        if (incoming.updatedAt && incoming.updatedAt === lastPushedAt) return;
-        const targetChanged = incoming.activeDay !== state.activeDay || incoming.selectedStopIdx !== state.selectedStopIdx;
-        state = incoming;
-        saveLocal();
-        renderTabs();
-        if (!isEditMode && (isAdmin || !isPreviewDiverged || targetChanged)) {
-          guideDay = state.activeDay;
-          currentIndex = Math.min(Number(state.selectedStopIdx) || 0, (state.days[guideDay]?.length || 1) - 1);
-          isPreviewDiverged = false;
+        if (snap.val() && !isEditMode) {
+          cloudRouteState = normalizeIslandRoutes(snap.val());
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+          renderPageTabs();
           renderCurrentView();
         }
-        updateSyncUI();
-      }, (err) => {
-        lastSyncError = err.message || "同步錯誤";
-        updateSyncUI();
       });
-    } catch (_) {}
+    } catch (e) {}
 
-    async function pushCloud(toastText) {
-      const stamp = Date.now();
-      lastPushedAt = stamp;
-      state.updatedAt = stamp;
-      saveLocal();
-      if (routeRef) {
-        try {
-          await set(routeRef, state);
-          if (toastText) showToast(toastText);
-        } catch (err) {
-          showToast(`⚠️ 同步失敗：${err.code || "權限"}`);
-        }
-      } else if (toastText) {
-        showToast(`${toastText}（本機）`);
-      }
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function updateSyncUI() {
-      const bar = document.getElementById("syncStatusBar");
-      const badge = document.getElementById("syncStatusBadge");
-      const followBtn = document.getElementById("followLeaderBtn");
-      const menuBtn = document.getElementById("hamburgerMenuBtn");
-      const editBtn = document.getElementById("editToggleBtn");
-      const cancelBtn = document.getElementById("cancelEditBtn");
+    async function pushCloudState(nextState, toastText) {
+      nextState.updatedAt = Date.now();
+      cloudRouteState = normalizeIslandRoutes(nextState);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
+      if (firebaseReady && routeRef) {
+        try { await set(routeRef, cloudRouteState); } catch (e) {}
+      }
+      if (toastText) showToast(toastText);
+    }
 
-      if (lastSyncError) {
-        badge.textContent = `❌ ${lastSyncError}`;
-        badge.className = "sync-badge error";
+    function calcStayDurationText(t1, t2) {
+      const p = (s) => {
+        const m = String(s || "").trim().match(/^(\d{1,2})\s*[:：]\s*(\d{2})$/);
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      };
+      const m1 = p(t1), m2 = p(t2);
+      if (m1 === null || m2 === null) return "";
+      let diff = m2 - m1;
+      if (diff < 0) diff += 1440;
+      if (!diff) return "";
+      const h = Math.floor(diff / 60), m = diff % 60;
+      return h && m ? `停留 ${h} 小時 ${m} 分` : (h ? `停留 ${h} 小時` : `停留 ${m} 分`);
+    }
+
+    function getStayDurationDisplay(st) {
+      return (st && String(st.stayTime || "").trim()) || calcStayDurationText(st && st.time, st && st.time2);
+    }
+
+    function openGoogleMotorbikeNavigation(stop) {
+      if (!stop || !stop.lat || !stop.lng) return;
+      const dest = `${stop.lat},${stop.lng}`;
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=motorcycling&dir_action=navigate`, "_blank", "noopener");
+    }
+
+    function openGuideStopModal(stop, stopIdx, dayKey) {
+      const old = document.getElementById("guide3dStopModal");
+      if (old) old.remove();
+      const dk = dayKey || guideDay;
+      const dayStops = cloudRouteState.days[dk] || [stop];
+      const curIdx = Math.max(0, Math.min(dayStops.length - 1, Number(stopIdx) || 0));
+
+      const backdrop = document.createElement("div");
+      backdrop.id = "guide3dStopModal";
+      backdrop.className = "guide3d-modal-backdrop";
+
+      const card = document.createElement("div");
+      card.className = "guide3d-modal-card";
+
+      const head = document.createElement("div");
+      head.className = "guide3d-modal-head";
+      head.innerHTML = `<div class="xlq-anim-bg in-header"><div class="xlq-sunbeams"></div><div class="xlq-bubbles"><span></span><span></span><span></span><span></span></div></div>`;
+
+      const title = document.createElement("div");
+      title.className = "guide3d-modal-title";
+      title.innerHTML = `<span class="guide3d-modal-step-badge">${stop.icon || "📍"} 第 ${curIdx + 1} 站</span><span class="guide3d-modal-name-text">${escapeHtmlAttr(stop.name || "")}</span>`;
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "guide3d-modal-close";
+      closeBtn.textContent = "✕";
+      closeBtn.onclick = () => backdrop.remove();
+
+      const headActions = document.createElement("div");
+      headActions.className = "guide3d-modal-head-actions";
+      headActions.appendChild(closeBtn);
+      head.append(title, headActions);
+
+      const body = document.createElement("div");
+      body.className = "guide3d-modal-body";
+      const meta = document.createElement("div");
+      meta.className = "guide3d-modal-meta";
+      if (stop.time) meta.innerHTML += `<span class="guide3d-modal-pill">🕒 ${escapeHtmlAttr(stop.time)}${stop.time2 ? " ～ " + escapeHtmlAttr(stop.time2) : ""}</span>`;
+      const stay = getStayDurationDisplay(stop);
+      if (stay) meta.innerHTML += `<span class="guide3d-modal-pill">⏱️ ${escapeHtmlAttr(stay)}</span>`;
+      if (stop.rideMinutes > 0) meta.innerHTML += `<span class="guide3d-modal-pill">🛵 車程 ${stop.rideMinutes} 分</span>`;
+      body.appendChild(meta);
+
+      const photoSrc = normalizeImageUrl(stop.photo || stop.photo2 || "");
+      if (photoSrc) {
+        const grid = document.createElement("div");
+        grid.className = "guide3d-modal-photo-grid";
+        grid.innerHTML = `<img class="guide3d-modal-photo" src="${escapeHtmlAttr(photoSrc)}" alt="" referrerpolicy="no-referrer" />`;
+        const actions = document.createElement("div");
+        actions.className = "guide3d-modal-hero-actions";
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "guide3d-modal-photo-nav-btn";
+        navBtn.textContent = "🏍️ 導航";
+        navBtn.onclick = () => openGoogleMotorbikeNavigation(stop);
+        actions.appendChild(navBtn);
+        grid.appendChild(actions);
+        body.appendChild(grid);
+      }
+
+      const noteBox = document.createElement("div");
+      noteBox.className = "guide3d-modal-note";
+      const noteLine = document.createElement("div");
+      noteLine.className = "guide3d-modal-note-line";
+      noteLine.textContent = stop.note || "尚無備註說明";
+      noteBox.appendChild(noteLine);
+      body.appendChild(noteBox);
+
+      const navRow = document.createElement("div");
+      navRow.className = "guide3d-modal-nav-row";
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "guide3d-modal-nav-btn";
+      prevBtn.textContent = "‹ 上一站";
+      prevBtn.disabled = curIdx <= 0;
+      prevBtn.onclick = () => openGuideStopModal(dayStops[curIdx - 1], curIdx - 1, dk);
+
+      const counter = document.createElement("div");
+      counter.className = "guide3d-modal-nav-counter";
+      counter.textContent = `${curIdx + 1} / ${dayStops.length}`;
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "guide3d-modal-nav-btn is-next";
+      nextBtn.textContent = "下一站 ›";
+      nextBtn.disabled = curIdx >= dayStops.length - 1;
+      nextBtn.onclick = () => openGuideStopModal(dayStops[curIdx + 1], curIdx + 1, dk);
+
+      navRow.append(prevBtn, counter, nextBtn);
+      card.append(head, body, navRow);
+      backdrop.appendChild(card);
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.remove(); });
+      document.body.appendChild(backdrop);
+    }
+
+    function renderGuide3dPage() {
+      const container = document.getElementById("islandRouteContainer");
+      container.classList.add("full-photo-mode");
+      container.innerHTML = "";
+
+      const dayOrder = ["day1", "day2", "day3"];
+      if (!dayOrder.includes(guideDay)) guideDay = "day1";
+      const stops = cloudRouteState.days[guideDay] || [];
+      const activeDay = cloudRouteState.activeDay || "day1";
+      const activeStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+
+      if (typeof window._xlqFocusPreviewIdxByDay !== "object") window._xlqFocusPreviewIdxByDay = {};
+      let focusIdx = Number(window._xlqFocusPreviewIdxByDay[guideDay]);
+      if (!Number.isFinite(focusIdx) || focusIdx < 0 || focusIdx >= stops.length) {
+        focusIdx = (guideDay === activeDay && activeStopIdx < stops.length) ? activeStopIdx : 0;
+      }
+
+      const page = document.createElement("div");
+      page.className = "guide3d-page";
+
+      const stage = document.createElement("div");
+      stage.className = "guide3d-app-stage";
+
+      const bgAnim = document.createElement("div");
+      bgAnim.className = "guide3d-app-bg-anim";
+      [
+        { left: "10%", size: 14, dur: "11s", delay: "0s" },
+        { left: "34%", size: 20, dur: "13s", delay: "1.5s" },
+        { left: "66%", size: 12, dur: "10s", delay: "2.8s" },
+        { left: "86%", size: 18, dur: "14s", delay: "0.7s" }
+      ].forEach(b => {
+        const sp = document.createElement("span");
+        sp.className = "guide3d-app-bubble";
+        sp.style.left = b.left;
+        sp.style.width = b.size + "px";
+        sp.style.height = b.size + "px";
+        sp.style.setProperty("--b-dur", b.dur);
+        sp.style.setProperty("--b-delay", b.delay);
+        bgAnim.appendChild(sp);
+      });
+      stage.appendChild(bgAnim);
+
+      // 頂部 Day 切換列（已往上移動）
+      const appHeader = document.createElement("div");
+      appHeader.className = "guide3d-app-header" + (isAdmin ? " admin-open" : "");
+      const dayBar = document.createElement("div");
+      dayBar.className = "guide3d-app-day-bar";
+      const dayLabels = { day1: "🌊 Day 1", day2: "🐢 Day 2", day3: "🚢 Day 3" };
+      dayOrder.forEach(dk => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "guide3d-app-day-btn" + (guideDay === dk ? " active" : "");
+        btn.textContent = dayLabels[dk];
+        btn.onclick = () => { guideDay = dk; renderGuide3dPage(); };
+        dayBar.appendChild(btn);
+      });
+      appHeader.appendChild(dayBar);
+      stage.appendChild(appHeader);
+
+      // 焦點卡
+      if (stops.length > 0) {
+        const focusStop = stops[focusIdx];
+        const isNow = (guideDay === activeDay && focusIdx === activeStopIdx);
+        const fPhoto = normalizeImageUrl(focusStop.photo || focusStop.photo2 || "");
+        const focusWrap = document.createElement("div");
+        focusWrap.className = "guide3d-focus-wrap";
+        focusWrap.innerHTML = `
+          <div class="guide3d-focus-card ${isNow ? "is-now-card" : "is-preview-mode"}">
+            <div class="guide3d-focus-top">
+              <div class="guide3d-focus-info">
+                <div class="guide3d-focus-badges">
+                  <span class="guide3d-focus-status">${isNow ? `🔴 NOW・第 ${focusIdx + 1} 站` : `👀 第 ${focusIdx + 1} 站`}</span>
+                  <span class="guide3d-focus-time">🕒 ${escapeHtmlAttr(focusStop.time || "待定")}${focusStop.time2 ? "～" + escapeHtmlAttr(focusStop.time2) : ""}</span>
+                </div>
+                <div class="guide3d-focus-title">${escapeHtmlAttr(focusStop.name || "")}</div>
+                <div class="guide3d-focus-hint">${escapeHtmlAttr(focusStop.note || "")}</div>
+              </div>
+              <div class="guide3d-focus-thumb-box">
+                ${fPhoto ? `<img class="guide3d-focus-thumb-img" src="${escapeHtmlAttr(fPhoto)}" alt="" referrerpolicy="no-referrer" />` : `<div class="guide3d-focus-thumb-emoji">${escapeHtmlAttr(focusStop.icon || "📍")}</div>`}
+              </div>
+            </div>
+            <div class="guide3d-focus-actions">
+              <button type="button" class="guide3d-focus-nav-btn" data-act="nav">🏍️ 機車導航</button>
+              <button type="button" class="guide3d-focus-detail-btn" data-act="detail">📄 詳情</button>
+            </div>
+          </div>
+        `;
+        focusWrap.querySelector('[data-act="nav"]').onclick = (e) => { e.stopPropagation(); openGoogleMotorbikeNavigation(focusStop); };
+        focusWrap.querySelector('[data-act="detail"]').onclick = (e) => { e.stopPropagation(); openGuideStopModal(focusStop, focusIdx, guideDay); };
+        focusWrap.querySelector(".guide3d-focus-card").onclick = () => openGuideStopModal(focusStop, focusIdx, guideDay);
+        stage.appendChild(focusWrap);
+      }
+
+      // 下方選單：只顯示原照片、原站名稱、各項時間（大字體）
+      const scrollWrap = document.createElement("div");
+      scrollWrap.className = "guide3d-app-scroll";
+      const list = document.createElement("div");
+      list.className = "guide3d-strip-list";
+
+      stops.forEach((st, idx) => {
+        const isHere = (guideDay === activeDay && idx === activeStopIdx);
+        const isSelected = (idx === focusIdx);
+        const isCompleted = !isHere && (dayOrder.indexOf(guideDay) < dayOrder.indexOf(activeDay) || (guideDay === activeDay && idx < activeStopIdx));
+        const photoSrc = normalizeImageUrl(st.photo || st.photo2 || "");
+        const stayText = getStayDurationDisplay(st);
+
+        const row = document.createElement("div");
+        row.className = "guide3d-strip-card" +
+          (isHere ? " is-current-here" : "") +
+          (isSelected ? " is-selected-preview" : "") +
+          (isCompleted ? " is-completed" : "");
+
+        const thumb = document.createElement("div");
+        thumb.className = "guide3d-strip-thumb";
+        thumb.innerHTML = photoSrc
+          ? `<img src="${escapeHtmlAttr(photoSrc)}" alt="" referrerpolicy="no-referrer" />`
+          : `<span>${escapeHtmlAttr(st.icon || "📍")}</span>`;
+
+        const meta = document.createElement("div");
+        meta.className = "guide3d-strip-meta";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "guide3d-strip-name";
+        nameEl.textContent = st.name || "";
+
+        const timesEl = document.createElement("div");
+        timesEl.className = "guide3d-strip-times";
+
+        const tRange = st.time ? `${st.time}${st.time2 ? " ～ " + st.time2 : ""}` : "時間待定";
+        timesEl.innerHTML += `<span class="guide3d-strip-time-chip">🕒 ${escapeHtmlAttr(tRange)}</span>`;
+        if (stayText) timesEl.innerHTML += `<span class="guide3d-strip-time-chip sub">⏱️ ${escapeHtmlAttr(stayText)}</span>`;
+        if (st.rideMinutes > 0) timesEl.innerHTML += `<span class="guide3d-strip-time-chip ride">🛵 ${st.rideMinutes} 分</span>`;
+
+        meta.append(nameEl, timesEl);
+        row.append(thumb, meta);
+
+        row.onclick = () => {
+          window._xlqFocusPreviewIdxByDay[guideDay] = idx;
+          if (isAdmin && !isEditMode) {
+            cloudRouteState.activeDay = guideDay;
+            cloudRouteState.selectedStopIdx = idx;
+            pushCloudState(cloudRouteState, `📍 已同步第 ${idx + 1} 站`);
+          }
+          renderGuide3dPage();
+        };
+        list.appendChild(row);
+      });
+
+      scrollWrap.appendChild(list);
+      stage.appendChild(scrollWrap);
+      page.appendChild(stage);
+      container.appendChild(page);
+    }
+
+    function renderFullPhotoPage(photoKey) {
+      const container = document.getElementById("islandRouteContainer");
+      container.classList.add("full-photo-mode");
+      container.innerHTML = "";
+      const cfg = normalizePhotoPageCfg(cloudRouteState.photos[photoKey]);
+      const validSlides = cfg.slides.map((src, slotIdx) => ({ src, slotIdx })).filter(x => x.src);
+      const wrap = document.createElement("div");
+      wrap.className = "full-photo-page";
+
+      if (validSlides.length > 0) {
+        const stage = document.createElement("div");
+        stage.className = "photo-carousel-stage";
+        validSlides.forEach(item => {
+          stage.innerHTML += `<div class="photo-slide-item"><div class="photo-slide-frame"><img class="full-photo-img ${cfg.fit === "cover" ? "fit-cover" : "fit-contain"}" src="${escapeHtmlAttr(item.src)}" style="transform:scale(${cfg.scaleX/100},${cfg.scaleY/100})" referrerpolicy="no-referrer" /></div></div>`;
+        });
+        wrap.appendChild(stage);
       } else {
-        badge.textContent = "";
+        wrap.innerHTML = `<div class="full-photo-empty"><div class="full-photo-empty-icon">🌊</div><div class="full-photo-empty-title">${escapeHtmlAttr(photoKey)}</div><div class="full-photo-empty-desc">尚未設定照片</div></div>`;
       }
-      followBtn.style.display = (!isAdmin && isPreviewDiverged) ? "inline-block" : "none";
-      bar.classList.toggle("has-follow", Boolean(lastSyncError) || (!isAdmin && isPreviewDiverged));
-
-      menuBtn.classList.toggle("unlocked", isAdmin);
-      menuBtn.textContent = isAdmin ? "🔓" : "🔒";
-      document.getElementById("adminRoleBtn").textContent = isAdmin ? "🔓 管理者已解鎖（切回預覽）" : "🔐 管理者解鎖";
-      editBtn.classList.toggle("is-hidden-item", !isAdmin);
-      editBtn.textContent = isEditMode ? "✅ 完成並同步" : "✏️ 編輯導覽";
-      cancelBtn.classList.toggle("is-hidden-item", !(isAdmin && isEditMode));
+      container.appendChild(wrap);
     }
 
-    function renderTabs() {
+    function renderPageTabs() {
       const tabBar = document.getElementById("pageTabBar");
       tabBar.innerHTML = "";
-      state.pages.filter(p => p.visible !== false).forEach(pg => {
+      const pages = (cloudRouteState.pages || DEFAULT_PAGES).filter(p => p.visible !== false);
+      pages.forEach(pg => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "page-tab-btn" + (currentTab === pg.id ? " active" : "");
-        btn.textContent = pg.title;
-        btn.addEventListener("click", () => {
-          currentTab = pg.id;
-          renderTabs();
-          renderCurrentView();
-        });
+        btn.innerHTML = `<span class="page-tab-icon">${escapeHtmlAttr(pg.title.split(" ")[0] || "🖼️")}</span><span class="page-tab-label">${escapeHtmlAttr(pg.title.split(" ").slice(1).join(" ") || pg.title)}</span>`;
+        btn.onclick = () => { currentTab = pg.id; renderPageTabs(); renderCurrentView(); };
         tabBar.appendChild(btn);
       });
     }
 
-    function selectStop(index, shouldScrollCard = false) {
-      const stops = state.days[guideDay] || [];
-      if (!stops.length) return;
-      currentIndex = Math.max(0, Math.min(stops.length - 1, index));
-
-      const counter = document.getElementById("stopCounter");
-      if (counter) counter.textContent = `${currentIndex + 1} / ${stops.length}`;
-
-      container.querySelectorAll(".pin-dot").forEach((p, i) => p.classList.toggle("is-active", i === currentIndex));
-      container.querySelectorAll(".stop-card").forEach((c, i) => c.classList.toggle("is-active", i === currentIndex));
-      container.querySelectorAll(".page-dot").forEach((d, i) => d.classList.toggle("is-active", i === currentIndex));
-
-      if (shouldScrollCard) {
-        const track = container.querySelector("#cardsTrack");
-        const card = track?.children[currentIndex];
-        if (track && card) {
-          isScrollingFromClick = true;
-          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-          setTimeout(() => { isScrollingFromClick = false; }, 450);
-        }
-      }
-
-      if (isAdmin && !isEditMode) {
-        state.activeDay = guideDay;
-        state.selectedStopIdx = currentIndex;
-        pushCloud(`📍 已同步第 ${currentIndex + 1} 站`);
-      } else if (!isAdmin && (guideDay !== state.activeDay || currentIndex !== state.selectedStopIdx)) {
-        isPreviewDiverged = true;
-        updateSyncUI();
-      }
-    }
-
-    function openDetailModal(stop) {
-      activeModalStop = stop;
-      document.getElementById("modalTitle").textContent = `${stop.id}. ${stop.title}`;
-      document.getElementById("modalTime").textContent = `${stop.time}｜狀態：${stop.status}`;
-      document.getElementById("modalBody").textContent = stop.detail || stop.desc;
-      detailModal.classList.add("is-open");
-    }
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => detailModal.classList.remove("is-open"));
-    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) detailModal.classList.remove("is-open"); });
-    document.getElementById("modalNavBtn").addEventListener("click", () => {
-      if (!activeModalStop) return;
-      const dest = activeModalStop.lat && activeModalStop.lng
-        ? `${activeModalStop.lat},${activeModalStop.lng}`
-        : activeModalStop.title;
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=motorcycling`, "_blank", "noopener");
-    });
-
-    function renderGuide3d() {
-      const dayNum = Number(guideDay.replace("day", "")) || 1;
-      const gCfg = state.guide3d[guideDay] || { photo: "", label: `Day ${dayNum}`, scaleX: 100, scaleY: 100 };
-      const stops = state.days[guideDay] || [];
-      if (currentIndex >= stops.length) currentIndex = 0;
-
-      container.classList.add("full-photo-mode");
-      container.innerHTML = `
-        <div class="guide3d-page">
-          <section class="map-card" id="mapCard">
-            <div class="map-fallback-hint" id="mapFallback">
-              <span>🐢 小琉球 3D 黏土海洋路線圖</span>
-              <span style="font-size:11px;margin-top:4px;opacity:0.75;">（可於管理者編輯模式更換底圖或網址）</span>
-            </div>
-            <img class="map-bg" id="mapBgImg" src="${gCfg.photo || ""}" alt="${gCfg.label}"
-              style="transform:scale(${(gCfg.scaleX || 100) / 100}, ${(gCfg.scaleY || 100) / 100});"
-              onerror="this.style.opacity='0'"
-              onload="this.style.opacity='1';const f=document.getElementById('mapFallback');if(f)f.style.display='none';" />
-            <div class="map-top-bar">
-              <div class="glass-pill day-switcher">
-                <button type="button" class="day-btn" id="prevDayBtn" ${dayNum <= 1 ? "disabled" : ""}>‹</button>
-                <span id="dayLabel">${gCfg.label}</span>
-                <button type="button" class="day-btn" id="nextDayBtn" ${dayNum >= 3 ? "disabled" : ""}>›</button>
-              </div>
-              <div class="glass-pill top-tools"><span id="stopCounter">${currentIndex + 1} / ${stops.length}</span></div>
-            </div>
-            <div id="pinsLayer"></div>
-          </section>
-
-          <section class="carousel-section">
-            <div class="cards-track" id="cardsTrack"></div>
-            <div class="pagination-dots" id="paginationDots"></div>
-          </section>
-
-          ${(isAdmin && isEditMode) ? `
-            <div class="guide3d-edit-bar" id="guideEditBar">
-              <div class="photo-ctrl-row">
-                <button type="button" class="photo-btn primary" id="pickGuideBgBtn">📁 上傳底圖</button>
-                <input type="url" class="photo-url-input" id="guideBgUrlInput" placeholder="貼上底圖網址" value="${(gCfg.photo || "").startsWith("data:") ? "" : (gCfg.photo || "")}" />
-                <button type="button" class="photo-btn primary" id="applyGuideBgUrlBtn">套用</button>
-                <button type="button" class="photo-btn danger" id="clearGuideBgBtn">刪底圖</button>
-              </div>
-              <div class="photo-ctrl-row">
-                <span style="font-size:11px;font-weight:800;">拖曳地圖圓點可調整座標；目前第 ${currentIndex + 1} 站：</span>
-                <input type="text" class="photo-url-input" id="editStopTitleInput" value="${stops[currentIndex]?.title || ""}" placeholder="站點名稱" />
-                <button type="button" class="photo-btn primary" id="saveStopTitleBtn">更新名稱</button>
-              </div>
-            </div>
-          ` : ""}
-        </div>
-      `;
-
-      const pinsLayer = container.querySelector("#pinsLayer");
-      const cardsTrack = container.querySelector("#cardsTrack");
-      const paginationDots = container.querySelector("#paginationDots");
-      const mapCard = container.querySelector("#mapCard");
-
-      stops.forEach((stop, idx) => {
-        const pin = document.createElement("button");
-        pin.type = "button";
-        pin.className = `pin-dot ${idx === currentIndex ? "is-active" : ""} ${(isAdmin && isEditMode) ? "editing" : ""}`;
-        pin.style.top = `${stop.top}%`;
-        pin.style.left = `${stop.left}%`;
-        pin.style.setProperty("--pin-color", stop.color || "#139BB0");
-        pin.textContent = stop.id || idx + 1;
-
-        if (isAdmin && isEditMode) {
-          let dragging = false;
-          pin.addEventListener("pointerdown", (e) => {
-            e.stopPropagation(); dragging = true; pin.setPointerCapture(e.pointerId);
-          });
-          pin.addEventListener("pointermove", (e) => {
-            if (!dragging) return;
-            const r = mapCard.getBoundingClientRect();
-            stop.left = Math.max(6, Math.min(94, Number((((e.clientX - r.left) / r.width) * 100).toFixed(1))));
-            stop.top = Math.max(8, Math.min(92, Number((((e.clientY - r.top) / r.height) * 100).toFixed(1))));
-            pin.style.left = `${stop.left}%`;
-            pin.style.top = `${stop.top}%`;
-          });
-          pin.addEventListener("pointerup", () => { dragging = false; });
-        } else {
-          pin.addEventListener("click", () => selectStop(idx, true));
-        }
-        pinsLayer.appendChild(pin);
-
-        const card = document.createElement("article");
-        card.className = `stop-card ${idx === currentIndex ? "is-active" : ""}`;
-        card.style.setProperty("--pin-color", stop.color || "#139BB0");
-        card.innerHTML = `
-          <div>
-            <div class="card-header">
-              <span class="card-badge">${stop.id || idx + 1}</span>
-              <h2 class="card-title">${stop.title}</h2>
-              <span class="status-pill">${stop.status || "行程"}</span>
-            </div>
-            <p class="card-desc" style="margin-top:6px;">${stop.desc || ""}</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-meta">${stop.time || ""}</span>
-            <button type="button" class="btn-detail" data-idx="${idx}">前往查看 ›</button>
-          </div>
-        `;
-        cardsTrack.appendChild(card);
-
-        const dot = document.createElement("span");
-        dot.className = `page-dot ${idx === currentIndex ? "is-active" : ""}`;
-        paginationDots.appendChild(dot);
-      });
-
-      cardsTrack.querySelectorAll(".btn-detail").forEach(btn => {
-        btn.addEventListener("click", (e) => openDetailModal(stops[Number(e.currentTarget.dataset.idx)]));
-      });
-
-      cardsTrack.addEventListener("scroll", () => {
-        if (isScrollingFromClick) return;
-        const center = cardsTrack.scrollLeft + cardsTrack.offsetWidth / 2;
-        let closest = 0, minD = Infinity;
-        [...cardsTrack.children].forEach((c, i) => {
-          const d = Math.abs(center - (c.offsetLeft + c.offsetWidth / 2));
-          if (d < minD) { minD = d; closest = i; }
-        });
-        if (closest !== currentIndex) selectStop(closest, false);
-      }, { passive: true });
-
-      container.querySelector("#prevDayBtn").addEventListener("click", () => {
-        if (dayNum > 1) { guideDay = `day${dayNum - 1}`; currentIndex = 0; renderGuide3d(); }
-      });
-      container.querySelector("#nextDayBtn").addEventListener("click", () => {
-        if (dayNum < 3) { guideDay = `day${dayNum + 1}`; currentIndex = 0; renderGuide3d(); }
-      });
-
-      if (isAdmin && isEditMode) {
-        container.querySelector("#pickGuideBgBtn").addEventListener("click", () => {
-          activeUploadPhotoKey = `guide_${guideDay}`;
-          document.getElementById("photoFileInput").click();
-        });
-        container.querySelector("#applyGuideBgUrlBtn").addEventListener("click", () => {
-          state.guide3d[guideDay].photo = container.querySelector("#guideBgUrlInput").value.trim();
-          renderGuide3d();
-        });
-        container.querySelector("#clearGuideBgBtn").addEventListener("click", () => {
-          state.guide3d[guideDay].photo = "";
-          renderGuide3d();
-        });
-        container.querySelector("#saveStopTitleBtn").addEventListener("click", () => {
-          if (stops[currentIndex]) {
-            stops[currentIndex].title = container.querySelector("#editStopTitleInput").value.trim() || stops[currentIndex].title;
-            renderGuide3d();
-          }
-        });
-      }
-    }
-
-    function renderPhotoPage(key) {
-      const cfg = state.photos[key] || { src: "" };
-      container.classList.add("full-photo-mode");
-      container.innerHTML = `
-        <div class="full-photo-page">
-          ${cfg.src
-            ? `<img class="full-photo-img" src="${cfg.src}" alt="${key}" />`
-            : `<div style="color:#bae6fd;text-align:center;padding:20px;">🖼️ ${key} 尚未設定照片</div>`
-          }
-          ${(isAdmin && isEditMode) ? `
-            <div style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(4,37,58,0.92);padding:8px;border-radius:12px;display:flex;gap:6px;">
-              <button type="button" class="photo-btn primary" id="pickSubPhotoBtn">📁 選圖</button>
-              <input type="url" class="photo-url-input" id="subPhotoUrl" placeholder="圖片網址" value="${(cfg.src || "").startsWith("data:") ? "" : (cfg.src || "")}" />
-              <button type="button" class="photo-btn primary" id="saveSubPhotoBtn">套用</button>
-            </div>
-          ` : ""}
-        </div>
-      `;
-      if (isAdmin && isEditMode) {
-        container.querySelector("#pickSubPhotoBtn").addEventListener("click", () => {
-          activeUploadPhotoKey = key;
-          document.getElementById("photoFileInput").click();
-        });
-        container.querySelector("#saveSubPhotoBtn").addEventListener("click", () => {
-          state.photos[key] = { src: container.querySelector("#subPhotoUrl").value.trim() };
-          renderPhotoPage(key);
-        });
-      }
-    }
-
     function renderCurrentView() {
-      if (currentTab.startsWith("photo")) renderPhotoPage(currentTab);
-      else { currentTab = "guide3d"; renderGuide3d(); }
-      updateSyncUI();
+      if (currentTab.startsWith("photo")) renderFullPhotoPage(currentTab);
+      else { currentTab = "guide3d"; renderGuide3dPage(); }
     }
 
-    // 檔案上傳
-    document.getElementById("photoFileInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const url = String(reader.result || "");
-        if (activeUploadPhotoKey.startsWith("guide_")) {
-          const dk = activeUploadPhotoKey.replace("guide_", "");
-          state.guide3d[dk].photo = url;
-        } else {
-          state.photos[activeUploadPhotoKey] = { src: url };
-        }
-        renderCurrentView();
+    const hamburgerMenuModal = document.getElementById("hamburgerMenuModal");
+    document.getElementById("hamburgerMenuBtn").onclick = () => {
+      if (isAdmin) { hamburgerMenuModal.classList.add("open"); return; }
+      pendingPinCallback = () => {
+        isAdmin = true;
+        document.getElementById("hamburgerMenuBtn").classList.add("unlocked");
+        document.getElementById("hamburgerMenuBtn").textContent = "🔓";
+        document.querySelectorAll("#editVisBtn,#editToggleBtn,#mascotSettingsBtn").forEach(el => el.classList.remove("is-hidden-item"));
+        document.getElementById("adminRoleText").textContent = "管理者已解鎖";
+        hamburgerMenuModal.classList.add("open");
       };
-      reader.readAsDataURL(file);
-      e.target.value = "";
-    });
-
-    // 選單、頁面管理、PIN
-    const menuModal = document.getElementById("hamburgerMenuModal");
-    document.getElementById("hamburgerMenuBtn").addEventListener("click", () => menuModal.classList.add("open"));
-    document.getElementById("hamburgerCloseIcon").addEventListener("click", () => menuModal.classList.remove("open"));
-    menuModal.addEventListener("click", (e) => { if (e.target === menuModal) menuModal.classList.remove("open"); });
-
-    const pagesModal = document.getElementById("pagesMenuModal");
-    document.getElementById("pagesMenuBtn").addEventListener("click", () => {
-      menuModal.classList.remove("open");
-      const list = document.getElementById("pagesModalList");
-      list.innerHTML = "";
-      state.pages.forEach(pg => {
-        const row = document.createElement("div");
-        row.className = "pages-list-item";
-        row.innerHTML = `<span>${pg.title}</span>`;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "photo-btn primary";
-        btn.textContent = pg.visible === false ? "顯示" : "前往";
-        btn.addEventListener("click", () => {
-          pg.visible = true; currentTab = pg.id;
-          pagesModal.classList.remove("open");
-          renderTabs(); renderCurrentView();
-        });
-        row.appendChild(btn);
-        list.appendChild(row);
-      });
-      pagesModal.classList.add("open");
-    });
-    document.getElementById("pagesModalCloseIcon").addEventListener("click", () => pagesModal.classList.remove("open"));
-    document.getElementById("pagesModalCloseBtn").addEventListener("click", () => pagesModal.classList.remove("open"));
-
-    function openPin(cb) {
-      pendingPinCallback = cb;
       document.getElementById("pinInput").value = "";
       document.getElementById("pinError").textContent = "";
       document.getElementById("pinModal").classList.add("open");
-    }
-    document.getElementById("pinCancelBtn").addEventListener("click", () => document.getElementById("pinModal").classList.remove("open"));
-    document.getElementById("pinConfirmBtn").addEventListener("click", () => {
+    };
+    document.getElementById("hamburgerCloseIcon").onclick = () => hamburgerMenuModal.classList.remove("open");
+    document.getElementById("pinCancelBtn").onclick = () => document.getElementById("pinModal").classList.remove("open");
+    document.getElementById("pinConfirmBtn").onclick = () => {
       if (document.getElementById("pinInput").value.trim() === EDIT_PIN) {
         document.getElementById("pinModal").classList.remove("open");
         if (pendingPinCallback) pendingPinCallback();
       } else {
         document.getElementById("pinError").textContent = "❌ 密碼錯誤";
       }
-    });
+    };
+    document.getElementById("adminRoleBtn").onclick = () => {
+      isAdmin = false; isEditMode = false;
+      hamburgerMenuModal.classList.remove("open");
+      document.getElementById("hamburgerMenuBtn").classList.remove("unlocked");
+      document.getElementById("hamburgerMenuBtn").textContent = "🔒";
+      document.querySelectorAll("#editVisBtn,#editToggleBtn,#cancelEditBtn,#mascotSettingsBtn").forEach(el => el.classList.add("is-hidden-item"));
+      document.getElementById("adminRoleText").textContent = "管理者解鎖";
+      showToast("🔒 已切換回預覽模式");
+    };
+    document.getElementById("pagesMenuBtn").onclick = () => {
+      hamburgerMenuModal.classList.remove("open");
+      const list = document.getElementById("pagesModalList");
+      list.innerHTML = "";
+      (cloudRouteState.pages || DEFAULT_PAGES).forEach(pg => {
+        const item = document.createElement("div");
+        item.className = "pages-list-item" + (currentTab === pg.id ? " active" : "");
+        item.innerHTML = `<button class="pages-list-title-btn">${escapeHtmlAttr(pg.title)}</button>`;
+        item.querySelector("button").onclick = () => {
+          currentTab = pg.id;
+          document.getElementById("pagesMenuModal").classList.remove("open");
+          renderPageTabs(); renderCurrentView();
+        };
+        list.appendChild(item);
+      });
+      document.getElementById("pagesMenuModal").classList.add("open");
+    };
+    document.getElementById("pagesModalCloseBtn").onclick = () => document.getElementById("pagesMenuModal").classList.remove("open");
+    document.getElementById("pagesModalCloseIcon").onclick = () => document.getElementById("pagesMenuModal").classList.remove("open");
 
-    document.getElementById("adminRoleBtn").addEventListener("click", () => {
-      menuModal.classList.remove("open");
-      if (isAdmin) { isAdmin = false; isEditMode = false; renderCurrentView(); showToast("🔒 已切換為預覽模式"); }
-      else openPin(() => { isAdmin = true; isPreviewDiverged = false; renderCurrentView(); showToast("👑 已解鎖管理者權限"); });
-    });
-
-    document.getElementById("editToggleBtn").addEventListener("click", () => {
-      menuModal.classList.remove("open");
-      if (!isEditMode) { editSnapshot = JSON.stringify(state); isEditMode = true; renderCurrentView(); }
-      else {
-        isEditMode = false; editSnapshot = null;
-        state.activeDay = guideDay; state.selectedStopIdx = currentIndex;
-        pushCloud("☁️ 已儲存並同步");
-        renderCurrentView();
-      }
-    });
-
-    document.getElementById("cancelEditBtn").addEventListener("click", () => {
-      menuModal.classList.remove("open");
-      if (editSnapshot) state = normalizeState(JSON.parse(editSnapshot));
-      isEditMode = false; editSnapshot = null;
-      renderCurrentView(); showToast("↩️ 已取消編輯");
-    });
-
-    document.getElementById("followLeaderBtn").addEventListener("click", () => {
-      isPreviewDiverged = false; guideDay = state.activeDay; currentIndex = state.selectedStopIdx || 0;
-      renderCurrentView();
-    });
-
-    document.getElementById("topbarShareBtn").addEventListener("click", async () => {
-      const url = new URL(window.location.href);
-      url.searchParams.set("openExternalBrowser", "1");
-      if (navigator.share) {
-        try { await navigator.share({ title: state.headerTitle, url: url.toString() }); return; } catch (_) {}
-      }
-      navigator.clipboard?.writeText(url.toString()).catch(() => {});
-      showToast("🔗 已複製分享連結");
-    });
-
-    renderTabs();
+    renderPageTabs();
     renderCurrentView();
   </script>
 </body>
