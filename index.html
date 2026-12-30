@@ -250,14 +250,6 @@
       justify-content: center;
       gap: 4px;
     }
-    .folder-tab-btn .tab-count {
-      font-size: 11px;
-      font-weight: 800;
-      opacity: 0.88;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-    }
     .folder-tab-btn.active {
       background: rgba(210, 238, 252, 0.78);
       color: #0B3558;
@@ -271,11 +263,6 @@
       box-shadow: 0 -4px 12px rgba(4, 37, 58, 0.12);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-    }
-    .folder-tab-btn.active .tab-count {
-      background: #0F3D5E;
-      color: #ffffff;
-      opacity: 1;
     }
     .folder-sheet-panel {
       position: relative;
@@ -4124,6 +4111,805 @@
       .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn { font-size:12px !important;padding:7px 3px !important; }
     }
 
+
+    /* ====== 當前站點（進行中）：立體黏土小海龜舉牌貼紙 ====== */
+    .guide3d-strip-list,
+    .folder-sheet-panel.is-standalone .guide3d-strip-list {
+      padding-top: 34px !important;
+      padding-left: 18px !important;
+      padding-right: 12px !important;
+      overflow-x: visible !important;
+    }
+
+    .guide3d-strip-card,
+    .guide3d-strip-ab-card,
+    .guide3d-strip-card.is-current-here,
+    .guide3d-strip-ab-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-ab-card.is-current-here {
+      position: relative !important;
+      overflow: visible !important;
+    }
+
+    /* 移除原本「進行中」的外框高亮、粗邊框與發光效果，改由小海龜舉牌貼紙標示 */
+    .guide3d-strip-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-current-here {
+      transform: none !important;
+      background: #FFFFFF !important;
+      border: 1px solid #B8DFF5 !important;
+      box-shadow: 0 3px 8px rgba(13, 71, 161, 0.08) !important;
+      z-index: 5 !important;
+    }
+    .guide3d-strip-card.is-current-here::before,
+    .guide3d-strip-ab-card.is-current-here::before {
+      display: none !important;
+    }
+    .guide3d-strip-ab-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-ab-card.is-current-here {
+      background: #FFFFFF !important;
+      border: 1px solid #B8DFF5 !important;
+      box-shadow: 0 3px 8px rgba(13, 71, 161, 0.08) !important;
+      z-index: 5 !important;
+    }
+    .guide3d-strip-card.is-current-here .guide3d-strip-num {
+      background: #1565C0 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 5px rgba(21, 101, 192, 0.28) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here {
+      border: 1.5px solid #93c5fd !important;
+      border-left: 5px solid #0284c7 !important;
+      box-shadow: 0 3px 8px rgba(13, 71, 161, 0.08) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here {
+      border: 1.5px solid #fdba74 !important;
+      border-left: 5px solid #f97316 !important;
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.08) !important;
+    }
+
+    /* 小海龜舉牌貼紙定位、陰影與俏皮搖擺動畫 */
+    .turtle-here-sticker {
+      position: absolute;
+      top: -42px;
+      right: 6px;
+      left: auto;
+      width: 82px;
+      height: auto;
+      pointer-events: none;
+      z-index: 20;
+      filter: drop-shadow(0 4px 6px rgba(29, 53, 87, 0.22));
+      transform-origin: 50% 90%;
+      animation: turtleWiggle 2.4s ease-in-out infinite;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    @keyframes turtleWiggle {
+      0%, 100% {
+        transform: rotate(-4deg);
+      }
+      25% {
+        transform: rotate(3.5deg);
+      }
+      50% {
+        transform: rotate(-3deg);
+      }
+      75% {
+        transform: rotate(4deg);
+      }
+    }
+
+  
+    /* ====== 統一站點卡片框色 ＋ 目前站點高亮與海龜貼紙標示（覆蓋整合版） ====== */
+    /* 1. 統一所有「非目前站點」卡片外框與底色（包含一般卡片與 A/B 分組卡片） */
+    .guide3d-strip-card,
+    .guide3d-strip-ab-card,
+    .guide3d-strip-card.is-ab-tab-card,
+    .guide3d-strip-card.is-ab-tab-card.active-group-a,
+    .guide3d-strip-card.is-ab-tab-card.active-group-b,
+    .guide3d-strip-ab-card.is-group-a,
+    .guide3d-strip-ab-card.is-group-b,
+    .folder-sheet-panel .guide3d-strip-card,
+    .folder-sheet-panel .guide3d-strip-ab-card,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-a,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-b {
+      position: relative !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+      border: 1.5px solid #cde4f7 !important;
+      border-left: 1.5px solid #cde4f7 !important;
+      box-shadow: 0 3px 10px rgba(13, 71, 161, 0.06) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transform: none !important;
+    }
+
+    /* 2. 「目前站點（Active / Current Stop）」專屬高亮框色與柔和發光陰影 */
+    .guide3d-strip-card.is-current-here,
+    .guide3d-strip-ab-card.is-current-here,
+    .guide3d-strip-card.is-ab-tab-card.is-current-here,
+    .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here,
+    .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-ab-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here,
+    .guide3d-strip-card.is-current,
+    .guide3d-strip-ab-card.is-current {
+      position: relative !important;
+      overflow: visible !important;
+      background: linear-gradient(135deg, #fffdf9 0%, #fff6eb 100%) !important;
+      border: 2.5px solid #ff9f43 !important;
+      border-left: 2.5px solid #ff9f43 !important;
+      box-shadow: 0 6px 16px rgba(255, 159, 67, 0.25) !important;
+      z-index: 6 !important;
+    }
+
+    .guide3d-strip-card.is-current-here::before,
+    .guide3d-strip-ab-card.is-current-here::before,
+    .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here::before,
+    .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here::before {
+      display: none !important;
+    }
+
+    /* 目前站點數字徽章改為暖珊瑚橘呼應外框 */
+    .guide3d-strip-card.is-current-here .guide3d-strip-num,
+    .guide3d-strip-ab-card.is-current-here .guide3d-strip-num,
+    .guide3d-strip-card.is-current .guide3d-strip-num {
+      background: #ff9f43 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(255, 159, 67, 0.42) !important;
+    }
+
+    /* 確保清單容器不裁切右上角懸浮貼紙 */
+    .guide3d-strip-list,
+    .folder-sheet-panel.is-standalone .guide3d-strip-list {
+      padding-top: 52px !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      overflow-x: visible !important;
+    }
+
+    /* 3. 「目前站點」左上角懸浮去背海龜貼紙（支援 .turtle-sticker 與 .turtle-here-sticker） */
+    .turtle-sticker,
+    .turtle-here-sticker {
+      position: absolute !important;
+      top: -42px !important;
+      right: 6px !important;
+      left: auto !important;
+      width: 82px !important;
+      height: auto !important;
+      z-index: 20 !important;
+      background: transparent !important;
+      border: none !important;
+      pointer-events: none !important;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18)) !important;
+      transform-origin: 50% 90% !important;
+      animation: turtleWiggle 2.4s ease-in-out infinite !important;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    @keyframes turtleWiggle {
+      0%, 100% {
+        transform: rotate(-4deg);
+      }
+      25% {
+        transform: rotate(3.5deg);
+      }
+      50% {
+        transform: rotate(-3deg);
+      }
+      75% {
+        transform: rotate(4deg);
+      }
+    }
+
+
+    /* ====== V3.4 新增：住宿性別標籤切換與行前必帶圖示排版 ====== */
+    .accom-gender-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 4px 10px !important;
+      border-radius: 999px !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      cursor: pointer !important;
+      border: 1.5px solid transparent !important;
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      line-height: 1.2 !important;
+    }
+    .accom-gender-pill:active {
+      transform: scale(0.92) !important;
+    }
+    .accom-gender-pill.is-male {
+      background: #E0F2FE !important;
+      border-color: #7DD3FC !important;
+      color: #0369A1 !important;
+    }
+    .accom-gender-pill.is-female {
+      background: #FCE7F3 !important;
+      border-color: #F9A8D4 !important;
+      color: #BE185D !important;
+    }
+    .accom-gender-pill.is-static {
+      cursor: default !important;
+      padding: 2px 8px !important;
+      font-size: 12px !important;
+    }
+    .ar-member-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .ar-member-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .ar-member-editor-row input[type="text"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1.5px solid #CBD5E1;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* 行前必帶：圖示 + 加粗重點字體提醒呈現 */
+    .checklist-item .pack-item-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 10px;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .checklist-item:active .pack-item-icon {
+      transform: scale(0.9);
+    }
+    .checklist-item.is-checked .pack-item-icon {
+      background: #D1FAE5;
+      border-color: #6EE7B7;
+      opacity: 0.72;
+    }
+    .checklist-item .checklist-label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      line-height: 1.3;
+      text-align: left;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .checklist-item .pack-item-main {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #0F2942;
+      letter-spacing: 0.2px;
+    }
+    .checklist-item .pack-item-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .checklist-item.is-checked .pack-item-main {
+      color: #64748B;
+    }
+
+  
+    /* ====== V3.5 新增：「船班租車 > 住宿資訊」住宿資訊卡視覺豐富化 ====== */
+    .stay-hero-card {
+      padding: 18px 16px 18px !important;
+      gap: 14px !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%) !important;
+      border: 1.5px solid #BAE6FD !important;
+      border-radius: 22px !important;
+      box-shadow: 0 12px 28px rgba(4, 47, 68, 0.14) !important;
+    }
+    .stay-hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 2px 2px;
+    }
+    .stay-hero-name {
+      font-size: 23px;
+      font-weight: 900;
+      color: #0F2942;
+      line-height: 1.25;
+      letter-spacing: 0.4px;
+    }
+    .stay-hero-subtitle {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0369A1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stay-time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stay-time-box {
+      background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
+      border: 1.5px solid #BAE6FD;
+      border-radius: 16px;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .stay-time-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0369A1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stay-time-value {
+      font-size: 21px;
+      font-weight: 900;
+      color: #0F2942;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+    .stay-tips-box {
+      background: #FFFBEB;
+      border: 1.5px solid #FDE68A;
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.07);
+    }
+    .stay-tips-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #92400E;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px dashed #FCD34D;
+    }
+    .stay-tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .stay-tip-icon {
+      font-size: 17px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    .stay-tip-text strong {
+      color: #0F2942;
+      font-weight: 900;
+    }
+    .stay-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .stay-btn-primary-nav {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+      color: #FFFFFF;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.34), 0 2px 0 #C2410C;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .stay-btn-primary-nav:active {
+      transform: translateY(1.5px) scale(0.985);
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.28), 0 1px 0 #C2410C;
+    }
+    .stay-btn-secondary-rooms {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid #93C5FD;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
+      color: #0F3D5E;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .stay-btn-secondary-rooms:active {
+      transform: scale(0.985);
+      background: #BAE6FD;
+    }
+
+
+    /* ====== V3.7 修正：完整顯示「住宿分配」全部姓名，取消「…」字體截斷 ====== */
+    .accom-room-box .roster-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .accom-room-box .roster-grid.is-edit-mode {
+      grid-template-columns: 1fr !important;
+    }
+    .accom-room-box .roster-member {
+      padding: 8px 8px !important;
+      gap: 4px !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      justify-content: space-between !important;
+      box-sizing: border-box !important;
+    }
+    .accom-room-box .roster-member-main {
+      gap: 0 !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+    .accom-room-box .roster-avatar {
+      display: none !important;
+    }
+    .accom-room-box .roster-member-name {
+      white-space: nowrap !important;
+      font-size: 15px !important;
+      font-weight: 800 !important;
+      min-width: 0 !important;
+    }
+    .accom-room-box .accom-gender-pill {
+      flex-shrink: 0 !important;
+      font-size: 11px !important;
+      padding: 2px 5px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+
+    /* ====== V3.6 升級：「船班租車 > 租車資訊」雙欄模組化卡片 ====== */
+    .moto-hero-card {
+      padding: 18px 16px 18px !important;
+      gap: 14px !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDFA 100%) !important;
+      border: 1.5px solid #99F6E4 !important;
+      border-radius: 22px !important;
+      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.13) !important;
+    }
+    .moto-hero-card .util-card-title {
+      color: #0F766E !important;
+      border-bottom: 1.5px dashed #5EEAD4 !important;
+    }
+    .moto-hero-card .util-pill-count {
+      background: #CCFBF1 !important;
+      color: #0F766E !important;
+      border: 1px solid #5EEAD4 !important;
+    }
+    .moto-hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 2px 2px 0;
+    }
+    .moto-hero-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0F2942;
+      line-height: 1.25;
+      letter-spacing: 0.3px;
+    }
+    .moto-hero-subtitle {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F766E;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .moto-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .moto-info-box {
+      background: linear-gradient(180deg, #F0FDFA 0%, #CCFBF1 100%);
+      border: 1.5px solid #99F6E4;
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .moto-info-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F766E;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .moto-info-value {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #0F2942;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .moto-info-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0D9488;
+    }
+    .moto-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .moto-btn-call {
+      width: 100%;
+      min-height: 48px;
+      border: 2px solid #0F766E;
+      border-radius: 15px;
+      background: #FFFFFF;
+      color: #0F766E;
+      font-size: 15.5px;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.12);
+      transition: transform 0.14s ease, background 0.14s ease;
+      box-sizing: border-box;
+    }
+    .moto-btn-call:active {
+      transform: scale(0.97);
+      background: #F0FDFA;
+    }
+    .moto-btn-nav {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.34), 0 2px 0 #C2410C;
+      transition: transform 0.14s ease;
+      box-sizing: border-box;
+    }
+    .moto-btn-nav:active {
+      transform: translateY(1.5px) scale(0.97);
+    }
+
+    /* ====== V3.6 升級：「船班租車 > 船班時刻」雙欄對比模組化卡片 ====== */
+    .ferry-hero-card {
+      padding: 18px 16px 18px !important;
+      gap: 14px !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%) !important;
+      border: 1.5px solid #BAE6FD !important;
+      border-radius: 22px !important;
+      box-shadow: 0 12px 28px rgba(3, 105, 161, 0.13) !important;
+    }
+    .ferry-hero-subtitle {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0369A1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 2px;
+    }
+    .ferry-dual-tickets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ferry-mini-ticket {
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid #7DD3FC;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.08);
+    }
+    .ferry-mini-ticket.is-in {
+      border-color: #FDBA74;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.08);
+    }
+    .ferry-mini-head {
+      padding: 7px 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-align: center;
+      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+    }
+    .ferry-mini-ticket.is-in .ferry-mini-head {
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    }
+    .ferry-mini-body {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+    }
+    .ferry-mini-route {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .ferry-mini-time {
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #0369A1;
+      line-height: 1.1;
+    }
+    .ferry-mini-ticket.is-in .ferry-mini-time {
+      color: #C2410C;
+    }
+    .ferry-mini-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .ferry-duration-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #E0F2FE;
+      border: 1px solid #7DD3FC;
+      color: #0369A1;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+  
+    /* ====== 頂部導覽列字體放大 ＋ 收緊 Day 分頁與第一張卡片間距（手機/長輩清晰版） ====== */
+    /* 1. 放大頂部主分頁按鈕（「行程 / 分組名單 / 船班租車 / 行前緊急」） */
+    .guide3d-subtab-bar.is-locked-no-scroll {
+      gap: 4px !important;
+      padding: 4px !important;
+    }
+    .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn,
+    .guide3d-subtab-btn {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      padding: 10px 6px !important;
+      gap: 4px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      letter-spacing: -0.3px !important;
+      min-height: 44px !important;
+    }
+    .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn.active,
+    .guide3d-subtab-btn.active {
+      font-weight: 800 !important;
+    }
+    @media (max-width: 390px) {
+      .guide3d-app-header {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+      .guide3d-subtab-bar.is-locked-no-scroll {
+        gap: 3px !important;
+      }
+      .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn,
+      .guide3d-subtab-btn {
+        font-size: 14px !important;
+        padding: 10px 4px !important;
+      }
+    }
+
+    /* 2. 放大第二排天數分頁字體（「Day 1 / Day 2 / Day 3」）並置中對齊 */
+    .folder-tabs-bar {
+      margin-top: 0 !important;
+      padding-top: 2px !important;
+      padding-bottom: 0 !important;
+    }
+    .folder-tab-btn {
+      display: inline-flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 6px !important;
+      font-size: 16px !important;
+      font-weight: 800 !important;
+      padding: 10px 6px 9px !important;
+      white-space: nowrap !important;
+    }
+    .folder-tab-btn.active {
+      font-size: 16.5px !important;
+      padding: 11px 6px 11px !important;
+    }
+
+    /* 3. 收緊「Day 1~3 分頁列」與「第一張站點卡片」之間的過大留白 */
+    .folder-sheet-panel {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+      height: auto !important;
+    }
+    .guide3d-strip-list,
+    .folder-sheet-panel.is-standalone .guide3d-strip-list {
+      padding-top: 18px !important;
+      margin-top: 0 !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      min-height: 0 !important;
+    }
+
   </style>
 
 </head>
@@ -4433,11 +5219,12 @@
       divingTitle: "🤿 潛水注意事項",
       divingBadge: "安全須知",
       divingItems: [
-        "請勿擦拭一般防曬乳（請改用海洋友善防曬或穿水母衣）。",
-        "嚴禁觸碰、追逐或驚擾海龜，違反規定可能受罰。",
-        "下水前避免飲酒或吃太飽，若有感冒、耳壓不適請提前告知教練。",
-        "浮潛／深潛全程務必聽從教練指示，勿獨自脫隊。",
-        "深潛結束後 18～24 小時內請勿搭乘飛機。"
+        "潛水當天如需取消活動，需支付教練費1500元。",
+        "教練在上課期間都會詢問狀況，下水後 若因緊張而放棄潛水，無法取消退費。",
+        "患有心臟病、高血壓、呼吸道疾病或重大疾病者不適合參加潛水活動。",
+        "潛水為體能活動，潛水前一晚盡量不要飲酒。",
+        "感冒鼻塞、過敏者，會有耳壓無法平衡之慮都需事先詢問，需要提早告知。有感冒症狀也不建議下水，最晚請於前一天19:00前告知。",
+        "著泳裝和攜帶水瓶，上岸可以馬上補充水分。"
       ],
       checklistTitle: "🎒 可互動行前清單卡",
       packingItems: [
@@ -5021,13 +5808,21 @@
     }
 
     let cloudRouteState = (() => {
+      let localParsed = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeState(JSON.parse(raw));
+        if (raw) localParsed = normalizeState(JSON.parse(raw));
       } catch (e) {}
-      const initial = (EMBEDDED_INIT_STATE && typeof EMBEDDED_INIT_STATE === "object")
-        ? normalizeState(EMBEDDED_INIT_STATE)
-        : normalizeState(DEFAULT_ISLAND_ROUTES);
+      const hasEmbedded = EMBEDDED_INIT_STATE && typeof EMBEDDED_INIT_STATE === "object";
+      if (hasEmbedded) {
+        const embeddedNorm = normalizeState(EMBEDDED_INIT_STATE);
+        if (!localParsed || (embeddedNorm.updatedAt || 0) >= (localParsed.updatedAt || 0)) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(embeddedNorm)); } catch (e) {}
+          return embeddedNorm;
+        }
+      }
+      if (localParsed) return localParsed;
+      const initial = normalizeState(DEFAULT_ISLAND_ROUTES);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(initial)); } catch (e) {}
       return initial;
     })();
@@ -5272,8 +6067,7 @@
         btn.className = "folder-tab-btn" + (activeTabId === t.id ? " active" : "");
         btn.style.width = "100%";
         if (mainKey === "route") {
-          const cnt = ((cloudRouteState.days && cloudRouteState.days[t.id]) || []).length;
-          btn.innerHTML = `<span>${t.icon || "📍"} ${t.label}</span><span class="tab-count">${cnt}站</span>`;
+          btn.textContent = `${t.icon || "📍"} ${t.label}`;
         } else {
           btn.textContent = `${t.icon || "📌"} ${t.label}`;
         }
@@ -6471,20 +7265,26 @@
                 mList.forEach((mItem, mIdx) => {
                   const mName = (typeof mItem === "object" && mItem !== null) ? (mItem.name || "") : String(mItem || "");
                   const mGender = (typeof mItem === "object" && mItem !== null) ? mItem.gender : undefined;
+                  const resolvedG = getMemberGender(mName, mGender);
+                  const isFemale = resolvedG === "female";
                   const cell = document.createElement("div");
                   cell.className = "roster-member";
-                  cell.innerHTML = `<span class="roster-member-main">${buildRosterAvatarHtml(mName, mGender, isEditMode)}<span class="roster-member-name">${mName}</span></span>`;
+                  const pillHtml = isEditMode
+                    ? `<button type="button" class="accom-gender-pill ${isFemale ? "is-female" : "is-male"}" title="點擊切換男生／女生">${isFemale ? "👧 女生" : "👦 男生"}</button>`
+                    : `<span class="accom-gender-pill is-static ${isFemale ? "is-female" : "is-male"}" title="${isFemale ? "女" : "男"}">${isFemale ? "👧" : "👦"}</span>`;
+                  cell.innerHTML = `<span class="roster-member-main">${buildRosterAvatarHtml(mName, mGender, isEditMode)}<span class="roster-member-name">${mName}</span></span>${pillHtml}`;
                   if (isEditMode) {
+                    const toggleGender = (ev) => {
+                      ev.stopPropagation();
+                      const nextG = getMemberGender(mName, mGender) === "female" ? "M" : "F";
+                      mList[mIdx] = { name: mName, gender: nextG };
+                      saveLocalState(`🔄 已切換「${mName}」為${nextG === "M" ? "男生 👦" : "女生 👧"}`);
+                      renderGuide3dPage();
+                    };
                     const avEl = cell.querySelector(".roster-avatar");
-                    if (avEl) {
-                      avEl.addEventListener("click", (ev) => {
-                        ev.stopPropagation();
-                        const nextG = getMemberGender(mName, mGender) === "female" ? "M" : "F";
-                        mList[mIdx] = { name: mName, gender: nextG };
-                        saveLocalState(`🔄 已切換「${mName}」為${nextG === "M" ? "男性（藍）" : "女性（淡紅）"}`);
-                        renderGuide3dPage();
-                      });
-                    }
+                    if (avEl) avEl.addEventListener("click", toggleGender);
+                    const gPill = cell.querySelector(".accom-gender-pill");
+                    if (gPill) gPill.addEventListener("click", toggleGender);
                     const ctrl = document.createElement("span");
                     ctrl.style.display = "inline-flex";
                     ctrl.style.gap = "4px";
@@ -6659,31 +7459,34 @@
         }
         if (ferryTab === "boat") {
           const ferryCard = document.createElement("div");
-          ferryCard.className = "util-card";
+          ferryCard.className = "util-card ferry-hero-card";
           ferryCard.innerHTML = `
-            <div class="util-card-title"><span>⛴️ ${String(f.ferryCardTitle || "東琉線船班卡").replace(/^🚢\s*/, "")}</span><span class="util-pill-count">${f.ferryBadge}</span></div>
-            <div class="ticket-card is-outbound">
-              <div class="ticket-head"><span>⛴️ 去程船票｜東港 ➔ 小琉球</span><span>${f.outboundLabel}</span></div>
-              <div class="ticket-body">
-                <div class="ticket-route-col">
-                  <div class="ticket-route-title">東港碼頭取票登船</div>
-                  <div class="ticket-sub-text">${String(f.outboundSub).replace(/\n/g, "<br/>")}</div>
+            <div class="util-card-title"><span>⛴️ ${String(f.ferryCardTitle || "東琉線船班卡").replace(/^🚢\s*/, "")}</span><span class="util-pill-count">${f.ferryBadge || "去／回程"}</span></div>
+            <div class="ferry-hero-subtitle">🌊 航程約 25～30 分鐘・建議提前 20～30 分鐘取票</div>
+            <div class="ferry-dual-tickets">
+              <div class="ferry-mini-ticket is-out">
+                <div class="ferry-mini-head">去程｜東港 ➔ 小琉球</div>
+                <div class="ferry-mini-body">
+                  <div class="ferry-mini-route">${f.outboundLabel || "去程集合"}</div>
+                  <div class="ferry-mini-time">${f.outboundTime || "10:30"}</div>
+                  <div class="ferry-mini-sub">${String(f.outboundSub || "東港碼頭取票\n11:15 抵白沙尾").replace(/\n/g, "<br/>")}</div>
                 </div>
-                <div class="ticket-time-big">${f.outboundTime}</div>
+              </div>
+              <div class="ferry-mini-ticket is-in">
+                <div class="ferry-mini-head">回程｜小琉球 ➔ 東港</div>
+                <div class="ferry-mini-body">
+                  <div class="ferry-mini-route">${f.inboundLabel || "回程集合"}</div>
+                  <div class="ferry-mini-time">${f.inboundTime || "11:30"}</div>
+                  <div class="ferry-mini-sub">${String(f.inboundSub || "白沙尾碼頭\n12:00 船班返東港").replace(/\n/g, "<br/>")}</div>
+                </div>
               </div>
             </div>
-            <div class="ticket-card is-inbound">
-              <div class="ticket-head"><span>⛴️ 回程船票｜小琉球 ➔ 東港</span><span>${f.inboundLabel}</span></div>
-              <div class="ticket-body">
-                <div class="ticket-route-col">
-                  <div class="ticket-route-title">白沙尾碼頭登船</div>
-                  <div class="ticket-sub-text">${String(f.inboundSub).replace(/\n/g, "<br/>")}</div>
-                </div>
-                <div class="ticket-time-big">${f.inboundTime}</div>
+            <div class="stay-tips-box">
+              <div class="stay-tips-title">✨ 登船提醒</div>
+              <div class="stay-tip-item">
+                <span class="stay-tip-icon">🪪</span>
+                <span class="stay-tip-text"><strong>登船必備：</strong>請攜帶身分證／健保卡正本（兒童帶健保卡），建議提前 20～30 分鐘抵達碼頭取票集合。</span>
               </div>
-            </div>
-            <div class="util-info-rows" style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:14px;padding:10px 12px;">
-              <div><strong>🪪 取票證件提醒：</strong>${f.ferryNote}</div>
             </div>
           `;
           if (isEditMode) {
@@ -6694,21 +7497,53 @@
           }
           const ferryNavBtn = document.createElement("button");
           ferryNavBtn.type = "button";
-          ferryNavBtn.className = "util-btn-nav full";
-          ferryNavBtn.textContent = "📍 導航至" + f.ferryNavLabel;
-          ferryNavBtn.addEventListener("click", () => openCoordsNav(f.ferryLat, f.ferryLng, f.ferryNavLabel));
+          ferryNavBtn.className = "stay-btn-primary-nav";
+          ferryNavBtn.textContent = "📍 導航至乘船碼頭";
+          ferryNavBtn.addEventListener("click", () => openCoordsNav(f.ferryLat, f.ferryLng, f.ferryNavLabel || "乘船碼頭"));
           ferryCard.appendChild(ferryNavBtn);
           list.appendChild(ferryCard);
         } else if (ferryTab === "stay") {
           const stayCard = document.createElement("div");
-          stayCard.className = "util-card";
+          stayCard.className = "util-card stay-hero-card";
+          const rawStayNote = String(f.stayNote || "").trim();
+          const isDefaultNote = !rawStayNote || rawStayNote.includes("請攜帶證件辦理入住");
+          const tipsHtml = isDefaultNote
+            ? `
+              <div class="stay-tip-item">
+                <span class="stay-tip-icon">🪪</span>
+                <span class="stay-tip-text"><strong>辦理入住：</strong>請務必攜帶個人證件（身分證／健保卡）。</span>
+              </div>
+              <div class="stay-tip-item">
+                <span class="stay-tip-icon">🧳</span>
+                <span class="stay-tip-text"><strong>行李接駁：</strong>退房時可聯絡合作車行載送行李至碼頭，輕鬆玩最後一天！</span>
+              </div>
+            `
+            : rawStayNote.split(/\n+/).filter(Boolean).map(line => `
+              <div class="stay-tip-item">
+                <span class="stay-tip-icon">💡</span>
+                <span class="stay-tip-text">${line}</span>
+              </div>
+            `).join("");
+
           stayCard.innerHTML = `
             <div class="util-card-title"><span>${f.stayCardTitle || "🏡 住宿資訊卡"}</span><span class="util-pill-count">${f.stayBadge || "三天二夜"}</span></div>
-            <div class="util-info-rows">
-              <div><strong>住宿名稱：</strong>${f.stayName || ""}</div>
-              <div><strong>入住時間：</strong>${f.stayCheckIn || ""}</div>
-              <div><strong>退房時間：</strong>${f.stayCheckOut || ""}</div>
-              <div><strong>注意事項：</strong>${String(f.stayNote || "").replace(/\n/g, "<br/>")}</div>
+            <div class="stay-hero-header">
+              <div class="stay-hero-name">${f.stayName || "謐之境民宿"}</div>
+              <div class="stay-hero-subtitle">🌊 小琉球舒適休憩據點</div>
+            </div>
+            <div class="stay-time-grid">
+              <div class="stay-time-box">
+                <div class="stay-time-label">🕒 入住時間</div>
+                <div class="stay-time-value">${f.stayCheckIn || "15:00 後"}</div>
+              </div>
+              <div class="stay-time-box">
+                <div class="stay-time-label">🛎️ 退房時間</div>
+                <div class="stay-time-value">${f.stayCheckOut || "11:00 前"}</div>
+              </div>
+            </div>
+            <div class="stay-tips-box">
+              <div class="stay-tips-title">✨ 貼心提醒</div>
+              ${tipsHtml}
             </div>
           `;
           if (isEditMode) {
@@ -6717,29 +7552,59 @@
             esBtn.addEventListener("click", openStayEditorModal);
             stayCard.appendChild(esBtn);
           }
+          const actionsStack = document.createElement("div");
+          actionsStack.className = "stay-actions-stack";
+
           const stayNavBtn2 = document.createElement("button");
           stayNavBtn2.type = "button";
-          stayNavBtn2.className = "util-btn-nav full";
+          stayNavBtn2.className = "stay-btn-primary-nav";
           stayNavBtn2.textContent = "📍 導航至" + (f.stayNavLabel || "民宿");
           stayNavBtn2.addEventListener("click", () => openCoordsNav(f.stayLat || 22.340148, f.stayLng || 120.367374, f.stayNavLabel || "民宿"));
-          stayCard.appendChild(stayNavBtn2);
+
+          const stayRoomsBtn = document.createElement("button");
+          stayRoomsBtn.type = "button";
+          stayRoomsBtn.className = "stay-btn-secondary-rooms";
+          stayRoomsBtn.textContent = "🛏️ 查看房間與床位分配";
+          stayRoomsBtn.addEventListener("click", () => {
+            guideSubTab = "roster";
+            rosterDay = "stay";
+            renderGuide3dPage();
+            const _sl = document.querySelector(".guide3d-strip-list");
+            if (_sl) _sl.scrollTop = 0;
+          });
+
+          actionsStack.append(stayNavBtn2, stayRoomsBtn);
+          stayCard.appendChild(actionsStack);
 
           list.appendChild(stayCard);
         } else {
           const motoCard = document.createElement("div");
-          motoCard.className = "util-card moto-teal-card";
+          motoCard.className = "util-card moto-hero-card";
           const motoPhone = f.motoPhone || "08-861-2345";
           const motoTelHref = "tel:" + String(motoPhone).replace(/[^0-9+]/g, "");
           motoCard.innerHTML = `
-            <div class="util-card-title"><span>🛵 ${String(f.motoCardTitle || "島上機車租賃卡").replace(/^🛵\s*/, "")}</span><span class="util-pill-count">${f.motoBadge}</span></div>
-            <div class="util-info-rows">
-              <div><strong>🏪 車行名稱：</strong>${f.motoName}</div>
-              <div><strong>⏰ 還車時間：</strong>${f.motoReturnTime}</div>
-              <div><strong>⛽ 加油站位置：</strong>${f.motoGasStation}</div>
+            <div class="util-card-title"><span>🛵 ${String(f.motoCardTitle || "島上機車租賃卡").replace(/^🛵\s*/, "")}</span><span class="util-pill-count">${f.motoBadge || "共 9 台"}</span></div>
+            <div class="moto-hero-header">
+              <div class="moto-hero-name">${f.motoName || "小琉球白沙尾合作車行"}</div>
+              <div class="moto-hero-subtitle">🧳 登船前還車・免煩惱行李接駁</div>
             </div>
-            <div class="moto-pill-row">
-              <span class="moto-action-pill">📍 取車：白沙尾觀光港</span>
-              <a class="moto-action-pill" href="${motoTelHref}">📞 一鍵撥打車行</a>
+            <div class="moto-info-grid">
+              <div class="moto-info-box">
+                <div class="moto-info-label">📍 取車地點</div>
+                <div class="moto-info-value">白沙尾觀光港</div>
+              </div>
+              <div class="moto-info-box">
+                <div class="moto-info-label">⏰ 還車時間</div>
+                <div class="moto-info-value">Day 3<br/>10:50~11:30</div>
+                <div class="moto-info-sub">（登船前）</div>
+              </div>
+            </div>
+            <div class="stay-tips-box">
+              <div class="stay-tips-title">✨ 用車提醒</div>
+              <div class="stay-tip-item">
+                <span class="stay-tip-icon">⛽</span>
+                <span class="stay-tip-text"><strong>加油提醒：</strong>中油／車容坊加油站（白沙尾港區周邊，還車前請先補滿油！）</span>
+              </div>
             </div>
           `;
           if (isEditMode) {
@@ -6748,13 +7613,19 @@
             emBtn.addEventListener("click", openMotoEditorModal);
             motoCard.appendChild(emBtn);
           }
+          const motoActionsGrid = document.createElement("div");
+          motoActionsGrid.className = "moto-actions-grid";
+          const motoCallA = document.createElement("a");
+          motoCallA.className = "moto-btn-call";
+          motoCallA.href = motoTelHref;
+          motoCallA.textContent = "📞 撥打車行";
           const motoNavBtn = document.createElement("button");
           motoNavBtn.type = "button";
-          motoNavBtn.className = "util-btn-nav full";
-          motoNavBtn.textContent = "📍 導航至" + f.motoNavLabel;
-          motoNavBtn.addEventListener("click", () => openCoordsNav(f.motoLat, f.motoLng, f.motoNavLabel));
-          motoCard.appendChild(motoNavBtn);
-
+          motoNavBtn.className = "moto-btn-nav";
+          motoNavBtn.textContent = "📍 導航至車行";
+          motoNavBtn.addEventListener("click", () => openCoordsNav(f.motoLat, f.motoLng, f.motoNavLabel || "租車行"));
+          motoActionsGrid.append(motoCallA, motoNavBtn);
+          motoCard.appendChild(motoActionsGrid);
           list.appendChild(motoCard);
         }
 
@@ -6832,7 +7703,30 @@
               const btn = document.createElement("button");
               btn.type = "button";
               btn.className = "checklist-item" + (isChecked ? " is-checked" : "");
-              btn.innerHTML = `<span class="checklist-box">${isChecked ? "✓" : ""}</span><span class="checklist-label">${it.label}</span>`;
+              const getPackItemIcon = (label) => {
+                const s = String(label || "");
+                if (/身分證|健保卡|證件/.test(s)) return "🪪";
+                if (/駕照/.test(s)) return "🛵";
+                if (/暈船|藥/.test(s)) return "💊";
+                if (/防曬/.test(s)) return "🧴";
+                if (/泳衣|水母衣|換洗/.test(s)) return "👙";
+                if (/現金|免稅|錢/.test(s)) return "💵";
+                if (/充電|行動電源|線/.test(s)) return "🔋";
+                if (/水瓶|水壺|水/.test(s)) return "💧";
+                if (/毛巾|浴巾/.test(s)) return "🧺";
+                if (/眼鏡|太陽眼鏡|墨鏡/.test(s)) return "🕶️";
+                if (/帽/.test(s)) return "🧢";
+                return "✨";
+              };
+              const splitPackLabel = (raw) => {
+                const s = String(raw || "").trim();
+                const m = s.match(/^([^（(]+)[（(]([^）)]+)[）)](.*)$/);
+                if (m) return { main: m[1].trim() + (m[3] ? " " + m[3].trim() : ""), sub: m[2].trim() };
+                return { main: s, sub: "" };
+              };
+              const pIcon = getPackItemIcon(it.label);
+              const pParts = splitPackLabel(it.label);
+              btn.innerHTML = `<span class="checklist-box">${isChecked ? "✓" : ""}</span><span class="pack-item-icon">${pIcon}</span><span class="checklist-label"><span class="pack-item-main">${pParts.main}</span>${pParts.sub ? `<span class="pack-item-sub">${pParts.sub}</span>` : ""}</span>`;
               btn.addEventListener("click", () => togglePackingItem(it.id));
               rowWrap.appendChild(btn);
               if (isEditMode) {
@@ -6905,11 +7799,12 @@
           divingCard.appendChild(dHead);
 
           const getDivingMeta = (text, idx) => {
-            if (/防曬/.test(text) || idx === 0) return { icon: "🧴", label: "防曬規定", tone: "tone-orange" };
-            if (/海龜|觸碰|追逐|受罰/.test(text) || idx === 1) return { icon: "🐢", label: "海龜保育", tone: "tone-coral" };
-            if (/飲酒|吃太飽|感冒|耳壓|教練/.test(text) && !/獨自脫隊|浮潛/.test(text) || idx === 2) return { icon: "🩺", label: "身體狀況", tone: "tone-blue" };
-            if (/浮潛|深潛.*指示|脫隊/.test(text) || idx === 3) return { icon: "🤿", label: "團隊安全", tone: "tone-blue" };
-            if (/飛機|搭機|18/.test(text) || idx === 4) return { icon: "✈️", label: "搭機間隔", tone: "tone-orange" };
+            if (/1500|教練費|當天.*取消/.test(text) || idx === 0) return { icon: "💰", label: "取消費用", tone: "tone-coral" };
+            if (/放棄潛水|無法取消退費|緊張/.test(text) || idx === 1) return { icon: "⚠️", label: "退費規定", tone: "tone-coral" };
+            if (/心臟病|高血壓|呼吸道|重大疾病/.test(text) || idx === 2) return { icon: "❤️‍🩹", label: "健康評估", tone: "tone-orange" };
+            if (/飲酒|體能/.test(text) || idx === 3) return { icon: "🚫", label: "前一晚禁忌", tone: "tone-orange" };
+            if (/感冒|鼻塞|過敏|耳壓|19:00/.test(text) || idx === 4) return { icon: "🤧", label: "身體告知", tone: "tone-blue" };
+            if (/泳裝|水瓶|補充水分/.test(text) || idx === 5) return { icon: "💧", label: "裝備提醒", tone: "tone-blue" };
             return { icon: "⚠️", label: "安全提醒", tone: "tone-blue" };
           };
 
@@ -6919,12 +7814,12 @@
               .replace(/</g, "&lt;")
               .replace(/>/g, "&gt;");
             esc = esc
-              .replace(/(海洋友善防曬)/g, '<strong class="diving-hl-orange">$1</strong>')
-              .replace(/(18[～~-]24\s*小時內請勿搭乘飛機)/g, '<strong class="diving-hl-orange">$1</strong>')
-              .replace(/(嚴禁觸碰、追逐)/g, '<strong class="diving-hl-red">$1</strong>')
-              .replace(/(可能受罰)/g, '<strong class="diving-hl-red">$1</strong>')
-              .replace(/(提前告知教練)/g, '<strong class="diving-hl-blue">$1</strong>')
-              .replace(/(務必聽從教練指示)/g, '<strong class="diving-hl-blue">$1</strong>');
+              .replace(/(教練費\s*1500\s*元)/g, '<strong class="diving-hl-red">$1</strong>')
+              .replace(/(無法取消退費)/g, '<strong class="diving-hl-red">$1</strong>')
+              .replace(/(不適合參加潛水活動)/g, '<strong class="diving-hl-orange">$1</strong>')
+              .replace(/(不要飲酒)/g, '<strong class="diving-hl-orange">$1</strong>')
+              .replace(/(前一天\s*19:00\s*前告知)/g, '<strong class="diving-hl-blue">$1</strong>')
+              .replace(/(著泳裝和攜帶水瓶)/g, '<strong class="diving-hl-blue">$1</strong>');
             return esc;
           };
 
@@ -7077,6 +7972,71 @@
       const dayTitleMap = { day1: "Day 1", day2: "Day 2", day3: "Day 3" };
       const dayEmojiMap = { day1: "🐬 Day 1", day2: "🐢 Day 2", day3: "🚢 Day 3" };
 
+      function removeBlackBackground(imgEl) {
+        if (!imgEl || imgEl.dataset.bgRemoved === "1") return;
+        const src = imgEl.currentSrc || imgEl.src || "";
+        if (!src) return;
+        // 避免 data URL 已經轉換過造成無限迴圈
+        if (imgEl.dataset.bgProcessing === "1") return;
+        imgEl.dataset.bgProcessing = "1";
+        try {
+          const canvas = document.createElement("canvas");
+          const w = imgEl.naturalWidth;
+          const h = imgEl.naturalHeight;
+          if (!w || !h) {
+            imgEl.dataset.bgProcessing = "0";
+            return;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(imgEl, 0, 0, w, h);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const data = imageData.data;
+          let modified = false;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+            // 將接近純黑的像素 (R < 35 && G < 35 && B < 35) 設為完全透明
+            if (a > 0 && r < 35 && g < 35 && b < 35) {
+              data[i + 3] = 0;
+              modified = true;
+            }
+          }
+          if (modified) {
+            ctx.putImageData(imageData, 0, 0);
+            imgEl.dataset.bgRemoved = "1";
+            imgEl.src = canvas.toDataURL("image/png");
+          } else {
+            imgEl.dataset.bgRemoved = "1";
+          }
+        } catch (err) {
+          // 若遇到 CORS 限制無法讀取像素則略過不影響顯示
+          imgEl.dataset.bgRemoved = "1";
+        } finally {
+          imgEl.dataset.bgProcessing = "0";
+        }
+      }
+
+      function createTurtleSticker(customSrc) {
+        const sticker = document.createElement("img");
+        sticker.className = "turtle-here-sticker";
+        sticker.crossOrigin = "anonymous";
+        sticker.alt = "目前站點小海龜舉牌貼紙";
+        sticker.setAttribute("aria-hidden", "true");
+        sticker.addEventListener("load", function() {
+          removeBlackBackground(this);
+        });
+        sticker.onerror = function() {
+          this.style.opacity = "0";
+        };
+        sticker.src = customSrc ? normalizeImageUrl(customSrc) : "turtle-here.png";
+        return sticker;
+      }
+
+
       scrollWrap.classList.add("is-folder-locked");
 
       const folderTabsBar = buildFolderTabsBar("route", guideDay, (dk) => {
@@ -7169,13 +8129,8 @@
             subNumBadge.className = "guide3d-strip-num";
             const displayStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : (((guideDay === "day1" && sIdx === 9) || isDay2Split12) ? 9 : (sIdx + 1));
             subNumBadge.textContent = isCompleted ? "✓" : String(displayStopNum);
-            if (isHere && st.badgeImage) {
-              subNumBadge.classList.add("is-current-badge");
-              const badgeImg = document.createElement("img");
-              badgeImg.src = normalizeImageUrl(st.badgeImage);
-              badgeImg.alt = "目前站點專屬徽章";
-              subNumBadge.textContent = "";
-              subNumBadge.appendChild(badgeImg);
+            if (isHere) {
+              subCard.appendChild(createTurtleSticker(st.badgeImage));
             }
 
             const subHead = document.createElement("div");
@@ -7298,13 +8253,8 @@
           numBadge.className = "guide3d-strip-num";
           const customStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : String(sIdx + 1);
           numBadge.textContent = isCompleted ? "✓" : customStopNum;
-          if (isHere && st.badgeImage) {
-            numBadge.classList.add("is-current-badge");
-            const badgeImg = document.createElement("img");
-            badgeImg.src = normalizeImageUrl(st.badgeImage);
-            badgeImg.alt = "目前站點專屬徽章";
-            numBadge.textContent = "";
-            numBadge.appendChild(badgeImg);
+          if (isHere) {
+            cardRow.appendChild(createTurtleSticker(st.badgeImage));
           }
 
           const thumb = document.createElement("div");
@@ -7419,13 +8369,8 @@
         numBadge.className = "guide3d-strip-num";
         const customStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : String(sIdx + 1);
         numBadge.textContent = isCompleted ? "✓" : customStopNum;
-        if (isHere && st.badgeImage) {
-          numBadge.classList.add("is-current-badge");
-          const badgeImg = document.createElement("img");
-          badgeImg.src = normalizeImageUrl(st.badgeImage);
-          badgeImg.alt = "目前站點專屬徽章";
-          numBadge.textContent = "";
-          numBadge.appendChild(badgeImg);
+        if (isHere) {
+          cardRow.appendChild(createTurtleSticker(st.badgeImage));
         }
         if (isEditMode) {
           numBadge.title = "點擊編輯站點圓型號碼";
@@ -7615,7 +8560,16 @@
 
     function exportStandaloneHtml() {
       try {
-        const stateJson = JSON.stringify(cloudRouteState);
+        let latestState = cloudRouteState;
+        if (!latestState || typeof latestState !== "object") {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) latestState = normalizeState(JSON.parse(raw));
+          } catch (e) {}
+        }
+        const exportPayload = normalizeState(JSON.parse(JSON.stringify(latestState)));
+        exportPayload.updatedAt = Date.now();
+        const stateJson = JSON.stringify(exportPayload).replace(/<\/script/gi, "<\\/script");
         // Serialize current HTML cleanly by replacing the EMBEDDED_INIT_STATE marker
         const cloneDoc = document.documentElement.cloneNode(true);
         // Remove any open modals/toasts before serializing
@@ -7657,7 +8611,10 @@
     function resetAllToDefault() {
       if (!confirm("確定要恢復所有預設行程與分頁內容嗎？\n您目前的暫存修改將會被清除。")) return;
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      cloudRouteState = normalizeState(JSON.parse(JSON.stringify(DEFAULT_ISLAND_ROUTES)));
+      const baseDefault = (EMBEDDED_INIT_STATE && typeof EMBEDDED_INIT_STATE === "object")
+        ? EMBEDDED_INIT_STATE
+        : DEFAULT_ISLAND_ROUTES;
+      cloudRouteState = normalizeState(JSON.parse(JSON.stringify(baseDefault)));
       guideDay = cloudRouteState.activeDay || "day1";
       saveLocalState("🔄 已恢復預設值");
       renderCurrentView();
