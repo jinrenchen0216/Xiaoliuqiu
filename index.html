@@ -370,7 +370,7 @@
       flex: 1; min-height: 0; height: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 12px calc(85px + env(safe-area-inset-bottom, 0px)) 12px;
+      padding: 14px 12px calc(130px + env(safe-area-inset-bottom, 0px)) 12px;
       box-sizing: border-box;
       scrollbar-width: none;
     }
@@ -2583,7 +2583,7 @@
     /* 2. 列表容器底部留白：避免海底生物插畫遮擋最後一張卡片 */
     .guide3d-strip-list,
     .folder-sheet-panel.is-standalone .guide3d-strip-list {
-      padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
 
@@ -2618,6 +2618,454 @@
       margin-left: 2px !important;
       line-height: 1.2 !important;
       vertical-align: middle !important;
+    }
+  
+    /* ====== 新增：單一站點卡片內建「A組 / B組」頁籤切換樣式 ====== */
+    .guide3d-strip-card.is-ab-tab-card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      padding: 10px !important;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-a {
+      border-left: 5px solid #0284c7 !important;
+      background: linear-gradient(180deg, #f8fcff 0%, #ffffff 100%) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-b {
+      border-left: 5px solid #f97316 !important;
+      background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%) !important;
+    }
+    .ab-tab-switcher {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: 100% !important;
+      padding-bottom: 6px !important;
+      border-bottom: 1.5px dashed #cbd5e1 !important;
+    }
+    .ab-tab-btn {
+      flex: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      padding: 6px 8px !important;
+      border-radius: 10px !important;
+      border: 1.5px solid #cbd5e1 !important;
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      cursor: pointer !important;
+      transition: all 0.16s ease !important;
+      line-height: 1.2 !important;
+    }
+    .ab-tab-btn:active { transform: scale(0.97) !important; }
+    .ab-tab-btn.is-btn-a.active {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+      border-color: #0284c7 !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.32) !important;
+    }
+    .ab-tab-btn.is-btn-b.active {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+      border-color: #ea580c !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.32) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-a .guide3d-strip-thumb {
+      background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-b .guide3d-strip-thumb {
+      background: linear-gradient(145deg, #fb923c 0%, #ea580c 100%) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-a .guide3d-strip-num {
+      background: #0284c7 !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-b .guide3d-strip-num {
+      background: #ea580c !important;
+    }
+    .guide3d-strip-reunion-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 1px 6px !important;
+      border-radius: 999px !important;
+      font-size: 11px !important;
+      font-weight: 900 !important;
+      color: #15803d !important;
+      background: #dcfce7 !important;
+      border: 1px solid #86efac !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      line-height: 1.3 !important;
+    }
+    .edit-group-section {
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .edit-group-section.is-sec-a {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+    }
+    .edit-group-section.is-sec-b {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+    }
+    .edit-group-sec-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .edit-group-section.is-sec-a .edit-group-sec-title { color: #0369a1; }
+    .edit-group-section.is-sec-b .edit-group-sec-title { color: #c2410c; }
+    .guide3d-strip-thumb img,
+    .guide3d-strip-ab-thumb img,
+    .guide3d-modal-photo {
+      object-fit: cover;
+    }
+    /* Hide broken images cleanly */
+    .guide3d-strip-thumb.is-img-fallback img,
+    .guide3d-strip-ab-thumb.is-img-fallback img {
+      display: none !important;
+    }
+
+    /* ====== 修正：A/B 分組卡片外框嚴格跟隨目前選中組別，不被 NOW 橘框覆蓋 ====== */
+    .guide3d-strip-card.is-ab-tab-card.active-group-a,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-a,
+    .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here {
+      border: 2.5px solid #2563eb !important;
+      border-left: 5px solid #2563eb !important;
+      background: linear-gradient(180deg, #f8fcff 0%, #ffffff 100%) !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18), 0 10px 22px rgba(37, 99, 235, 0.16) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here::before,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-a.is-current-here::before {
+      background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-b,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-b,
+    .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here {
+      border: 2.5px solid #ea580c !important;
+      border-left: 5px solid #ea580c !important;
+      background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%) !important;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18), 0 10px 22px rgba(234, 88, 12, 0.18) !important;
+    }
+    .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here::before,
+    .folder-sheet-panel .guide3d-strip-card.is-ab-tab-card.active-group-b.is-current-here::before {
+      background: linear-gradient(90deg, #f97316 0%, #ea580c 100%) !important;
+    }
+  
+    /* ====== V4.4 需求更新：導航按鈕統一固定右下角、外顯編輯鈕、16:9 詳情照片與預設插圖 ====== */
+    .guide3d-strip-card,
+    .guide3d-strip-ab-card {
+      align-items: stretch !important;
+    }
+    .guide3d-strip-card-main {
+      align-items: stretch !important;
+    }
+    .guide3d-strip-actions,
+    .guide3d-strip-ab-actions,
+    .guide3d-strip-card.is-current-here .guide3d-strip-actions,
+    .guide3d-strip-ab-card.is-current-here .guide3d-strip-ab-actions {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-end !important;
+      align-items: flex-end !important;
+      align-self: stretch !important;
+      margin-top: 0 !important;
+      margin-left: auto !important;
+      flex-shrink: 0 !important;
+    }
+    .guide3d-strip-nav-btn,
+    .guide3d-strip-ab-card .guide3d-strip-nav-btn,
+    .guide3d-strip-card.is-current-here .guide3d-strip-nav-btn {
+      margin-top: auto !important;
+      align-self: flex-end !important;
+    }
+    .guide3d-modal-photo-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(10, 61, 98, 0.14), 0 2px 5px rgba(10, 61, 98, 0.08);
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .guide3d-modal-photo-wrap .guide3d-modal-photo {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      object-fit: cover !important;
+      display: block;
+    }
+    .guide3d-modal-photo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+      color: #ffffff;
+    }
+    .guide3d-modal-photo-fallback-icon {
+      font-size: 52px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(4, 37, 58, 0.28));
+    }
+    .guide3d-modal-photo-fallback-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      opacity: 0.92;
+    }
+    .stop-edit-strip {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 6px !important;
+      margin-top: 8px !important;
+      padding-top: 8px !important;
+      border-top: 1.5px dashed #cbd5e1 !important;
+      width: 100% !important;
+    }
+    .edit-tb-btn.is-toggle-on {
+      background: #0ea5e9;
+      border-color: #bae6fd;
+    }
+    .edit-tb-btn.is-toggle-off {
+      background: rgba(15, 23, 42, 0.45);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* ====== V4.5 新增：站點詳情彈窗雙分頁（水上活動 / 用餐品項）與編輯表單樣式 ====== */
+    .detail-tab-bar {
+      display: flex;
+      gap: 6px;
+      background: #e2eef7;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+    .detail-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 14.5px;
+      font-weight: 900;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .detail-tab-btn.active {
+      background: #0A3D62;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(10, 61, 98, 0.25);
+    }
+    .detail-tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .detail-tab-panel[hidden] {
+      display: none !important;
+    }
+    .water-act-list, .food-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .water-act-card {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-left: 5px solid #0284c7;
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
+    }
+    .water-act-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .water-act-name {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .water-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .water-status-badge.is-paid { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .water-status-badge.is-onsite { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .water-status-badge.is-included { background: #e0e7ff; color: #4338ca; border: 1px solid #a5b4fc; }
+    .water-act-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+    .water-gear-box {
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .water-gear-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0c4a6e;
+    }
+    .water-gear-body {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .food-summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 1.5px solid #fdba74;
+      border-radius: 14px;
+      padding: 10px 13px;
+    }
+    .food-avg-cost {
+      font-size: 16px;
+      font-weight: 900;
+      color: #9a3412;
+    }
+    .food-pay-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      background: #ffffff;
+      color: #c2410c;
+      border: 1.5px solid #fb923c;
+    }
+    .food-menu-item {
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-left: 5px solid #f97316;
+      border-radius: 13px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.06);
+    }
+    .food-menu-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .food-menu-name {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .food-menu-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ea580c;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .food-menu-note {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .edit-detail-tab-section {
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .edit-detail-tab-section.is-food {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+    .edit-dyn-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .edit-dyn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f3d5e;
+    }
+    .edit-dyn-card input,
+    .edit-dyn-card select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
     }
   </style>
 </head>
@@ -2721,7 +3169,9 @@
 
     const FIREBASE_PATH = "xiaoliuqiu_island_route/shared_state";
     const EDIT_PIN = "3701";
-    const STORAGE_KEY = "xlq_island_route_firebase_cache_v48";
+    const STORAGE_KEY = "xlq_island_route_firebase_cache_v54_full_details";
+    const LEGACY_STORAGE_KEYS = ["xlq_island_route_firebase_cache_v52_ab_tabs", "xlq_island_route_firebase_cache_v51_ab_tabs", "xlq_island_route_firebase_cache_v50_ab_tabs", "xlq_island_route_firebase_cache_v49"];
+    try { LEGACY_STORAGE_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {}
     const PWA_TIP_KEY = "xlq_hide_pwa_tip_v1";
 
     const DEFAULT_PAGES = [
@@ -2959,34 +3409,434 @@
       days: {
         day1: [
           { name: "白沙尾觀光港", icon: "🚢", photo: "", photo2: "", time: "11:15", time2: "11:45", rideMinutes: 0, note: "抵達領取機車 9 台", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
-          { name: "香村滷味麵食館", icon: "🍜", photo: "", photo2: "", time: "11:45", time2: "13:00", rideMinutes: 12, note: "全員午餐時間（1 小時 15 分）", navQuery: "22.345600, 120.378200", lat: 22.3456, lng: 120.3782 },
-          { name: "望海亭看海龜", icon: "🐢", photo: "", photo2: "", time: "13:10", time2: "13:35", rideMinutes: 7, note: "俯瞰清澈海面尋找綠蠵龜", navQuery: "22.353576, 120.373075", lat: 22.353576, lng: 120.373075 },
-          { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
-          { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
+          {
+            name: "香村滷味麵食館",
+            icon: "🍜",
+            photo: "",
+            photo2: "",
+            time: "11:45",
+            time2: "13:00",
+            rideMinutes: 12,
+            note: "主打每日限量「帶肉大骨海鮮湯麵」、古早味手工油蔥拌麵，以及超過 20 款現點現燙的溫熱滷味。麵食份量實在，適合一人點一碗主食再合點滷味與特色點心分食。\n\n【預估花費與用餐提醒】\n• 人均預估：約 $100–$200\n• 付款方式：僅收現金\n• 營業時間：週五至週二 10:00–15:00（週三、週四公休）\n• 店家位置：屏東縣琉球鄉大福村中正路 347-2 號（預訂電話 0933-292-786）",
+            navQuery: "22.345600, 120.378200",
+            lat: 22.3456,
+            lng: 120.3782,
+            detailTabType: "food",
+            foodAvgCost: "約 $100–$200 / 人",
+            foodPayMethod: "💵 僅收現金",
+            foodItems: [
+              { name: "招牌冠軍海鮮湯麵", price: "約 $125–130", note: "鎮店招牌，清甜大骨湯頭搭配每日限量「帶肉大骨」、鮮蝦與彈牙透抽圈；建議 12:00 前抵達較容易吃到大骨。" },
+              { name: "油蔥拌麵（大）", price: "$60", note: "自製酥香油蔥酥拌入古早味滷汁，麵條保有微硬麵心與Ｑ度，香氣十足。" },
+              { name: "蝦米辣醬麵（大）", price: "$70", note: "拌入店家特製靈魂蝦米辣醬，香辣開胃，推薦給喜歡重口味或微辣口感的人。" },
+              { name: "香燜雞麵／香燜雞飯", price: "$130", note: "秘製甜香古早味燜汁熬煮，雞肉軟嫩入味，可依喜好選擇配麵或配飯。" },
+              { name: "鮮蝦餛飩麵", price: "$100", note: "餛飩外皮滑薄、內餡飽滿鮮甜，湯頭清爽順口。" },
+              { name: "三鮮湯麵", price: "$130", note: "湯頭清甜不油膩，內含肉塊、手工丸子與蛋，料多豐富。" },
+              { name: "開運豬腳麵線", price: "$100", note: "滷製軟嫩Ｑ彈的豬腳搭配傳統麵線，充滿古早家常風味。" },
+              { name: "肉燥飯（大）", price: "$50", note: "肥瘦適中的古早味手切肉燥（現場另有控肉飯、招牌海鮮飯與匠心粉絲煲）。" },
+              { name: "豪華麻辣鴨血", price: "$100", note: "鴨血滑嫩無腥味、吸飽溫麻香辣湯汁（辣度偏中高），內附米血與豆皮，適合多人分食。" },
+              { name: "蝦仁抄手", price: "$100", note: "顆顆飽滿扎實，咬下吃得到整尾鮮脆蝦仁與特製醬汁香氣。" },
+              { name: "控肉單點", price: "$45／片", note: "滷得油亮入味、肥而不膩，適合點一碗乾麵時額外加菜。" },
+              { name: "櫥窗現切加熱滷味", price: "非肉類 $15–20 起｜肉類/內臟 $40 起", note: "自助夾取後下熱滷鍋燙熱，起鍋刷上特製滷醬並撒上白胡椒。推薦包綿密薯泥的高麗菜捲、豬腱子、豬大腸與牛肚。" },
+              { name: "解膩小菜與自熬飲品", price: "依現場價目", note: "台式泡菜、涼拌小黃瓜／蘿蔔；飲品推薦酸甜解辣的冬瓜檸檬與自熬洛神花茶。" }
+            ]
+          },
+          {
+            name: "望海亭看海龜",
+            icon: "🐢",
+            photo: "",
+            photo2: "",
+            time: "13:10",
+            time2: "13:35",
+            rideMinutes: 7,
+            note: "位於美人洞風景區旁的懸崖觀景涼亭，居高臨下俯瞰清澈見底的珊瑚礁海灣，不用下水就能清楚看見海底成群綠蠵龜。\n\n• 門票費用：望海亭本身免費開放（若要順遊一旁的美人洞、山豬溝、烏鬼洞三大收費風景區，可購買全票 $120 暢遊三區）。",
+            navQuery: "22.353576, 120.373075",
+            lat: 22.353576,
+            lng: 120.373075
+          },
+          {
+            name: "花瓶岩",
+            icon: "🪨",
+            photo: "",
+            photo2: "",
+            time: "13:40",
+            time2: "14:15",
+            rideMinutes: 9,
+            note: "小琉球代表性天然地標，因珊瑚礁岩受海水侵蝕形成花瓶狀。全島綠蠵龜出沒密度最高海域之一，退潮時可在潮間帶觀察寄居蟹與熱帶魚。\n\n• 門票費用：免費、24 小時開放\n• 拍照建議：建議上午 08:30–10:30 或下午 15:30–17:00 順光拍照\n• 重要提醒：嚴禁觸摸或追逐海龜，違者最高可罰 30 萬元；潮間帶建議穿防滑鞋。",
+            navQuery: "22.355667, 120.380750",
+            lat: 22.355667,
+            lng: 120.38075
+          },
+          {
+            name: "寶哥麻花捲＆琉冰",
+            icon: "🥨",
+            photo: "",
+            photo2: "",
+            time: "14:20",
+            time2: "14:55",
+            rideMinutes: 10,
+            note: "小琉球最具規模的伴手禮旗艦店，主打先炸後烘、酥脆不油膩的手工麻花捲。店內冷氣開放並設有全口味自助試吃區、拍照打卡牆與海龜扭蛋機，一旁緊鄰手作海龜造型冰棒「琉冰」，適合吹冷氣歇腳採買。\n\n【預估花費與採買提醒】\n• 人均預估：約 $300–$700（湊滿 10 包享買十送一最划算）\n• 付款方式：僅收現金\n• 營業時間：週一至週五 08:00–17:00｜週六、週日 08:00–17:30\n• 店家位置：屏東縣琉球鄉上福村杉板路 106-1 號（大量購買可洽詢配送至配合民宿）",
+            navQuery: "22.345200, 120.377500",
+            lat: 22.3452,
+            lng: 120.3775,
+            detailTabType: "food",
+            foodAvgCost: "約 $300–$700 / 人",
+            foodPayMethod: "💵 僅收現金",
+            foodItems: [
+              { name: "經典手工烘炸麻花捲", price: "約 $60–$70／包", note: "常見買十送一！口感扎實香脆，共有 9 種人氣口味，推薦黑糖、胡椒鹽、梅子，以及原味、芝麻、煉乳、海苔、草莓、香辣。" },
+              { name: "短腿麻花系列", price: "約 $70／包", note: "一口大小方便分食，推薦濃厚鹹香的「鹹蛋黃」與微嗆過癮的「嗆辣芥末」（另有無糖口味）。" },
+              { name: "低溫烘焙米の麻花", price: "約 $70／包", note: "非油炸糙米製成，口感較酥鬆，推薦無調味純糙米（適合幼兒與長輩）、招牌微甜、巧克力與沙茶。" },
+              { name: "其他海味伴手禮與琉冰", price: "魷魚約 $150｜脆肉紙約 $250", note: "厚切魷魚絲／煙燻魷魚、紅玉脆肉紙、手工海龜棒棒糖，以及隔壁「琉冰」手作海龜造型冰棒。" }
+            ]
+          },
           { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { id: "stop_day1_7a", groupLabel: "A組", displayNum: "7", name: "5人玻璃船", icon: "🛥️", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, note: "A組5人玻璃船", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
-          { id: "stop_day1_7b", groupLabel: "B組", displayNum: "7", name: "12人獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, note: "B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
-          { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
-          { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
+          {
+            id: "stop_day1_9_water",
+            detailTabType: "water",
+            waterActivities: [
+              { name: "A組：半潛艇玻璃船（免下水輕鬆賞海龜）", time: "全程約 40–50 分鐘（含報到與導覽）", cost: "全票約 $230–$260｜半票約 $130–$150", status: "🎁 含船票與保險" },
+              { name: "B組：海上獨木舟／透明獨木舟（親水體驗）", time: "全程約 1.5–2 小時（含換裝、教學、划行與沖洗）", cost: "一般 $600–$800｜透明 $800–$1,000", status: "💵 含救生衣、裝備、教練與保險" }
+            ],
+            waterGearTip: "【A組：半潛艇玻璃船】\n• 集合地點：白沙尾觀光港玻璃船碼頭（請提前 15 分鐘報到，易暈船者建議提前 30 分鐘服藥）。\n• 全程冷氣開放、不濕身，透過船艙兩側大面觀景窗直接欣賞海底珊瑚礁群、熱帶魚與綠蠵龜。\n\n【B組：海上獨木舟／透明獨木舟】\n• 由專業教練進行岸上操槳教學後出海划行，視海況巡航珊瑚礁海域尋找海龜蹤跡，教練會協助拍攝海上打卡美照。\n• 行前提醒：請穿著泳衣或快乾輕便衣物，攜帶毛巾、換洗衣物與海洋友善防曬乳。",
+            name: "水上活動（A組玻璃船 / B組獨木舟）",
+            icon: "🛥️",
+            isGroupSplit: true,
+            activeGroup: "a",
+            time: "15:15",
+            time2: "18:00",
+            rideMinutes: 14,
+            groups: {
+              a: {
+                name: "玻璃船",
+                icon: "🛥️",
+                time: "15:15",
+                time2: "16:40",
+                rideMinutes: 14,
+                note: "A組：半潛艇玻璃船（免下水輕鬆賞海龜）。搭乘特製底艙透明玻璃船出海，透過船艙兩側大面觀景窗欣賞珊瑚礁、熱帶魚與綠蠵龜，全程冷氣開放、不濕身。全程約 40–50 分鐘，請提前 15 分鐘至白沙尾觀光港玻璃船碼頭報到（易暈船者建議提前 30 分鐘服藥）。",
+                photo: "",
+                navQuery: "22.351520, 120.385309",
+                lat: 22.35152,
+                lng: 120.385309
+              },
+              b: {
+                name: "獨木舟",
+                icon: "🛶",
+                time: "16:20",
+                time2: "18:00",
+                rideMinutes: 14,
+                note: "B組：海上獨木舟／透明獨木舟（親水體驗）。由專業教練進行岸上操槳教學後出海划行，視海況巡航珊瑚礁海域尋找海龜蹤跡，教練會協助拍攝海上打卡美照。全程約 1.5–2 小時，請穿著泳衣或快乾輕便衣物，攜帶毛巾、換洗衣物與海洋友善防曬乳。",
+                photo: "",
+                navQuery: "22.351520, 120.385309",
+                lat: 22.35152,
+                lng: 120.385309
+              }
+            }
+          },
+          {
+            id: "stop_day1_10_stay",
+            name: "回謐之境民宿",
+            icon: "🏡",
+            isGroupSplit: true,
+            activeGroup: "a",
+            time: "16:50",
+            time2: "18:25",
+            rideMinutes: 10,
+            groups: {
+              a: {
+                name: "回謐之境民宿",
+                icon: "🏡",
+                time: "16:50",
+                time2: "18:25",
+                rideMinutes: 10,
+                note: "A組：回謐之境民宿梳洗休息，準備 18:30 晚餐會合。",
+                photo: "",
+                navQuery: "22.340148, 120.367374",
+                lat: 22.340148,
+                lng: 120.367374
+              },
+              b: {
+                name: "回謐之境民宿",
+                icon: "🏡",
+                time: "18:10",
+                time2: "18:25",
+                rideMinutes: 10,
+                note: "B組：回謐之境民宿稍作整理，準備 18:30 晚餐會合。",
+                photo: "",
+                navQuery: "22.340148, 120.367374",
+                lat: 22.340148,
+                lng: 120.367374
+              }
+            }
+          },
+          {
+            name: "家興BBQ晚餐",
+            groupLabel: "全員會合",
+            icon: "🔥",
+            photo: "",
+            photo2: "",
+            time: "18:30",
+            time2: "20:00",
+            rideMinutes: 6,
+            note: "小琉球高 CP 值平價海鮮燒烤吃到飽，採半戶外遮棚座位與桌邊炭火直烤。不收服務費，冷藏櫃分區擺放各式鮮魚、貝類、串物與醃漬肉品，自己動手烤節奏自在，適合多人聚餐大口吃海鮮。\n\n【收費標準與用餐提醒】\n• 收費價格：成人約 $450–$469／人｜兒童（3–12 歲）約 $250–$280／人（不收服務費）\n• 用餐限時：90 分鐘至 2 小時（依現場公告為準）\n• 付款方式：僅收現金\n• 營業時間：週一至週四 17:00–20:00｜週五至週日 17:00–21:30\n• 店家位置：屏東縣琉球鄉中興路（近琉球平台，訂位電話 08-861-3649；半戶外無冷氣建議穿輕便透氣衣物）",
+            navQuery: "22.339140, 120.368377",
+            lat: 22.33914,
+            lng: 120.368377,
+            detailTabType: "food",
+            foodAvgCost: "成人約 $450–$469｜兒童約 $250–$280",
+            foodPayMethod: "💵 僅收現金（不收服務費）",
+            foodItems: [
+              { name: "生猛海鮮區", price: "吃到飽內含", note: "每日依漁獲供應大顆帶殼牡蠣／生蠔、鮮蝦、小卷／魷魚、整尾秋刀魚、蛤蜊與魚下巴。" },
+              { name: "肉品與經典串物", price: "吃到飽內含", note: "醃漬豬肉片、雞胸肉（推薦搭配生菜包肉解膩）、雞翅、雞心、培根捲、甜不辣、米血與豆干。" },
+              { name: "蔬菜與熟食副餐", price: "吃到飽內含", note: "玉米筍、香菇、杏鮑菇、高麗菜、青椒與秋葵；自助吧另有白飯、烤吐司、古早味紅茶與消暑仙草凍無限取用。" }
+            ]
+          },
+          {
+            name: "逛市區・禾豐魷魚",
+            icon: "🦑",
+            photo: "",
+            photo2: "",
+            time: "20:15",
+            time2: "21:30",
+            rideMinutes: 0,
+            note: "小琉球老字號海味伴手禮名店，主打現場手工炭烤現壓魷魚片與多款海鮮零嘴。店家就位在白沙尾觀光港旁，常提供現烤熱呼呼試吃，炭香濃郁、口感鮮甜不死硬。\n\n【預估花費與採買提醒】\n• 人均預估：約 $300–$600（常見買五送一或滿額優惠）\n• 付款方式：僅收現金\n• 營業時間：每日約 08:30–21:00\n• 店家位置：屏東縣琉球鄉本福村三民路（近白沙尾觀光港；現烤魷魚片密封保存期限較短，建議拆封後盡快食用或冷藏）",
+            navQuery: "22.352614, 120.382329",
+            lat: 22.352614,
+            lng: 120.382329,
+            detailTabType: "food",
+            foodAvgCost: "約 $300–$600 / 人",
+            foodPayMethod: "💵 僅收現金",
+            foodItems: [
+              { name: "手工炭烤現壓魷魚片", price: "約 $150–200／包", note: "現烤後經機器壓延，保留炭火焦香與Ｑ彈咬勁，分原味與微辣口味。" },
+              { name: "碳烤魷魚絲／手撕魷魚", price: "約 $150–200／包", note: "絲絲分明、越嚼越香，適合追劇或坐船時解饞。" },
+              { name: "飛卷片／鱈魚香絲", price: "約 $150／包", note: "厚實帶海味鮮甜，長輩與小朋友接受度最高。" },
+              { name: "酥脆海味零嘴", price: "約 $150–250／包", note: "推薦刷嘴的小魚乾花生、櫻花蝦脆片與海苔脆片。" }
+            ]
+          }
         ],
         day2: [
-          { id: "stop_day2_1a", groupLabel: "A組", displayNum: "1", name: "6人深潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 0, note: "A組6人深潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { id: "stop_day2_1b", groupLabel: "B組", displayNum: "1", name: "9人浮潛找海龜", icon: "🏊", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 0, note: "B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
-          { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765 },
-          { id: "stop_day2_3a", groupLabel: "A組", displayNum: "3", name: "回謐之境民宿休息", icon: "🏡", photo: "", photo2: "", time: "11:10", time2: "11:30", rideMinutes: 5, note: "A組先回謐之境民宿放東西休息", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { id: "stop_day2_3b", groupLabel: "B組", displayNum: "3", name: "回謐之境民宿整裝", icon: "🏡", photo: "", photo2: "", time: "11:20", time2: "11:40", rideMinutes: 5, note: "B組稍後回民宿整裝出發", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
+          {
+            id: "stop_day2_1_dive",
+            displayNum: "1",
+            detailTabType: "water",
+            waterActivities: [
+              { name: "A組：體驗水肺深潛（一對一教練帶領，無證照可）", time: "全程約 2–2.5 小時（水下約 30–40 分）", cost: "約 $2,200–$2,500／人", status: "🎁 含重裝、防寒衣、拍照與保險" },
+              { name: "B組：潮間帶海域浮潛找海龜（親子與初學者首選）", time: "全程約 1.5–2 小時（海上約 50 分）", cost: "約 $350–$450／人", status: "🎁 含防寒衣、面鏡、拍照與保險" }
+            ],
+            waterGearTip: "【A組：體驗水肺深潛】\n• 無需潛水證照！出發前由專業教練講解耳壓平衡與呼吸技巧，全程採「一對一」教練戒護帶潛，下潛至約 6–10 公尺海底近距離觀察珊瑚礁與綠蠵龜，並附水下攝影紀錄。\n• 重要禁忌：深潛後 12–18 小時內不可搭乘飛機；若有氣喘、心臟病或重感冒鼻塞不建議參加。\n\n【B組：浮潛找海龜】\n• 換穿防寒衣與救生衣，由教練帶領拉著浮具游出珊瑚礁區（如花瓶岩、美人洞或杉福海域），低頭即可看見成群綠蠵龜在海藻區覓食與熱帶魚群。\n• 行前提醒：下水前嚴禁擦拭一般化學防曬乳（以免破壞珊瑚生態）；近視者可提前預約有度數浮潛面鏡。",
+            name: "海上活動（A組深潛 / B組浮潛）",
+            icon: "🤿",
+            isGroupSplit: true,
+            activeGroup: "a",
+            time: "08:00",
+            time2: "10:00",
+            rideMinutes: 0,
+            groups: {
+              a: {
+                name: "水肺深潛",
+                icon: "🤿",
+                time: "08:00",
+                time2: "10:00",
+                rideMinutes: 0,
+                note: "A組：體驗水肺深潛（一對一教練帶領，無證照可）。下潛至約 6–10 公尺海底近距離觀察珊瑚礁與綠蠵龜，附水下攝影紀錄。全程約 2–2.5 小時（水下約 30–40 分）。重要禁忌：深潛後 12–18 小時內不可搭乘飛機；若有氣喘、心臟病或重感冒鼻塞不建議參加。",
+                photo: "",
+                navQuery: "22.340228, 120.367379",
+                lat: 22.340228,
+                lng: 120.367379
+              },
+              b: {
+                name: "浮潛找海龜",
+                icon: "🏊",
+                time: "08:00",
+                time2: "10:00",
+                rideMinutes: 0,
+                note: "B組：潮間帶海域浮潛找海龜（親子與初學者首選）。由教練帶領拉著浮具游出珊瑚礁區，低頭即可看見成群綠蠵龜與熱帶魚群。全程約 1.5–2 小時（海上約 50 分）。下水前嚴禁擦拭一般化學防曬乳；近視者可提前預約有度數浮潛面鏡。",
+                photo: "",
+                navQuery: "22.340228, 120.367379",
+                lat: 22.340228,
+                lng: 120.367379
+              }
+            }
+          },
+          {
+            id: "stop_day2_2_shop",
+            displayNum: "2",
+            name: "12花浪捲採買",
+            icon: "🌀",
+            isGroupSplit: true,
+            activeGroup: "a",
+            time: "10:15",
+            time2: "11:10",
+            rideMinutes: 7,
+            groups: {
+              a: {
+                name: "12花浪捲採買",
+                icon: "🌀",
+                time: "10:15",
+                time2: "11:10",
+                rideMinutes: 7,
+                note: "文青風手工麻花捲專賣店，主打「減糖、低油、酥脆不黏牙」的創新口味（單包約 $70–$80），推薦明太子、海苔鹽味、焦糖海鹽、黑糖與起司。以現金為主，熱門口味下午容易售完建議提早採買。",
+                photo: "",
+                navQuery: "22.348500, 120.376500",
+                lat: 22.3485,
+                lng: 120.3765
+              },
+              b: {
+                name: "12花浪捲採買",
+                icon: "🌀",
+                time: "10:15",
+                time2: "11:10",
+                rideMinutes: 7,
+                note: "文青風手工麻花捲專賣店，主打「減糖、低油、酥脆不黏牙」的創新口味（單包約 $70–$80），推薦明太子、海苔鹽味、焦糖海鹽、黑糖與起司。以現金為主，熱門口味下午容易售完建議提早採買。",
+                photo: "",
+                navQuery: "22.348500, 120.376500",
+                lat: 22.3485,
+                lng: 120.3765
+              }
+            }
+          },
+          {
+            id: "stop_day2_3_stay",
+            displayNum: "3",
+            name: "回謐之境民宿",
+            icon: "🏡",
+            isGroupSplit: true,
+            activeGroup: "a",
+            time: "11:10",
+            time2: "11:40",
+            rideMinutes: 5,
+            groups: {
+              a: {
+                name: "回謐之境民宿休息",
+                icon: "🏡",
+                time: "11:10",
+                time2: "11:30",
+                rideMinutes: 5,
+                note: "A組先回謐之境民宿放東西休息",
+                photo: "",
+                navQuery: "22.340148, 120.367374",
+                lat: 22.340148,
+                lng: 120.367374
+              },
+              b: {
+                name: "回謐之境民宿整裝",
+                icon: "🏡",
+                time: "11:20",
+                time2: "11:40",
+                rideMinutes: 5,
+                note: "B組稍後回民宿整裝出發",
+                photo: "",
+                navQuery: "22.340148, 120.367374",
+                lat: 22.340148,
+                lng: 120.367374
+              }
+            }
+          },
+          {
+            name: "午餐吃梨小龍",
+            icon: "🥟",
+            photo: "",
+            photo2: "",
+            time: "11:40",
+            time2: "12:40",
+            rideMinutes: 11,
+            note: "小琉球超人氣文青風中式麵點與手工煎餃專賣店，空間明亮舒適有冷氣，主打皮薄酥脆的「冰花煎餃」、麻香過癮的「椒麻拌麵」與各式涼拌小菜，口味清爽不油膩。\n\n【預估花費與用餐提醒】\n• 人均預估：約 $120–$220\n• 付款方式：以現金為主（部分行動支付依現場公告）\n• 營業時間：11:00–14:00｜17:00–20:00（公休日依粉專公告）\n• 店家位置：屏東縣琉球鄉民生路商圈（近白沙尾觀光港；尖峰時段現點現煎需稍候 10–15 分鐘）",
+            navQuery: "22.342284, 120.372656",
+            lat: 22.342284,
+            lng: 120.372656,
+            detailTabType: "food",
+            foodAvgCost: "約 $120–$220 / 人",
+            foodPayMethod: "💵 以現金為主",
+            foodItems: [
+              { name: "招牌冰花煎餃", price: "約 $80–$100／份", note: "底部煎出金黃薄脆冰花，內餡多汁鮮甜（常見高麗菜鮮肉、玉米鮮肉或蝦仁口味）。" },
+              { name: "椒麻拌麵／蔥油拌麵", price: "約 $65–$85", note: "Ｑ彈手打麵條裹滿特製花椒辣油與麻醬香氣，微麻不嗆喉。" },
+              { name: "酸辣湯／貢丸湯", price: "約 $40–$50", note: "搭配煎餃與乾麵的經典湯品，用料實在。" },
+              { name: "特色小菜與冷飲", price: "約 $40–$60", note: "推薦爽脆入味的涼拌小黃瓜、台式泡菜與古早味冷泡茶。" }
+            ]
+          },
           { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
           { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
-          { name: "海找冰吃冰", icon: "🍧", photo: "", photo2: "", time: "14:05", time2: "14:45", rideMinutes: 5, note: "海景第一排吃冰消暑", navQuery: "22.324279, 120.363952", lat: 22.324279, lng: 120.363952 },
+          {
+            name: "海找冰吃冰",
+            icon: "🍨",
+            photo: "",
+            photo2: "",
+            time: "14:05",
+            time2: "14:45",
+            rideMinutes: 5,
+            note: "隱藏在厚石海岸旁的秘境海景冰店，擁有零遮蔽海景第一排木棧平台，可一邊吹海風、俯瞰湛藍大海與老鼠岩，一邊享用造型吸睛的手作冰淇淋與氣泡飲。\n\n【預估花費與入店規定】\n• 人均預估：約 $110–$220（6 歲以上每人低消 $100）\n• 付款方式：僅收現金（掃描 QR Code 點餐後至櫃台結帳）\n• 營業時間：週一、週三至週日 10:00–17:30（週二公休，且下雨天必公休）\n• 店家位置：屏東縣琉球鄉南福村忠孝路 1 巷 1-12 號（全區戶外露天座位，限時 90 分鐘，無開放預約需現場候位）",
+            navQuery: "22.324279, 120.363952",
+            lat: 22.324279,
+            lng: 120.363952,
+            detailTabType: "food",
+            foodAvgCost: "約 $110–$220 / 人（低消 $100）",
+            foodPayMethod: "💵 僅收現金",
+            foodItems: [
+              { name: "海找冰淇淋", price: "約 $110", note: "鎮店招牌！綿密冰淇淋底部鋪滿香脆玉米脆片，頂端放上超好拍的「美人魚尾巴」與「小海龜」造型巧克力（常見芒果、鮮奶、焦糖布丁、優格）。" },
+              { name: "沁涼特調飲品", price: "約 $100–$150", note: "漸層海洋藍的「海洋甜心氣泡飲」、拿鐵咖啡與現泡冷萃好茶。" },
+              { name: "輕食點心", price: "依現場價目", note: "瑪格麗特披薩與炸物拼盤。" }
+            ]
+          },
           { name: "紅番石", icon: "😎", photo: "", photo2: "", time: "14:50", time2: "15:25", rideMinutes: 6, note: "奇岩合影（注意路上車輛）", navQuery: "22.322815, 120.361171", lat: 22.322815, lng: 120.361171 },
-          { name: "小本愛玉旗艦店", icon: "🍹", photo: "", photo2: "", time: "15:30", time2: "16:15", rideMinutes: 5, note: "海龜造型愛玉＋吹冷氣", navQuery: "22.328093, 120.358627", lat: 22.328093, lng: 120.358627 },
+          {
+            name: "小本愛玉旗艦店",
+            icon: "🐢",
+            photo: "",
+            photo2: "",
+            time: "15:30",
+            time2: "16:15",
+            rideMinutes: 5,
+            note: "以台灣野生愛玉搭配超萌「立體綠蠵龜造型愛玉凍」聞名的質感甜品店，店內冷氣涼爽、座位寬敞，是環島曬太陽後最消暑的下午茶休息站。\n\n【預估花費與用餐提醒】\n• 人均預估：約 $75–$100（內用通常有每人低消一份餐點或飲品規定）\n• 付款方式：僅收現金\n• 營業時間：每日約 09:30–17:30\n• 店家位置：屏東縣琉球鄉信義路 1 號（近厚石裙礁；天然愛玉放置過久會自然出水，建議上桌拍照後盡快享用）",
+            navQuery: "22.328093, 120.358627",
+            lat: 22.328093,
+            lng: 120.358627,
+            detailTabType: "food",
+            foodAvgCost: "約 $75–$100 / 人",
+            foodPayMethod: "💵 僅收現金",
+            foodItems: [
+              { name: "檸檬海龜愛玉", price: "約 $75", note: "經典必點！現榨屏東九如檸檬汁搭配手洗天然愛玉與立體小海龜，酸甜清爽最解渴。" },
+              { name: "百香果海龜愛玉", price: "約 $80", note: "濃郁百香果果粒搭配滑嫩愛玉，酸甜果香層次豐富。" },
+              { name: "粉圓／芋圓海龜愛玉", price: "約 $85–$95", note: "加入Ｑ彈手工芋圓、地瓜圓與珍珠，口感飽足有嚼勁。" },
+              { name: "綜合水果愛玉／冬瓜檸檬愛玉", price: "約 $85–$95", note: "適合喜歡豐富配料或偏好溫和甜度的人。" }
+            ]
+          },
           { name: "蛤板灣威尼斯沙灘", icon: "🏖️", photo: "", photo2: "", time: "16:20", time2: "17:20", rideMinutes: 7, note: "下午光線最美、貝殼沙灘踩水", navQuery: "22.334341, 120.359962", lat: 22.334341, lng: 120.359962 },
-          { name: "Sea Daze 夕陽晚餐", icon: "🍝", photo: "", photo2: "", time: "17:30", time2: "19:30", rideMinutes: 0, note: "西岸海景第一排看夕陽晚餐", navQuery: "22.342705, 120.363623", lat: 22.342705, lng: 120.363623 }
+          {
+            name: "Sea Daze 夕陽晚餐",
+            icon: "🌅",
+            photo: "",
+            photo2: "",
+            time: "17:30",
+            time2: "19:30",
+            rideMinutes: 0,
+            note: "小琉球最具代表性的海景第一排沙灘餐酒館，坐擁無敵海景與絕美夕陽視角，提供木棧平台、懶骨頭與南洋度假風露天座位，適合吹海風聽音樂享用餐酒。\n\n【預估花費與訂位提醒】\n• 人均預估：約 $350–$650（通常加收 10% 服務費）\n• 付款方式：現金、信用卡（依現場結帳規範為準）\n• 營業時間：每日約 16:00–00:00\n• 店家位置：屏東縣琉球鄉肚仔坪路 13 號（夕陽黃金時段 17:00–18:30 務必提前預約，海邊入夜風涼建議帶薄外套）",
+            navQuery: "22.342705, 120.363623",
+            lat: 22.342705,
+            lng: 120.363623,
+            detailTabType: "food",
+            foodAvgCost: "約 $350–$650 / 人（+10% 服務費）",
+            foodPayMethod: "💳 現金／信用卡",
+            foodItems: [
+              { name: "手作美式漢堡／熱狗堡", price: "約 $260–$360", note: "厚實多汁手打牛肉排搭配現炸薯條，份量十足。" },
+              { name: "派對炸物拼盤／水牛城辣雞翅", price: "約 $250–$420", note: "含洋蔥圈、雞塊、薯條與酥脆雞翅，適合多人共享配酒。" },
+              { name: "義式薄皮披薩／墨西哥脆餅", price: "約 $280–$380", note: "酥脆餅皮鋪滿濃郁起司與餡料。" },
+              { name: "海島特調與無酒精飲品", price: "約 $150–$320", note: "多款熱帶水果調酒、精釀啤酒、無酒精海洋氣泡飲、現打果汁與咖啡。" }
+            ]
+          }
         ],
         day3: [
           { name: "謐之境退房寄行李", icon: "🏡", photo: "", photo2: "", time: "08:30", time2: "09:20", rideMinutes: 0, note: "聯絡車行載行李至碼頭、證件隨身", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "澎坊免稅商店", icon: "🛍️", photo: "", photo2: "", time: "09:40", time2: "10:45", rideMinutes: 14, note: "開船前1小時完成免稅結帳", navQuery: "22.352325, 120.384639", lat: 22.352325, lng: 120.384639 },
+          {
+            name: "澎坊免稅商店",
+            icon: "🛍️",
+            photo: "",
+            photo2: "",
+            time: "09:40",
+            time2: "10:45",
+            rideMinutes: 14,
+            note: "白沙尾觀光港正對面，全館冷氣強勁舒適，適合回程搭船前吹冷氣採買免稅菸酒、專櫃美妝香氛、太陽眼鏡與伴手禮。\n\n• 結帳須知：須出示「身分證（外籍持護照）」與「回程船票資訊」，結帳後至碼頭提貨窗口領取（建議最晚開船前 20–30 分鐘完成結帳；可刷卡、行動支付與現金）。",
+            navQuery: "22.352325, 120.384639",
+            lat: 22.352325,
+            lng: 120.384639
+          },
           { name: "還機車＆提領免稅品", icon: "🔑", photo: "", photo2: "", time: "10:50", time2: "11:40", rideMinutes: 4, note: "11:00 憑證件碼頭提領免稅品", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 },
           { name: "白沙尾登船返東港", icon: "🚢", photo: "", photo2: "", time: "12:00", time2: "12:30", rideMinutes: 5, note: "搭乘 12:00 東琉線船班返回東港", navQuery: "22.352200, 120.381800", lat: 22.3522, lng: 120.3818 }
         ]
@@ -3122,6 +3972,51 @@
     let rosterDay = "day1"; // "day1" | "day2" | "stay"
     let ferryTab = "boat"; // "boat" | "moto"
     let checklistTab = "pack"; // "pack" | "emergency"
+
+    // 全站 / 跨站連動的分組頁籤狀態（預設 A組）
+    let activeGroupByDay = { day1: "a", day2: "a", day3: "a" };
+    function getStopActiveGroup(stop, dayKey) {
+      if (dayKey && activeGroupByDay[dayKey]) return activeGroupByDay[dayKey];
+      return (stop && stop.activeGroup === "b") ? "b" : "a";
+    }
+    function getEffectiveStopData(stop, dayKey, groupKey) {
+      if (!stop || !stop.isGroupSplit || !stop.groups) return stop;
+      const gKey = groupKey || getStopActiveGroup(stop, dayKey);
+      const g = stop.groups[gKey] || stop.groups.a || {};
+      return Object.assign({}, stop, {
+        name: g.name || stop.name || "",
+        icon: g.icon || stop.icon || (gKey === "b" ? "🛶" : "🛥️"),
+        time: g.time || stop.time || "",
+        time2: g.time2 || stop.time2 || "",
+        rideMinutes: (g.rideMinutes !== undefined && g.rideMinutes !== "") ? Number(g.rideMinutes) : (Number(stop.rideMinutes) || 0),
+        note: g.note !== undefined ? g.note : (stop.note || ""),
+        photo: g.photo !== undefined ? g.photo : (stop.photo || ""),
+        navQuery: g.navQuery || stop.navQuery || "",
+        lat: (g.lat !== undefined && g.lat !== "") ? g.lat : stop.lat,
+        lng: (g.lng !== undefined && g.lng !== "") ? g.lng : stop.lng,
+        _resolvedGroup: gKey
+      });
+    }
+    function setThumbWithFallback(thumbEl, photoUrl, fallbackIcon, altText) {
+      thumbEl.innerHTML = "";
+      thumbEl.classList.remove("is-img-fallback");
+      const src = normalizeImageUrl(photoUrl || "");
+      if (src) {
+        const im = document.createElement("img");
+        im.src = src;
+        im.alt = altText || "";
+        im.referrerPolicy = "no-referrer";
+        im.onerror = function() {
+          im.style.display = "none";
+          thumbEl.classList.add("is-img-fallback");
+          thumbEl.textContent = fallbackIcon || "📍";
+        };
+        thumbEl.appendChild(im);
+      } else {
+        thumbEl.textContent = fallbackIcon || "📍";
+      }
+    }
+
     let editTabUnlocked = false;
     let routeTapCount = 0;
     let routeTapTimer = null;
@@ -3816,14 +4711,16 @@
       return Math.max(0, Math.min(Math.max(0, dayStops.length - 1), idx));
     }
 
-    function openGuideStopModal(stop, stopIdx, dayKey, stopId) {
+    function openGuideStopModal(stop, stopIdx, dayKey, stopId, groupKey) {
       if (!stop) return;
       const old = document.getElementById("guide3dStopModal");
       if (old) old.remove();
       const dayStops = (cloudRouteState.days && cloudRouteState.days[dayKey]) || [stop];
       const resolvedIdx = findStopIndexByIdOrIdx(dayKey, stopId || (stop && stop.id), stopIdx);
       const curIdx = resolvedIdx >= 0 ? resolvedIdx : Math.max(0, Math.min(dayStops.length - 1, Number(stopIdx) || 0));
-      stop = dayStops[curIdx] || stop;
+      const rawStop = dayStops[curIdx] || stop;
+      const resolvedGroupKey = groupKey || (rawStop && rawStop.isGroupSplit ? getStopActiveGroup(rawStop, dayKey) : null);
+      stop = (rawStop && rawStop.isGroupSplit) ? getEffectiveStopData(rawStop, dayKey, resolvedGroupKey) : rawStop;
 
       const backdrop = document.createElement("div");
       backdrop.id = "guide3dStopModal";
@@ -3835,7 +4732,10 @@
       const head = document.createElement("div");
       head.className = "guide3d-modal-head";
       const _modalDispNum = (stop.displayNum !== undefined && String(stop.displayNum).trim() !== "") ? String(stop.displayNum).trim() : (curIdx + 1);
-      head.innerHTML = `<div class="guide3d-modal-title"><span class="guide3d-modal-step-badge">${stop.icon || "📍"} 第 ${_modalDispNum} 站・詳情</span><span>${cleanStopName(stop, curIdx)}</span></div>`;
+      const _modalGroupBadge = (rawStop && rawStop.isGroupSplit)
+        ? `<span class="guide3d-pill ${resolvedGroupKey === "b" ? "guide3d-pill-b" : "guide3d-pill-a"}" style="font-size:13px;padding:2px 8px;">${resolvedGroupKey === "b" ? "🟠 B組" : "🔵 A組"}</span>`
+        : "";
+      head.innerHTML = `<div class="guide3d-modal-title"><span class="guide3d-modal-step-badge">${stop.icon || "📍"} 第 ${_modalDispNum} 站・詳情</span>${_modalGroupBadge}<span>${cleanStopName(stop, curIdx)}</span></div>`;
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "guide3d-modal-close";
@@ -3857,13 +4757,47 @@
       const body = document.createElement("div");
       body.className = "guide3d-modal-body";
 
+      const detailTabType = rawStop.detailTabType || stop.detailTabType || "none";
+      const hasExtraTab = (detailTabType === "water" || detailTabType === "food");
+      const tab1Panel = document.createElement("div");
+      tab1Panel.className = "detail-tab-panel";
+      const tab2Panel = document.createElement("div");
+      tab2Panel.className = "detail-tab-panel";
+      tab2Panel.hidden = true;
+
+      if (hasExtraTab) {
+        const tabBar = document.createElement("div");
+        tabBar.className = "detail-tab-bar";
+        const t1Btn = document.createElement("button");
+        t1Btn.type = "button";
+        t1Btn.className = "detail-tab-btn active";
+        t1Btn.textContent = detailTabType === "water" ? "📍 報到與介紹" : "📍 餐廳與介紹";
+        const t2Btn = document.createElement("button");
+        t2Btn.type = "button";
+        t2Btn.className = "detail-tab-btn";
+        t2Btn.textContent = detailTabType === "water" ? "🤿 活動項目與費用時間" : "🍽️ 餐點品項與費用";
+        t1Btn.addEventListener("click", () => {
+          t1Btn.classList.add("active"); t2Btn.classList.remove("active");
+          tab1Panel.hidden = false; tab2Panel.hidden = true;
+        });
+        t2Btn.addEventListener("click", () => {
+          t2Btn.classList.add("active"); t1Btn.classList.remove("active");
+          tab2Panel.hidden = false; tab1Panel.hidden = true;
+        });
+        tabBar.append(t1Btn, t2Btn);
+        body.appendChild(tabBar);
+      }
+      const mainTarget = hasExtraTab ? tab1Panel : body;
+
       // 主視覺圖片（如有）
       const pSrc = normalizeImageUrl(stop.photo || stop.photo2 || "");
       if (pSrc) {
         const im = document.createElement("img");
         im.className = "guide3d-modal-photo";
         im.src = pSrc;
-        body.appendChild(im);
+        im.referrerPolicy = "no-referrer";
+        im.onerror = function() { im.style.display = "none"; };
+        mainTarget.appendChild(im);
       }
 
       // 下方整合資訊框（第一行直接合併時間，取消中間獨立時間白框）
@@ -3933,7 +4867,7 @@
         infoBox.appendChild(noteEl);
       }
 
-      body.appendChild(infoBox);
+      mainTarget.appendChild(infoBox);
 
       // 自訂詳情卡區塊（可於編輯模式新增／調整／排序／刪除）
       const detailBlocks = Array.isArray(stop.detailBlocks) ? stop.detailBlocks : [];
@@ -3959,7 +4893,7 @@
           }
           blocksWrap.appendChild(bCard);
         });
-        body.appendChild(blocksWrap);
+        mainTarget.appendChild(blocksWrap);
       }
 
       // 滿版立體大導航按鈕
@@ -3971,7 +4905,81 @@
       navBtn.textContent = "📍 開啟機車導航";
       navBtn.addEventListener("click", () => openGoogleMotorbikeNavigation(stop));
       actionWrap.appendChild(navBtn);
-      body.appendChild(actionWrap);
+      mainTarget.appendChild(actionWrap);
+
+      if (hasExtraTab) {
+        if (detailTabType === "water") {
+          const wList = Array.isArray(rawStop.waterActivities) ? rawStop.waterActivities : [];
+          if (wList.length > 0) {
+            const listEl = document.createElement("div");
+            listEl.className = "water-act-list";
+            wList.forEach(item => {
+              if (!item || !item.name) return;
+              const stText = item.status || "💵 現場自付";
+              const stCls = /已付/.test(stText) ? "is-paid" : (/套裝|內含|已含/.test(stText) ? "is-included" : "is-onsite");
+              const c = document.createElement("div");
+              c.className = "water-act-card";
+              c.innerHTML = `
+                <div class="water-act-header">
+                  <span class="water-act-name">${String(item.name).replace(/</g,"&lt;")}</span>
+                  <span class="water-status-badge ${stCls}">${String(stText).replace(/</g,"&lt;")}</span>
+                </div>
+                <div class="water-act-meta">
+                  <span>🕒 ${String(item.time || "依現場通知").replace(/</g,"&lt;")}</span>
+                  <span>💰 ${String(item.cost || "依方案").replace(/</g,"&lt;")}</span>
+                </div>
+              `;
+              listEl.appendChild(c);
+            });
+            tab2Panel.appendChild(listEl);
+          } else {
+            const emp = document.createElement("div");
+            emp.className = "guide3d-modal-note-line";
+            emp.textContent = "目前尚未填寫水上活動明細。";
+            tab2Panel.appendChild(emp);
+          }
+          const gearTip = String(rawStop.waterGearTip || "").trim();
+          if (gearTip) {
+            const gBox = document.createElement("div");
+            gBox.className = "water-gear-box";
+            gBox.innerHTML = `<div class="water-gear-title">🎒 裝備與行前提醒</div><div class="water-gear-body">${gearTip.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`;
+            tab2Panel.appendChild(gBox);
+          }
+        } else if (detailTabType === "food") {
+          const avgCost = String(rawStop.foodAvgCost || "").trim();
+          const payMethod = String(rawStop.foodPayMethod || "💵 現場各自點餐").trim();
+          const banner = document.createElement("div");
+          banner.className = "food-summary-banner";
+          banner.innerHTML = `<span class="food-avg-cost">💰 預估人均：${(avgCost || "依實際點餐").replace(/</g,"&lt;")}</span><span class="food-pay-badge">${payMethod.replace(/</g,"&lt;")}</span>`;
+          tab2Panel.appendChild(banner);
+
+          const fList = Array.isArray(rawStop.foodItems) ? rawStop.foodItems : [];
+          if (fList.length > 0) {
+            const mList = document.createElement("div");
+            mList.className = "food-menu-list";
+            fList.forEach(item => {
+              if (!item || !item.name) return;
+              const mc = document.createElement("div");
+              mc.className = "food-menu-item";
+              mc.innerHTML = `
+                <div class="food-menu-top">
+                  <span class="food-menu-name">${String(item.name).replace(/</g,"&lt;")}</span>
+                  <span class="food-menu-price">${String(item.price || "").replace(/</g,"&lt;")}</span>
+                </div>
+                ${item.note ? `<div class="food-menu-note">${String(item.note).replace(/</g,"&lt;")}</div>` : ""}
+              `;
+              mList.appendChild(mc);
+            });
+            tab2Panel.appendChild(mList);
+          } else {
+            const emp = document.createElement("div");
+            emp.className = "guide3d-modal-note-line";
+            emp.textContent = "目前尚未填寫餐點品項明細。";
+            tab2Panel.appendChild(emp);
+          }
+        }
+        body.append(tab1Panel, tab2Panel);
+      }
 
       const navRow = document.createElement("div");
       navRow.className = "guide3d-modal-nav-row";
@@ -4801,7 +5809,7 @@
         const rawT2 = String(st.time2 || "").trim();
         const isAbTime = /A\s*組/i.test(rawT1) && /B\s*組/i.test(rawT2);
 
-        if (abNameMatch) {
+        if (!st.isGroupSplit && abNameMatch) {
           const abRow = document.createElement("div");
           abRow.className = "guide3d-strip-ab-row";
 
@@ -4932,6 +5940,155 @@
           return;
         }
 
+        if (st.isGroupSplit && st.groups) {
+          const curGrp = getStopActiveGroup(st, guideDay);
+          const effStop = getEffectiveStopData(st, guideDay, curGrp);
+          const effName = cleanStopName(effStop, sIdx);
+          const effT1 = String(effStop.time || "").trim();
+          const effT2 = String(effStop.time2 || "").trim();
+          const effRide = Number(effStop.rideMinutes);
+
+          const cardRow = document.createElement("div");
+          cardRow.className = "guide3d-strip-card is-ab-tab-card " +
+            (curGrp === "b" ? "active-group-b" : "active-group-a") +
+            (isHere ? " is-current-here" : "") +
+            (isCompleted ? " is-completed" : "");
+
+          // Top Dual Tab Switcher
+          const tabBar = document.createElement("div");
+          tabBar.className = "ab-tab-switcher";
+          const btnA = document.createElement("button");
+          btnA.type = "button";
+          btnA.className = "ab-tab-btn is-btn-a" + (curGrp === "a" ? " active" : "");
+          btnA.innerHTML = "🔵 A組";
+          btnA.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            activeGroupByDay[guideDay] = "a";
+            const prevScroll = document.querySelector(".guide3d-strip-list")?.scrollTop || 0;
+            renderGuide3dPage();
+            const listEl = document.querySelector(".guide3d-strip-list");
+            if (listEl) listEl.scrollTop = prevScroll;
+          });
+
+          const btnB = document.createElement("button");
+          btnB.type = "button";
+          btnB.className = "ab-tab-btn is-btn-b" + (curGrp === "b" ? " active" : "");
+          btnB.innerHTML = "🟠 B組";
+          btnB.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            activeGroupByDay[guideDay] = "b";
+            const prevScroll = document.querySelector(".guide3d-strip-list")?.scrollTop || 0;
+            renderGuide3dPage();
+            const listEl = document.querySelector(".guide3d-strip-list");
+            if (listEl) listEl.scrollTop = prevScroll;
+          });
+          tabBar.append(btnA, btnB);
+
+          const mainRow = document.createElement("div");
+          mainRow.className = "guide3d-strip-card-main";
+
+          const numBadge = document.createElement("span");
+          numBadge.className = "guide3d-strip-num";
+          const customStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : String(sIdx + 1);
+          numBadge.textContent = isCompleted ? "✓" : customStopNum;
+
+          const thumb = document.createElement("div");
+          thumb.className = "guide3d-strip-thumb";
+          setThumbWithFallback(thumb, effStop.photo, effStop.icon || (curGrp === "b" ? "🛶" : "🛥️"), effName);
+
+          const leftGroup = document.createElement("div");
+          leftGroup.className = "guide3d-strip-left";
+          leftGroup.append(numBadge, thumb);
+
+          const meta = document.createElement("div");
+          meta.className = "guide3d-strip-meta";
+
+          const timeRow = document.createElement("div");
+          timeRow.className = "guide3d-strip-time-row";
+          const gBadge = document.createElement("span");
+          gBadge.className = "guide3d-strip-ab-badge";
+          gBadge.style.background = curGrp === "b" ? "#ea580c" : "#0284c7";
+          gBadge.textContent = curGrp === "b" ? "B組" : "A組";
+          timeRow.appendChild(gBadge);
+
+          const tEl = document.createElement("span");
+          tEl.className = "guide3d-strip-time";
+          tEl.textContent = effT1 ? `🕒 ${effT1}${effT2 ? "～" + effT2 : ""}` : "🕒 待定";
+          timeRow.appendChild(tEl);
+
+          if (isHere) {
+            const nowTag = document.createElement("span");
+            nowTag.className = "guide3d-strip-now-tag";
+            nowTag.textContent = "NOW";
+            timeRow.appendChild(nowTag);
+          }
+
+          const nEl = document.createElement("div");
+          nEl.className = "guide3d-strip-name";
+          nEl.textContent = stripDurationForCard(effName);
+          meta.append(timeRow, nEl);
+
+          const navBtn = document.createElement("button");
+          navBtn.type = "button";
+          navBtn.className = "guide3d-strip-nav-btn is-action";
+          navBtn.textContent = (Number.isFinite(effRide) && effRide > 0) ? `🛵 ${effRide}分` : "🛵 導航";
+          navBtn.title = `導航至 ${effName}（${curGrp === "b" ? "B組" : "A組"}）`;
+          navBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            openGoogleMotorbikeNavigation(effStop);
+          });
+
+          const actionCol = document.createElement("div");
+          actionCol.className = "guide3d-strip-actions";
+          actionCol.append(navBtn);
+
+          mainRow.append(leftGroup, meta, actionCol);
+          cardRow.append(tabBar, mainRow);
+
+          if (isEditMode && showCardEditButtons) {
+            const editStrip = document.createElement("div");
+            editStrip.className = "stop-edit-strip";
+            const eb = document.createElement("button");
+            eb.type = "button"; eb.className = "stop-edit-btn"; eb.textContent = "✏️ 編輯 A/B 組";
+            eb.addEventListener("click", (ev) => { ev.stopPropagation(); openStopEditorModal(sIdx, guideDay, st.id); });
+            const db = document.createElement("button");
+            db.type = "button"; db.className = "stop-edit-btn is-del"; db.textContent = "🗑️ 刪除";
+            db.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (confirm(`確定刪除此分組站點嗎？`)) {
+                cloudRouteState.days[guideDay].splice(sIdx, 1);
+                saveLocalState("🗑️ 已刪除站點");
+                renderGuide3dPage();
+              }
+            });
+            editStrip.append(eb, db);
+            cardRow.appendChild(editStrip);
+          }
+
+          if (!st.id) st.id = `stop_${guideDay}_${sIdx}_${Date.now()}`;
+          cardRow.dataset.stopId = st.id;
+          cardRow.dataset.stopIdx = String(sIdx);
+          cardRow.style.cursor = "pointer";
+          cardRow.addEventListener("click", () => {
+            const realIdx = findStopIndexByIdOrIdx(guideDay, st.id, sIdx);
+            const targetStop = ((cloudRouteState.days && cloudRouteState.days[guideDay]) || [])[realIdx] || st;
+            if (isAdmin) {
+              cloudRouteState.activeDay = guideDay;
+              cloudRouteState.selectedStopIdx = realIdx;
+              cloudRouteState.selectedStopId = targetStop.id;
+              const prevScroll = document.querySelector(".guide3d-strip-list")?.scrollTop || 0;
+              renderGuide3dPage();
+              const listEl = document.querySelector(".guide3d-strip-list");
+              if (listEl) listEl.scrollTop = prevScroll;
+              pushCloudState(cloudRouteState, `📍 已同步目前站點：第 ${realIdx + 1} 站`);
+            }
+            openGuideStopModal(targetStop, realIdx, guideDay, targetStop.id, curGrp);
+          });
+
+          list.appendChild(cardRow);
+          return;
+        }
+
         const catClass = getTileCatClass(cleanName);
         const thumbPhoto = normalizeImageUrl(st.photo || st.photo2 || "");
 
@@ -4942,15 +6099,7 @@
 
         const thumb = document.createElement("div");
         thumb.className = "guide3d-strip-thumb";
-        if (thumbPhoto) {
-          const im = document.createElement("img");
-          im.src = thumbPhoto;
-          im.alt = cleanName;
-          im.referrerPolicy = "no-referrer";
-          thumb.appendChild(im);
-        } else {
-          thumb.textContent = st.icon || "📍";
-        }
+        setThumbWithFallback(thumb, thumbPhoto, st.icon || "📍", cleanName);
 
         const meta = document.createElement("div");
         meta.className = "guide3d-strip-meta";
@@ -4980,8 +6129,13 @@
         if (st.groupLabel && String(st.groupLabel).trim()) {
           const gBadge = document.createElement("span");
           gBadge.className = "guide3d-strip-ab-badge";
-          if (/B/i.test(st.groupLabel)) gBadge.style.background = "#ea580c";
-          gBadge.textContent = String(st.groupLabel).trim();
+          const _gl = String(st.groupLabel).trim();
+          if (/全員會合|會合/.test(_gl)) {
+            gBadge.className = "guide3d-strip-reunion-badge";
+          } else if (/B/i.test(_gl)) {
+            gBadge.style.background = "#ea580c";
+          }
+          gBadge.textContent = _gl;
           timeRow.appendChild(gBadge);
         }
 
@@ -5042,7 +6196,38 @@
         const leftGroup = document.createElement("div");
         leftGroup.className = "guide3d-strip-left";
         leftGroup.append(numBadge, thumb);
-        cardRow.append(leftGroup, meta, actionCol);
+        if (isEditMode && showCardEditButtons) {
+          cardRow.classList.add("is-edit-layout");
+          const mainRow = document.createElement("div");
+          mainRow.className = "guide3d-strip-card-main";
+          mainRow.append(leftGroup, meta, actionCol);
+          const editStrip = document.createElement("div");
+          editStrip.className = "stop-edit-strip";
+          const eb = document.createElement("button");
+          eb.type = "button";
+          eb.className = "stop-edit-btn";
+          eb.textContent = "✏️ 編輯";
+          eb.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openStopEditorModal(sIdx, guideDay, st.id);
+          });
+          const db = document.createElement("button");
+          db.type = "button";
+          db.className = "stop-edit-btn is-del";
+          db.textContent = "🗑️ 刪除";
+          db.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (confirm(`確定刪除「${cleanName}」嗎？`)) {
+              cloudRouteState.days[guideDay].splice(sIdx, 1);
+              saveLocalState("🗑️ 已刪除站點");
+              renderGuide3dPage();
+            }
+          });
+          editStrip.append(eb, db);
+          cardRow.append(mainRow, editStrip);
+        } else {
+          cardRow.append(leftGroup, meta, actionCol);
+        }
         list.appendChild(cardRow);
       });
 
@@ -5238,7 +6423,7 @@
         : -1;
       const isNew = (resolvedIdx < 0 || resolvedIdx >= dayStops.length);
       const st = isNew
-        ? { id: `stop_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: "", icon: "📍", photo: "", photo2: "", time: "10:00", time2: "11:00", rideMinutes: 5, note: "", navQuery: "", lat: 22.345, lng: 120.375 }
+        ? { id: `stop_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: "", icon: "📍", photo: "", photo2: "", time: "10:00", time2: "11:00", rideMinutes: 5, note: "", navQuery: "", lat: 22.345, lng: 120.375, isGroupSplit: false }
         : Object.assign({}, dayStops[resolvedIdx]);
       if (!st.id) st.id = `stop_${dayKey}_${resolvedIdx}_${Date.now()}`;
       stopIdx = isNew ? -1 : resolvedIdx;
@@ -5267,64 +6452,189 @@
         return `<option value="${i}"${i === defaultPos ? " selected" : ""}>${escAttr(labelText)}</option>`;
       }).join("");
 
+      const isSplitInit = Boolean(st.isGroupSplit);
+      const gA = (st.groups && st.groups.a) ? st.groups.a : {
+        name: st.name || "",
+        icon: st.icon || "🛥️",
+        time: st.time || "10:00",
+        time2: st.time2 || "11:00",
+        rideMinutes: st.rideMinutes != null ? st.rideMinutes : 0,
+        note: st.note || "",
+        photo: st.photo || "",
+        navQuery: st.navQuery || (st.lat && st.lng ? `${st.lat}, ${st.lng}` : ""),
+        lat: st.lat,
+        lng: st.lng
+      };
+      const gB = (st.groups && st.groups.b) ? st.groups.b : {
+        name: st.name || "",
+        icon: st.icon || "🛶",
+        time: st.time || "10:00",
+        time2: st.time2 || "11:00",
+        rideMinutes: st.rideMinutes != null ? st.rideMinutes : 0,
+        note: st.note || "",
+        photo: st.photo2 || st.photo || "",
+        navQuery: st.navQuery || (st.lat && st.lng ? `${st.lat}, ${st.lng}` : ""),
+        lat: st.lat,
+        lng: st.lng
+      };
+
       const html = `
+        <div class="edit-field" style="background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:12px;padding:10px 12px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#0369a1;margin:0;">
+            <input type="checkbox" id="efIsGroupSplit" ${isSplitInit ? "checked" : ""} style="width:19px;height:19px;" />
+            <span>☑️ 啟用 A組 / B組 分開進行（站點內頁籤切換）</span>
+          </label>
+        </div>
+
         <div class="edit-field">
           <label>排列順序／移動位置</label>
           <select id="efOrderIdx">${orderOptionsHtml}</select>
         </div>
+
         <div class="edit-row-2">
           <div class="edit-field">
             <label>圓型號碼（留空自動編號）</label>
             <input type="text" id="efDisplayNum" value="${escAttr(st.displayNum !== undefined ? st.displayNum : "")}" placeholder="預設：${isNew ? (dayStops.length + 1) : (stopIdx + 1)}" />
           </div>
           <div class="edit-field">
-            <label>圖示 (Emoji)</label>
-            <input type="text" id="efIcon" value="${escAttr(st.icon || "📍")}" />
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:20px;">
+              <input type="checkbox" id="efNow" ${isCurrentNow ? "checked" : ""} style="width:18px;height:18px;" />
+              <span>設為 NOW 目前站點</span>
+            </label>
           </div>
         </div>
-        <div class="edit-row-2">
+
+        <div id="efSingleFieldsWrap" style="display:${isSplitInit ? "none" : "flex"};flex-direction:column;gap:10px;">
+          <div class="edit-row-2">
+            <div class="edit-field">
+              <label>組別標籤（選填，如 A組、B組）</label>
+              <input type="text" id="efGroupLabel" value="${escAttr(st.groupLabel || "")}" placeholder="留空為全員，或填 A組 / B組" />
+            </div>
+            <div class="edit-field">
+              <label>車程時間（幾分）</label>
+              <input type="number" id="efRide" min="0" value="${escAttr(st.rideMinutes != null ? st.rideMinutes : 0)}" />
+            </div>
+          </div>
+          <div class="edit-row-2">
+            <div class="edit-field">
+              <label>站點名稱</label>
+              <input type="text" id="efName" value="${escAttr(st.name || "")}" placeholder="例如：花瓶岩 或 5人深潛" />
+            </div>
+            <div class="edit-field">
+              <label>圖示 (Emoji)</label>
+              <input type="text" id="efIcon" value="${escAttr(st.icon || "📍")}" />
+            </div>
+          </div>
+          <div class="edit-row-2">
+            <div class="edit-field">
+              <label>開始時間</label>
+              <input type="text" id="efTime1" value="${escAttr(st.time || "")}" placeholder="例如：13:40" />
+            </div>
+            <div class="edit-field">
+              <label>結束時間</label>
+              <input type="text" id="efTime2" value="${escAttr(st.time2 || "")}" placeholder="例如：14:15" />
+            </div>
+          </div>
           <div class="edit-field">
-            <label>組別標籤（選填，如 A組、B組）</label>
-            <input type="text" id="efGroupLabel" value="${escAttr(st.groupLabel || "")}" placeholder="留空為全員，或填 A組 / B組" />
+            <label>備註說明 / 全員明細</label>
+            <textarea id="efNote" placeholder="可輸入全員說明或注意事項">${escAttr(st.note || "")}</textarea>
           </div>
           <div class="edit-field">
-            <label>車程時間（幾分）</label>
-            <input type="number" id="efRide" min="0" value="${escAttr(st.rideMinutes != null ? st.rideMinutes : 0)}" />
-          </div>
-        </div>
-        <div class="edit-field">
-          <label>站點名稱</label>
-          <input type="text" id="efName" value="${escAttr(st.name || "")}" placeholder="例如：花瓶岩 或 5人深潛" />
-        </div>
-        <div class="edit-row-2">
-          <div class="edit-field">
-            <label>開始時間</label>
-            <input type="text" id="efTime1" value="${escAttr(st.time || "")}" placeholder="例如：13:40" />
+            <label>主圖片網址（或下方上傳本地圖片轉 Base64）</label>
+            <input type="url" id="efPhoto" value="${escAttr(st.photo || "")}" placeholder="https://... 或 Base64" />
+            <div class="edit-file-row">
+              <label class="edit-upload-label">📷 上傳圖片<input type="file" accept="image/*" id="efPhotoFile" style="display:none;" /></label>
+              <button type="button" class="inline-del-btn" id="efPhotoClear">清除圖片</button>
+            </div>
+            <img id="efPhotoPrev" class="edit-img-preview" src="${escAttr(normalizeImageUrl(st.photo || ""))}" style="${st.photo ? "" : "display:none;"}" />
           </div>
           <div class="edit-field">
-            <label>結束時間</label>
-            <input type="text" id="efTime2" value="${escAttr(st.time2 || "")}" placeholder="例如：14:15" />
+            <label>Google Maps 導航座標／關鍵字</label>
+            <input type="text" id="efNav" value="${escAttr(st.navQuery || (st.lat && st.lng ? st.lat + ", " + st.lng : ""))}" placeholder="例如：22.355667, 120.380750" />
           </div>
         </div>
-        <div class="edit-field">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" id="efNow" ${isCurrentNow ? "checked" : ""} style="width:18px;height:18px;" />
-            <span>設為「目前進行中（NOW）」站點</span>
-          </label>
-        </div>
-        <div class="edit-field">
-          <label>備註說明 / A組・B組・全員明細</label>
-          <textarea id="efNote" placeholder="可輸入 A組...、B組... 或全員說明">${escAttr(st.note || "")}</textarea>
-        </div>
-        <div class="edit-field">
-          <label>主圖片網址（或下方上傳本地圖片轉 Base64）</label>
-          <input type="url" id="efPhoto" value="${escAttr(st.photo || "")}" placeholder="https://... 或 Base64" />
-          <div class="edit-file-row">
-            <label class="edit-upload-label">📷 上傳圖片<input type="file" accept="image/*" id="efPhotoFile" style="display:none;" /></label>
-            <button type="button" class="inline-del-btn" id="efPhotoClear">清除圖片</button>
+
+        <div id="efSplitFieldsWrap" style="display:${isSplitInit ? "flex" : "none"};flex-direction:column;gap:10px;">
+          <div class="edit-group-section is-sec-a">
+            <div class="edit-group-sec-title">🔵 A組設定區塊</div>
+            <div class="edit-row-2">
+              <div class="edit-field"><label>A組 活動標題</label><input type="text" id="efAName" value="${escAttr(gA.name || "")}" placeholder="例如：玻璃船" /></div>
+              <div class="edit-field"><label>A組 圖示</label><input type="text" id="efAIcon" value="${escAttr(gA.icon || "🛥️")}" /></div>
+            </div>
+            <div class="edit-row-2">
+              <div class="edit-field"><label>A組 開始時間</label><input type="text" id="efATime1" value="${escAttr(gA.time || "")}" placeholder="例如：15:15" /></div>
+              <div class="edit-field"><label>A組 結束時間</label><input type="text" id="efATime2" value="${escAttr(gA.time2 || "")}" placeholder="例如：16:40" /></div>
+            </div>
+            <div class="edit-row-2">
+              <div class="edit-field"><label>A組 交通時間（幾分）</label><input type="number" id="efARide" min="0" value="${escAttr(gA.rideMinutes != null ? gA.rideMinutes : 0)}" /></div>
+              <div class="edit-field"><label>A組 導航座標／關鍵字</label><input type="text" id="efANav" value="${escAttr(gA.navQuery || (gA.lat && gA.lng ? gA.lat + ", " + gA.lng : ""))}" placeholder="22.35, 120.38" /></div>
+            </div>
+            <div class="edit-field"><label>A組 備註說明</label><textarea id="efANote" placeholder="A組集合提醒與備註">${escAttr(gA.note || "")}</textarea></div>
+            <div class="edit-field"><label>A組 圖片網址（選填）</label><input type="url" id="efAPhoto" value="${escAttr(gA.photo || "")}" placeholder="https://..." /></div>
           </div>
-          <img id="efPhotoPrev" class="edit-img-preview" src="${escAttr(normalizeImageUrl(st.photo || ""))}" style="${st.photo ? "" : "display:none;"}" />
+
+          <div class="edit-group-section is-sec-b">
+            <div class="edit-group-sec-title">🟠 B組設定區塊</div>
+            <div class="edit-row-2">
+              <div class="edit-field"><label>B組 活動標題</label><input type="text" id="efBName" value="${escAttr(gB.name || "")}" placeholder="例如：獨木舟" /></div>
+              <div class="edit-field"><label>B組 圖示</label><input type="text" id="efBIcon" value="${escAttr(gB.icon || "🛶")}" /></div>
+            </div>
+            <div class="edit-row-2">
+              <div class="edit-field"><label>B組 開始時間</label><input type="text" id="efBTime1" value="${escAttr(gB.time || "")}" placeholder="例如：16:20" /></div>
+              <div class="edit-field"><label>B組 結束時間</label><input type="text" id="efBTime2" value="${escAttr(gB.time2 || "")}" placeholder="例如：18:00" /></div>
+            </div>
+            <div class="edit-row-2">
+              <div class="edit-field"><label>B組 交通時間（幾分）</label><input type="number" id="efBRide" min="0" value="${escAttr(gB.rideMinutes != null ? gB.rideMinutes : 0)}" /></div>
+              <div class="edit-field"><label>B組 導航座標／關鍵字</label><input type="text" id="efBNav" value="${escAttr(gB.navQuery || (gB.lat && gB.lng ? gB.lat + ", " + gB.lng : ""))}" placeholder="22.35, 120.38" /></div>
+            </div>
+            <div class="edit-field"><label>B組 備註說明</label><textarea id="efBNote" placeholder="B組集合提醒與備註">${escAttr(gB.note || "")}</textarea></div>
+            <div class="edit-field"><label>B組 圖片網址（選填）</label><input type="url" id="efBPhoto" value="${escAttr(gB.photo || "")}" placeholder="https://..." /></div>
+          </div>
         </div>
+
+        <div class="edit-field" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;">
+          <label>📑 詳情附加分頁切換（前台彈窗雙分頁）</label>
+          <select id="efDetailTabType">
+            <option value="none"${(st.detailTabType || "none") === "none" ? " selected" : ""}>無附加分頁（一般站點）</option>
+            <option value="water"${st.detailTabType === "water" ? " selected" : ""}>🤿 水上活動明細分頁（項目・費用・時間・裝備提醒）</option>
+            <option value="food"${st.detailTabType === "food" ? " selected" : ""}>🍽️ 用餐品項明細分頁（品項・費用・付款方式）</option>
+          </select>
+        </div>
+
+        <div class="edit-detail-tab-section" id="efWaterSection" style="display:${st.detailTabType === "water" ? "flex" : "none"};">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <label style="font-size:13.5px;font-weight:900;color:#0369a1;">🤿 水上活動明細列表</label>
+            <button type="button" class="inline-edit-btn" id="efAddWaterBtn">➕ 新增一筆</button>
+          </div>
+          <div id="efWaterListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="edit-field">
+            <label>🎒 裝備與行前提醒（支援換行）</label>
+            <textarea id="efWaterGearTip" placeholder="例如：請提前15分鐘報到、禁擦一般防曬乳...">${escAttr(st.waterGearTip || "")}</textarea>
+          </div>
+        </div>
+
+        <div class="edit-detail-tab-section is-food" id="efFoodSection" style="display:${st.detailTabType === "food" ? "flex" : "none"};">
+          <div class="edit-row-2">
+            <div class="edit-field">
+              <label>💰 預估人均費用</label>
+              <input type="text" id="efFoodAvgCost" value="${escAttr(st.foodAvgCost || "")}" placeholder="例如：約 $150～$250 / 人" />
+            </div>
+            <div class="edit-field">
+              <label>付款方式標籤</label>
+              <select id="efFoodPayMethod">
+                <option value="💵 現場各自點餐"${(st.foodPayMethod || "💵 現場各自點餐") === "💵 現場各自點餐" ? " selected" : ""}>💵 現場各自點餐</option>
+                <option value="🧾 公費均攤"${st.foodPayMethod === "🧾 公費均攤" ? " selected" : ""}>🧾 公費均攤</option>
+                <option value="✅ 已付訂金"${st.foodPayMethod === "✅ 已付訂金" ? " selected" : ""}>✅ 已付訂金</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <label style="font-size:13.5px;font-weight:900;color:#c2410c;">🍽️ 餐點品項列表</label>
+            <button type="button" class="inline-edit-btn" id="efAddFoodBtn">➕ 新增一筆</button>
+          </div>
+          <div id="efFoodListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
         <div class="edit-field">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
             <label>📑 詳情卡自訂區塊（可新增／調整內容）</label>
@@ -5332,16 +6642,47 @@
           </div>
           <div class="edit-detail-block-list" id="efBlocksContainer"></div>
         </div>
-        <div class="edit-field">
-          <label>Google Maps 導航座標／關鍵字</label>
-          <input type="text" id="efNav" value="${escAttr(st.navQuery || (st.lat && st.lng ? st.lat + ", " + st.lng : ""))}" placeholder="例如：22.355667, 120.380750" />
-        </div>
+        ${isNew ? "" : `
+        <div class="edit-field" style="margin-top:6px;">
+          <button type="button" class="inline-del-btn" id="efDeleteStopBtn" style="width:100%;padding:10px;font-size:14px;border-radius:10px;">🗑️ 刪除此站點</button>
+        </div>`}
       `;
 
       openEditModal(isNew ? "➕ 新增行程站點" : `✏️ 編輯第 ${stopIdx + 1} 站`, html, (card) => {
+        const splitChk = card.querySelector("#efIsGroupSplit");
+        const singleWrap = card.querySelector("#efSingleFieldsWrap");
+        const splitWrap = card.querySelector("#efSplitFieldsWrap");
+        if (splitChk && singleWrap && splitWrap) {
+          splitChk.addEventListener("change", () => {
+            const on = splitChk.checked;
+            singleWrap.style.display = on ? "none" : "flex";
+            splitWrap.style.display = on ? "flex" : "none";
+          });
+        }
+
+        const delBtn = card.querySelector("#efDeleteStopBtn");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            if (!confirm(`確定要刪除第 ${stopIdx + 1} 站「${cleanStopName(st, stopIdx)}」嗎？`)) return;
+            const dayArr = cloudRouteState.days[dayKey] || [];
+            const curArrIdx = findStopIndexByIdOrIdx(dayKey, st.id, stopIdx);
+            if (curArrIdx >= 0) {
+              dayArr.splice(curArrIdx, 1);
+              if (cloudRouteState.activeDay === dayKey && cloudRouteState.selectedStopId === st.id) {
+                cloudRouteState.selectedStopId = "";
+                cloudRouteState.selectedStopIdx = Math.max(0, Math.min(dayArr.length - 1, curArrIdx));
+              }
+              saveLocalState("🗑️ 已刪除站點");
+              renderGuide3dPage();
+            }
+            const bd = document.getElementById("editModalBackdrop");
+            if (bd) bd.remove();
+          });
+        }
         const pInput = card.querySelector("#efPhoto");
         const pPrev = card.querySelector("#efPhotoPrev");
         const updatePrev = (url) => {
+          if (!pPrev) return;
           const n = normalizeImageUrl(url);
           if (n) { pPrev.src = n; pPrev.style.display = "block"; }
           else { pPrev.style.display = "none"; }
@@ -5402,42 +6743,186 @@
           draftBlocks.push({ title: "", body: "", tone: "blue" });
           renderDraftBlocks();
         });
+        // 詳情附加分頁切換與動態表單
+        const dtSel = card.querySelector("#efDetailTabType");
+        const wSec = card.querySelector("#efWaterSection");
+        const fSec = card.querySelector("#efFoodSection");
+        if (dtSel && wSec && fSec) {
+          dtSel.addEventListener("change", () => {
+            wSec.style.display = dtSel.value === "water" ? "flex" : "none";
+            fSec.style.display = dtSel.value === "food" ? "flex" : "none";
+          });
+        }
+        let draftWater = Array.isArray(st.waterActivities)
+          ? st.waterActivities.map(x => ({ name: x.name || "", time: x.time || "", cost: x.cost || "", status: x.status || "💵 現場自付" }))
+          : [];
+        const wListEl = card.querySelector("#efWaterListContainer");
+        const renderDraftWater = () => {
+          if (!wListEl) return;
+          wListEl.innerHTML = "";
+          if (draftWater.length === 0) {
+            wListEl.innerHTML = '<div style="font-size:12.5px;color:#64748b;font-weight:700;">尚無活動項目，請點右上「➕ 新增一筆」。</div>';
+            return;
+          }
+          draftWater.forEach((it, idx) => {
+            const d = document.createElement("div");
+            d.className = "edit-dyn-card";
+            d.innerHTML = `
+              <div class="edit-dyn-head"><span>活動項目 #${idx + 1}</span><button type="button" class="inline-del-btn ef-w-del">🗑️ 刪除</button></div>
+              <input type="text" class="ef-w-name" placeholder="活動項目名稱（例如：A組：深潛體驗）" value="${escAttr(it.name)}" />
+              <div class="edit-row-2">
+                <input type="text" class="ef-w-time" placeholder="體驗時間／時長" value="${escAttr(it.time)}" />
+                <input type="text" class="ef-w-cost" placeholder="每人費用（如 $400）" value="${escAttr(it.cost)}" />
+              </div>
+              <select class="ef-w-status">
+                <option value="✅ 已付訂金"${it.status === "✅ 已付訂金" ? " selected" : ""}>✅ 已付訂金</option>
+                <option value="💵 現場自付"${it.status === "💵 現場自付" ? " selected" : ""}>💵 現場自付</option>
+                <option value="🎁 已含在套裝"${it.status === "🎁 已含在套裝" ? " selected" : ""}>🎁 已含在套裝</option>
+              </select>
+            `;
+            d.querySelector(".ef-w-name").addEventListener("input", e => it.name = e.target.value);
+            d.querySelector(".ef-w-time").addEventListener("input", e => it.time = e.target.value);
+            d.querySelector(".ef-w-cost").addEventListener("input", e => it.cost = e.target.value);
+            d.querySelector(".ef-w-status").addEventListener("change", e => it.status = e.target.value);
+            d.querySelector(".ef-w-del").addEventListener("click", () => { draftWater.splice(idx, 1); renderDraftWater(); });
+            wListEl.appendChild(d);
+          });
+        };
+        renderDraftWater();
+        const addWBtn = card.querySelector("#efAddWaterBtn");
+        if (addWBtn) addWBtn.addEventListener("click", () => { draftWater.push({ name: "", time: "", cost: "", status: "💵 現場自付" }); renderDraftWater(); });
+        card._getDraftWater = () => draftWater.map(x => ({ name: x.name.trim(), time: x.time.trim(), cost: x.cost.trim(), status: x.status })).filter(x => x.name || x.time || x.cost);
+
+        let draftFood = Array.isArray(st.foodItems)
+          ? st.foodItems.map(x => ({ name: x.name || "", price: x.price || "", note: x.note || "" }))
+          : [];
+        const fListEl = card.querySelector("#efFoodListContainer");
+        const renderDraftFood = () => {
+          if (!fListEl) return;
+          fListEl.innerHTML = "";
+          if (draftFood.length === 0) {
+            fListEl.innerHTML = '<div style="font-size:12.5px;color:#64748b;font-weight:700;">尚無餐點品項，請點右上「➕ 新增一筆」。</div>';
+            return;
+          }
+          draftFood.forEach((it, idx) => {
+            const d = document.createElement("div");
+            d.className = "edit-dyn-card";
+            d.innerHTML = `
+              <div class="edit-dyn-head"><span>餐點品項 #${idx + 1}</span><button type="button" class="inline-del-btn ef-f-del">🗑️ 刪除</button></div>
+              <div class="edit-row-2">
+                <input type="text" class="ef-f-name" placeholder="餐點品項名稱" value="${escAttr(it.name)}" />
+                <input type="text" class="ef-f-price" placeholder="單價／費用" value="${escAttr(it.price)}" />
+              </div>
+              <input type="text" class="ef-f-note" placeholder="推薦或備註說明" value="${escAttr(it.note)}" />
+            `;
+            d.querySelector(".ef-f-name").addEventListener("input", e => it.name = e.target.value);
+            d.querySelector(".ef-f-price").addEventListener("input", e => it.price = e.target.value);
+            d.querySelector(".ef-f-note").addEventListener("input", e => it.note = e.target.value);
+            d.querySelector(".ef-f-del").addEventListener("click", () => { draftFood.splice(idx, 1); renderDraftFood(); });
+            fListEl.appendChild(d);
+          });
+        };
+        renderDraftFood();
+        const addFBtn = card.querySelector("#efAddFoodBtn");
+        if (addFBtn) addFBtn.addEventListener("click", () => { draftFood.push({ name: "", price: "", note: "" }); renderDraftFood(); });
+        card._getDraftFood = () => draftFood.map(x => ({ name: x.name.trim(), price: x.price.trim(), note: x.note.trim() })).filter(x => x.name || x.price || x.note);
+
         card._getDraftBlocks = () => draftBlocks.map(b => ({
           title: b.title.trim(),
           body: b.body.replace(/^\n+|\s+$/g, ""),
           tone: b.tone || "blue"
         })).filter(b => b.title || b.body);
-        pInput.addEventListener("input", () => updatePrev(pInput.value));
-        card.querySelector("#efPhotoClear").addEventListener("click", () => { pInput.value = ""; updatePrev(""); });
-        card.querySelector("#efPhotoFile").addEventListener("change", (ev) => {
-          const f = ev.target.files && ev.target.files[0];
-          if (f) readImageFileAsBase64(f, 800, (b64) => { pInput.value = b64; updatePrev(b64); });
-        });
-      }, (card) => {
-        const name = card.querySelector("#efName").value.trim();
-        if (!name) { showToast("⚠️ 請填寫站點名稱"); return false; }
-        const navStr = card.querySelector("#efNav").value.trim();
-        let lat = st.lat, lng = st.lng;
-        const coordMatch = navStr.match(/^\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*$/);
-        if (coordMatch) {
-          lat = parseFloat(coordMatch[1]);
-          lng = parseFloat(coordMatch[2]);
+        if (pInput) {
+          pInput.addEventListener("input", () => updatePrev(pInput.value));
+          card.querySelector("#efPhotoClear").addEventListener("click", () => { pInput.value = ""; updatePrev(""); });
+          card.querySelector("#efPhotoFile").addEventListener("change", (ev) => {
+            const f = ev.target.files && ev.target.files[0];
+            if (f) readImageFileAsBase64(f, 800, (b64) => { pInput.value = b64; updatePrev(b64); });
+          });
         }
-        const updated = Object.assign({}, st, {
-          name,
-          groupLabel: card.querySelector("#efGroupLabel") ? card.querySelector("#efGroupLabel").value.trim() : (st.groupLabel || ""),
-          displayNum: card.querySelector("#efDisplayNum") ? card.querySelector("#efDisplayNum").value.trim() : (st.displayNum || ""),
-          icon: card.querySelector("#efIcon").value.trim() || "📍",
-          time: card.querySelector("#efTime1").value.trim(),
-          time2: card.querySelector("#efTime2").value.trim(),
-          rideMinutes: Math.max(0, Number(card.querySelector("#efRide").value) || 0),
-          note: card.querySelector("#efNote").value.replace(/^\n+|\s+$/g, ""),
-          photo: card.querySelector("#efPhoto").value.trim(),
-          navQuery: navStr || name,
-          lat: lat,
-          lng: lng,
-          detailBlocks: card._getDraftBlocks ? card._getDraftBlocks() : (st.detailBlocks || [])
-        });
+      }, (card) => {
+        const useSplit = Boolean(card.querySelector("#efIsGroupSplit") && card.querySelector("#efIsGroupSplit").checked);
+        const parseCoord = (str, oldLat, oldLng) => {
+          const m = String(str || "").match(/^\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*$/);
+          return m ? { lat: parseFloat(m[1]), lng: parseFloat(m[2]) } : { lat: oldLat, lng: oldLng };
+        };
+        let updated = null;
+        if (useSplit) {
+          const aName = card.querySelector("#efAName").value.trim();
+          const bName = card.querySelector("#efBName").value.trim();
+          if (!aName && !bName) { showToast("⚠️ 請至少填寫 A組 或 B組 的活動標題"); return false; }
+          const aNav = card.querySelector("#efANav").value.trim();
+          const bNav = card.querySelector("#efBNav").value.trim();
+          const aCoord = parseCoord(aNav, gA.lat, gA.lng);
+          const bCoord = parseCoord(bNav, gB.lat, gB.lng);
+          updated = Object.assign({}, st, {
+            isGroupSplit: true,
+            activeGroup: st.activeGroup || "a",
+            displayNum: card.querySelector("#efDisplayNum") ? card.querySelector("#efDisplayNum").value.trim() : (st.displayNum || ""),
+            name: (aName && bName && aName !== bName) ? `A組${aName} / B組${bName}` : (aName || bName),
+            icon: card.querySelector("#efAIcon").value.trim() || st.icon || "🛥️",
+            time: card.querySelector("#efATime1").value.trim(),
+            time2: card.querySelector("#efATime2").value.trim(),
+            rideMinutes: Math.max(0, Number(card.querySelector("#efARide").value) || 0),
+            detailBlocks: card._getDraftBlocks ? card._getDraftBlocks() : (st.detailBlocks || []),
+            groups: {
+              a: {
+                name: aName || bName,
+                icon: card.querySelector("#efAIcon").value.trim() || "🛥️",
+                time: card.querySelector("#efATime1").value.trim(),
+                time2: card.querySelector("#efATime2").value.trim(),
+                rideMinutes: Math.max(0, Number(card.querySelector("#efARide").value) || 0),
+                note: card.querySelector("#efANote").value.replace(/^\n+|\s+$/g, ""),
+                navQuery: aNav || aName,
+                lat: aCoord.lat,
+                lng: aCoord.lng,
+                photo: card.querySelector("#efAPhoto").value.trim()
+              },
+              b: {
+                name: bName || aName,
+                icon: card.querySelector("#efBIcon").value.trim() || "🛶",
+                time: card.querySelector("#efBTime1").value.trim(),
+                time2: card.querySelector("#efBTime2").value.trim(),
+                rideMinutes: Math.max(0, Number(card.querySelector("#efBRide").value) || 0),
+                note: card.querySelector("#efBNote").value.replace(/^\n+|\s+$/g, ""),
+                navQuery: bNav || bName,
+                lat: bCoord.lat,
+                lng: bCoord.lng,
+                photo: card.querySelector("#efBPhoto").value.trim()
+              }
+            }
+          });
+        } else {
+          const name = card.querySelector("#efName").value.trim();
+          if (!name) { showToast("⚠️ 請填寫站點名稱"); return false; }
+          const navStr = card.querySelector("#efNav").value.trim();
+          const coord = parseCoord(navStr, st.lat, st.lng);
+          updated = Object.assign({}, st, {
+            isGroupSplit: false,
+            name,
+            groupLabel: card.querySelector("#efGroupLabel") ? card.querySelector("#efGroupLabel").value.trim() : (st.groupLabel || ""),
+            displayNum: card.querySelector("#efDisplayNum") ? card.querySelector("#efDisplayNum").value.trim() : (st.displayNum || ""),
+            icon: card.querySelector("#efIcon").value.trim() || "📍",
+            time: card.querySelector("#efTime1").value.trim(),
+            time2: card.querySelector("#efTime2").value.trim(),
+            rideMinutes: Math.max(0, Number(card.querySelector("#efRide").value) || 0),
+            note: card.querySelector("#efNote").value.replace(/^\n+|\s+$/g, ""),
+            photo: card.querySelector("#efPhoto").value.trim(),
+            navQuery: navStr || name,
+            lat: coord.lat,
+            lng: coord.lng,
+            detailBlocks: card._getDraftBlocks ? card._getDraftBlocks() : (st.detailBlocks || [])
+          });
+        }
+
+        const selTabType = card.querySelector("#efDetailTabType") ? card.querySelector("#efDetailTabType").value : "none";
+        updated.detailTabType = selTabType;
+        updated.waterActivities = card._getDraftWater ? card._getDraftWater() : (st.waterActivities || []);
+        updated.waterGearTip = card.querySelector("#efWaterGearTip") ? card.querySelector("#efWaterGearTip").value.replace(/^\n+|\s+$/g, "") : (st.waterGearTip || "");
+        updated.foodAvgCost = card.querySelector("#efFoodAvgCost") ? card.querySelector("#efFoodAvgCost").value.trim() : (st.foodAvgCost || "");
+        updated.foodPayMethod = card.querySelector("#efFoodPayMethod") ? card.querySelector("#efFoodPayMethod").value : (st.foodPayMethod || "💵 現場各自點餐");
+        updated.foodItems = card._getDraftFood ? card._getDraftFood() : (st.foodItems || []);
+
         if (!Array.isArray(cloudRouteState.days[dayKey])) cloudRouteState.days[dayKey] = [];
         const dayArr = cloudRouteState.days[dayKey];
         const orderEl = card.querySelector("#efOrderIdx");
@@ -5470,7 +6955,7 @@
 
         const movedMsg = (!isNew && targetIdx !== stopIdx)
           ? `✅ 已更新並移至第 ${targetIdx + 1} 順位`
-          : (isNew ? `➕ 已新增站點至第 ${targetIdx + 1} 順位` : "✅ 已更新站點並暫存");
+          : (isNew ? `➕ 已新增站點至第 ${targetIdx + 1} 順位` : (useSplit ? "✅ 已更新 A組 / B組 分組站點" : "✅ 已更新站點並暫存"));
         saveLocalState(movedMsg);
         renderGuide3dPage();
       });
@@ -5728,6 +7213,7 @@
     }
 
     let isEditToolbarCollapsed = false;
+    let showCardEditButtons = true;
     function buildEditToolbar() {
       const tb = document.createElement("div");
       tb.className = "edit-toolbar-bar" + (isEditToolbarCollapsed ? " is-collapsed" : "");
@@ -5744,6 +7230,7 @@
           <button type="button" class="edit-tb-btn primary" id="tbAddStopBtn">➕ 新增站點（${dayLabelShort}）</button>
           <button type="button" class="edit-tb-btn" id="tbAddSubTabBtn">📑 新增子頁面</button>
           <button type="button" class="edit-tb-btn" id="tbTabNamesBtn">🏷️ 編輯頁面名稱</button>
+          <button type="button" class="edit-tb-btn ${showCardEditButtons ? "is-toggle-on" : "is-toggle-off"}" id="tbToggleCardEditBtn">${showCardEditButtons ? "👁️ 隱藏編輯按鈕" : "🙈 顯示編輯按鈕"}</button>
           <button type="button" class="edit-tb-btn primary" id="tbExportBtn">💾 匯出最新網頁檔 (.html)</button>
           <button type="button" class="edit-tb-btn danger" id="tbResetBtn">🔄 恢復預設值</button>
           <button type="button" class="edit-tb-btn success" id="tbDoneBtn">✅ 完成並登出</button>
@@ -5769,6 +7256,11 @@
       });
       tb.querySelector("#tbAddSubTabBtn").addEventListener("click", () => openAddSubTabModal(guideSubTab));
       tb.querySelector("#tbTabNamesBtn").addEventListener("click", openTabLabelsEditorModal);
+      tb.querySelector("#tbToggleCardEditBtn").addEventListener("click", () => {
+        showCardEditButtons = !showCardEditButtons;
+        renderCurrentView();
+        showToast(showCardEditButtons ? "👁️ 已顯示卡片編輯按鈕" : "🙈 已隱藏卡片編輯按鈕（預覽模式）");
+      });
       tb.querySelector("#tbExportBtn").addEventListener("click", exportStandaloneHtml);
       tb.querySelector("#tbResetBtn").addEventListener("click", resetAllToDefault);
       tb.querySelector("#tbDoneBtn").addEventListener("click", () => {
