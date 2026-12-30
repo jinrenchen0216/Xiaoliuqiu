@@ -644,7 +644,8 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .guide3d-strip-now-tag {
+    .guide3d-strip-now-tag { display:none !important; /* 已改為專屬圖片徽章 */ } 
+    .guide3d-strip-now-tag-old {
       padding: 1px 6px; border-radius: 999px;
       background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
       color: #ffffff; font-size: 9.5px; font-weight: 900;
@@ -4051,6 +4052,78 @@
       padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
+
+    /* ===== 專業海島行程頂欄與目前站點徽章 ===== */
+    .guide3d-app-header {
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px !important;
+      background: linear-gradient(135deg, rgba(4,37,58,.34), rgba(7,89,133,.12));
+      border-bottom: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 8px 22px rgba(4,37,58,.12);
+    }
+    .guide3d-subtab-bar.is-locked-no-scroll {
+      gap: 7px !important; padding: 5px !important;
+      border: 1px solid rgba(255,255,255,.48) !important;
+      border-radius: 18px !important;
+      background: rgba(3,35,57,.34) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 20px rgba(2,30,50,.16) !important;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn {
+      min-height: 43px !important; border-radius: 13px !important;
+      border: 1px solid transparent !important;
+      background: rgba(255,255,255,.10) !important;
+      color: rgba(255,255,255,.92) !important;
+      font-weight: 900 !important; letter-spacing: .15px;
+      box-shadow: none !important; transition: all .2s ease;
+    }
+    .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn.active {
+      color: #073653 !important;
+      background: linear-gradient(135deg,#ffffff 0%,#dff6ff 100%) !important;
+      border: 1px solid rgba(255,255,255,.96) !important;
+      box-shadow: 0 5px 14px rgba(2,30,50,.2), inset 0 1px 0 #fff !important;
+      transform: translateY(-1px);
+    }
+    .guide3d-strip-num.is-current-badge {
+      width: 34px !important; height: 34px !important; min-width: 34px !important;
+      padding: 2px !important; overflow: visible !important;
+      background: linear-gradient(145deg,#fff,#dff6ff) !important;
+      border: 2px solid #fff !important;
+      box-shadow: 0 0 0 3px rgba(34,211,238,.28), 0 5px 14px rgba(3,45,70,.25) !important;
+      animation: currentBadgeFloat 2.1s ease-in-out infinite;
+    }
+    .guide3d-strip-num.is-current-badge img {
+      display:block; width:100%; height:100%; object-fit:cover; border-radius:50%;
+    }
+    @keyframes currentBadgeFloat {
+      0%,100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-4px) rotate(4deg); }
+    }
+    .folder-tab-btn.active {
+      border-top: 1.5px solid rgba(255,255,255,.96) !important;
+      box-shadow: 0 -3px 12px rgba(4,37,58,.10) !important;
+    }
+    .guide3d-strip-card.is-current-here,
+    .guide3d-strip-ab-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-card.is-current-here,
+    .folder-sheet-panel .guide3d-strip-ab-card.is-current-here {
+      border-color: rgba(255,255,255,.98) !important;
+      box-shadow: 0 0 0 2px rgba(34,211,238,.18), 0 12px 24px rgba(2,132,199,.16) !important;
+    }
+    .guide3d-strip-card.is-current-here::before { display:none !important; }
+    .guide3d-strip-card.is-current-here .guide3d-strip-num {
+      background: transparent !important; color: #075985 !important;
+      box-shadow: none !important;
+    }
+    .badge-image-edit-preview {
+      width:56px;height:56px;border-radius:50%;object-fit:cover;
+      border:2px solid #38bdf8;background:#e0f2fe;display:block;margin-top:8px;
+    }
+    @media (max-width:390px) {
+      .guide3d-app-header { padding-left:10px !important;padding-right:10px !important; }
+      .guide3d-subtab-bar.is-locked-no-scroll { gap:4px !important; }
+      .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn { font-size:12px !important;padding:7px 3px !important; }
+    }
+
   </style>
 
 </head>
@@ -7096,6 +7169,14 @@
             subNumBadge.className = "guide3d-strip-num";
             const displayStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : (((guideDay === "day1" && sIdx === 9) || isDay2Split12) ? 9 : (sIdx + 1));
             subNumBadge.textContent = isCompleted ? "✓" : String(displayStopNum);
+            if (isHere && st.badgeImage) {
+              subNumBadge.classList.add("is-current-badge");
+              const badgeImg = document.createElement("img");
+              badgeImg.src = normalizeImageUrl(st.badgeImage);
+              badgeImg.alt = "目前站點專屬徽章";
+              subNumBadge.textContent = "";
+              subNumBadge.appendChild(badgeImg);
+            }
 
             const subHead = document.createElement("div");
             subHead.className = "guide3d-strip-ab-head";
@@ -7108,13 +7189,6 @@
             subTime.className = "guide3d-strip-time";
             subTime.textContent = `🕒 ${gc.timeText}`;
             subHead.appendChild(subTime);
-
-            if (isHere) {
-              const nowTag = document.createElement("span");
-              nowTag.className = "guide3d-strip-now-tag";
-              nowTag.textContent = "NOW";
-              subHead.appendChild(nowTag);
-            }
 
             const subTitle = document.createElement("div");
             subTitle.className = "guide3d-strip-ab-title";
@@ -7224,6 +7298,14 @@
           numBadge.className = "guide3d-strip-num";
           const customStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : String(sIdx + 1);
           numBadge.textContent = isCompleted ? "✓" : customStopNum;
+          if (isHere && st.badgeImage) {
+            numBadge.classList.add("is-current-badge");
+            const badgeImg = document.createElement("img");
+            badgeImg.src = normalizeImageUrl(st.badgeImage);
+            badgeImg.alt = "目前站點專屬徽章";
+            numBadge.textContent = "";
+            numBadge.appendChild(badgeImg);
+          }
 
           const thumb = document.createElement("div");
           thumb.className = "guide3d-strip-thumb";
@@ -7248,13 +7330,6 @@
           tEl.className = "guide3d-strip-time";
           tEl.textContent = effT1 ? `🕒 ${effT1}${effT2 ? "～" + effT2 : ""}` : "🕒 待定";
           timeRow.appendChild(tEl);
-
-          if (isHere) {
-            const nowTag = document.createElement("span");
-            nowTag.className = "guide3d-strip-now-tag";
-            nowTag.textContent = "NOW";
-            timeRow.appendChild(nowTag);
-          }
 
           const nEl = document.createElement("div");
           nEl.className = "guide3d-strip-name";
@@ -7344,6 +7419,14 @@
         numBadge.className = "guide3d-strip-num";
         const customStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : String(sIdx + 1);
         numBadge.textContent = isCompleted ? "✓" : customStopNum;
+        if (isHere && st.badgeImage) {
+          numBadge.classList.add("is-current-badge");
+          const badgeImg = document.createElement("img");
+          badgeImg.src = normalizeImageUrl(st.badgeImage);
+          badgeImg.alt = "目前站點專屬徽章";
+          numBadge.textContent = "";
+          numBadge.appendChild(badgeImg);
+        }
         if (isEditMode) {
           numBadge.title = "點擊編輯站點圓型號碼";
           numBadge.style.cursor = "pointer";
@@ -7376,13 +7459,6 @@
         tEl.className = "guide3d-strip-time";
         tEl.textContent = rawT1 ? `🕒 ${rawT1}${rawT2 ? "～" + rawT2 : ""}` : "🕒 待定";
         timeRow.appendChild(tEl);
-
-        if (isHere) {
-          const nowTag = document.createElement("span");
-          nowTag.className = "guide3d-strip-now-tag";
-          nowTag.textContent = "NOW";
-          timeRow.appendChild(nowTag);
-        }
 
         const nEl = document.createElement("div");
         nEl.className = "guide3d-strip-name";
@@ -7732,9 +7808,19 @@
           <div class="edit-field">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:20px;">
               <input type="checkbox" id="efNow" ${isCurrentNow ? "checked" : ""} style="width:18px;height:18px;" />
-              <span>設為 NOW 目前站點</span>
+              <span>設為目前站點（顯示專屬徽章）</span>
             </label>
           </div>
+        </div>
+
+        <div class="edit-field" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:13px;padding:11px;">
+          <label>✨ 目前站點專屬徽章圖片（僅目前站點顯示，可上傳 GIF／PNG／JPG）</label>
+          <input type="file" accept="image/*" id="efBadgeFile" />
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img id="efBadgePrev" class="badge-image-edit-preview" src="${escAttr(normalizeImageUrl(st.badgeImage || ""))}" style="${st.badgeImage ? "" : "display:none;"}" />
+            <button type="button" class="inline-del-btn" id="efBadgeClear">清除專屬徽章</button>
+          </div>
+          <small style="color:#477086;font-weight:700;">建議使用正方形透明 PNG；徽章會有輕柔擺動效果。</small>
         </div>
 
         <div id="efSingleFieldsWrap" style="display:${isSplitInit ? "none" : "flex"};flex-direction:column;gap:10px;">
@@ -7912,6 +7998,24 @@
             if (bd) bd.remove();
           });
         }
+        const badgeFile = card.querySelector("#efBadgeFile");
+        const badgePrev = card.querySelector("#efBadgePrev");
+        let draftBadgeImage = st.badgeImage || "";
+        if (badgeFile) badgeFile.addEventListener("change", (ev) => {
+          const f = ev.target.files && ev.target.files[0];
+          if (f) readImageFileAsBase64(f, 360, (b64) => {
+            draftBadgeImage = b64;
+            if (badgePrev) { badgePrev.src = b64; badgePrev.style.display = "block"; }
+          });
+        });
+        const badgeClear = card.querySelector("#efBadgeClear");
+        if (badgeClear) badgeClear.addEventListener("click", () => {
+          draftBadgeImage = "";
+          if (badgePrev) { badgePrev.removeAttribute("src"); badgePrev.style.display = "none"; }
+          if (badgeFile) badgeFile.value = "";
+        });
+        card._getBadgeImage = () => draftBadgeImage;
+
         const pInput = card.querySelector("#efPhoto");
         const pPrev = card.querySelector("#efPhotoPrev");
         const updatePrev = (url) => {
@@ -8148,6 +8252,7 @@
           });
         }
 
+        updated.badgeImage = card._getBadgeImage ? card._getBadgeImage() : (st.badgeImage || "");
         const selTabType = card.querySelector("#efDetailTabType") ? card.querySelector("#efDetailTabType").value : "none";
         updated.detailTabType = selTabType;
         updated.waterActivities = card._getDraftWater ? card._getDraftWater() : (st.waterActivities || []);
