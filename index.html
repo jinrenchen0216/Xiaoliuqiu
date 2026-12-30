@@ -23,7 +23,7 @@
       --text: #063044;
       --muted: #335c70;
       --border: #38bdf8;
-      --font-family: "Zen Maru Gothic", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      --font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +41,7 @@
 
     .app-shell {
       width: 100%; max-width: 520px; height: 100dvh; margin: 0 auto;
-      background: linear-gradient(180deg, #38bdf8 0%, #2dd4bf 52%, #0284c7 100%);
+      background: linear-gradient(180deg, #89D4FF 0%, #2B95D6 52%, #0D5C94 100%);
       display: flex; flex-direction: column; position: relative;
       border-left: 1px solid rgba(255, 255, 255, 0.35);
       border-right: 1px solid rgba(255, 255, 255, 0.35);
@@ -65,30 +65,10 @@
     .guide3d-app-stage {
       position: relative; flex: 1; width: 100%; min-height: 0;
       display: flex; flex-direction: column; overflow: hidden;
-      background:
-        radial-gradient(ellipse 90% 42% at 50% -6%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 65%),
-        radial-gradient(circle at 14% 22%, rgba(254, 240, 138, 0.28) 0%, transparent 40%),
-        radial-gradient(circle at 86% 68%, rgba(94, 234, 212, 0.42) 0%, transparent 46%),
-        radial-gradient(circle at 20% 88%, rgba(56, 189, 248, 0.4) 0%, transparent 48%),
-        linear-gradient(175deg, #38bdf8 0%, #22d3ee 28%, #2dd4bf 56%, #0ea5e9 84%, #0369a1 100%);
+      background: linear-gradient(180deg, #89D4FF 0%, #2B95D6 52%, #0D5C94 100%);
     }
     .guide3d-app-bg-anim {
       position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; opacity: 0.65;
-    }
-    .guide3d-app-bg-anim::before {
-      content: ""; position: absolute; inset: -40%;
-      background: repeating-linear-gradient(
-        -22deg,
-        rgba(255, 255, 255, 0.22) 0px,
-        rgba(255, 255, 255, 0.22) 16px,
-        transparent 16px,
-        transparent 52px
-      );
-      animation: xlqBeamShift 11s ease-in-out infinite alternate;
-    }
-    @keyframes xlqBeamShift {
-      0% { transform: translateX(-4%) rotate(0deg); }
-      100% { transform: translateX(4%) rotate(2.5deg); }
     }
     .guide3d-app-bubble {
       position: absolute; bottom: -24px; border-radius: 50%;
@@ -231,7 +211,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: 2px 14px calc(52px + env(safe-area-inset-bottom, 0px));
+      padding: 2px 14px 0;
     }
 
     /* 資料夾頁籤風（Folder Tabs） */
@@ -305,19 +285,23 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      margin-bottom: 54px;
-      background: rgba(210, 238, 252, 0.78);
+      margin-bottom: 0;
+      background: linear-gradient(180deg, rgba(210, 238, 252, 0.86) 0%, rgba(210, 238, 252, 0.78) 82%, rgba(210, 238, 252, 0.28) 95%, rgba(210, 238, 252, 0) 100%);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border-radius: 0 16px 10px 10px;
+      border-radius: 0;
+      border-top-right-radius: 0;
+      border-top-left-radius: 0;
       padding: 12px 10px 0;
-      box-shadow: inset 0 -18px 22px -6px rgba(9, 48, 82, 0.38), 0 12px 28px rgba(4, 37, 58, 0.2);
-      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: inset 0 -22px 26px -10px rgba(9, 48, 82, 0.24), 0 12px 28px rgba(4, 37, 58, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       border-top: none;
       border-bottom: none;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 90%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 90%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
     }
     .folder-sheet-panel.is-standalone {
-      border-radius: 16px;
+      border-radius: 0;
       border-top: 1.5px solid rgba(255, 255, 255, 0.98);
       margin-top: 4px;
       padding: 0;
@@ -386,7 +370,7 @@
       flex: 1; min-height: 0; height: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 12px 28px 12px;
+      padding: 14px 12px calc(85px + env(safe-area-inset-bottom, 0px)) 12px;
       box-sizing: border-box;
       scrollbar-width: none;
     }
@@ -413,12 +397,12 @@
     .guide3d-strip-ab-card {
       position: relative;
       display: grid;
-      grid-template-columns: 70px minmax(0, 1fr) 74px;
-      grid-template-rows: auto auto auto;
+      grid-template-columns: 24px 58px minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
       column-gap: 8px;
-      row-gap: 3px;
+      row-gap: 4px;
       align-items: center;
-      padding: 10px 10px;
+      padding: 11px 10px;
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(10px);
@@ -428,7 +412,7 @@
       box-shadow:
         inset 0 2px 0 rgba(255, 255, 255, 1),
         0 8px 18px rgba(2, 132, 199, 0.16);
-      cursor: default;
+      cursor: pointer;
       text-align: left;
       min-width: 0;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
@@ -453,10 +437,10 @@
       opacity: 0.78;
     }
     .guide3d-strip-ab-thumb {
-      grid-column: 1;
+      grid-column: 2;
       grid-row: 1 / -1;
-      width: 70px;
-      height: 70px;
+      width: 58px;
+      height: 58px;
       border-radius: 12px;
       overflow: hidden;
       background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%);
@@ -477,10 +461,11 @@
       display: block;
     }
     .guide3d-strip-ab-head {
-      grid-column: 2;
+      grid-column: 3;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      flex-wrap: nowrap;
       min-width: 0;
     }
     .guide3d-strip-ab-badge {
@@ -492,47 +477,54 @@
       font-size: 11px;
       font-weight: 900;
       color: #ffffff;
-      background: #1565C0;
+      background: #0B5ED7;
       white-space: nowrap;
     }
     .guide3d-strip-ab-card.is-group-b .guide3d-strip-ab-badge {
-      background: #1565C0;
+      background: #0B5ED7;
     }
     .guide3d-strip-ab-title {
-      grid-column: 2;
+      grid-column: 3;
+      grid-row: 2;
       font-size: 17px;
-      font-weight: 900;
+      font-weight: 800;
       color: #0f172a;
-      line-height: 1.25;
-      letter-spacing: -0.4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.3;
+      letter-spacing: 0.2px;
+      white-space: normal;
+      word-break: break-word;
+      overflow: visible;
+      text-overflow: clip;
+      padding-left: 1px;
+    }
+    .guide3d-strip-ab-time-row {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: nowrap;
     }
     .guide3d-strip-ab-card .guide3d-strip-ab-time {
-      grid-column: 2;
-      font-size: 14.5px;
-      font-weight: 900;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
       color: #0F3D5E;
       line-height: 1.3;
-      letter-spacing: -0.3px;
-      white-space: nowrap;
+      letter-spacing: 0.2px;
+      white-space: normal;
+      word-break: break-word;
+      padding-left: 2px;
     }
     .guide3d-strip-ab-card.is-group-b .guide3d-strip-ab-time {
       color: #0F3D5E;
     }
-    .guide3d-strip-ab-card .guide3d-strip-nav-btn {
-      width: 100%;
-      min-width: 0;
-      height: 28px;
-      font-size: 11px;
-      margin-top: auto;
-    }
 
 
     .guide3d-strip-card {
-      position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr) 74px; align-items: center; gap: 8px;
-      padding: 10px 10px; border-radius: 20px;
+      position: relative; display: grid; grid-template-columns: 24px 58px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+      padding: 11px 10px; border-radius: 20px;
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -543,7 +535,7 @@
         inset 0 -3px 8px rgba(2, 132, 199, 0.06),
         0 8px 20px rgba(2, 132, 199, 0.16),
         0 2px 6px rgba(4, 47, 68, 0.08);
-      cursor: default; text-align: left;
+      cursor: pointer; text-align: left;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .guide3d-strip-card:active { transform: scale(0.98); }
@@ -578,7 +570,7 @@
 
     .guide3d-strip-thumb {
       position: relative;
-      width: 70px; height: 70px; min-width: 70px; min-height: 70px; max-width: 70px; max-height: 70px; aspect-ratio: 1 / 1;
+      width: 58px; height: 58px; min-width: 58px; min-height: 58px; max-width: 58px; max-height: 58px; aspect-ratio: 1 / 1;
       border-radius: 12px; overflow: hidden; justify-self: start;
       background: linear-gradient(145deg, var(--app-c1, #38bdf8) 0%, var(--app-c2, #0284c7) 100%);
       border: 2px solid rgba(255, 255, 255, 0.95);
@@ -597,29 +589,29 @@
     .guide3d-strip-card.cat-spot  { --app-c1: #a78bfa; --app-c2: #7c3aed; }
 
     .guide3d-strip-meta {
-      min-width: 0; overflow: hidden;
+      min-width: 0; overflow: visible;
       display: flex; flex-direction: column; gap: 4px;
       justify-content: center;
     }
     .guide3d-strip-time-row {
       display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
       white-space: nowrap;
+      min-width: 0;
     }
     .guide3d-strip-num {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 22px; height: 22px; padding: 0 5px;
+      width: 24px; height: 24px; min-width: 24px; padding: 0;
       border-radius: 999px;
       background: #1565C0; color: #ffffff;
       font-size: 12px; font-weight: 900; line-height: 1;
       flex-shrink: 0;
+      justify-self: center;
+      align-self: center;
       box-shadow: 0 2px 5px rgba(21, 101, 192, 0.28);
     }
-    .guide3d-strip-card.cat-food .guide3d-strip-num,
-    .guide3d-strip-card.cat-stay .guide3d-strip-num,
-    .guide3d-strip-card.cat-spot .guide3d-strip-num,
-    .guide3d-strip-card.cat-water .guide3d-strip-num,
-    .guide3d-strip-card.is-completed .guide3d-strip-num {
-      background: #1565C0; color: #ffffff;
+    .guide3d-strip-ab-card > .guide3d-strip-num {
+      grid-column: 1;
+      grid-row: 1 / -1;
     }
     .guide3d-strip-card.is-current-here .guide3d-strip-num {
       background: #FF6B00; color: #ffffff;
@@ -629,21 +621,28 @@
     .guide3d-strip-time {
       display: inline-flex; align-items: center; gap: 2px;
       background: transparent; border: none; padding: 0;
-      color: #0F3D5E; font-size: 14.5px; font-weight: 900;
+      color: #0F3D5E; font-size: 13px; font-weight: 700;
       font-variant-numeric: tabular-nums; white-space: nowrap;
-      letter-spacing: -0.3px;
+      letter-spacing: 0;
     }
     .guide3d-strip-card.is-current-here .guide3d-strip-time {
       color: #0F3D5E;
     }
+    .guide3d-strip-ride-row {
+      display: flex; align-items: center; gap: 5px;
+      min-height: 18px;
+    }
     .guide3d-strip-ride-info {
-      display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
-      color: #0F2942; font-size: 13.5px; font-weight: 800;
-      margin-top: 3px;
-      padding: 2px 9px;
+      display: inline-flex; align-items: center; gap: 2px;
+      color: #0F2942; font-size: 12px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-left: 0;
+      padding: 1px 8px;
       border-radius: 999px;
       background: #e2eef7;
       border: 1px solid #cbd9e6;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .guide3d-strip-now-tag {
       padding: 1px 6px; border-radius: 999px;
@@ -654,9 +653,10 @@
     }
 
     .guide3d-strip-name {
-      color: #0f172a; font-size: 17px; font-weight: 900;
-      line-height: 1.25; letter-spacing: -0.4px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: #0f172a; font-size: 18px; font-weight: 800;
+      line-height: 1.3; letter-spacing: 0.2px;
+      white-space: normal; word-break: break-word; overflow: visible;
+      padding-left: 1px;
     }
 
     .guide3d-strip-ab-chips {
@@ -687,63 +687,63 @@
 
 
     .guide3d-strip-nav-btn {
-      width: 100%; min-width: 0; min-height: 34px; padding: 6px 8px;
+      width: auto; min-width: 0; min-height: 0; padding: 7px 11px;
       border-radius: 999px;
-      border: none;
-      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-      color: #ffffff; font-size: 13.5px; font-weight: 900;
-      display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+      border: 1px solid rgba(15, 76, 129, 0.16);
+      background: #E6F4FF;
+      color: #0F4C81; font-size: 13.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
       cursor: pointer; white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);
-      transition: transform 0.12s ease;
+      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      line-height: 1.2;
     }
-    .guide3d-strip-nav-btn:active { transform: scale(0.92); }
+    .guide3d-strip-nav-btn:active {
+      transform: scale(0.94);
+      box-shadow: 0 1px 3px rgba(15, 76, 129, 0.2), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+    }
     .guide3d-strip-nav-btn.is-action {
-      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.38);
+      background: #E6F4FF;
+      color: #0F4C81;
+      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
     }
     .guide3d-strip-card.is-current-here .guide3d-strip-nav-btn {
-      padding: 6px 8px;
-      font-size: 13.5px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .guide3d-strip-actions {
-      width: 74px;
-      min-width: 74px;
+      width: auto;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      align-items: stretch;
+      justify-content: center;
+      align-items: flex-end;
       justify-self: end;
+      align-self: center;
     }
-    .guide3d-strip-detail-btn {
-      width: 100%; min-width: 0; min-height: 32px; padding: 6px 8px;
-      border-radius: 999px;
-      border: 1.5px solid #BBDEFB;
-      background: #E3F2FD;
-      color: #0D47A1; font-size: 13.5px; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-      cursor: pointer; white-space: nowrap;
-      box-shadow: none;
-      transition: transform 0.12s ease;
-    }
-    .guide3d-strip-detail-btn:active { transform: scale(0.92); }
     .guide3d-strip-ab-actions {
-      grid-column: 3;
+      grid-column: 4;
       grid-row: 1 / -1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      width: 74px;
-      min-width: 74px;
-      justify-self: end;
-    }
-    .guide3d-strip-ab-card .guide3d-strip-detail-btn,
-    .guide3d-strip-ab-card .guide3d-strip-nav-btn {
-      width: 100%;
+      justify-content: center;
+      align-items: flex-end;
+      width: auto;
       min-width: 0;
-      padding: 6px 8px;
-      font-size: 13.5px;
+      justify-self: end;
+      align-self: center;
+    }
+    .guide3d-strip-ab-card .guide3d-strip-nav-btn {
+      width: auto;
+      min-width: 0;
+      min-height: 0;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
       margin-top: 0;
     }
 
@@ -957,6 +957,7 @@
     .guide3d-modal-note-line {
       font-size: 18px; font-weight: 800; line-height: 1.5; color: #0f172a;
       text-align: left; word-break: break-word;
+      white-space: pre-wrap; tab-size: 4; -moz-tab-size: 4;
     }
     .guide3d-pill {
       display: inline-flex; align-items: center; justify-content: center;
@@ -977,6 +978,7 @@
       font-size: 18.5px; font-weight: 800; line-height: 1.5;
       color: #111111;
       word-break: break-word;
+      white-space: pre-wrap; tab-size: 4; -moz-tab-size: 4;
     }
     .guide3d-modal-group-card.group-a {
       background: #eff6ff;
@@ -1048,8 +1050,7 @@
       flex-wrap: nowrap;
       align-items: center;
       gap: 4px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow-x: hidden;
       scrollbar-width: none;
       background: rgba(11, 53, 88, 0.85);
       backdrop-filter: saturate(160%) blur(16px);
@@ -1061,26 +1062,24 @@
     .guide3d-subtab-bar.is-locked-no-scroll {
       overflow-x: hidden;
     }
-    .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 8px 3px;
-      font-size: 14.5px;
-      letter-spacing: -0.4px;
-    }
+    .guide3d-subtab-bar.is-locked-no-scroll .guide3d-subtab-btn,
     .guide3d-subtab-btn {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
       min-width: 0;
       border: none;
       background: transparent;
       color: #ffffff;
       border-radius: 12px;
-      padding: 8px 4px;
-      font-size: 14.5px;
+      padding: 9px 4px;
+      font-size: 13.5px;
       font-weight: 900;
+      line-height: 1.2;
       cursor: pointer;
       white-space: nowrap;
-      letter-spacing: -0.4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      letter-spacing: -0.2px;
       transition: all 0.16s ease;
     }
     .guide3d-subtab-btn.is-edit-tab {
@@ -1234,7 +1233,11 @@
       font-size: 12.5px;
       font-weight: 700;
       color: #334155;
-      line-height: 1.35;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      tab-size: 4;
+      -moz-tab-size: 4;
+      word-break: break-word;
     }
     .util-info-rows {
       display: flex;
@@ -1243,7 +1246,11 @@
       font-size: 14.5px;
       font-weight: 700;
       color: #1e293b;
-      line-height: 1.45;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      tab-size: 4;
+      -moz-tab-size: 4;
+      word-break: break-word;
     }
     .util-info-row strong {
       color: #0F3D5E;
@@ -1616,7 +1623,23 @@
       font-weight: 700;
       color: #0f172a;
     }
-    .edit-field textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
+    .edit-field textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+      font-size: 16.5px;
+      font-weight: 700;
+      font-family: var(--font-family);
+      white-space: pre-wrap;
+      word-break: break-word;
+      tab-size: 4;
+      -moz-tab-size: 4;
+    }
+    .edit-field textarea#efNote {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
     .edit-row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1662,7 +1685,7 @@
     }
     .guide3d-strip-card-main {
       display: grid;
-      grid-template-columns: 70px minmax(0, 1fr) 74px;
+      grid-template-columns: 24px 58px minmax(0, 1fr) auto;
       align-items: center;
       gap: 8px;
       width: 100%;
@@ -1712,7 +1735,9 @@
       font-weight: 700;
       line-height: 1.5;
       color: #1e293b;
-      white-space: pre-line;
+      white-space: pre-wrap;
+      tab-size: 4;
+      -moz-tab-size: 4;
       word-break: break-word;
     }
     .edit-detail-block-list {
@@ -1794,7 +1819,11 @@
       font-size: 13.5px;
       font-weight: 700;
       color: #334155;
-      line-height: 1.45;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      tab-size: 4;
+      -moz-tab-size: 4;
+      word-break: break-word;
     }
 
 
@@ -2157,6 +2186,92 @@
       100% { transform: translate3d(8px, -48px, 0) scale(1.15); opacity: 0; }
     }
   
+    
+    /* 1. 新增：遠景珊瑚礁剪影（拉出空間景深，opacity: 0.15） */
+    .ocean-reef-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 54px;
+      z-index: 1;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    /* 1. 升級：陽光光束（God Rays）第 3 道與慢速呼吸燈效果 */
+    .ocean-ray-3 {
+      left: 38%;
+      width: 38px;
+      transform: rotate(20deg);
+      animation-duration: 9.2s;
+      animation-delay: -5.4s;
+    }
+    /* 2. 新增：花園鰻（2 隻橘白條紋，在底部沙地空白處左右輕輕擺動） */
+    .ocean-garden-eel {
+      position: absolute;
+      bottom: 1px;
+      width: 14px;
+      height: 28px;
+      z-index: 5;
+      pointer-events: none;
+      transform-origin: bottom center;
+      will-change: transform;
+    }
+    .ocean-eel-1 {
+      left: 44%;
+      animation: eelSway 4.4s ease-in-out infinite alternate;
+    }
+    .ocean-eel-2 {
+      left: 47.2%;
+      height: 22px;
+      animation: eelSway 3.7s ease-in-out infinite alternate-reverse;
+      animation-delay: -1.2s;
+    }
+    @keyframes eelSway {
+      0%   { transform: rotate(-10deg) skewX(-3deg); }
+      50%  { transform: rotate(2deg) skewX(1deg); }
+      100% { transform: rotate(11deg) skewX(3deg); }
+    }
+    /* 2. 新增：迷你亮黃色海蛞蝓（珊瑚旁極緩慢爬行微動） */
+    .ocean-nudibranch {
+      position: absolute;
+      left: 19%;
+      bottom: 2px;
+      width: 18px;
+      height: 11px;
+      z-index: 5;
+      pointer-events: none;
+      will-change: transform;
+      animation: slugCrawl 12s ease-in-out infinite alternate;
+    }
+    @keyframes slugCrawl {
+      0%   { transform: translate3d(0, 0, 0) scaleX(1); }
+      45%  { transform: translate3d(9px, 0, 0) scaleX(1.06); }
+      55%  { transform: translate3d(11px, 0, 0) scaleX(0.95); }
+      100% { transform: translate3d(20px, 0, 0) scaleX(1); }
+    }
+    /* 2. 新增：遠景小海豚剪影（每 20 秒優雅游過背景深處，不搶焦點） */
+    .ocean-dolphin-bg {
+      position: absolute;
+      bottom: 36px;
+      left: -60px;
+      width: 44px;
+      height: 22px;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: dolphinGlide 20s ease-in-out infinite;
+    }
+    @keyframes dolphinGlide {
+      0%   { transform: translate3d(0, 4px, 0) rotate(-4deg); opacity: 0; }
+      4%   { opacity: 0.42; }
+      14%  { transform: translate3d(160px, -9px, 0) rotate(-10deg); opacity: 0.42; }
+      24%  { transform: translate3d(340px, 4px, 0) rotate(6deg); opacity: 0.42; }
+      32%  { transform: translate3d(540px, -4px, 0) rotate(-2deg); opacity: 0; }
+      100% { transform: translate3d(540px, -4px, 0) rotate(-2deg); opacity: 0; }
+    }
+
     /* ====== 擴充：資料夾頁籤水平滑動與管理者控制按鈕 ====== */
     .folder-tabs-bar.is-scrollable {
       overflow-x: auto;
@@ -2322,6 +2437,188 @@
       cursor: not-allowed;
     }
 
+  
+    /* ====== 排版修正：標準「左、中、右」三欄橫向並排 Flexbox 結構 ====== */
+    .guide3d-strip-card,
+    .guide3d-strip-ab-card {
+      position: relative !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 10px !important;
+      height: auto !important;
+      min-height: 76px !important;
+      box-sizing: border-box !important;
+    }
+    .guide3d-strip-card.is-edit-layout {
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+    .guide3d-strip-card-main {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* 【左側區塊】：純數字圓形編號 (24x24, 13px) ＋ 圓角景點縮圖 (56x56, 10px)，間距 8px，flex-shrink: 0 */
+    .guide3d-strip-left {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex-shrink: 0 !important;
+    }
+    .guide3d-strip-num,
+    .guide3d-strip-ab-card .guide3d-strip-num {
+      position: static !important;
+      width: 24px !important;
+      height: 24px !important;
+      min-width: 24px !important;
+      min-height: 24px !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+    }
+    .guide3d-strip-thumb,
+    .guide3d-strip-ab-thumb {
+      position: static !important;
+      width: 56px !important;
+      height: 56px !important;
+      min-width: 56px !important;
+      min-height: 56px !important;
+      max-width: 56px !important;
+      max-height: 56px !important;
+      border-radius: 10px !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* 【中間文字區塊】：flex: 1; min-width: 0; 上下直向排列 */
+    .guide3d-strip-meta,
+    .guide3d-strip-ab-meta {
+      flex: 1 !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      overflow: visible !important;
+    }
+    /* 第一行（橫向並排、不換行）：分組膠囊標籤 ＋ 停留時間 */
+    .guide3d-strip-time-row,
+    .guide3d-strip-ab-head {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 4px !important;
+      flex-wrap: nowrap !important;
+      min-width: 0 !important;
+      white-space: nowrap !important;
+    }
+    .guide3d-strip-ab-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 11px !important;
+      padding: 1px 5px !important;
+      border-radius: 999px !important;
+      line-height: 1.3 !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    .guide3d-strip-time,
+    .guide3d-strip-ab-card .guide3d-strip-time {
+      font-size: 12.5px !important;
+      white-space: nowrap !important;
+      line-height: 1.25 !important;
+      flex-shrink: 0 !important;
+    }
+    /* 第二行（景點大標題）：17px 粗體、行高 1.25、完整顯示不截斷 */
+    .guide3d-strip-name,
+    .guide3d-strip-ab-title {
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      line-height: 1.25 !important;
+      color: #0f172a !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      padding-left: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* 【右側路程導航按鈕】：垂直置中，不壓縮不換行 */
+    .guide3d-strip-actions,
+    .guide3d-strip-ab-actions {
+      position: static !important;
+      flex-shrink: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin-left: 0 !important;
+    }
+    .guide3d-strip-nav-btn,
+    .guide3d-strip-ab-card .guide3d-strip-nav-btn,
+    .guide3d-strip-card.is-current-here .guide3d-strip-nav-btn {
+      position: static !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      padding: 6px 8px !important;
+      border-radius: 999px !important;
+      line-height: 1.2 !important;
+      margin: 0 !important;
+    }
+
+    /* 2. 列表容器底部留白：避免海底生物插畫遮擋最後一張卡片 */
+    .guide3d-strip-list,
+    .folder-sheet-panel.is-standalone .guide3d-strip-list {
+      padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+
+
+    /* ====== 修正：NOW 標籤與右側導航按鈕上下錯開、避免遮擋 ====== */
+    .guide3d-strip-card.is-current-here,
+    .guide3d-strip-ab-card.is-current-here {
+      align-items: flex-start !important;
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+    }
+    .guide3d-strip-card.is-current-here .guide3d-strip-actions,
+    .guide3d-strip-ab-card.is-current-here .guide3d-strip-ab-actions {
+      align-self: flex-end !important;
+      margin-top: 24px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      justify-content: flex-end !important;
+      flex-shrink: 0 !important;
+    }
+    .guide3d-strip-card.is-current-here .guide3d-strip-time-row,
+    .guide3d-strip-ab-card.is-current-here .guide3d-strip-ab-head {
+      flex-wrap: wrap !important;
+      row-gap: 4px !important;
+    }
+    .guide3d-strip-now-tag {
+      position: static !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin-left: 2px !important;
+      line-height: 1.2 !important;
+      vertical-align: middle !important;
+    }
   </style>
 </head>
 <body>
@@ -2650,6 +2947,7 @@
       headerTitle: "🌊 趣小琉球hi三天二夜",
       activeDay: "day1",
       selectedStopIdx: 0,
+      selectedStopId: "", 
       updatedAt: 0,
       pages: JSON.parse(JSON.stringify(DEFAULT_PAGES)),
       photos: {
@@ -2666,14 +2964,17 @@
           { name: "花瓶岩", icon: "🪨", photo: "", photo2: "", time: "13:40", time2: "14:15", rideMinutes: 9, note: "地標拍照＋吃夯香魚", navQuery: "22.355667, 120.380750", lat: 22.355667, lng: 120.38075 },
           { name: "寶哥麻花捲＆琉冰", icon: "🥨", photo: "", photo2: "", time: "14:20", time2: "14:55", rideMinutes: 10, note: "伴手禮採買＋海龜造型冰棒", navQuery: "22.345200, 120.377500", lat: 22.3452, lng: 120.3775 },
           { name: "謐之境民宿入住", icon: "🏡", photo: "", photo2: "", time: "15:00", time2: "15:25", rideMinutes: 8, note: "放行李，準備分組水上活動", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
-          { name: "A組玻璃船／B組獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, note: "A組5人玻璃船、B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
+          { id: "stop_day1_7a", groupLabel: "A組", displayNum: "7", name: "5人玻璃船", icon: "🛥️", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, note: "A組5人玻璃船", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
+          { id: "stop_day1_7b", groupLabel: "B組", displayNum: "7", name: "12人獨木舟", icon: "🛶", photo: "", photo2: "", time: "15:30", time2: "18:00", rideMinutes: 14, note: "B組12人獨木舟", navQuery: "22.351520, 120.385309", lat: 22.35152, lng: 120.385309 },
           { name: "家興BBQ晚餐", icon: "🔥", photo: "", photo2: "", time: "18:30", time2: "20:00", rideMinutes: 6, note: "海鮮碳烤自助吧晚餐（記得帶現金）", navQuery: "22.339140, 120.368377", lat: 22.33914, lng: 120.368377 },
           { name: "逛市區・禾豐魷魚", icon: "💰", photo: "", photo2: "", time: "20:15", time2: "21:30", rideMinutes: 0, note: "購買手撕魷魚、海龜棒棒糖", navQuery: "22.352614, 120.382329", lat: 22.352614, lng: 120.382329 }
         ],
         day2: [
-          { name: "深潛／浮潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 0, note: "A組6人深潛、B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
+          { id: "stop_day2_1a", groupLabel: "A組", displayNum: "1", name: "6人深潛找海龜", icon: "🤿", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 0, note: "A組6人深潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
+          { id: "stop_day2_1b", groupLabel: "B組", displayNum: "1", name: "9人浮潛找海龜", icon: "🏊", photo: "", photo2: "", time: "08:00", time2: "10:00", rideMinutes: 0, note: "B組9人浮潛", navQuery: "22.340228, 120.367379", lat: 22.340228, lng: 120.367379 },
           { name: "12花浪捲採買", icon: "🎁", photo: "", photo2: "", time: "10:15", time2: "11:10", rideMinutes: 7, note: "伴手禮採買，11:10 回民宿", navQuery: "22.348500, 120.376500", lat: 22.3485, lng: 120.3765 },
-          { name: "回謐之境民宿：A組休息／B組整裝", icon: "🏡", photo: "", photo2: "", time: "A組 11:10", time2: "B組 11:20", rideMinutes: 5, note: "A組先回謐之境民宿放東西休息、B組稍後回民宿整裝出發", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { id: "stop_day2_3a", groupLabel: "A組", displayNum: "3", name: "回謐之境民宿休息", icon: "🏡", photo: "", photo2: "", time: "11:10", time2: "11:30", rideMinutes: 5, note: "A組先回謐之境民宿放東西休息", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
+          { id: "stop_day2_3b", groupLabel: "B組", displayNum: "3", name: "回謐之境民宿整裝", icon: "🏡", photo: "", photo2: "", time: "11:20", time2: "11:40", rideMinutes: 5, note: "B組稍後回民宿整裝出發", navQuery: "22.340148, 120.367374", lat: 22.340148, lng: 120.367374 },
           { name: "午餐吃梨小龍", icon: "🥟", photo: "", photo2: "", time: "11:40", time2: "12:40", rideMinutes: 11, note: "全員午餐時間（1 小時）", navQuery: "22.342284, 120.372656", lat: 22.342284, lng: 120.372656 },
           { name: "百年老榕樹", icon: "🪸", photo: "", photo2: "", time: "12:45", time2: "13:30", rideMinutes: 4, note: "秘密通道分批拍照注意安全", navQuery: "22.327459, 120.365125", lat: 22.327459, lng: 120.365125 },
           { name: "厚石魚澳", icon: "📸", photo: "", photo2: "", time: "13:35", time2: "14:00", rideMinutes: 5, note: "天然礁岩海灣17人必拍大合照", navQuery: "22.325799, 120.366051", lat: 22.325799, lng: 120.366051 },
@@ -2710,9 +3011,13 @@
       if (stateObj.days && typeof stateObj.days === "object") {
         Object.keys(stateObj.days).forEach(dk => {
           if (Array.isArray(stateObj.days[dk])) {
+            const seenIds = new Set();
             stateObj.days[dk].forEach((st, idx) => {
-              if (st && typeof st === "object" && !st.id) {
-                st.id = `stop_default_${dk}_${idx + 1}`;
+              if (st && typeof st === "object") {
+                if (!st.id || seenIds.has(st.id)) {
+                  st.id = `stop_default_${dk}_${idx + 1}_${Math.random().toString(36).slice(2, 6)}`;
+                }
+                seenIds.add(st.id);
               }
             });
           }
@@ -2854,11 +3159,12 @@
       ],
       ferry: [
         { id: "boat", icon: "🚢", label: "船班時刻", template: "info" },
-        { id: "moto", icon: "🛵", label: "租車資訊", template: "info" }
+        { id: "moto", icon: "🛵", label: "租車資訊", template: "info" },
+        { id: "stay", icon: "🏡", label: "住宿資訊", template: "info" }
       ],
       checklist: [
         { id: "pack", icon: "🎒", label: "行前必帶", template: "checklist" },
-        { id: "emergency", icon: "🆘", label: "緊急聯絡", template: "emergency" }
+        { id: "diving", icon: "🤿", label: "潛水注意事項", template: "info" }
       ]
     };
 
@@ -2867,6 +3173,18 @@
       if (!cloudRouteState.util.subTabs) cloudRouteState.util.subTabs = JSON.parse(JSON.stringify(DEFAULT_SUB_TABS));
       if (!Array.isArray(cloudRouteState.util.subTabs[mainKey]) || cloudRouteState.util.subTabs[mainKey].length === 0) {
         cloudRouteState.util.subTabs[mainKey] = JSON.parse(JSON.stringify(DEFAULT_SUB_TABS[mainKey] || []));
+      }
+      if (mainKey === "ferry" && !cloudRouteState.util.subTabs.ferry.some(t => t.id === "stay")) {
+        cloudRouteState.util.subTabs.ferry.push({ id: "stay", icon: "🏡", label: "住宿資訊", template: "info" });
+      }
+      if (mainKey === "checklist") {
+        cloudRouteState.util.subTabs.checklist = cloudRouteState.util.subTabs.checklist.filter(t => t.id !== "emergency");
+        if (!cloudRouteState.util.subTabs.checklist.some(t => t.id === "diving")) {
+          cloudRouteState.util.subTabs.checklist.push({ id: "diving", icon: "🤿", label: "潛水注意事項", template: "info" });
+        }
+        if (cloudRouteState.util.subTabs.checklist.length === 0) {
+          cloudRouteState.util.subTabs.checklist = JSON.parse(JSON.stringify(DEFAULT_SUB_TABS.checklist));
+        }
       }
       return cloudRouteState.util.subTabs[mainKey];
     }
@@ -2984,7 +3302,7 @@
     function buildFolderTabsBar(mainKey, activeTabId, onSelectTab) {
       const tabs = getSubTabs(mainKey);
       const bar = document.createElement("div");
-      bar.className = "folder-tabs-bar" + (tabs.length > 3 || (isEditMode && tabs.length >= 3) ? " is-scrollable" : "");
+      bar.className = "folder-tabs-bar" + (tabs.length > 3 ? " is-scrollable" : "");
       tabs.forEach((t, idx) => {
         const wrap = document.createElement("div");
         wrap.className = "folder-tab-wrap";
@@ -3001,41 +3319,8 @@
         btn.addEventListener("click", () => onSelectTab(t.id));
         wrap.appendChild(btn);
 
-        if (isEditMode) {
-          const ctrls = document.createElement("span");
-          ctrls.className = "folder-tab-admin-ctrls";
-          const eBtn = document.createElement("button");
-          eBtn.type = "button";
-          eBtn.className = "folder-tab-ctrl-btn";
-          eBtn.title = "編輯頁籤名稱";
-          eBtn.textContent = "✎";
-          eBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            openRenameSubTabModal(mainKey, idx);
-          });
-          const dBtn = document.createElement("button");
-          dBtn.type = "button";
-          dBtn.className = "folder-tab-ctrl-btn is-del";
-          dBtn.title = "刪除此頁籤";
-          dBtn.textContent = "✕";
-          dBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            deleteSubTab(mainKey, idx);
-          });
-          ctrls.append(eBtn, dBtn);
-          wrap.appendChild(ctrls);
-        }
         bar.appendChild(wrap);
       });
-
-      if (isEditMode) {
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "folder-tab-add-btn";
-        addBtn.textContent = "＋ 新增頁面";
-        addBtn.addEventListener("click", () => openAddSubTabModal(mainKey));
-        bar.appendChild(addBtn);
-      }
       return bar;
     }
 
@@ -3387,7 +3672,22 @@
     }
 
     function cleanStopName(st, idx) {
-      return String((st && st.name) || `站點 ${idx + 1}`).replace(/\r?\n/g, " ").replace(/^\s*\d+\s*[.、．｜|]\s*/, "").trim();
+      return String((st && st.name) || `站點 ${idx + 1}`)
+        .replace(/\r?\n/g, " ")
+        .replace(/^\s*\d+\s*[.、．｜|]\s*/, "")
+        .replace(/^[\s〕\］\]]+/, "")
+        .trim();
+    }
+    function stripDurationForCard(txt) {
+      return String(txt || "")
+        .replace(/^[\s〕\］\]]+/, "")
+        .replace(/[（(]\s*約[^）)]*小時[^）)]*[）)]/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+    function extractDurationText(txt) {
+      const m = String(txt || "").match(/[（(]\s*(約[^）)]*小時[^）)]*)[）)]/);
+      return m ? m[1].trim() : "";
     }
 
     function formatStopDisplayLines(txt) {
@@ -3494,12 +3794,36 @@
     document.getElementById("pagesModalCloseIcon").addEventListener("click", () => pagesMenuModal.classList.remove("open"));
     document.getElementById("pagesModalCloseBtn").addEventListener("click", () => pagesMenuModal.classList.remove("open"));
 
-    function openGuideStopModal(stop, stopIdx, dayKey) {
+    function findStopIndexByIdOrIdx(dayKey, stopId, fallbackIdx) {
+      const dayStops = (cloudRouteState.days && cloudRouteState.days[dayKey]) || [];
+      if (stopId) {
+        const found = dayStops.findIndex(item => item && item.id === stopId);
+        if (found >= 0) return found;
+      }
+      if (typeof fallbackIdx === "number" && fallbackIdx >= 0 && fallbackIdx < dayStops.length) {
+        return fallbackIdx;
+      }
+      return -1;
+    }
+
+    function getActiveStopIndex(dayKey) {
+      const dayStops = (cloudRouteState.days && cloudRouteState.days[dayKey]) || [];
+      if (cloudRouteState.selectedStopId) {
+        const found = dayStops.findIndex(item => item && item.id === cloudRouteState.selectedStopId);
+        if (found >= 0) return found;
+      }
+      const idx = Number(cloudRouteState.selectedStopIdx) || 0;
+      return Math.max(0, Math.min(Math.max(0, dayStops.length - 1), idx));
+    }
+
+    function openGuideStopModal(stop, stopIdx, dayKey, stopId) {
       if (!stop) return;
       const old = document.getElementById("guide3dStopModal");
       if (old) old.remove();
       const dayStops = (cloudRouteState.days && cloudRouteState.days[dayKey]) || [stop];
-      const curIdx = Math.max(0, Math.min(dayStops.length - 1, stopIdx));
+      const resolvedIdx = findStopIndexByIdOrIdx(dayKey, stopId || (stop && stop.id), stopIdx);
+      const curIdx = resolvedIdx >= 0 ? resolvedIdx : Math.max(0, Math.min(dayStops.length - 1, Number(stopIdx) || 0));
+      stop = dayStops[curIdx] || stop;
 
       const backdrop = document.createElement("div");
       backdrop.id = "guide3dStopModal";
@@ -3525,7 +3849,7 @@
         mEditBtn.style.fontSize = "15px";
         mEditBtn.title = "編輯此站詳情";
         mEditBtn.textContent = "✏️";
-        mEditBtn.addEventListener("click", () => { backdrop.remove(); openStopEditorModal(curIdx, dayKey); });
+        mEditBtn.addEventListener("click", () => { backdrop.remove(); openStopEditorModal(curIdx, dayKey, stop.id); });
         head.appendChild(mEditBtn);
       }
       head.appendChild(closeBtn);
@@ -3567,10 +3891,12 @@
       timeRow.className = "guide3d-modal-time-row";
       const rawTime = String(stop.time || "").trim();
       const rawTime2 = String(stop.time2 || "").trim();
+      const _durText = extractDurationText(stop.name || "") || extractDurationText(stop.note || "");
+      const _durSuffix = _durText ? `（${_durText}）` : "";
       if (!rawTime || rawTime === "待定" || /參考分組/.test(rawTime)) {
-        timeRow.textContent = "🕒 停留時段：依各組出發時間";
+        timeRow.textContent = `🕒 停留時段：依各組出發時間${_durSuffix}`;
       } else {
-        timeRow.textContent = `🕒 停留時段：${extractTimeRange(rawTime, rawTime2)}`;
+        timeRow.textContent = `🕒 停留時段：${extractTimeRange(rawTime, rawTime2)}${_durSuffix}`;
       }
       infoBox.appendChild(timeRow);
 
@@ -3601,15 +3927,10 @@
         groupList.append(groupACard, groupBCard);
         infoBox.appendChild(groupList);
       } else {
-        const noteList = document.createElement("div");
-        noteList.className = "guide3d-modal-note-list";
-        rawNote.split(/\n+|、/).map(s => s.trim()).filter(Boolean).forEach(line => {
-          const noteEl = document.createElement("div");
-          noteEl.className = "guide3d-modal-note-line";
-          noteEl.innerHTML = `• ${formatNoteWithBadges(line)}`;
-          noteList.appendChild(noteEl);
-        });
-        infoBox.appendChild(noteList);
+        const noteEl = document.createElement("div");
+        noteEl.className = "guide3d-modal-note-line";
+        noteEl.innerHTML = formatNoteWithBadges(rawNote);
+        infoBox.appendChild(noteEl);
       }
 
       body.appendChild(infoBox);
@@ -3659,7 +3980,10 @@
       prevBtn.className = "guide3d-modal-nav-btn";
       prevBtn.textContent = "‹ 上一站";
       prevBtn.disabled = curIdx <= 0;
-      prevBtn.addEventListener("click", () => openGuideStopModal(dayStops[curIdx - 1], curIdx - 1, dayKey));
+      prevBtn.addEventListener("click", () => {
+        const prevStop = dayStops[curIdx - 1];
+        if (prevStop) openGuideStopModal(prevStop, curIdx - 1, dayKey, prevStop.id);
+      });
 
       const counter = document.createElement("div");
       counter.className = "guide3d-modal-nav-counter";
@@ -3670,7 +3994,10 @@
       nextBtn.className = "guide3d-modal-nav-btn is-next";
       nextBtn.textContent = "下一站 ›";
       nextBtn.disabled = curIdx >= dayStops.length - 1;
-      nextBtn.addEventListener("click", () => openGuideStopModal(dayStops[curIdx + 1], curIdx + 1, dayKey));
+      nextBtn.addEventListener("click", () => {
+        const nextStop = dayStops[curIdx + 1];
+        if (nextStop) openGuideStopModal(nextStop, curIdx + 1, dayKey, nextStop.id);
+      });
 
       navRow.append(prevBtn, counter, nextBtn);
       card.append(head, body, navRow);
@@ -3731,9 +4058,8 @@
       // 第一排（最上方主功能列）：移除右上角 ☰，讓四個主要分頁更寬敞好點擊
       const appHeader = document.createElement("div");
       appHeader.className = "guide3d-app-header";
-      const showEditTab = !!(editTabUnlocked || isEditMode);
       const subTabBar = document.createElement("div");
-      subTabBar.className = "guide3d-subtab-bar" + (showEditTab ? "" : " is-locked-no-scroll");
+      subTabBar.className = "guide3d-subtab-bar is-locked-no-scroll";
       const tLabels = (cloudRouteState.util && cloudRouteState.util.tabLabels) || DEFAULT_UTIL_DATA.tabLabels;
       [
         { id: "route", label: tLabels.route || "🗺️ 行程" },
@@ -3779,54 +4105,14 @@
         });
         subTabBar.appendChild(b);
       });
-      if (showEditTab) {
-        const editTabBtn = document.createElement("button");
-        editTabBtn.type = "button";
-        editTabBtn.id = "topEditTabBtn";
-        editTabBtn.className = "guide3d-subtab-btn is-edit-tab" + (isEditMode ? " is-editing" : "");
-        editTabBtn.textContent = isEditMode ? "✅ 管理者模式" : "👑 管理者";
-        editTabBtn.title = isEditMode ? "管理者已登入，點擊登出" : "輸入密碼登入管理者模式（可編輯與查看線上人數）";
-        editTabBtn.addEventListener("click", () => {
-          if (isEditMode) {
-            isEditMode = false;
-            editTabUnlocked = false;
-            saveLocalState("✅ 已儲存所有修改至本機");
-            updateFloatingEditBtn();
-            renderCurrentView();
-          } else {
-            isAdmin = true;
-            isEditMode = true;
-            editTabUnlocked = true;
-            updateLockFabIcon();
-            updateFloatingEditBtn();
-            renderCurrentView();
-            showToast("👑 已登入管理者模式");
-          }
-        });
-        subTabBar.appendChild(editTabBtn);
-      }
+
       appHeader.appendChild(subTabBar);
       stage.appendChild(appHeader);
       if (isEditMode) stage.appendChild(buildEditToolbar());
 
       // 日期切換已整合為下方行程總覽卡片區的「資料夾頁籤（Folder Tabs）」
 
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      if (!isStandalone && !localStorage.getItem(PWA_TIP_KEY)) {
-        const tip = document.createElement("div");
-        tip.className = "pwa-tip-bar";
-        tip.innerHTML = `<span>📲 建議使用瀏覽器「加到主畫面」開啟，可隱藏網址列享全螢幕 App 體驗！</span>`;
-        const closeTip = document.createElement("button");
-        closeTip.type = "button";
-        closeTip.className = "pwa-tip-close";
-        closeTip.textContent = "✕";
-        closeTip.addEventListener("click", () => {
-          localStorage.setItem(PWA_TIP_KEY, "1");
-          tip.remove();
-        });
-        tip.appendChild(closeTip);
-        stage.appendChild(tip);
-      }
+
 
       const scrollWrap = document.createElement("div");
       scrollWrap.className = "guide3d-app-scroll";
@@ -4162,31 +4448,7 @@
           ferryNavBtn.addEventListener("click", () => openCoordsNav(f.ferryLat, f.ferryLng, f.ferryNavLabel));
           ferryCard.appendChild(ferryNavBtn);
           list.appendChild(ferryCard);
-        } else {
-          const motoCard = document.createElement("div");
-          motoCard.className = "util-card";
-          motoCard.style.marginBottom = "12px";
-          motoCard.innerHTML = `
-            <div class="util-card-title"><span>${f.motoCardTitle}</span><span class="util-pill-count">${f.motoBadge}</span></div>
-            <div class="util-info-rows">
-              <div><strong>車行名稱：</strong>${f.motoName}</div>
-              <div><strong>還車時間：</strong>${f.motoReturnTime}</div>
-              <div><strong>加油站位置：</strong>${f.motoGasStation}</div>
-            </div>
-          `;
-          if (isEditMode) {
-            const emBtn = document.createElement("button");
-            emBtn.type = "button"; emBtn.className = "inline-add-btn"; emBtn.textContent = "✏️ 編輯機車租賃資訊";
-            emBtn.addEventListener("click", openMotoEditorModal);
-            motoCard.appendChild(emBtn);
-          }
-          const motoNavBtn = document.createElement("button");
-          motoNavBtn.type = "button";
-          motoNavBtn.className = "util-btn-nav full";
-          motoNavBtn.textContent = "📍 導航至" + f.motoNavLabel;
-          motoNavBtn.addEventListener("click", () => openCoordsNav(f.motoLat, f.motoLng, f.motoNavLabel));
-          motoCard.appendChild(motoNavBtn);
-
+        } else if (ferryTab === "stay") {
           const stayCard = document.createElement("div");
           stayCard.className = "util-card";
           stayCard.innerHTML = `
@@ -4211,7 +4473,32 @@
           stayNavBtn2.addEventListener("click", () => openCoordsNav(f.stayLat || 22.340148, f.stayLng || 120.367374, f.stayNavLabel || "民宿"));
           stayCard.appendChild(stayNavBtn2);
 
-          list.append(motoCard, stayCard);
+          list.appendChild(stayCard);
+        } else {
+          const motoCard = document.createElement("div");
+          motoCard.className = "util-card";
+          motoCard.innerHTML = `
+            <div class="util-card-title"><span>${f.motoCardTitle}</span><span class="util-pill-count">${f.motoBadge}</span></div>
+            <div class="util-info-rows">
+              <div><strong>車行名稱：</strong>${f.motoName}</div>
+              <div><strong>還車時間：</strong>${f.motoReturnTime}</div>
+              <div><strong>加油站位置：</strong>${f.motoGasStation}</div>
+            </div>
+          `;
+          if (isEditMode) {
+            const emBtn = document.createElement("button");
+            emBtn.type = "button"; emBtn.className = "inline-add-btn"; emBtn.textContent = "✏️ 編輯機車租賃資訊";
+            emBtn.addEventListener("click", openMotoEditorModal);
+            motoCard.appendChild(emBtn);
+          }
+          const motoNavBtn = document.createElement("button");
+          motoNavBtn.type = "button";
+          motoNavBtn.className = "util-btn-nav full";
+          motoNavBtn.textContent = "📍 導航至" + f.motoNavLabel;
+          motoNavBtn.addEventListener("click", () => openCoordsNav(f.motoLat, f.motoLng, f.motoNavLabel));
+          motoCard.appendChild(motoNavBtn);
+
+          list.appendChild(motoCard);
         }
 
         sheetPanel.appendChild(list);
@@ -4300,6 +4587,8 @@
             packCard.appendChild(addPBtn);
           }
 
+          list.appendChild(packCard);
+        } else if (checklistTab === "diving") {
           const divingCard = document.createElement("div");
           divingCard.className = "util-card";
           const dHead = document.createElement("div");
@@ -4392,7 +4681,7 @@
             divingCard.appendChild(addDBtn);
           }
 
-          list.append(packCard, divingCard);
+          list.appendChild(divingCard);
         } else {
           const emCard = document.createElement("div");
           emCard.className = "util-card";
@@ -4468,7 +4757,7 @@
 
       const stops = (cloudRouteState.days && cloudRouteState.days[guideDay]) || [];
       const adminActiveDay = cloudRouteState.activeDay || "day1";
-      const adminActiveStopIdx = Number(cloudRouteState.selectedStopIdx) || 0;
+      const adminActiveStopIdx = getActiveStopIndex(adminActiveDay);
       const dayOrderIndex = (d) => ["day1", "day2", "day3"].indexOf(d);
 
       const dayTitleMap = { day1: "Day 1", day2: "Day 2", day3: "Day 3" };
@@ -4498,7 +4787,7 @@
         );
         const cleanName = cleanStopName(st, sIdx);
         const rawNoteStr = String(st.note || "").trim();
-        const isDay2Split12 = (guideDay === "day2" && (sIdx === 0 || sIdx === 1));
+        const isDay2Split12 = false;
         const abNameMatch =
           cleanName.match(/^(\[?A\s*組\]?[^／\/\n\[]+?)[／\/\n\s]+(\[?B\s*組\]?.+)$/i) ||
           cleanName.match(/^[^：:（(]+[：:（(]\s*(A\s*組[^／\/\n）)]+?)[／\/\n\s]+(B\s*組[^）)]+?)\s*[）)]?$/i) ||
@@ -4562,13 +4851,23 @@
               subThumb.textContent = gc.icon;
             }
 
+            const subNumBadge = document.createElement("span");
+            subNumBadge.className = "guide3d-strip-num";
+            const displayStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : (((guideDay === "day1" && sIdx === 9) || isDay2Split12) ? 9 : (sIdx + 1));
+            subNumBadge.textContent = isCompleted ? "✓" : String(displayStopNum);
+
             const subHead = document.createElement("div");
             subHead.className = "guide3d-strip-ab-head";
             const badge = document.createElement("span");
             badge.className = "guide3d-strip-ab-badge";
-            const displayStopNum = (st.displayNum !== undefined && String(st.displayNum).trim() !== "") ? String(st.displayNum).trim() : (((guideDay === "day1" && sIdx === 9) || isDay2Split12) ? 9 : (sIdx + 1));
-            badge.textContent = `${isCompleted ? "✓" : displayStopNum}・${gc.badge}`;
+            badge.textContent = gc.badge;
             subHead.appendChild(badge);
+
+            const subTime = document.createElement("span");
+            subTime.className = "guide3d-strip-time";
+            subTime.textContent = `🕒 ${gc.timeText}`;
+            subHead.appendChild(subTime);
+
             if (isHere) {
               const nowTag = document.createElement("span");
               nowTag.className = "guide3d-strip-now-tag";
@@ -4578,55 +4877,54 @@
 
             const subTitle = document.createElement("div");
             subTitle.className = "guide3d-strip-ab-title";
-            subTitle.textContent = gc.title;
-
-            const subTime = document.createElement("div");
-            subTime.className = "guide3d-strip-ab-time";
-            subTime.textContent = `🕒 ${gc.timeText}`;
+            subTitle.textContent = stripDurationForCard(gc.title);
 
             const rideMin = Number(st.rideMinutes);
-            const subRide = (Number.isFinite(rideMin) && rideMin > 0)
-              ? (() => {
-                  const el = document.createElement("div");
-                  el.className = "guide3d-strip-ride-info";
-                  el.style.fontSize = "13.5px";
-                  el.textContent = `🛵 ${rideMin}分`;
-                  return el;
-                })()
-              : null;
-
             const subNav = document.createElement("button");
             subNav.type = "button";
             subNav.className = "guide3d-strip-nav-btn is-action";
-            subNav.textContent = "🧭 導航";
-            subNav.addEventListener("click", (ev) => {
-              ev.stopPropagation();
+            subNav.textContent = (Number.isFinite(rideMin) && rideMin > 0) ? `🛵 ${rideMin}分` : "🛵 導航";
+            subNav.title = (Number.isFinite(rideMin) && rideMin > 0)
+              ? `前往此站約 ${rideMin} 分，點擊開啟導航`
+              : `點擊開啟導航`;
+            subNav.addEventListener("click", (event) => {
+              event.stopPropagation();
               openGoogleMotorbikeNavigation(st);
-            });
-
-            const subDetailBtn = document.createElement("button");
-            subDetailBtn.type = "button";
-            subDetailBtn.className = "guide3d-strip-detail-btn";
-            subDetailBtn.textContent = "📖 詳情";
-            subDetailBtn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              if (isAdmin) {
-                cloudRouteState.activeDay = guideDay;
-                cloudRouteState.selectedStopIdx = sIdx;
-                pushCloudState(cloudRouteState, `📍 已同步目前站點：第 ${sIdx + 1} 站`);
-              }
-              openGuideStopModal(st, sIdx, guideDay);
             });
 
             const subActions = document.createElement("div");
             subActions.className = "guide3d-strip-ab-actions";
-            subActions.append(subDetailBtn, subNav);
+            subActions.append(subNav);
 
-            if (subRide) {
-              subCard.append(subThumb, subHead, subTitle, subTime, subRide, subActions);
-            } else {
-              subCard.append(subThumb, subHead, subTitle, subTime, subActions);
-            }
+            if (!st.id) st.id = `stop_${guideDay}_${sIdx}_${Date.now()}`;
+            subCard.dataset.stopId = st.id;
+            subCard.dataset.stopIdx = String(sIdx);
+            subCard.style.cursor = "pointer";
+            subCard.addEventListener("click", () => {
+              const realIdx = findStopIndexByIdOrIdx(guideDay, st.id, sIdx);
+              const targetStop = ((cloudRouteState.days && cloudRouteState.days[guideDay]) || [])[realIdx] || st;
+              if (isAdmin) {
+                cloudRouteState.activeDay = guideDay;
+                cloudRouteState.selectedStopIdx = realIdx;
+                cloudRouteState.selectedStopId = targetStop.id;
+                const prevScroll = document.querySelector(".guide3d-strip-list")?.scrollTop || 0;
+                renderGuide3dPage();
+                const listEl = document.querySelector(".guide3d-strip-list");
+                if (listEl) listEl.scrollTop = prevScroll;
+                pushCloudState(cloudRouteState, `📍 已同步目前站點：第 ${realIdx + 1} 站`);
+              }
+              openGuideStopModal(targetStop, realIdx, guideDay, targetStop.id);
+            });
+
+            const subLeft = document.createElement("div");
+            subLeft.className = "guide3d-strip-left";
+            subLeft.append(subNumBadge, subThumb);
+
+            const subMeta = document.createElement("div");
+            subMeta.className = "guide3d-strip-ab-meta";
+            subMeta.append(subHead, subTitle);
+
+            subCard.append(subLeft, subMeta, subActions);
             abRow.appendChild(subCard);
           });
 
@@ -4677,8 +4975,15 @@
             }
           });
         }
-        timeRow.appendChild(numBadge);
 
+
+        if (st.groupLabel && String(st.groupLabel).trim()) {
+          const gBadge = document.createElement("span");
+          gBadge.className = "guide3d-strip-ab-badge";
+          if (/B/i.test(st.groupLabel)) gBadge.style.background = "#ea580c";
+          gBadge.textContent = String(st.groupLabel).trim();
+          timeRow.appendChild(gBadge);
+        }
 
         const tEl = document.createElement("span");
         tEl.className = "guide3d-strip-time";
@@ -4691,129 +4996,53 @@
           nowTag.textContent = "NOW";
           timeRow.appendChild(nowTag);
         }
+
         const nEl = document.createElement("div");
         nEl.className = "guide3d-strip-name";
-        nEl.textContent = formatStopDisplayLines(cleanName);
-
-        meta.append(timeRow, nEl);
+        nEl.textContent = stripDurationForCard(cleanName);
 
         const rideMin = Number(st.rideMinutes);
-        if (Number.isFinite(rideMin) && rideMin > 0) {
-          const rideEl = document.createElement("div");
-          rideEl.className = "guide3d-strip-ride-info";
-          rideEl.textContent = `🛵 ${rideMin}分`;
-          meta.appendChild(rideEl);
-        }
-
-        const detailBtn = document.createElement("button");
-        detailBtn.type = "button";
-        detailBtn.className = "guide3d-strip-detail-btn";
-        detailBtn.textContent = "📖 詳情";
-        detailBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (isAdmin) {
-            cloudRouteState.activeDay = guideDay;
-            cloudRouteState.selectedStopIdx = sIdx;
-            pushCloudState(cloudRouteState, `📍 已同步目前站點：第 ${sIdx + 1} 站`);
-          }
-          openGuideStopModal(st, sIdx, guideDay);
-        });
+        meta.append(timeRow, nEl);
 
         const navBtn = document.createElement("button");
         navBtn.type = "button";
         navBtn.className = "guide3d-strip-nav-btn is-action";
-        navBtn.textContent = "🧭 導航";
+        navBtn.textContent = (Number.isFinite(rideMin) && rideMin > 0) ? `🛵 ${rideMin}分` : "🛵 導航";
         navBtn.title = (Number.isFinite(rideMin) && rideMin > 0)
           ? `前往此站約 ${rideMin} 分，點擊開啟導航`
           : `導航至 ${cleanName}`;
-        navBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
+        navBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
           openGoogleMotorbikeNavigation(st);
         });
 
         const actionCol = document.createElement("div");
         actionCol.className = "guide3d-strip-actions";
-        actionCol.append(detailBtn, navBtn);
+        actionCol.append(navBtn);
 
-        if (isEditMode) {
-          cardRow.classList.add("is-edit-layout");
-          const mainRow = document.createElement("div");
-          mainRow.className = "guide3d-strip-card-main";
-          mainRow.append(thumb, meta, actionCol);
-
-          const eStrip = document.createElement("div");
-          eStrip.className = "stop-edit-strip";
-
-          const eBtn = document.createElement("button");
-          eBtn.type = "button"; eBtn.className = "stop-edit-btn"; eBtn.textContent = "✏️ 編輯";
-          eBtn.addEventListener("click", (ev) => { ev.stopPropagation(); openStopEditorModal(sIdx, guideDay); });
-
-          const nowBtn = document.createElement("button");
-          nowBtn.type = "button";
-          nowBtn.className = "stop-edit-btn" + (isHere ? " is-now-active" : "");
-          nowBtn.textContent = isHere ? "🔥 目前 NOW" : "設為 NOW";
-          nowBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
+        if (!st.id) st.id = `stop_${guideDay}_${sIdx}_${Date.now()}`;
+        cardRow.dataset.stopId = st.id;
+        cardRow.dataset.stopIdx = String(sIdx);
+        cardRow.style.cursor = "pointer";
+        cardRow.addEventListener("click", () => {
+          const realIdx = findStopIndexByIdOrIdx(guideDay, st.id, sIdx);
+          const targetStop = ((cloudRouteState.days && cloudRouteState.days[guideDay]) || [])[realIdx] || st;
+          if (isAdmin) {
             cloudRouteState.activeDay = guideDay;
-            cloudRouteState.selectedStopIdx = sIdx;
-            saveLocalState(`📍 已將第 ${sIdx + 1} 站設為進行中 (NOW)`);
+            cloudRouteState.selectedStopIdx = realIdx;
+            cloudRouteState.selectedStopId = targetStop.id;
+            const prevScroll = document.querySelector(".guide3d-strip-list")?.scrollTop || 0;
             renderGuide3dPage();
-          });
-
-          const upBtn = document.createElement("button");
-          upBtn.type = "button"; upBtn.className = "stop-edit-btn"; upBtn.textContent = "⬆️ 上移";
-          upBtn.disabled = sIdx === 0;
-          upBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            const arr = cloudRouteState.days[guideDay];
-            [arr[sIdx - 1], arr[sIdx]] = [arr[sIdx], arr[sIdx - 1]];
-            if (cloudRouteState.activeDay === guideDay) {
-              if (cloudRouteState.selectedStopIdx === sIdx) cloudRouteState.selectedStopIdx = sIdx - 1;
-              else if (cloudRouteState.selectedStopIdx === sIdx - 1) cloudRouteState.selectedStopIdx = sIdx;
-            }
-            saveLocalState("⬆️ 已上移站點");
-            renderGuide3dPage();
-          });
-
-          const dnBtn = document.createElement("button");
-          dnBtn.type = "button"; dnBtn.className = "stop-edit-btn"; dnBtn.textContent = "⬇️ 下移";
-          dnBtn.disabled = sIdx === stops.length - 1;
-          dnBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            const arr = cloudRouteState.days[guideDay];
-            [arr[sIdx + 1], arr[sIdx]] = [arr[sIdx], arr[sIdx + 1]];
-            if (cloudRouteState.activeDay === guideDay) {
-              if (cloudRouteState.selectedStopIdx === sIdx) cloudRouteState.selectedStopIdx = sIdx + 1;
-              else if (cloudRouteState.selectedStopIdx === sIdx + 1) cloudRouteState.selectedStopIdx = sIdx;
-            }
-            saveLocalState("⬇️ 已下移站點");
-            renderGuide3dPage();
-          });
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button"; delBtn.className = "stop-edit-btn is-del"; delBtn.textContent = "🗑️ 刪除";
-          delBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (!confirm(`確定要刪除第 ${sIdx + 1} 站「${cleanName}」嗎？`)) return;
-            cloudRouteState.days[guideDay] = (cloudRouteState.days[guideDay] || []).filter(x => x.id !== st.id);
-            saveLocalState("🗑️ 已刪除站點");
-            renderGuide3dPage();
-          });
-
-          eStrip.append(eBtn, nowBtn, upBtn, dnBtn, delBtn);
-          cardRow.append(mainRow, eStrip);
-        } else {
-          cardRow.style.cursor = "pointer";
-          cardRow.addEventListener("click", () => {
-            if (isAdmin) {
-              cloudRouteState.activeDay = guideDay;
-              cloudRouteState.selectedStopIdx = sIdx;
-              pushCloudState(cloudRouteState, `📍 已同步目前站點：第 ${sIdx + 1} 站`);
-            }
-            openGuideStopModal(st, sIdx, guideDay);
-          });
-          cardRow.append(thumb, meta, actionCol);
-        }
+            const listEl = document.querySelector(".guide3d-strip-list");
+            if (listEl) listEl.scrollTop = prevScroll;
+            pushCloudState(cloudRouteState, `📍 已同步目前站點：第 ${realIdx + 1} 站`);
+          }
+          openGuideStopModal(targetStop, realIdx, guideDay, targetStop.id);
+        });
+        const leftGroup = document.createElement("div");
+        leftGroup.className = "guide3d-strip-left";
+        leftGroup.append(numBadge, thumb);
+        cardRow.append(leftGroup, meta, actionCol);
         list.appendChild(cardRow);
       });
 
@@ -5002,15 +5231,47 @@
         .replace(/>/g, "&gt;");
     }
 
-    function openStopEditorModal(stopIdx, dayKey) {
+    function openStopEditorModal(stopIdx, dayKey, stopId) {
       const dayStops = cloudRouteState.days[dayKey] || [];
-      const isNew = (stopIdx < 0 || stopIdx >= dayStops.length);
+      const resolvedIdx = (stopId || (typeof stopIdx === "number" && stopIdx >= 0))
+        ? findStopIndexByIdOrIdx(dayKey, stopId, stopIdx)
+        : -1;
+      const isNew = (resolvedIdx < 0 || resolvedIdx >= dayStops.length);
       const st = isNew
-        ? { name: "", icon: "📍", photo: "", photo2: "", time: "10:00", time2: "11:00", rideMinutes: 5, note: "", navQuery: "", lat: 22.345, lng: 120.375 }
-        : Object.assign({}, dayStops[stopIdx]);
-      const isCurrentNow = (!isNew && cloudRouteState.activeDay === dayKey && Number(cloudRouteState.selectedStopIdx) === stopIdx);
+        ? { id: `stop_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: "", icon: "📍", photo: "", photo2: "", time: "10:00", time2: "11:00", rideMinutes: 5, note: "", navQuery: "", lat: 22.345, lng: 120.375 }
+        : Object.assign({}, dayStops[resolvedIdx]);
+      if (!st.id) st.id = `stop_${dayKey}_${resolvedIdx}_${Date.now()}`;
+      stopIdx = isNew ? -1 : resolvedIdx;
+      const isCurrentNow = (!isNew && cloudRouteState.activeDay === dayKey && (
+        (cloudRouteState.selectedStopId && st.id === cloudRouteState.selectedStopId) ||
+        (!cloudRouteState.selectedStopId && Number(cloudRouteState.selectedStopIdx) === resolvedIdx)
+      ));
+
+      const totalPos = isNew ? (dayStops.length + 1) : dayStops.length;
+      const defaultPos = isNew ? dayStops.length : stopIdx;
+      const orderOptionsHtml = Array.from({ length: totalPos }, (_, i) => {
+        const refStop = dayStops[i];
+        let labelText = "";
+        if (totalPos === 1) {
+          labelText = "第 1 順位（唯一站點）";
+        } else if (i === 0) {
+          const refName = (!isNew && i === stopIdx) ? "目前位置" : `目前：${refStop ? cleanStopName(refStop, i) : ""}`;
+          labelText = `第 1 順位（移至最前面｜${refName}）`;
+        } else if (i === totalPos - 1) {
+          const refName = (!isNew && i === stopIdx) ? "目前位置" : (isNew ? "加在最後面" : `目前：${refStop ? cleanStopName(refStop, i) : ""}`);
+          labelText = `第 ${i + 1} 順位（移至最後面｜${refName}）`;
+        } else {
+          const refName = (!isNew && i === stopIdx) ? "目前位置" : `目前：${refStop ? cleanStopName(refStop, i) : ""}`;
+          labelText = `第 ${i + 1} 順位（${refName}）`;
+        }
+        return `<option value="${i}"${i === defaultPos ? " selected" : ""}>${escAttr(labelText)}</option>`;
+      }).join("");
 
       const html = `
+        <div class="edit-field">
+          <label>排列順序／移動位置</label>
+          <select id="efOrderIdx">${orderOptionsHtml}</select>
+        </div>
         <div class="edit-row-2">
           <div class="edit-field">
             <label>圓型號碼（留空自動編號）</label>
@@ -5021,22 +5282,28 @@
             <input type="text" id="efIcon" value="${escAttr(st.icon || "📍")}" />
           </div>
         </div>
-        <div class="edit-field">
-          <label>車程時間（幾分）</label>
-          <input type="number" id="efRide" min="0" value="${escAttr(st.rideMinutes != null ? st.rideMinutes : 0)}" />
+        <div class="edit-row-2">
+          <div class="edit-field">
+            <label>組別標籤（選填，如 A組、B組）</label>
+            <input type="text" id="efGroupLabel" value="${escAttr(st.groupLabel || "")}" placeholder="留空為全員，或填 A組 / B組" />
+          </div>
+          <div class="edit-field">
+            <label>車程時間（幾分）</label>
+            <input type="number" id="efRide" min="0" value="${escAttr(st.rideMinutes != null ? st.rideMinutes : 0)}" />
+          </div>
         </div>
         <div class="edit-field">
           <label>站點名稱</label>
-          <input type="text" id="efName" value="${escAttr(st.name || "")}" placeholder="例如：花瓶岩" />
+          <input type="text" id="efName" value="${escAttr(st.name || "")}" placeholder="例如：花瓶岩 或 5人深潛" />
         </div>
         <div class="edit-row-2">
           <div class="edit-field">
-            <label>開始時間／A組</label>
-            <input type="text" id="efTime1" value="${escAttr(st.time || "")}" placeholder="例如：13:40 或 A組 11:10" />
+            <label>開始時間</label>
+            <input type="text" id="efTime1" value="${escAttr(st.time || "")}" placeholder="例如：13:40" />
           </div>
           <div class="edit-field">
-            <label>結束時間／B組</label>
-            <input type="text" id="efTime2" value="${escAttr(st.time2 || "")}" placeholder="例如：14:15 或 B組 11:20" />
+            <label>結束時間</label>
+            <input type="text" id="efTime2" value="${escAttr(st.time2 || "")}" placeholder="例如：14:15" />
           </div>
         </div>
         <div class="edit-field">
@@ -5137,7 +5404,7 @@
         });
         card._getDraftBlocks = () => draftBlocks.map(b => ({
           title: b.title.trim(),
-          body: b.body.trim(),
+          body: b.body.replace(/^\n+|\s+$/g, ""),
           tone: b.tone || "blue"
         })).filter(b => b.title || b.body);
         pInput.addEventListener("input", () => updatePrev(pInput.value));
@@ -5158,12 +5425,13 @@
         }
         const updated = Object.assign({}, st, {
           name,
+          groupLabel: card.querySelector("#efGroupLabel") ? card.querySelector("#efGroupLabel").value.trim() : (st.groupLabel || ""),
           displayNum: card.querySelector("#efDisplayNum") ? card.querySelector("#efDisplayNum").value.trim() : (st.displayNum || ""),
           icon: card.querySelector("#efIcon").value.trim() || "📍",
           time: card.querySelector("#efTime1").value.trim(),
           time2: card.querySelector("#efTime2").value.trim(),
           rideMinutes: Math.max(0, Number(card.querySelector("#efRide").value) || 0),
-          note: card.querySelector("#efNote").value.trim(),
+          note: card.querySelector("#efNote").value.replace(/^\n+|\s+$/g, ""),
           photo: card.querySelector("#efPhoto").value.trim(),
           navQuery: navStr || name,
           lat: lat,
@@ -5171,18 +5439,39 @@
           detailBlocks: card._getDraftBlocks ? card._getDraftBlocks() : (st.detailBlocks || [])
         });
         if (!Array.isArray(cloudRouteState.days[dayKey])) cloudRouteState.days[dayKey] = [];
+        const dayArr = cloudRouteState.days[dayKey];
+        const orderEl = card.querySelector("#efOrderIdx");
+        let desiredIdx = orderEl ? parseInt(orderEl.value, 10) : (isNew ? dayArr.length : stopIdx);
+        if (!Number.isFinite(desiredIdx)) desiredIdx = isNew ? dayArr.length : stopIdx;
+
         let targetIdx = stopIdx;
         if (isNew) {
-          cloudRouteState.days[dayKey].push(updated);
-          targetIdx = cloudRouteState.days[dayKey].length - 1;
+          const insertAt = Math.max(0, Math.min(dayArr.length, desiredIdx));
+          dayArr.splice(insertAt, 0, updated);
+          targetIdx = insertAt;
         } else {
-          cloudRouteState.days[dayKey][stopIdx] = updated;
+          const curArrIdx = findStopIndexByIdOrIdx(dayKey, st.id, stopIdx);
+          if (curArrIdx >= 0) {
+            dayArr.splice(curArrIdx, 1);
+          }
+          const insertAt = Math.max(0, Math.min(dayArr.length, desiredIdx));
+          dayArr.splice(insertAt, 0, updated);
+          targetIdx = insertAt;
         }
+
         if (card.querySelector("#efNow").checked) {
           cloudRouteState.activeDay = dayKey;
           cloudRouteState.selectedStopIdx = targetIdx;
+          cloudRouteState.selectedStopId = updated.id;
+        } else if (cloudRouteState.activeDay === dayKey && cloudRouteState.selectedStopId) {
+          const syncedIdx = dayArr.findIndex(item => item && item.id === cloudRouteState.selectedStopId);
+          if (syncedIdx >= 0) cloudRouteState.selectedStopIdx = syncedIdx;
         }
-        saveLocalState(isNew ? "➕ 已新增站點並暫存" : "✅ 已更新站點並暫存");
+
+        const movedMsg = (!isNew && targetIdx !== stopIdx)
+          ? `✅ 已更新並移至第 ${targetIdx + 1} 順位`
+          : (isNew ? `➕ 已新增站點至第 ${targetIdx + 1} 順位` : "✅ 已更新站點並暫存");
+        saveLocalState(movedMsg);
         renderGuide3dPage();
       });
     }
@@ -5442,6 +5731,7 @@
     function buildEditToolbar() {
       const tb = document.createElement("div");
       tb.className = "edit-toolbar-bar" + (isEditToolbarCollapsed ? " is-collapsed" : "");
+      const dayLabelShort = (guideDay === "day1" ? "Day 1" : (guideDay === "day2" ? "Day 2" : (guideDay === "day3" ? "Day 3" : guideDay)));
       tb.innerHTML = `
         <div class="edit-toolbar-head" id="tbHeadToggle">
           <span>👑 管理者模式</span>
@@ -5451,6 +5741,8 @@
           </span>
         </div>
         <div class="edit-toolbar-actions">
+          <button type="button" class="edit-tb-btn primary" id="tbAddStopBtn">➕ 新增站點（${dayLabelShort}）</button>
+          <button type="button" class="edit-tb-btn" id="tbAddSubTabBtn">📑 新增子頁面</button>
           <button type="button" class="edit-tb-btn" id="tbTabNamesBtn">🏷️ 編輯頁面名稱</button>
           <button type="button" class="edit-tb-btn primary" id="tbExportBtn">💾 匯出最新網頁檔 (.html)</button>
           <button type="button" class="edit-tb-btn danger" id="tbResetBtn">🔄 恢復預設值</button>
@@ -5471,6 +5763,11 @@
         ev.stopPropagation();
         toggleCollapse();
       });
+      tb.querySelector("#tbAddStopBtn").addEventListener("click", () => {
+        guideSubTab = "route";
+        openStopEditorModal(-1, guideDay);
+      });
+      tb.querySelector("#tbAddSubTabBtn").addEventListener("click", () => openAddSubTabModal(guideSubTab));
       tb.querySelector("#tbTabNamesBtn").addEventListener("click", openTabLabelsEditorModal);
       tb.querySelector("#tbExportBtn").addEventListener("click", exportStandaloneHtml);
       tb.querySelector("#tbResetBtn").addEventListener("click", resetAllToDefault);
@@ -5514,10 +5811,21 @@
     <!-- 5. 2 道極淡斜向半透明水波光束 -->
     <div class="ocean-ray ocean-ray-1"></div>
     <div class="ocean-ray ocean-ray-2"></div>
+    <div class="ocean-ray ocean-ray-3"></div>
 
     <!-- 後層深海藍波浪 -->
     <svg class="ocean-wave-layer ocean-wave-back" viewBox="0 0 1200 60" preserveAspectRatio="none">
       <path d="M0,25 C150,55 350,0 600,25 C850,50 1050,0 1200,25 L1200,60 L0,60 Z" fill="rgba(7, 89, 133, 0.88)"></path>
+    </svg>
+
+    <!-- 遠景珊瑚礁剪影（低透明度拉出空間景深） -->
+    <svg class="ocean-reef-bg" viewBox="0 0 520 54" preserveAspectRatio="none" fill="#04253a">
+      <path d="M0,54 L0,36 Q25,22 48,30 Q68,14 96,28 Q125,38 152,26 Q180,10 212,26 Q238,38 265,24 Q295,8 326,26 Q358,40 392,22 Q420,8 452,24 Q482,36 520,20 L520,54 Z"/>
+    </svg>
+
+    <!-- 遠景小海豚剪影（每 20 秒優雅游過一次） -->
+    <svg class="ocean-dolphin-bg" viewBox="0 0 56 26" fill="none">
+      <path d="M4 16 C12 9 22 7 32 9 C36 4 40 3 41 4 C40 6 39 8 39 10 C45 11 50 13 54 14 C50 15 47 16 44 16 C40 17 34 18 28 17 C25 20 22 21 20 20 C21 18 22 17 22 16 C15 16 10 17 6 20 L3 23 L4 18 L1 16 Z" fill="#bae6fd"/>
     </svg>
 
     <!-- 1. 左下角落生態：粉橘色分枝珊瑚 -->
@@ -5664,6 +5972,31 @@
     <span class="ocean-bubble" style="left: 55%; width: 6px; height: 6px; --ob-dur: 3.8s; --ob-delay: 0.7s;"></span>
     <span class="ocean-bubble" style="left: 72%; width: 9px; height: 9px; --ob-dur: 4.8s; --ob-delay: 2.1s;"></span>
     <span class="ocean-bubble" style="left: 88%; width: 7px; height: 7px; --ob-dur: 4.4s; --ob-delay: 3.0s;"></span>
+
+    <!-- 2 隻橘白條紋花園鰻（探出沙地隨水流左右輕擺） -->
+    <svg class="ocean-garden-eel ocean-eel-1" viewBox="0 0 16 32" fill="none">
+      <path d="M8 31 C7 22 10 15 8 7 C7.5 4.5 9.5 3.5 11 4.5" stroke="#fb923c" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M7.8 25 L9.8 24.5 M8.5 19 L10.5 18.5 M8.2 13 L10.2 12.5 M7.8 7.5 L9.8 7" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="10.4" cy="4.2" r="0.8" fill="#0f172a"/>
+    </svg>
+    <svg class="ocean-garden-eel ocean-eel-2" viewBox="0 0 16 28" fill="none">
+      <path d="M8 27 C9 19 6 13 8 6 C8.5 4 6.5 3 5 4" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M6.8 21 L8.8 20.5 M6.4 15 L8.4 14.5 M6.8 9 L8.8 8.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="5.6" cy="3.8" r="0.75" fill="#0f172a"/>
+    </svg>
+
+    <!-- 迷你亮黃色海蛞蝓（珊瑚旁極緩慢爬行微動） -->
+    <svg class="ocean-nudibranch" viewBox="0 0 22 13" fill="none">
+      <path d="M2 10 C4 6 8 4 13 5 C17 5.5 20 8 20 10 C15 11 7 11 2 10 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.1"/>
+      <path d="M16 5 L18 2 M14 5 L15 2.2" stroke="#f97316" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="7.5" cy="7.8" r="0.9" fill="#f97316"/>
+      <circle cx="11" cy="7.2" r="0.9" fill="#fb7185"/>
+    </svg>
+
+    <!-- 珊瑚與海草間額外緩慢上升的小氣泡 -->
+    <span class="ocean-bubble" style="left: 6%; width: 5px; height: 5px; --ob-dur: 5.6s; --ob-delay: 0.9s;"></span>
+    <span class="ocean-bubble" style="left: 9.5%; width: 6px; height: 6px; --ob-dur: 4.9s; --ob-delay: 2.4s;"></span>
+    <span class="ocean-bubble" style="left: 92%; width: 5px; height: 5px; --ob-dur: 5.4s; --ob-delay: 1.7s;"></span>
 
     <!-- 前層淺水藍波浪（帶白色浪花描邊，漫過資料夾下緣） -->
     <svg class="ocean-wave-layer ocean-wave-front" viewBox="0 0 1200 60" preserveAspectRatio="none">
