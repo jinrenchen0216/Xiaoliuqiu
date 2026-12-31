@@ -1903,14 +1903,18 @@
     }
     .ocean-flora-left-coral {
       left: 4px;
+      bottom: 4px;
       width: 40px;
       height: 44px;
+      z-index: 3;
       animation: oceanFloraSway 5.6s ease-in-out infinite alternate;
     }
     .ocean-flora-left-weed {
       left: 34px;
+      bottom: 3px;
       width: 26px;
       height: 50px;
+      z-index: 3;
       animation: oceanFloraSway 4.2s ease-in-out infinite alternate-reverse;
     }
     .ocean-flora-right-weed {
@@ -1988,11 +1992,11 @@
       0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
       50%      { transform: translate3d(0, -6px, 0) rotate(4deg); }
     }
-    /* 海底暖黃小海星（微幅呼吸縮放） */
+    /* 海底暖黃小海星（自然放置在波浪沙地上，微幅呼吸縮放） */
     .ocean-starfish {
       position: absolute;
-      right: 84px;
-      bottom: 4px;
+      right: 90px;
+      bottom: 6px;
       width: 21px;
       height: 21px;
       z-index: 5;
@@ -2004,11 +2008,11 @@
       0%, 100% { transform: scale(1) rotate(-8deg); }
       50%      { transform: scale(1.14) rotate(2deg); }
     }
-    /* 紫色小貝殼（定時冒出連續上升小氣泡） */
+    /* 紫色小貝殼・微微張開露出一顆小白珍珠（自然放置在沙地上） */
     .ocean-shell-wrap {
       position: absolute;
-      right: 110px;
-      bottom: 2px;
+      right: 118px;
+      bottom: 5px;
       width: 28px;
       height: 24px;
       z-index: 5;
@@ -2063,14 +2067,20 @@
       animation: oceanFishSwim 15s linear infinite;
       animation-delay: -5s;
     }
-    /* 水藍色小魚（中上層向右游動） */
+    /* 藍色熱帶魚・多莉藍倒吊（固定於紫色水母左下方，避免窄螢幕右側裁切） */
     .ocean-fish-blue {
-      bottom: 48px;
-      left: -38px;
-      width: 28px;
-      height: 19px;
-      animation: oceanFishSwimRight 18.5s linear infinite;
-      animation-delay: -8s;
+      bottom: 20px;
+      left: calc(72% - 56px);
+      width: 30px;
+      height: 20px;
+      z-index: 4;
+      pointer-events: none;
+      animation: doryHover 4.6s ease-in-out infinite;
+    }
+    @keyframes doryHover {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+      35%      { transform: translate3d(6px, -4px, 0) rotate(2deg); }
+      70%      { transform: translate3d(-6px, 2px, 0) rotate(-4deg); }
     }
     /* 粉紫透明小水母（偏右側約 72% 處，傘狀收縮＋輕彈漂浮） */
     .ocean-jellyfish {
@@ -2119,11 +2129,11 @@
       0%   { transform: scaleY(0.84); }
       100% { transform: scaleY(1.12); }
     }
-    /* 沙地橫行小螃蟹（底部偏左 28%–42% 局部小碎步） */
+    /* 沙地橫行小螃蟹（底部偏左 28%–42% 沙地上局部小碎步） */
     .ocean-crab {
       position: absolute;
       left: 28%;
-      bottom: 2px;
+      bottom: 5px;
       width: 26px;
       height: 18px;
       z-index: 5;
@@ -2206,7 +2216,7 @@
     /* 2. 新增：花園鰻（2 隻橘白條紋，在底部沙地空白處左右輕輕擺動） */
     .ocean-garden-eel {
       position: absolute;
-      bottom: 1px;
+      bottom: 4px;
       width: 14px;
       height: 28px;
       z-index: 5;
@@ -2233,7 +2243,7 @@
     .ocean-nudibranch {
       position: absolute;
       left: 19%;
-      bottom: 2px;
+      bottom: 5px;
       width: 18px;
       height: 11px;
       z-index: 5;
@@ -2246,6 +2256,65 @@
       45%  { transform: translate3d(9px, 0, 0) scaleX(1.06); }
       55%  { transform: translate3d(11px, 0, 0) scaleX(0.95); }
       100% { transform: translate3d(20px, 0, 0) scaleX(1); }
+    }
+    /* 2. 新增：底部柔和波浪暖沙地（消除生物懸空感） */
+    .ocean-sandbed {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* 2. 新增：左側珊瑚與海草根部圓潤灰藍／淺紫小礁石 */
+    .ocean-rocks-left {
+      position: absolute;
+      left: -2px;
+      bottom: 0;
+      width: 72px;
+      height: 22px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    /* 3. 新增：右側水母下方與海草間的可愛斑點花園鰻 */
+    .ocean-eel-right-1 {
+      left: auto;
+      right: 52px;
+      bottom: 4px;
+      width: 12px;
+      height: 20px;
+      z-index: 3;
+      animation: eelSway 4.1s ease-in-out infinite alternate;
+      animation-delay: -0.6s;
+    }
+    .ocean-eel-right-2 {
+      left: auto;
+      right: 60px;
+      bottom: 4px;
+      width: 12px;
+      height: 26px;
+      z-index: 3;
+      animation: eelSway 3.5s ease-in-out infinite alternate-reverse;
+      animation-delay: -1.8s;
+    }
+    .ocean-eel-right-3 {
+      left: auto;
+      right: 69px;
+      bottom: 4px;
+      width: 12px;
+      height: 18px;
+      z-index: 3;
+      animation: eelSway 4.7s ease-in-out infinite alternate;
+      animation-delay: -2.5s;
+    }
+    /* 3. 珍珠貝微光 */
+    .shell-pearl-glow {
+      animation: pearlShimmer 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes pearlShimmer {
+      0%   { opacity: 0.9; }
+      100% { opacity: 1; }
     }
     /* 2. 新增：遠景小海豚剪影（每 20 秒優雅游過背景深處，不搶焦點） */
     .ocean-dolphin-bg {
@@ -6068,6 +6137,243 @@
       75% { transform: rotate(2.5deg); }
     }
 
+
+    /* ====== 修復與擴充：按鈕不切邊、底部安全留白、旁側獨立標題編輯按鈕 ====== */
+    /* 1. 修復「交通 > 船班時刻」導航按鈕文字切邊 */
+    .ferry-mini-ticket .ferry-card-nav-btn {
+      width: calc(100% - 10px) !important;
+      margin: auto 5px 8px !important;
+      padding: 8px 4px !important;
+      font-size: 11px !important;
+      letter-spacing: -0.3px !important;
+      white-space: nowrap !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      line-height: 1.2 !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 390px) {
+      .ferry-mini-ticket .ferry-card-nav-btn {
+        font-size: 10.2px !important;
+        padding: 7px 2px !important;
+        letter-spacing: -0.4px !important;
+      }
+    }
+
+    /* 2. 增加主要捲動容器底部留白，避免最下方編輯按鈕與卡片被海底插畫遮住 */
+    .guide3d-strip-list,
+    .folder-sheet-panel.is-standalone .guide3d-strip-list,
+    .guide3d-strip-list.is-stay-list,
+    .expense-scroll-list {
+      padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* 3. 管理者模式旁側獨立「✏️ 編輯」按鈕與彈性不重疊排版 */
+    .title-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #38bdf8;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      vertical-align: middle;
+      box-shadow: 0 1px 4px rgba(2, 132, 199, 0.16);
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+    .title-edit-btn:active { transform: scale(0.92); }
+    .title-edit-btn.is-compact {
+      padding: 1px 5px;
+      font-size: 10.5px;
+      min-width: 22px;
+      height: 20px;
+    }
+    .title-edit-btn.is-on-dark {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.72);
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .editable-title-inline {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .editable-title-inline.is-center {
+      justify-content: center;
+    }
+    .editable-tab-edit-chip {
+      position: absolute;
+      top: -5px;
+      right: -2px;
+      width: 19px;
+      height: 19px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 2px 5px rgba(4, 37, 58, 0.35);
+    }
+    .guide3d-subtab-btn-wrap {
+      position: relative;
+      min-width: 0;
+      display: flex;
+    }
+    .guide3d-subtab-btn-wrap > .guide3d-subtab-btn {
+      width: 100%;
+    }
+    .ferry-mini-head.is-editable-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      white-space: normal;
+      padding: 6px 4px;
+      line-height: 1.25;
+    }
+    .util-card-title {
+      flex-wrap: wrap !important;
+      row-gap: 6px;
+    }
+    .expense-section-label.is-edit-heading {
+      white-space: normal !important;
+      overflow: visible !important;
+      flex-wrap: wrap !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+    }
+    .label-edit-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 4800;
+      background: rgba(2, 24, 39, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .label-edit-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .label-edit-modal-head {
+      background: linear-gradient(135deg, #0f3d5e 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 11px 15px;
+      font-size: 15.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .label-edit-modal-body {
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .label-edit-modal-body label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .label-edit-modal-body input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #93c5fd;
+      background: #f8fafc;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      box-sizing: border-box;
+    }
+    .label-edit-modal-body input[type="text"]:focus {
+      outline: none;
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+    .label-edit-modal-foot {
+      display: flex;
+      gap: 8px;
+      padding: 10px 15px 13px;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+    }
+    .label-edit-modal-foot button {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .label-edit-btn-reset {
+      background: #fff7ed;
+      border: 1px solid #fdba74 !important;
+      color: #c2410c;
+      white-space: nowrap;
+    }
+    .label-edit-btn-cancel {
+      background: #cbd5e1;
+      color: #0f172a;
+      flex: 1;
+    }
+    .label-edit-btn-save {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      flex: 1.2;
+    }
+    .folder-tab-wrap {
+      overflow: visible !important;
+    }
+    .folder-tabs-bar {
+      padding-top: 8px !important;
+    }
+    .guide3d-subtab-bar.is-locked-no-scroll {
+      overflow: visible !important;
+    }
+    .exp-group-pill-wrap {
+      position: relative;
+      display: flex;
+      min-width: 0;
+    }
+    .exp-group-pill-wrap > .exp-group-pill {
+      width: 100%;
+    }
 </style>
 
 </head>
@@ -6973,6 +7279,7 @@
         }
         if (!res.util.ferry.outboundNavLabel) res.util.ferry.outboundNavLabel = defU.ferry.outboundNavLabel;
         if (!res.util.ferry.inboundNavLabel) res.util.ferry.inboundNavLabel = defU.ferry.inboundNavLabel;
+        if (!res.util.customLabels || typeof res.util.customLabels !== "object") res.util.customLabels = {};
         if (!res.util.tabLabels || typeof res.util.tabLabels !== "object") res.util.tabLabels = defU.tabLabels;
         else res.util.tabLabels = Object.assign(defU.tabLabels, res.util.tabLabels);
         if (!res.util.divingTitle) res.util.divingTitle = defU.divingTitle;
@@ -7659,6 +7966,19 @@
         }
         btn.addEventListener("click", () => onSelectTab(t.id));
         wrap.appendChild(btn);
+        if (isEditMode) {
+          const eChip = document.createElement("button");
+          eChip.type = "button";
+          eChip.className = "editable-tab-edit-chip";
+          eChip.textContent = "✏️";
+          eChip.title = `編輯「${t.label}」頁籤名稱`;
+          eChip.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            openRenameSubTabModal(mainKey, idx);
+          });
+          wrap.appendChild(eChip);
+        }
 
         bar.appendChild(wrap);
       });
@@ -7801,7 +8121,7 @@
           const meta = document.createElement("div");
           meta.className = "emergency-meta";
           meta.innerHTML = `
-            <div class="emergency-role">${it.title}</div>
+            <div class="emergency-role editable-title-inline">${escAttr(it.title)}</div>
             ${it.sub ? `<div style="font-size:12.5px;font-weight:700;color:#475569;">${it.sub}</div>` : ""}
             ${it.phone ? `<div class="emergency-phone">${it.phone}</div>` : ""}
             ${it.note ? `<div style="font-size:12.5px;font-weight:600;color:#334155;margin-top:2px;">${String(it.note).replace(/\n/g, "<br/>")}</div>` : ""}
@@ -8716,7 +9036,34 @@
           const _sl = document.querySelector(".guide3d-strip-list");
           if (_sl) _sl.scrollTop = 0;
         });
-        subTabBar.appendChild(b);
+        if (isEditMode) {
+          const tabWrap = document.createElement("div");
+          tabWrap.className = "guide3d-subtab-btn-wrap";
+          tabWrap.appendChild(b);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "editable-tab-edit-chip";
+          chip.textContent = "✏️";
+          chip.title = `編輯「${parts.text}」分頁名稱`;
+          chip.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            openLabelEditModal(
+              `tabLabel.${t.id}`,
+              t.label,
+              `主分頁「${parts.text}」名稱`,
+              (val) => {
+                if (!cloudRouteState.util.tabLabels) cloudRouteState.util.tabLabels = {};
+                cloudRouteState.util.tabLabels[t.id] = val;
+              },
+              t.label
+            );
+          });
+          tabWrap.appendChild(chip);
+          subTabBar.appendChild(tabWrap);
+        } else {
+          subTabBar.appendChild(b);
+        }
       });
 
       appHeader.appendChild(subTabBar);
@@ -8768,7 +9115,31 @@
             const _sl = document.querySelector(".expense-scroll-list");
             if (_sl) _sl.scrollTop = 0;
           });
-          expTabsBar.appendChild(btn);
+          if (isEditMode) {
+            const gWrap = document.createElement("div");
+            gWrap.className = "exp-group-pill-wrap";
+            gWrap.appendChild(btn);
+            const gChip = document.createElement("button");
+            gChip.type = "button";
+            gChip.className = "editable-tab-edit-chip";
+            gChip.textContent = "✏️";
+            gChip.title = `編輯「${g.label}」組別名稱`;
+            gChip.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              openLabelEditModal(
+                `expense.group.${g.id}.label`,
+                g.label,
+                `費用組別標籤（原：${g.label}）`,
+                (val) => { g.label = val; },
+                g.label
+              );
+            });
+            gWrap.appendChild(gChip);
+            expTabsBar.appendChild(gWrap);
+          } else {
+            expTabsBar.appendChild(btn);
+          }
         });
         topControls.appendChild(expTabsBar);
 
@@ -8807,12 +9178,24 @@
         // 頂端精緻標題列＋柔和細分隔線
         const tableLabel = document.createElement("div");
         tableLabel.className = "expense-section-label";
+        const expSuffix = getCustomLabel("expense.detailSuffix", "個人明細");
         if (isEditMode) {
-          tableLabel.innerHTML = `<span class="exp-title-left"><span class="exp-title-dot" aria-hidden="true"></span><span class="exp-edit-tap" id="expMemberRenameTap" title="點擊修改成員姓名">${expEsc(member.name)}</span> 個人明細</span>`;
+          tableLabel.classList.add("is-edit-heading");
+          tableLabel.innerHTML = `<span class="exp-title-left"><span class="exp-title-dot" aria-hidden="true"></span><span class="exp-edit-tap" id="expMemberRenameTap" title="點擊修改成員姓名">${expEsc(member.name)}</span> ${expEsc(expSuffix)}</span>`;
           const renTap = tableLabel.querySelector("#expMemberRenameTap");
           if (renTap) renTap.addEventListener("click", () => openExpenseEditMemberNameModal(activeGroup.id, mIdx));
+          const btnGroup = document.createElement("span");
+          btnGroup.style.cssText = "display:inline-flex;align-items:center;gap:4px;";
+          btnGroup.appendChild(createLabelEditBtn(
+            "expense.detailSuffix",
+            "個人明細",
+            "費用明細標題後綴",
+            null,
+            { compact: false }
+          ));
+          tableLabel.appendChild(btnGroup);
         } else {
-          tableLabel.innerHTML = `<span class="exp-title-left"><span class="exp-title-dot" aria-hidden="true"></span>${expEsc(member.name)} 個人明細</span>`;
+          tableLabel.innerHTML = `<span class="exp-title-left"><span class="exp-title-dot" aria-hidden="true"></span>${expEsc(member.name)} ${expEsc(expSuffix)}</span>`;
         }
         detailCard.appendChild(tableLabel);
 
@@ -8890,7 +9273,12 @@
         // 單行不折行的精緻深藍圓角總計列
         const totalRow = document.createElement("div");
         totalRow.className = "exp-personal-total";
-        totalRow.innerHTML = `<span class="exp-personal-total-label">個人總計</span><span class="exp-personal-total-val">NT$ ${fmtMoney(calcMemberTotal(member, cols.length))}</span>`;
+        const expTotalLabel = getCustomLabel("expense.totalLabel", "個人總計");
+        totalRow.innerHTML = `<span class="exp-personal-total-label" style="display:inline-flex;align-items:center;gap:6px;">${expEsc(expTotalLabel)}</span><span class="exp-personal-total-val">NT$ ${fmtMoney(calcMemberTotal(member, cols.length))}</span>`;
+        if (isEditMode) {
+          const tlEl = totalRow.querySelector(".exp-personal-total-label");
+          if (tlEl) tlEl.appendChild(createLabelEditBtn("expense.totalLabel", "個人總計", "總計列標籤", null, { compact: true, onDark: true }));
+        }
         pList.appendChild(totalRow);
 
         detailCard.appendChild(pList);
@@ -8939,8 +9327,12 @@
           const leftCol = document.createElement("div");
           leftCol.className = "accom-welcome-left";
           const titleEl = document.createElement("div");
-          titleEl.className = "accom-welcome-title";
-          titleEl.textContent = "🏠 謐之境海景民宿";
+          titleEl.className = "accom-welcome-title editable-title-inline";
+          const accomWelcomeDefault = "🏠 謐之境海景民宿";
+          titleEl.textContent = getCustomLabel("accom.welcomeTitle", accomWelcomeDefault);
+          if (isEditMode) {
+            titleEl.appendChild(createLabelEditBtn("accom.welcomeTitle", accomWelcomeDefault, "住宿分配標題"));
+          }
 
           const wifiBtn = document.createElement("button");
           wifiBtn.type = "button";
@@ -9056,17 +9448,21 @@
             fBadge.textContent = fl.badge || "";
             fRight.appendChild(fBadge);
             if (isEditMode) {
-              const feBtn = document.createElement("button");
-              feBtn.type = "button"; feBtn.className = "inline-edit-btn"; feBtn.textContent = "改樓層名";
-              feBtn.addEventListener("click", () => {
-                const next = prompt("修改樓層名稱：", fl.floorName);
-                if (next != null && next.trim()) {
-                  fl.floorName = next.trim();
-                  saveLocalState("✅ 已更新樓層名稱");
-                  renderGuide3dPage();
-                }
-              });
-              fRight.appendChild(feBtn);
+              fNameText.className = "editable-title-inline";
+              fNameText.appendChild(createLabelEditBtn(
+                `accom.floor.${fl.id || fIdx}.name`,
+                fl.floorName || `${fIdx + 1} 樓`,
+                `樓層標題（${fIdx + 1} 樓）`,
+                (val) => { fl.floorName = val; },
+                { currentValue: fl.floorName || `${fIdx + 1} 樓` }
+              ));
+              fRight.appendChild(createLabelEditBtn(
+                `accom.floor.${fl.id || fIdx}.badge`,
+                fl.badge || "",
+                `樓層右側標籤`,
+                (val) => { fl.badge = val; },
+                { compact: true, currentValue: fl.badge || "" }
+              ));
             }
             fHead.append(fLeft, fRight);
             fCard.appendChild(fHead);
@@ -9090,6 +9486,14 @@
               capSpan.textContent = rm.type === "leisure" ? (rm.capacity || "公共空間") : `${mList.length} / ${rm.capacity || "—"}`;
               rRight.appendChild(capSpan);
               if (isEditMode) {
+                rTitle.className = "editable-title-inline";
+                rTitle.appendChild(createLabelEditBtn(
+                  `accom.room.${rm.id || (fIdx + "_" + rIdx)}.name`,
+                  rm.name || "房間",
+                  `房間／空間名稱`,
+                  (val) => { rm.name = val; },
+                  { compact: true, currentValue: rm.name || "房間" }
+                ));
                 const reBtn = document.createElement("button");
                 reBtn.type = "button"; reBtn.className = "inline-edit-btn"; reBtn.textContent = "編輯";
                 reBtn.addEventListener("click", () => openAccomRoomEditorModal(fIdx, rIdx));
@@ -9204,19 +9608,21 @@
           countEl.textContent = countText;
           rightWrap.appendChild(countEl);
           if (isEditMode) {
-            const tEdit = document.createElement("button");
-            tEdit.type = "button";
-            tEdit.className = "inline-edit-btn";
-            tEdit.textContent = "改標題";
-            tEdit.addEventListener("click", () => {
-              const nextT = prompt("請輸入分組標題：", title);
-              if (nextT != null && nextT.trim()) {
-                util.roster[dayKey][groupKey === "groupA" ? "groupATitle" : "groupBTitle"] = nextT.trim();
-                saveLocalState("✅ 已更新標題");
-                renderGuide3dPage();
-              }
-            });
-            rightWrap.appendChild(tEdit);
+            titleSpan.className = "editable-title-inline";
+            titleSpan.appendChild(createLabelEditBtn(
+              `roster.${dayKey}.${groupKey}.title`,
+              title,
+              "分組卡片標題",
+              (val) => { util.roster[dayKey][groupKey === "groupA" ? "groupATitle" : "groupBTitle"] = val; },
+              { currentValue: title }
+            ));
+            rightWrap.appendChild(createLabelEditBtn(
+              `roster.${dayKey}.${groupKey}.count`,
+              countText,
+              "分組人數標籤",
+              (val) => { util.roster[dayKey][groupKey === "groupA" ? "groupACount" : "groupBCount"] = val; },
+              { compact: true, currentValue: countText }
+            ));
           }
           head.append(titleSpan, rightWrap);
           const grid = document.createElement("div");
@@ -9314,39 +9720,52 @@
           const inSubRaw = String(f.inboundSub || "白沙尾碼頭\n12:00 船班");
           const outSubHtml = escAttr(outSubRaw).replace(/\n/g, "<br/>");
           const inSubHtml = escAttr(inSubRaw).replace(/\n/g, "<br/>");
-          const cardTitleTxt = escAttr(String(f.ferryCardTitle || "東琉線船班卡").replace(/^🚢\s*/, ""));
-          const badgeTxt = escAttr(f.ferryBadge || "東琉線船班");
+          const cardTitleRaw = String(f.ferryCardTitle || "東琉線船班卡").replace(/^🚢\s*/, "");
+          const badgeRaw = f.ferryBadge || "東琉線船班";
+          const ferrySubtitle = getCustomLabel("ferry.subtitle", "🌊 航程約 25～30 分鐘・建議提前 20～30 分鐘取票");
+          const outHeadTxt = getCustomLabel("ferry.outHead", "去程｜東港 ➔ 琉球");
+          const inHeadTxt = getCustomLabel("ferry.inHead", "回程｜琉球 ➔ 東港");
+          const outLabelRaw = f.outboundLabel || "去程集合";
+          const inLabelRaw = f.inboundLabel || "回程集合";
+          const ferryTipsTitle = getCustomLabel("ferry.tipsTitle", "✨ 登船提醒");
+          const ferryTipsLabel = getCustomLabel("ferry.tipsLabel", "登船必備：");
+          const outNavText = getCustomLabel("ferry.outNavBtn", "📍 導航至東港碼頭");
+          const inNavText = getCustomLabel("ferry.inNavBtn", "📍 導航至小琉球碼頭");
           ferryCard.innerHTML = `
-            <div class="util-card-title"><span>⛴️ ${cardTitleTxt}</span><span class="util-pill-count">${badgeTxt}</span></div>
-            <div class="ferry-hero-subtitle">🌊 航程約 25～30 分鐘・建議提前 20～30 分鐘取票</div>
+            <div class="util-card-title">
+              <span class="editable-title-inline"><span>⛴️ ${escAttr(cardTitleRaw)}</span>${ferryEditBtnHtml("ferry.cardTitle", "東琉線船班卡", "船班卡標題", "ferryCardTitle", { currentValue: cardTitleRaw })}</span>
+              <span class="editable-title-inline"><span class="util-pill-count">${escAttr(badgeRaw)}</span>${ferryEditBtnHtml("ferry.badge", "東琉線船班", "右側膠囊標籤", "ferryBadge", { compact: true, currentValue: badgeRaw })}</span>
+            </div>
+            <div class="ferry-hero-subtitle editable-title-inline"><span>${escAttr(ferrySubtitle)}</span>${ferryEditBtnHtml("ferry.subtitle", "🌊 航程約 25～30 分鐘・建議提前 20～30 分鐘取票", "航程副標題", "")}</div>
             <div class="ferry-dual-tickets">
               <div class="ferry-mini-ticket is-out">
-                <div class="ferry-mini-head">去程｜東港 ➔ 琉球</div>
+                <div class="ferry-mini-head${isEditMode ? " is-editable-head" : ""}"><span>${escAttr(outHeadTxt)}</span>${ferryEditBtnHtml("ferry.outHead", "去程｜東港 ➔ 琉球", "去程卡片標題", "", { compact: true, onDark: true })}</div>
                 <div class="ferry-mini-body">
-                  <div class="ferry-mini-route">${escAttr(f.outboundLabel || "去程集合")}</div>
+                  <div class="ferry-mini-route editable-title-inline is-center"><span>${escAttr(outLabelRaw)}</span>${ferryEditBtnHtml("ferry.outLabel", "去程集合", "去程集合標籤", "outboundLabel", { compact: true, currentValue: outLabelRaw })}</div>
                   <div class="ferry-mini-time">${escAttr(f.outboundTime || "10:30")}</div>
                   <div class="ferry-mini-sub">${outSubHtml}</div>
                 </div>
-                <button type="button" class="ferry-card-nav-btn" data-nav="out">📍 導航至東港碼頭</button>
+                <button type="button" class="ferry-card-nav-btn" data-nav="out">${escAttr(outNavText)}</button>
               </div>
               <div class="ferry-mini-ticket is-in">
-                <div class="ferry-mini-head">回程｜琉球 ➔ 東港</div>
+                <div class="ferry-mini-head${isEditMode ? " is-editable-head" : ""}"><span>${escAttr(inHeadTxt)}</span>${ferryEditBtnHtml("ferry.inHead", "回程｜琉球 ➔ 東港", "回程卡片標題", "", { compact: true, onDark: true })}</div>
                 <div class="ferry-mini-body">
-                  <div class="ferry-mini-route">${escAttr(f.inboundLabel || "回程集合")}</div>
+                  <div class="ferry-mini-route editable-title-inline is-center"><span>${escAttr(inLabelRaw)}</span>${ferryEditBtnHtml("ferry.inLabel", "回程集合", "回程集合標籤", "inboundLabel", { compact: true, currentValue: inLabelRaw })}</div>
                   <div class="ferry-mini-time">${escAttr(f.inboundTime || "11:30")}</div>
                   <div class="ferry-mini-sub">${inSubHtml}</div>
                 </div>
-                <button type="button" class="ferry-card-nav-btn" data-nav="in">📍 導航至小琉球碼頭</button>
+                <button type="button" class="ferry-card-nav-btn" data-nav="in">${escAttr(inNavText)}</button>
               </div>
             </div>
             <div class="stay-tips-box">
-              <div class="stay-tips-title">✨ 登船提醒</div>
+              <div class="stay-tips-title editable-title-inline"><span>${escAttr(ferryTipsTitle)}</span>${ferryEditBtnHtml("ferry.tipsTitle", "✨ 登船提醒", "提醒區塊標題", "")}</div>
               <div class="stay-tip-item">
                 <span class="stay-tip-icon">🪪</span>
-                <span class="stay-tip-text"><strong>登船必備：</strong>${noteHtml}</span>
+                <span class="stay-tip-text"><strong class="editable-title-inline"><span>${escAttr(ferryTipsLabel)}</span>${ferryEditBtnHtml("ferry.tipsLabel", "登船必備：", "提醒小標籤", "")}</strong>${noteHtml}</span>
               </div>
             </div>
           `;
+          attachFerryTitleEditButtons(ferryCard, f);
           const outNavBtn = ferryCard.querySelector('[data-nav="out"]');
           if (outNavBtn) {
             outNavBtn.addEventListener("click", (ev) => {
@@ -9391,27 +9810,38 @@
               </div>
             `).join("");
 
+          const stayTitleRaw = f.stayCardTitle || "🏡 住宿資訊卡";
+          const stayBadgeRaw = f.stayBadge || "三天二夜";
+          const stayNameRaw = f.stayName || "謐之境民宿";
+          const staySubtitle = getCustomLabel("stay.subtitle", "🌊 小琉球舒適休憩據點");
+          const stayInLabel = getCustomLabel("stay.inLabel", "🕒 入住時間");
+          const stayOutLabel = getCustomLabel("stay.outLabel", "🛎️ 退房時間");
+          const stayTipsTitle = getCustomLabel("stay.tipsTitle", "✨ 貼心提醒");
           stayCard.innerHTML = `
-            <div class="util-card-title"><span>${f.stayCardTitle || "🏡 住宿資訊卡"}</span><span class="util-pill-count">${f.stayBadge || "三天二夜"}</span></div>
+            <div class="util-card-title">
+              <span class="editable-title-inline"><span>${escAttr(stayTitleRaw)}</span>${ferryEditBtnHtml("stay.cardTitle", "🏡 住宿資訊卡", "住宿資訊卡標題", "stayCardTitle", { currentValue: stayTitleRaw })}</span>
+              <span class="editable-title-inline"><span class="util-pill-count">${escAttr(stayBadgeRaw)}</span>${ferryEditBtnHtml("stay.badge", "三天二夜", "住宿膠囊標籤", "stayBadge", { compact: true, currentValue: stayBadgeRaw })}</span>
+            </div>
             <div class="stay-hero-header">
-              <div class="stay-hero-name">${f.stayName || "謐之境民宿"}</div>
-              <div class="stay-hero-subtitle">🌊 小琉球舒適休憩據點</div>
+              <div class="stay-hero-name editable-title-inline"><span>${escAttr(stayNameRaw)}</span>${ferryEditBtnHtml("stay.name", "謐之境民宿", "住宿名稱", "stayName", { currentValue: stayNameRaw })}</div>
+              <div class="stay-hero-subtitle editable-title-inline"><span>${escAttr(staySubtitle)}</span>${ferryEditBtnHtml("stay.subtitle", "🌊 小琉球舒適休憩據點", "住宿副標題", "")}</div>
             </div>
             <div class="stay-time-grid">
               <div class="stay-time-box">
-                <div class="stay-time-label">🕒 入住時間</div>
-                <div class="stay-time-value">${f.stayCheckIn || "15:00 後"}</div>
+                <div class="stay-time-label editable-title-inline is-center"><span>${escAttr(stayInLabel)}</span>${ferryEditBtnHtml("stay.inLabel", "🕒 入住時間", "入住時間標籤", "", { compact: true })}</div>
+                <div class="stay-time-value">${escAttr(f.stayCheckIn || "15:00 後")}</div>
               </div>
               <div class="stay-time-box">
-                <div class="stay-time-label">🛎️ 退房時間</div>
-                <div class="stay-time-value">${f.stayCheckOut || "11:00 前"}</div>
+                <div class="stay-time-label editable-title-inline is-center"><span>${escAttr(stayOutLabel)}</span>${ferryEditBtnHtml("stay.outLabel", "🛎️ 退房時間", "退房時間標籤", "", { compact: true })}</div>
+                <div class="stay-time-value">${escAttr(f.stayCheckOut || "11:00 前")}</div>
               </div>
             </div>
             <div class="stay-tips-box">
-              <div class="stay-tips-title">✨ 貼心提醒</div>
+              <div class="stay-tips-title editable-title-inline"><span>${escAttr(stayTipsTitle)}</span>${ferryEditBtnHtml("stay.tipsTitle", "✨ 貼心提醒", "住宿提醒標題", "")}</div>
               ${tipsHtml}
             </div>
           `;
+          attachFerryTitleEditButtons(stayCard, f);
           if (isEditMode) {
             const esBtn = document.createElement("button");
             esBtn.type = "button"; esBtn.className = "inline-add-btn"; esBtn.textContent = "✏️ 編輯住宿資訊";
@@ -9448,31 +9878,45 @@
           motoCard.className = "util-card moto-hero-card";
           const motoPhone = f.motoPhone || "08-861-2345";
           const motoTelHref = "tel:" + String(motoPhone).replace(/[^0-9+]/g, "");
+          const motoTitleRaw = String(f.motoCardTitle || "島上機車租賃卡").replace(/^🛵\s*/, "");
+          const motoBadgeRaw = f.motoBadge || "共 9 台";
+          const motoNameRaw = f.motoName || "小琉球白沙尾合作車行";
+          const motoSubtitle = getCustomLabel("moto.subtitle", "🧳 登船前還車・免煩惱行李接駁");
+          const motoPickupLabel = getCustomLabel("moto.pickupLabel", "📍 取車地點");
+          const motoPickupValue = getCustomLabel("moto.pickupValue", "白沙尾觀光港");
+          const motoReturnLabel = getCustomLabel("moto.returnLabel", "⏰ 還車時間");
+          const motoReturnSub = getCustomLabel("moto.returnSub", "（登船前）");
+          const motoTipsTitle = getCustomLabel("moto.tipsTitle", "✨ 用車提醒");
+          const motoGasLabel = getCustomLabel("moto.gasLabel", "加油提醒：");
           motoCard.innerHTML = `
-            <div class="util-card-title"><span>🛵 ${String(f.motoCardTitle || "島上機車租賃卡").replace(/^🛵\s*/, "")}</span><span class="util-pill-count">${f.motoBadge || "共 9 台"}</span></div>
+            <div class="util-card-title">
+              <span class="editable-title-inline"><span>🛵 ${escAttr(motoTitleRaw)}</span>${ferryEditBtnHtml("moto.cardTitle", "島上機車租賃卡", "租車卡標題", "motoCardTitle", { currentValue: motoTitleRaw })}</span>
+              <span class="editable-title-inline"><span class="util-pill-count">${escAttr(motoBadgeRaw)}</span>${ferryEditBtnHtml("moto.badge", "共 9 台", "租車膠囊標籤", "motoBadge", { compact: true, currentValue: motoBadgeRaw })}</span>
+            </div>
             <div class="moto-hero-header">
-              <div class="moto-hero-name">${f.motoName || "小琉球白沙尾合作車行"}</div>
-              <div class="moto-hero-subtitle">🧳 登船前還車・免煩惱行李接駁</div>
+              <div class="moto-hero-name editable-title-inline"><span>${escAttr(motoNameRaw)}</span>${ferryEditBtnHtml("moto.name", "小琉球白沙尾合作車行", "車行名稱", "motoName", { currentValue: motoNameRaw })}</div>
+              <div class="moto-hero-subtitle editable-title-inline"><span>${escAttr(motoSubtitle)}</span>${ferryEditBtnHtml("moto.subtitle", "🧳 登船前還車・免煩惱行李接駁", "租車副標題", "")}</div>
             </div>
             <div class="moto-info-grid">
               <div class="moto-info-box">
-                <div class="moto-info-label">📍 取車地點</div>
-                <div class="moto-info-value">白沙尾觀光港</div>
+                <div class="moto-info-label editable-title-inline is-center"><span>${escAttr(motoPickupLabel)}</span>${ferryEditBtnHtml("moto.pickupLabel", "📍 取車地點", "取車地點標籤", "", { compact: true })}</div>
+                <div class="moto-info-value editable-title-inline is-center"><span>${escAttr(motoPickupValue)}</span>${ferryEditBtnHtml("moto.pickupValue", "白沙尾觀光港", "取車地點名稱", "", { compact: true })}</div>
               </div>
               <div class="moto-info-box">
-                <div class="moto-info-label">⏰ 還車時間</div>
+                <div class="moto-info-label editable-title-inline is-center"><span>${escAttr(motoReturnLabel)}</span>${ferryEditBtnHtml("moto.returnLabel", "⏰ 還車時間", "還車時間標籤", "", { compact: true })}</div>
                 <div class="moto-info-value">Day 3<br/>10:50~11:30</div>
-                <div class="moto-info-sub">（登船前）</div>
+                <div class="moto-info-sub editable-title-inline is-center"><span>${escAttr(motoReturnSub)}</span>${ferryEditBtnHtml("moto.returnSub", "（登船前）", "還車備註標籤", "", { compact: true })}</div>
               </div>
             </div>
             <div class="stay-tips-box">
-              <div class="stay-tips-title">✨ 用車提醒</div>
+              <div class="stay-tips-title editable-title-inline"><span>${escAttr(motoTipsTitle)}</span>${ferryEditBtnHtml("moto.tipsTitle", "✨ 用車提醒", "用車提醒標題", "")}</div>
               <div class="stay-tip-item">
                 <span class="stay-tip-icon">⛽</span>
-                <span class="stay-tip-text"><strong>加油提醒：</strong>中油／車容坊加油站（白沙尾港區周邊，還車前請先補滿油！）</span>
+                <span class="stay-tip-text"><strong class="editable-title-inline"><span>${escAttr(motoGasLabel)}</span>${ferryEditBtnHtml("moto.gasLabel", "加油提醒：", "加油小標籤", "", { compact: true })}</strong>${escAttr(f.motoGasStation || "中油／車容坊加油站（白沙尾港區周邊，還車前請先補滿油！）")}</span>
               </div>
             </div>
           `;
+          attachFerryTitleEditButtons(motoCard, f);
           if (isEditMode) {
             const emBtn = document.createElement("button");
             emBtn.type = "button"; emBtn.className = "inline-add-btn"; emBtn.textContent = "✏️ 編輯機車租賃資訊";
@@ -9542,19 +9986,21 @@
           dBadge.textContent = util.divingBadge || "安全須知";
           dRightWrap.appendChild(dBadge);
           if (isEditMode) {
-            const dtEdit = document.createElement("button");
-            dtEdit.type = "button";
-            dtEdit.className = "inline-edit-btn";
-            dtEdit.textContent = "改標題";
-            dtEdit.addEventListener("click", () => {
-              const nextT = prompt("請輸入卡片標題：", util.divingTitle || "🤿 潛水注意事項");
-              if (nextT != null && nextT.trim()) {
-                util.divingTitle = nextT.trim();
-                saveLocalState("✅ 已更新標題");
-                renderGuide3dPage();
-              }
-            });
-            dRightWrap.appendChild(dtEdit);
+            dTitleSpan.className = "editable-title-inline";
+            dTitleSpan.appendChild(createLabelEditBtn(
+              "diving.title",
+              "🤿 潛水注意事項",
+              "潛水注意事項標題",
+              (val) => { util.divingTitle = val; },
+              { currentValue: util.divingTitle || "🤿 潛水注意事項" }
+            ));
+            dRightWrap.appendChild(createLabelEditBtn(
+              "diving.badge",
+              "安全須知",
+              "安全須知膠囊標籤",
+              (val) => { util.divingBadge = val; },
+              { compact: true, currentValue: util.divingBadge || "安全須知" }
+            ));
           }
           dHead.append(dTitleSpan, dRightWrap);
           divingCard.appendChild(dHead);
@@ -9601,8 +10047,12 @@
             const contentEl = document.createElement("div");
             contentEl.className = "diving-safety-content";
             const labelEl = document.createElement("div");
-            labelEl.className = "diving-safety-label";
-            labelEl.textContent = meta.label;
+            labelEl.className = "diving-safety-label editable-title-inline";
+            const dLabelKey = `diving.item.${dId}.label`;
+            labelEl.textContent = getCustomLabel(dLabelKey, meta.label);
+            if (isEditMode) {
+              labelEl.appendChild(createLabelEditBtn(dLabelKey, meta.label, `注意事項小標籤（原：${meta.label}）`, null, { compact: true }));
+            }
             const txtEl = document.createElement("div");
             txtEl.className = "diving-safety-text";
             txtEl.innerHTML = formatDivingText(dText);
@@ -10069,8 +10519,20 @@
           timeRow.appendChild(tEl);
 
           const nEl = document.createElement("div");
-          nEl.className = "guide3d-strip-name";
+          nEl.className = "guide3d-strip-name" + (isEditMode ? " editable-title-inline" : "");
           nEl.textContent = stripDurationForCard(effName);
+          if (isEditMode) {
+            nEl.appendChild(createLabelEditBtn(
+              `route.${guideDay}.${st.id || sIdx}.${curGrp}.name`,
+              effName,
+              `站點名稱（${curGrp === "b" ? "B組" : "A組"}）`,
+              (val) => {
+                if (st.groups && st.groups[curGrp]) st.groups[curGrp].name = val;
+                else st.name = val;
+              },
+              { compact: true, currentValue: effName }
+            ));
+          }
           const navBtn = document.createElement("button");
           navBtn.type = "button";
           navBtn.className = "guide3d-strip-nav-btn is-action";
@@ -10193,8 +10655,17 @@
         timeRow.appendChild(tEl);
 
         const nEl = document.createElement("div");
-        nEl.className = "guide3d-strip-name";
+        nEl.className = "guide3d-strip-name" + (isEditMode ? " editable-title-inline" : "");
         nEl.textContent = stripDurationForCard(cleanName);
+        if (isEditMode) {
+          nEl.appendChild(createLabelEditBtn(
+            `route.${guideDay}.${st.id || sIdx}.name`,
+            cleanName,
+            `站點名稱（第 ${sIdx + 1} 站）`,
+            (val) => { st.name = val; },
+            { compact: true, currentValue: st.name || cleanName }
+          ));
+        }
 
         const rideMin = Number(st.rideMinutes);
 
@@ -10321,6 +10792,135 @@
 
 
     // ====== 全站編輯模式核心功能 ======
+        // ====== 全站標題旁側獨立編輯按鈕與 localStorage 持久化 ======
+    function getCustomLabel(key, defaultVal) {
+      const map = cloudRouteState && cloudRouteState.util && cloudRouteState.util.customLabels;
+      if (map && typeof map[key] === "string" && map[key].trim() !== "") return map[key];
+      return defaultVal;
+    }
+
+    function openLabelEditModal(key, defaultVal, labelHint, syncFn, currentOverride) {
+      const old = document.getElementById("labelEditModalBackdrop");
+      if (old) old.remove();
+      const curVal = (currentOverride !== undefined && currentOverride !== null)
+        ? String(currentOverride)
+        : String(getCustomLabel(key, defaultVal));
+
+      const bd = document.createElement("div");
+      bd.id = "labelEditModalBackdrop";
+      bd.className = "label-edit-modal-backdrop";
+      bd.innerHTML = `
+        <div class="label-edit-modal-card" role="dialog" aria-modal="true">
+          <div class="label-edit-modal-head">
+            <span>✏️ 編輯文字</span>
+            <button type="button" class="pages-modal-close-icon" id="leCloseTop">✕</button>
+          </div>
+          <div class="label-edit-modal-body">
+            <label for="leTextInput">${escAttr(labelHint || "標題／標籤文字")}</label>
+            <input type="text" id="leTextInput" value="${escAttr(curVal)}" placeholder="請輸入文字內容" />
+          </div>
+          <div class="label-edit-modal-foot">
+            <button type="button" class="label-edit-btn-reset" id="leResetBtn" title="恢復預設文字">↺ 預設</button>
+            <button type="button" class="label-edit-btn-cancel" id="leCancelBtn">取消</button>
+            <button type="button" class="label-edit-btn-save" id="leSaveBtn">💾 儲存</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(bd);
+
+      const inp = bd.querySelector("#leTextInput");
+      const close = () => bd.remove();
+      const commit = (nextVal) => {
+        const cleaned = String(nextVal || "").trim();
+        if (!cleaned) {
+          showToast("⚠️ 文字不可為空白");
+          inp.focus();
+          return;
+        }
+        if (!cloudRouteState.util) cloudRouteState.util = {};
+        if (!cloudRouteState.util.customLabels) cloudRouteState.util.customLabels = {};
+        cloudRouteState.util.customLabels[key] = cleaned;
+        if (typeof syncFn === "function") syncFn(cleaned);
+        close();
+        saveLocalState("✅ 已儲存並更新文字");
+        renderGuide3dPage(true);
+      };
+
+      setTimeout(() => {
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }, 30);
+
+      bd.addEventListener("click", (ev) => { if (ev.target === bd) close(); });
+      bd.querySelector("#leCloseTop").addEventListener("click", (ev) => { ev.stopPropagation(); close(); });
+      bd.querySelector("#leCancelBtn").addEventListener("click", (ev) => { ev.stopPropagation(); close(); });
+      bd.querySelector("#leSaveBtn").addEventListener("click", (ev) => { ev.stopPropagation(); commit(inp.value); });
+      bd.querySelector("#leResetBtn").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (cloudRouteState.util && cloudRouteState.util.customLabels) {
+          delete cloudRouteState.util.customLabels[key];
+        }
+        if (typeof syncFn === "function") syncFn(defaultVal);
+        close();
+        saveLocalState("↺ 已恢復預設文字");
+        renderGuide3dPage(true);
+      });
+      inp.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          commit(inp.value);
+        } else if (ev.key === "Escape") {
+          ev.preventDefault();
+          close();
+        }
+      });
+    }
+
+    function createLabelEditBtn(key, defaultVal, labelHint, syncFn, opts) {
+      const o = opts || {};
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "title-edit-btn" + (o.compact ? " is-compact" : "") + (o.onDark ? " is-on-dark" : "");
+      btn.textContent = o.compact ? "✏️" : "✏️ 編輯";
+      btn.title = `編輯「${labelHint || "標題"}」`;
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openLabelEditModal(key, defaultVal, labelHint, syncFn, o.currentValue);
+      });
+      return btn;
+    }
+
+    function attachFerryTitleEditButtons(rootEl, f) {
+      if (!isEditMode || !rootEl) return;
+      rootEl.querySelectorAll("[data-edit-label-key]").forEach(btn => {
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const key = btn.getAttribute("data-edit-label-key");
+          const defVal = btn.getAttribute("data-edit-default") || "";
+          const hint = btn.getAttribute("data-edit-hint") || "標題文字";
+          const syncField = btn.getAttribute("data-edit-sync-field") || "";
+          const curOverride = btn.getAttribute("data-edit-current");
+          openLabelEditModal(key, defVal, hint, (val) => {
+            if (syncField && f) f[syncField] = val;
+          }, curOverride !== null ? curOverride : undefined);
+        });
+      });
+    }
+
+    function ferryEditBtnHtml(key, defaultVal, hint, syncField, opts) {
+      if (!isEditMode) return "";
+      const o = opts || {};
+      const cls = "title-edit-btn" + (o.compact ? " is-compact" : "") + (o.onDark ? " is-on-dark" : "");
+      const txt = o.compact ? "✏️" : "✏️ 編輯";
+      const curAttr = o.currentValue !== undefined ? ` data-edit-current="${escAttr(o.currentValue)}"` : "";
+      const syncAttr = syncField ? ` data-edit-sync-field="${escAttr(syncField)}"` : "";
+      return `<button type="button" class="${cls}" data-edit-label-key="${escAttr(key)}" data-edit-default="${escAttr(defaultVal)}" data-edit-hint="${escAttr(hint)}"${syncAttr}${curAttr} title="編輯「${escAttr(hint)}」">${txt}</button>`;
+    }
+
     function saveLocalState(msg) {
       cloudRouteState.updatedAt = Date.now();
       try {
@@ -11470,6 +12070,16 @@
       <path d="M4 16 C12 9 22 7 32 9 C36 4 40 3 41 4 C40 6 39 8 39 10 C45 11 50 13 54 14 C50 15 47 16 44 16 C40 17 34 18 28 17 C25 20 22 21 20 20 C21 18 22 17 22 16 C15 16 10 17 6 20 L3 23 L4 18 L1 16 Z" fill="#bae6fd"/>
     </svg>
 
+    <!-- 底部波浪狀暖沙地（柔和淺米黃色雙層地形，消除懸空感） -->
+    <svg class="ocean-sandbed" viewBox="0 0 520 22" preserveAspectRatio="none" fill="none">
+      <path d="M0,12 Q65,4 135,10 T275,9 T415,11 T520,8 L520,22 L0,22 Z" fill="#e6cfa0" opacity="0.92"/>
+      <path d="M0,15 Q75,8 155,14 T310,12 T455,15 L520,12 L520,22 L0,22 Z" fill="#f5e6c8"/>
+      <circle cx="96" cy="18" r="1.2" fill="#d9be8b" opacity="0.7"/>
+      <circle cx="192" cy="17.5" r="1.1" fill="#d9be8b" opacity="0.65"/>
+      <circle cx="290" cy="18.2" r="1.3" fill="#d9be8b" opacity="0.65"/>
+      <circle cx="385" cy="17.8" r="1.1" fill="#d9be8b" opacity="0.7"/>
+    </svg>
+
     <!-- 1. 左下角落生態：粉橘色分枝珊瑚 -->
     <svg class="ocean-flora ocean-flora-left-coral" viewBox="0 0 48 52" fill="none">
       <path d="M24 50 C24 38 22 30 14 22 C10 18 8 12 10 8" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round"/>
@@ -11483,6 +12093,14 @@
     <svg class="ocean-flora ocean-flora-left-weed" viewBox="0 0 32 56" fill="none">
       <path d="M12 54 C6 42 18 32 10 18 C6 12 8 6 12 3" stroke="#10b981" stroke-width="4.2" stroke-linecap="round"/>
       <path d="M22 54 C28 42 16 32 24 20 C27 15 26 10 22 7" stroke="#34d399" stroke-width="3.6" stroke-linecap="round"/>
+    </svg>
+
+    <!-- 左下角落根部：圓潤灰藍／淺紫色小礁石 -->
+    <svg class="ocean-rocks-left" viewBox="0 0 74 24" fill="none">
+      <ellipse cx="44" cy="18" rx="18" ry="8" fill="#8b8fc7" stroke="#5b5f94" stroke-width="1.3"/>
+      <ellipse cx="41" cy="15.5" rx="7" ry="2.2" fill="#b4b8e8" opacity="0.55"/>
+      <ellipse cx="20" cy="19" rx="20" ry="9" fill="#64748b" stroke="#475569" stroke-width="1.3"/>
+      <ellipse cx="16" cy="16" rx="8" ry="2.4" fill="#94a3b8" opacity="0.55"/>
     </svg>
 
     <!-- 左下角落：粉紅海葵 ＋ 橘白條紋小丑魚（探頭張望再縮回） -->
@@ -11538,10 +12156,17 @@
       <span class="shell-bubble sb-1"></span>
       <span class="shell-bubble sb-2"></span>
       <span class="shell-bubble sb-3"></span>
-      <svg class="ocean-shell-svg" viewBox="0 0 32 26" fill="none">
-        <path d="M4 20 C4 10 10 5 16 5 C22 5 28 10 28 20 Z" fill="#a78bfa" stroke="#5b21b6" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M16 5 L16 20 M10 7 L13 20 M22 7 L19 20" stroke="#7c3aed" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M3 20 Q16 24 29 20" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+      <svg class="ocean-shell-svg" viewBox="0 0 34 26" fill="none">
+        <!-- 上半殼（微微張開） -->
+        <path d="M5 17 C4 9 10 4 17 4 C24 4 30 9 29 17 Z" fill="#a78bfa" stroke="#5b21b6" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M17 4 L17 15 M11 6 L14 15 M23 6 L20 15" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- 貝殼內部暗紫色陰影 -->
+        <ellipse cx="17" cy="17.5" rx="11.5" ry="3.2" fill="#4c1d95"/>
+        <!-- 發光小白珍珠 -->
+        <circle class="shell-pearl-glow" cx="17" cy="16.4" r="3.4" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.7"/>
+        <circle cx="15.8" cy="15.2" r="1.1" fill="#e0f2fe"/>
+        <!-- 下半殼 -->
+        <path d="M4 18 Q17 24.5 30 18 Q25 19.8 17 19.8 Q9 19.8 4 18 Z" fill="#c4b5fd" stroke="#5b21b6" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>
     </div>
 
@@ -11566,13 +12191,14 @@
       <circle cx="12" cy="13" r="1.8" fill="#1e293b"></circle>
     </svg>
 
-    <!-- 水藍色小魚（中上層向右游動） -->
+    <!-- 藍色熱帶魚・多莉藍倒吊（位於紫色水母左下方，完整顯示不裁切） -->
     <svg class="ocean-swimmer ocean-fish-blue" viewBox="0 0 44 30" fill="none">
-      <path d="M14 15 L2 6 L4 15 L2 24 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="2" stroke-linejoin="round"></path>
-      <ellipse cx="24" cy="15" rx="13" ry="8.5" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"></ellipse>
-      <path d="M26 7 Q23 15 26 23" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"></path>
-      <path d="M20 8 Q18 15 20 22" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"></path>
-      <circle cx="32" cy="13" r="1.8" fill="#0f172a"></circle>
+      <path d="M15 15 L3 7 L5 15 L3 23 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.8" stroke-linejoin="round"></path>
+      <ellipse cx="25" cy="15" rx="13" ry="8.5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.9"></ellipse>
+      <path d="M16 11 C21 8.5 27 9.5 31 12.5 C26 11 22 14.5 16 17 Z" fill="#0f172a" opacity="0.88"></path>
+      <path d="M21 15.5 C24 14 27.5 14.5 29.5 17.5 C26.5 18 23.5 17.5 21 15.5 Z" fill="#60a5fa" opacity="0.55"></path>
+      <circle cx="33" cy="13" r="1.8" fill="#0f172a"></circle>
+      <circle cx="33.5" cy="12.4" r="0.6" fill="#ffffff"></circle>
     </svg>
 
     <!-- 粉紫透明小水母（偏右側約 72% 處） -->
@@ -11625,6 +12251,26 @@
       <path d="M8 27 C9 19 6 13 8 6 C8.5 4 6.5 3 5 4" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M6.8 21 L8.8 20.5 M6.4 15 L8.4 14.5 M6.8 9 L8.8 8.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
       <circle cx="5.6" cy="3.8" r="0.75" fill="#0f172a"/>
+    </svg>
+
+    <!-- 3 隻可愛黑白條紋／斑點花園鰻（右側水母下方與海草間沙地探頭） -->
+    <svg class="ocean-garden-eel ocean-eel-right-1" viewBox="0 0 16 28" fill="none">
+      <path d="M8 27 C7 19 10 13 8 6 C7.5 3.8 9.5 3 11 4" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M7.6 22 L9.5 21.5 M8.2 16.5 L10 16 M7.8 11.5 L9.6 11" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="10.2" cy="3.9" r="0.8" fill="#0f172a"/>
+    </svg>
+    <svg class="ocean-garden-eel ocean-eel-right-2" viewBox="0 0 16 32" fill="none">
+      <path d="M8 31 C9.2 22 6.2 15 8 7 C8.5 4.4 6.5 3.4 5 4.5" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="7.4" cy="24" r="0.95" fill="#1e293b"/>
+      <circle cx="7.2" cy="18.5" r="0.9" fill="#1e293b"/>
+      <circle cx="7.7" cy="13" r="0.95" fill="#1e293b"/>
+      <circle cx="7.5" cy="8.2" r="0.85" fill="#1e293b"/>
+      <circle cx="5.7" cy="4.2" r="0.8" fill="#0f172a"/>
+    </svg>
+    <svg class="ocean-garden-eel ocean-eel-right-3" viewBox="0 0 16 26" fill="none">
+      <path d="M8 25 C7.2 18 9.8 12.5 8 6 C7.6 4 9.5 3 10.8 4" stroke="#f1f5f9" stroke-width="3" stroke-linecap="round"/>
+      <path d="M7.6 19.5 L9.3 19 M8 14 L9.7 13.5 M7.8 9.2 L9.5 8.8" stroke="#475569" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="10.1" cy="3.8" r="0.75" fill="#0f172a"/>
     </svg>
 
     <!-- 迷你亮黃色海蛞蝓（珊瑚旁極緩慢爬行微動） -->
