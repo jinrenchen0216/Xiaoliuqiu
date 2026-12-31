@@ -9787,7 +9787,7 @@
                   <div class="ferry-mini-time">${escAttr(f.outboundTime || "10:30")}</div>
                   <div class="ferry-mini-sub">${outSubHtml}</div>
                 </div>
-                <button type="button" class="ferry-card-nav-btn" data-nav="out">${escAttr(outNavText)}</button>
+                <button type="button" class="ferry-card-nav-btn" data-nav="out">${escAttr(outNavText)}</button>${isEditMode ? `<div style="display:flex;justify-content:center;padding:0 5px 6px;">${ferryEditBtnHtml("ferry.outNavBtn", "📍 導航至東港碼頭", "去程導航按鈕文字", "", { compact: true })}</div>` : ""}
               </div>
               <div class="ferry-mini-ticket is-in">
                 <div class="ferry-mini-head${isEditMode ? " is-editable-head" : ""}"><span>${escAttr(inHeadTxt)}</span>${ferryEditBtnHtml("ferry.inHead", "回程｜琉球 ➔ 東港", "回程卡片標題", "", { compact: true, onDark: true })}</div>
@@ -9796,7 +9796,7 @@
                   <div class="ferry-mini-time">${escAttr(f.inboundTime || "11:30")}</div>
                   <div class="ferry-mini-sub">${inSubHtml}</div>
                 </div>
-                <button type="button" class="ferry-card-nav-btn" data-nav="in">${escAttr(inNavText)}</button>
+                <button type="button" class="ferry-card-nav-btn" data-nav="in">${escAttr(inNavText)}</button>${isEditMode ? `<div style="display:flex;justify-content:center;padding:0 5px 6px;">${ferryEditBtnHtml("ferry.inNavBtn", "📍 導航至小琉球碼頭", "回程導航按鈕文字", "", { compact: true })}</div>` : ""}
               </div>
             </div>
             <div class="stay-tips-box">
@@ -9946,7 +9946,7 @@
               </div>
               <div class="moto-info-box">
                 <div class="moto-info-label editable-title-inline is-center"><span>${escAttr(motoReturnLabel)}</span>${ferryEditBtnHtml("moto.returnLabel", "⏰ 還車時間", "還車時間標籤", "", { compact: true })}</div>
-                <div class="moto-info-value">Day 3<br/>10:50~11:30</div>
+                <div class="moto-info-value editable-title-inline is-center"><span>${escAttr(f.motoReturnTime || "Day 3 10:50~11:30").replace(/\n/g, "<br/>")}</span>${ferryEditBtnHtml("moto.returnTime", "Day 3 10:50~11:30", "還車時間", "motoReturnTime", { compact: true, currentValue: f.motoReturnTime || "Day 3 10:50~11:30" })}</div>
                 <div class="moto-info-sub editable-title-inline is-center"><span>${escAttr(motoReturnSub)}</span>${ferryEditBtnHtml("moto.returnSub", "（登船前）", "還車備註標籤", "", { compact: true })}</div>
               </div>
             </div>
