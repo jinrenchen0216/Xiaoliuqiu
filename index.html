@@ -7222,6 +7222,25 @@
       return stateObj;
     }
 
+    function sanitizeFirebaseKey(key) {
+      const s = String(key === undefined || key === null ? "" : key).replace(/[.#$\/\[\]]/g, "__");
+      return s || "_empty_";
+    }
+
+    function sanitizeForFirebase(val) {
+      if (val === undefined) return null;
+      if (val === null || typeof val !== "object") return val;
+      if (Array.isArray(val)) return val.map(sanitizeForFirebase);
+      const out = {};
+      Object.keys(val).forEach(k => {
+        const v = val[k];
+        if (v === undefined) return;
+        const safeKey = sanitizeFirebaseKey(k);
+        out[safeKey] = sanitizeForFirebase(v);
+      });
+      return out;
+    }
+
     function normalizeState(raw) {
       const def = JSON.parse(JSON.stringify(DEFAULT_ISLAND_ROUTES));
       if (!raw || typeof raw !== "object") return def;
@@ -7279,7 +7298,16 @@
         }
         if (!res.util.ferry.outboundNavLabel) res.util.ferry.outboundNavLabel = defU.ferry.outboundNavLabel;
         if (!res.util.ferry.inboundNavLabel) res.util.ferry.inboundNavLabel = defU.ferry.inboundNavLabel;
-        if (!res.util.customLabels || typeof res.util.customLabels !== "object") res.util.customLabels = {};
+        if (!res.util.customLabels || typeof res.util.customLabels !== "object") {
+          res.util.customLabels = {};
+        } else {
+          const cleanLabels = {};
+          Object.keys(res.util.customLabels).forEach(k => {
+            const v = res.util.customLabels[k];
+            if (typeof v === "string") cleanLabels[sanitizeFirebaseKey(k)] = v;
+          });
+          res.util.customLabels = cleanLabels;
+        }
         if (!res.util.tabLabels || typeof res.util.tabLabels !== "object") res.util.tabLabels = defU.tabLabels;
         else res.util.tabLabels = Object.assign(defU.tabLabels, res.util.tabLabels);
         if (!res.util.divingTitle) res.util.divingTitle = defU.divingTitle;
@@ -8302,7 +8330,7 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
       if (firebaseReady && routeRef) {
         try {
-          const cleanPayload = JSON.parse(JSON.stringify(cloudRouteState));
+          const cleanPayload = sanitizeForFirebase(JSON.parse(JSON.stringify(cloudRouteState)));
           await set(routeRef, cleanPayload);
           lastFirebaseError = "";
           if (msg) showToast(msg);
@@ -8313,7 +8341,7 @@
           if (/PERMISSION_DENIED/i.test(code)) {
             showToast("⚠️ 同步失敗：Firebase 權限被拒（已暫存本機）");
           } else {
-            showToast(`⚠️ 同步失敗：${code.slice(0, 40)}（已暫存本機）`);
+            showToast(`⚠️ 同步失敗：${code.slice(0, 90)}（已暫存本機）`);
           }
         }
       } else {
@@ -10809,6 +10837,8 @@
         // ====== 全站標題旁側獨立編輯按鈕與 localStorage 持久化 ======
     function getCustomLabel(key, defaultVal) {
       const map = cloudRouteState && cloudRouteState.util && cloudRouteState.util.customLabels;
+      const safeKey = sanitizeFirebaseKey(key);
+      if (map && typeof map[safeKey] === "string" && map[safeKey].trim() !== "") return map[safeKey];
       if (map && typeof map[key] === "string" && map[key].trim() !== "") return map[key];
       return defaultVal;
     }
@@ -10853,7 +10883,11 @@
         }
         if (!cloudRouteState.util) cloudRouteState.util = {};
         if (!cloudRouteState.util.customLabels) cloudRouteState.util.customLabels = {};
-        cloudRouteState.util.customLabels[key] = cleaned;
+        const safeKey = sanitizeFirebaseKey(key);
+        if (safeKey !== key && Object.prototype.hasOwnProperty.call(cloudRouteState.util.customLabels, key)) {
+          delete cloudRouteState.util.customLabels[key];
+        }
+        cloudRouteState.util.customLabels[safeKey] = cleaned;
         if (typeof syncFn === "function") syncFn(cleaned);
         close();
         saveLocalState("✅ 已儲存並更新文字");
@@ -10874,6 +10908,7 @@
       bd.querySelector("#leResetBtn").addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (cloudRouteState.util && cloudRouteState.util.customLabels) {
+          delete cloudRouteState.util.customLabels[sanitizeFirebaseKey(key)];
           delete cloudRouteState.util.customLabels[key];
         }
         if (typeof syncFn === "function") syncFn(defaultVal);
@@ -10964,6 +10999,57 @@
         btn.textContent = "👑 管理者";
         btn.title = "輸入密碼開啟全站編輯模式";
       }
+    }
+
+    function exportJsonBackup() {
+      try {
+        const exportPayload = sanitizeForFirebase(normalizeState(JSON.parse(JSON.stringify(cloudRouteState))));
+        exportPayload.updatedAt = Date.now();
+        const jsonText = JSON.stringify(exportPayload, null, 2);
+        const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        const now = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const fname = `xiaoliuqiu-data-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+        showToast("📤 已匯出 JSON 備份：" + fname);
+      } catch (err) {
+        showToast("❌ 匯出 JSON 失敗：" + (err && err.message ? err.message : "未知錯誤"));
+      }
+    }
+
+    function handleImportJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || (!parsed.days && !parsed.util)) {
+            showToast("⚠️ 這不是有效的行程資料 JSON 檔");
+            return;
+          }
+          if (!confirm("確定要匯入這份 JSON 備份並覆蓋目前內容嗎？（確認後會自動同步至線上）")) {
+            return;
+          }
+          cloudRouteState = normalizeState(sanitizeForFirebase(parsed));
+          cloudRouteState.updatedAt = Date.now();
+          guideDay = cloudRouteState.activeDay || guideDay;
+          saveLocalState("✅ 已匯入 JSON 備份並同步至線上");
+          if (typeof renderFabMenu === "function") renderFabMenu();
+          renderCurrentView();
+        } catch (err) {
+          showToast("❌ 匯入失敗：JSON 格式有誤");
+        }
+      };
+      reader.onerror = () => showToast("❌ 讀取檔案失敗");
+      reader.readAsText(file, "utf-8");
     }
 
     function exportStandaloneHtml() {
@@ -12001,6 +12087,9 @@
           <button type="button" class="edit-tb-btn" id="tbFontTunerBtn">🔤 字體與圖標大小調整</button>
           <button type="button" class="edit-tb-btn ${showCardEditButtons ? "is-toggle-on" : "is-toggle-off"}" id="tbToggleCardEditBtn">${showCardEditButtons ? "👁️ 隱藏編輯按鈕" : "🙈 顯示編輯按鈕"}</button>
           <button type="button" class="edit-tb-btn primary" id="tbExportBtn">💾 匯出最新網頁檔 (.html)</button>
+          <button type="button" class="edit-tb-btn" id="tbExportJsonBtn">📤 匯出備份 (.json)</button>
+          <button type="button" class="edit-tb-btn" id="tbImportJsonBtn">📥 匯入備份 (.json)</button>
+          <input type="file" id="tbImportJsonInput" accept=".json,application/json" style="display:none;" />
           <button type="button" class="edit-tb-btn danger" id="tbResetBtn">🔄 恢復預設值</button>
           <button type="button" class="edit-tb-btn success" id="tbDoneBtn">✅ 完成並登出</button>
         </div>
@@ -12032,6 +12121,17 @@
         showToast(showCardEditButtons ? "👁️ 已顯示卡片編輯按鈕" : "🙈 已隱藏卡片編輯按鈕（預覽模式）");
       });
       tb.querySelector("#tbExportBtn").addEventListener("click", exportStandaloneHtml);
+      tb.querySelector("#tbExportJsonBtn").addEventListener("click", exportJsonBackup);
+      const _impBtn = tb.querySelector("#tbImportJsonBtn");
+      const _impInp = tb.querySelector("#tbImportJsonInput");
+      if (_impBtn && _impInp) {
+        _impBtn.addEventListener("click", () => _impInp.click());
+        _impInp.addEventListener("change", (ev) => {
+          const f = ev.target && ev.target.files && ev.target.files[0];
+          if (f) handleImportJsonFile(f);
+          ev.target.value = "";
+        });
+      }
       tb.querySelector("#tbResetBtn").addEventListener("click", resetAllToDefault);
       tb.querySelector("#tbDoneBtn").addEventListener("click", () => {
         isEditMode = false;
