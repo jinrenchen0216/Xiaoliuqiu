@@ -8194,7 +8194,7 @@
     let isEditMode = false;
     let pendingPinCallback = null;
 
-    let db = null, routeRef = null, firebaseReady = false, lastPushedAt = 0;
+    let db = null, routeRef = null, firebaseReady = false, lastPushedAt = 0, lastFirebaseError = "";
     try {
       const app = initializeApp(firebaseConfig);
       db = getDatabase(app);
@@ -8273,7 +8273,18 @@
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
           if (!isEditMode) {
             guideDay = cloudRouteState.activeDay || guideDay;
-        
+            renderCurrentView();
+          }
+        }
+      }, (err) => {
+        lastFirebaseError = (err && (err.code || err.message)) ? String(err.code || err.message) : "讀取權限或連線錯誤";
+        console.error("[Firebase 讀取失敗]", err);
+      });
+    } catch (e) {
+      lastFirebaseError = (e && (e.code || e.message)) ? String(e.code || e.message) : "初始化失敗";
+      console.error("[Firebase 初始化失敗]", e);
+    }
+
     const wifiModal = document.getElementById("wifiModal");
     if (wifiModal) {
       document.getElementById("wifiCloseBtn").addEventListener("click", () => wifiModal.classList.remove("open"));
@@ -8284,13 +8295,6 @@
       wifiModal.addEventListener("click", (e) => { if (e.target === wifiModal) wifiModal.classList.remove("open"); });
     }
 
-    renderFabMenu();
-            renderCurrentView();
-          }
-        }
-      });
-    } catch (e) {}
-
     async function pushCloudState(nextState, msg) {
       const stamp = Date.now();
       lastPushedAt = stamp;
@@ -8298,13 +8302,23 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState)); } catch (e) {}
       if (firebaseReady && routeRef) {
         try {
-          await set(routeRef, cloudRouteState);
+          const cleanPayload = JSON.parse(JSON.stringify(cloudRouteState));
+          await set(routeRef, cleanPayload);
+          lastFirebaseError = "";
           if (msg) showToast(msg);
         } catch (err) {
-          showToast("⚠️ 同步失敗，已存本機");
+          const code = (err && (err.code || err.message)) ? String(err.code || err.message) : "未知錯誤";
+          lastFirebaseError = code;
+          console.error("[Firebase 同步失敗]", err);
+          if (/PERMISSION_DENIED/i.test(code)) {
+            showToast("⚠️ 同步失敗：Firebase 權限被拒（已暫存本機）");
+          } else {
+            showToast(`⚠️ 同步失敗：${code.slice(0, 40)}（已暫存本機）`);
+          }
         }
-      } else if (msg) {
-        showToast(msg);
+      } else {
+        const reason = lastFirebaseError ? `：${lastFirebaseError.slice(0, 30)}` : "";
+        showToast(`⚠️ 尚未連線雲端${reason}（已暫存本機）`);
       }
     }
 
@@ -10932,8 +10946,9 @@
       }
       if (firebaseReady && routeRef) {
         pushCloudState(cloudRouteState, msg);
-      } else if (localOk && msg) {
-        showToast(msg.replace("並同步至線上", "（離線暫存本機）"));
+      } else if (localOk) {
+        const reason = lastFirebaseError ? `：${lastFirebaseError.slice(0, 30)}` : "";
+        showToast(`⚠️ 尚未連線雲端${reason}（已暫存本機）`);
       }
     }
 
