@@ -10923,13 +10923,18 @@
 
     function saveLocalState(msg) {
       cloudRouteState.updatedAt = Date.now();
+      let localOk = true;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudRouteState));
       } catch (e) {
+        localOk = false;
         showToast("⚠️ 瀏覽器儲存空間已滿（建議縮小圖片）");
-        return;
       }
-      if (msg) showToast(msg);
+      if (firebaseReady && routeRef) {
+        pushCloudState(cloudRouteState, msg);
+      } else if (localOk && msg) {
+        showToast(msg.replace("並同步至線上", "（離線暫存本機）"));
+      }
     }
 
     function updateFloatingEditBtn() {
@@ -11672,7 +11677,7 @@
 
         const movedMsg = (!isNew && targetIdx !== stopIdx)
           ? `✅ 已更新並移至第 ${targetIdx + 1} 順位`
-          : (isNew ? `➕ 已新增站點至第 ${targetIdx + 1} 順位` : (useSplit ? "✅ 已更新 A組 / B組 分組站點" : "✅ 已更新站點並暫存"));
+          : (isNew ? `➕ 已新增站點至第 ${targetIdx + 1} 順位` : (useSplit ? "✅ 已更新 A組 / B組 分組站點" : "✅ 已更新站點並同步至線上"));
         saveLocalState(movedMsg);
         renderGuide3dPage();
       });
@@ -12016,7 +12021,7 @@
       tb.querySelector("#tbDoneBtn").addEventListener("click", () => {
         isEditMode = false;
         editTabUnlocked = false;
-        saveLocalState("✅ 已儲存所有修改至本機");
+        saveLocalState("✅ 已儲存所有修改並同步至線上");
         updateFloatingEditBtn();
         renderCurrentView();
       });
@@ -12029,7 +12034,7 @@
       floatingEditBtn.addEventListener("click", () => {
         if (isEditMode) {
           isEditMode = false;
-          saveLocalState("✅ 已儲存所有修改至本機");
+          saveLocalState("✅ 已儲存所有修改並同步至線上");
           updateFloatingEditBtn();
           renderCurrentView();
         } else {
