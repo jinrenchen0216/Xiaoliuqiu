@@ -4785,24 +4785,51 @@
       box-shadow: 0 4px 12px rgba(234, 88, 12, 0.08);
     }
     .ferry-mini-head {
-      padding: 7px 8px;
-      font-size: 12.5px;
+      padding: 7px 4px;
+      font-size: 12px;
       font-weight: 900;
       color: #FFFFFF;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+    }
+    @media (max-width: 390px) {
+      .ferry-mini-head { font-size: 11.2px; padding: 7px 2px; }
+      .ferry-card-nav-btn { font-size: 11.5px; padding: 8px 4px; }
     }
     .ferry-mini-ticket.is-in .ferry-mini-head {
       background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     }
     .ferry-mini-body {
-      padding: 12px 10px;
+      flex: 1;
+      padding: 12px 8px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 5px;
     }
+    .ferry-card-nav-btn {
+      width: calc(100% - 14px);
+      margin: auto 7px 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+      box-shadow: 0 3px 8px rgba(3, 105, 161, 0.22);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ferry-mini-ticket.is-in .ferry-card-nav-btn {
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.22);
+    }
+    .ferry-card-nav-btn:active { transform: translateY(1px); }
     .ferry-mini-route {
       font-size: 12.5px;
       font-weight: 800;
@@ -6317,14 +6344,20 @@
       },
       ferry: {
         ferryCardTitle: "🚢 東琉線船班卡",
-        ferryBadge: "去／回程",
+        ferryBadge: "東琉線船班",
         outboundLabel: "去程集合",
         outboundTime: "10:30",
-        outboundSub: "東港碼頭取票\n11:15 抵白沙尾",
+        outboundSub: "東港碼頭取票\n10:45 船班",
         inboundLabel: "回程集合",
         inboundTime: "11:30",
-        inboundSub: "白沙尾碼頭\n12:00 船班返東港",
-        ferryNote: "全員攜帶身分證或健保卡正本，免稅提貨需另備證件。",
+        inboundSub: "白沙尾碼頭\n12:00 船班",
+        ferryNote: "請攜帶身分證或健保卡正本（兒童帶健保卡），免稅提貨需另備證件。",
+        outboundLat: 22.46855,
+        outboundLng: 120.44429,
+        outboundNavLabel: "東港碼頭",
+        inboundLat: 22.3522,
+        inboundLng: 120.3818,
+        inboundNavLabel: "小琉球碼頭",
         ferryLat: 22.3522,
         ferryLng: 120.3818,
         ferryNavLabel: "東琉線碼頭",
@@ -6923,6 +6956,23 @@
           res.util.accommodation = JSON.parse(JSON.stringify(defU.accommodation));
         }
         res.util.ferry = Object.assign(defU.ferry, res.util.ferry || {});
+        if (!res.util.ferry.ferryBadge || res.util.ferry.ferryBadge === "去／回程") {
+          res.util.ferry.ferryBadge = defU.ferry.ferryBadge;
+        }
+        if (typeof res.util.ferry.outboundLat !== "number" || !isFinite(res.util.ferry.outboundLat)) {
+          res.util.ferry.outboundLat = defU.ferry.outboundLat;
+        }
+        if (typeof res.util.ferry.outboundLng !== "number" || !isFinite(res.util.ferry.outboundLng)) {
+          res.util.ferry.outboundLng = defU.ferry.outboundLng;
+        }
+        if (typeof res.util.ferry.inboundLat !== "number" || !isFinite(res.util.ferry.inboundLat)) {
+          res.util.ferry.inboundLat = typeof res.util.ferry.ferryLat === "number" ? res.util.ferry.ferryLat : defU.ferry.inboundLat;
+        }
+        if (typeof res.util.ferry.inboundLng !== "number" || !isFinite(res.util.ferry.inboundLng)) {
+          res.util.ferry.inboundLng = typeof res.util.ferry.ferryLng === "number" ? res.util.ferry.ferryLng : defU.ferry.inboundLng;
+        }
+        if (!res.util.ferry.outboundNavLabel) res.util.ferry.outboundNavLabel = defU.ferry.outboundNavLabel;
+        if (!res.util.ferry.inboundNavLabel) res.util.ferry.inboundNavLabel = defU.ferry.inboundNavLabel;
         if (!res.util.tabLabels || typeof res.util.tabLabels !== "object") res.util.tabLabels = defU.tabLabels;
         else res.util.tabLabels = Object.assign(defU.tabLabels, res.util.tabLabels);
         if (!res.util.divingTitle) res.util.divingTitle = defU.divingTitle;
@@ -8499,7 +8549,39 @@
       return `<span class="roster-avatar ${cls}"${titleAttr}>${svg}</span>`;
     }
 
-    function renderGuide3dPage() {
+    let _lastRenderedTabKey = "";
+    function _captureGuideScrollState() {
+      const listEl = document.querySelector(".guide3d-strip-list");
+      const expEl = document.querySelector(".expense-scroll-list");
+      const appScrollEl = document.querySelector(".guide3d-app-scroll");
+      return {
+        listTop: listEl ? listEl.scrollTop : 0,
+        expTop: expEl ? expEl.scrollTop : 0,
+        appTop: appScrollEl ? appScrollEl.scrollTop : 0,
+        winY: window.scrollY || window.pageYOffset || 0
+      };
+    }
+    function _restoreGuideScrollState(saved) {
+      if (!saved) return;
+      const apply = () => {
+        const listEl = document.querySelector(".guide3d-strip-list");
+        const expEl = document.querySelector(".expense-scroll-list");
+        const appScrollEl = document.querySelector(".guide3d-app-scroll");
+        if (listEl && saved.listTop > 0) listEl.scrollTop = saved.listTop;
+        if (expEl && saved.expTop > 0) expEl.scrollTop = saved.expTop;
+        if (appScrollEl && saved.appTop > 0) appScrollEl.scrollTop = saved.appTop;
+        if (saved.winY > 0) window.scrollTo(0, saved.winY);
+      };
+      apply();
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(apply);
+    }
+
+    function renderGuide3dPage(preserveScroll) {
+      const currentTabKey = [guideSubTab, guideDay, rosterDay, ferryTab, checklistTab].join("|");
+      const shouldPreserveScroll = (preserveScroll === true) || (preserveScroll !== false && _lastRenderedTabKey === currentTabKey);
+      const savedScroll = shouldPreserveScroll ? _captureGuideScrollState() : null;
+      _lastRenderedTabKey = currentTabKey;
+
       const container = document.getElementById("islandRouteContainer");
       container.classList.remove("full-photo-mode");
       container.innerHTML = "";
@@ -8829,7 +8911,7 @@
         stage.appendChild(scrollWrap);
         page.appendChild(stage);
         container.appendChild(page);
-        expList.scrollTop = 0;
+        if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else expList.scrollTop = 0;
         return;
       }
 
@@ -8944,7 +9026,7 @@
           } else {
             renderCustomSubTabContent("roster", activeRosterTabObj, list);
           }
-          sheetPanel.appendChild(list); scrollWrap.appendChild(sheetPanel); stage.appendChild(scrollWrap); page.appendChild(stage); container.appendChild(page); list.scrollTop = 0; return;
+          sheetPanel.appendChild(list); scrollWrap.appendChild(sheetPanel); stage.appendChild(scrollWrap); page.appendChild(stage); container.appendChild(page); if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0; return;
         }
         if (rosterDay === "stay") {
           list.classList.add("is-stay-list");
@@ -9101,7 +9183,7 @@
           stage.appendChild(scrollWrap);
           page.appendChild(stage);
           container.appendChild(page);
-          list.scrollTop = 0;
+          if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0;
           return;
         }
         const curRoster = util.roster[rosterDay];
@@ -9196,7 +9278,7 @@
         stage.appendChild(scrollWrap);
         page.appendChild(stage);
         container.appendChild(page);
-        list.scrollTop = 0;
+        if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0;
         return;
       }
 
@@ -9219,52 +9301,72 @@
         const activeFerryTabObj = getSubTabs("ferry").find(t => t.id === ferryTab);
         if (activeFerryTabObj && activeFerryTabObj.isCustom) {
           renderCustomSubTabContent("ferry", activeFerryTabObj, list);
-          sheetPanel.appendChild(list); scrollWrap.appendChild(sheetPanel); stage.appendChild(scrollWrap); page.appendChild(stage); container.appendChild(page); list.scrollTop = 0; return;
+          sheetPanel.appendChild(list); scrollWrap.appendChild(sheetPanel); stage.appendChild(scrollWrap); page.appendChild(stage); container.appendChild(page); if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0; return;
         }
         if (ferryTab === "boat") {
           const ferryCard = document.createElement("div");
           ferryCard.className = "util-card ferry-hero-card";
+          const noteRaw = (f.ferryNote != null && String(f.ferryNote).trim() !== "")
+            ? String(f.ferryNote).trim()
+            : "請攜帶身分證或健保卡正本（兒童帶健保卡），免稅提貨需另備證件。";
+          const noteHtml = escAttr(noteRaw).replace(/\n/g, "<br/>");
+          const outSubRaw = String(f.outboundSub || "東港碼頭取票\n10:45 船班");
+          const inSubRaw = String(f.inboundSub || "白沙尾碼頭\n12:00 船班");
+          const outSubHtml = escAttr(outSubRaw).replace(/\n/g, "<br/>");
+          const inSubHtml = escAttr(inSubRaw).replace(/\n/g, "<br/>");
+          const cardTitleTxt = escAttr(String(f.ferryCardTitle || "東琉線船班卡").replace(/^🚢\s*/, ""));
+          const badgeTxt = escAttr(f.ferryBadge || "東琉線船班");
           ferryCard.innerHTML = `
-            <div class="util-card-title"><span>⛴️ ${String(f.ferryCardTitle || "東琉線船班卡").replace(/^🚢\s*/, "")}</span><span class="util-pill-count">${f.ferryBadge || "去／回程"}</span></div>
+            <div class="util-card-title"><span>⛴️ ${cardTitleTxt}</span><span class="util-pill-count">${badgeTxt}</span></div>
             <div class="ferry-hero-subtitle">🌊 航程約 25～30 分鐘・建議提前 20～30 分鐘取票</div>
             <div class="ferry-dual-tickets">
               <div class="ferry-mini-ticket is-out">
-                <div class="ferry-mini-head">去程｜東港 ➔ 小琉球</div>
+                <div class="ferry-mini-head">去程｜東港 ➔ 琉球</div>
                 <div class="ferry-mini-body">
-                  <div class="ferry-mini-route">${f.outboundLabel || "去程集合"}</div>
-                  <div class="ferry-mini-time">${f.outboundTime || "10:30"}</div>
-                  <div class="ferry-mini-sub">${String(f.outboundSub || "東港碼頭取票\n11:15 抵白沙尾").replace(/\n/g, "<br/>")}</div>
+                  <div class="ferry-mini-route">${escAttr(f.outboundLabel || "去程集合")}</div>
+                  <div class="ferry-mini-time">${escAttr(f.outboundTime || "10:30")}</div>
+                  <div class="ferry-mini-sub">${outSubHtml}</div>
                 </div>
+                <button type="button" class="ferry-card-nav-btn" data-nav="out">📍 導航至東港碼頭</button>
               </div>
               <div class="ferry-mini-ticket is-in">
-                <div class="ferry-mini-head">回程｜小琉球 ➔ 東港</div>
+                <div class="ferry-mini-head">回程｜琉球 ➔ 東港</div>
                 <div class="ferry-mini-body">
-                  <div class="ferry-mini-route">${f.inboundLabel || "回程集合"}</div>
-                  <div class="ferry-mini-time">${f.inboundTime || "11:30"}</div>
-                  <div class="ferry-mini-sub">${String(f.inboundSub || "白沙尾碼頭\n12:00 船班返東港").replace(/\n/g, "<br/>")}</div>
+                  <div class="ferry-mini-route">${escAttr(f.inboundLabel || "回程集合")}</div>
+                  <div class="ferry-mini-time">${escAttr(f.inboundTime || "11:30")}</div>
+                  <div class="ferry-mini-sub">${inSubHtml}</div>
                 </div>
+                <button type="button" class="ferry-card-nav-btn" data-nav="in">📍 導航至小琉球碼頭</button>
               </div>
             </div>
             <div class="stay-tips-box">
               <div class="stay-tips-title">✨ 登船提醒</div>
               <div class="stay-tip-item">
                 <span class="stay-tip-icon">🪪</span>
-                <span class="stay-tip-text"><strong>登船必備：</strong>請攜帶身分證／健保卡正本（兒童帶健保卡），建議提前 20～30 分鐘抵達碼頭取票集合。</span>
+                <span class="stay-tip-text"><strong>登船必備：</strong>${noteHtml}</span>
               </div>
             </div>
           `;
+          const outNavBtn = ferryCard.querySelector('[data-nav="out"]');
+          if (outNavBtn) {
+            outNavBtn.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              openCoordsNav(f.outboundLat ?? 22.46855, f.outboundLng ?? 120.44429, f.outboundNavLabel || "東港碼頭");
+            });
+          }
+          const inNavBtn = ferryCard.querySelector('[data-nav="in"]');
+          if (inNavBtn) {
+            inNavBtn.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              openCoordsNav(f.inboundLat ?? f.ferryLat ?? 22.3522, f.inboundLng ?? f.ferryLng ?? 120.3818, f.inboundNavLabel || "小琉球碼頭");
+            });
+          }
           if (isEditMode) {
             const efBtn = document.createElement("button");
             efBtn.type = "button"; efBtn.className = "inline-add-btn"; efBtn.textContent = "✏️ 編輯船班資訊與集合時間";
             efBtn.addEventListener("click", openFerryEditorModal);
             ferryCard.appendChild(efBtn);
           }
-          const ferryNavBtn = document.createElement("button");
-          ferryNavBtn.type = "button";
-          ferryNavBtn.className = "stay-btn-primary-nav";
-          ferryNavBtn.textContent = "📍 導航至乘船碼頭";
-          ferryNavBtn.addEventListener("click", () => openCoordsNav(f.ferryLat, f.ferryLng, f.ferryNavLabel || "乘船碼頭"));
-          ferryCard.appendChild(ferryNavBtn);
           list.appendChild(ferryCard);
         } else if (ferryTab === "stay") {
           const stayCard = document.createElement("div");
@@ -9398,7 +9500,7 @@
         stage.appendChild(scrollWrap);
         page.appendChild(stage);
         container.appendChild(page);
-        list.scrollTop = 0;
+        if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0;
         return;
       }
 
@@ -9421,7 +9523,7 @@
         const activeCheckTabObj = getSubTabs("checklist").find(t => t.id === checklistTab);
         if (activeCheckTabObj && activeCheckTabObj.isCustom) {
           renderCustomSubTabContent("checklist", activeCheckTabObj, list);
-          sheetPanel.appendChild(list); scrollWrap.appendChild(sheetPanel); stage.appendChild(scrollWrap); page.appendChild(stage); container.appendChild(page); list.scrollTop = 0; return;
+          sheetPanel.appendChild(list); scrollWrap.appendChild(sheetPanel); stage.appendChild(scrollWrap); page.appendChild(stage); container.appendChild(page); if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0; return;
         }
         if (checklistTab === "diving" || checklistTab === "pack" || !checklistTab) {
           checklistTab = "diving";
@@ -9619,7 +9721,7 @@
         stage.appendChild(scrollWrap);
         page.appendChild(stage);
         container.appendChild(page);
-        list.scrollTop = 0;
+        if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0;
         return;
       }
 
@@ -10184,7 +10286,7 @@
       stage.appendChild(scrollWrap);
       page.appendChild(stage);
       container.appendChild(page);
-      list.scrollTop = 0;
+      if (shouldPreserveScroll) _restoreGuideScrollState(savedScroll); else list.scrollTop = 0;
     }
 
     function renderFullPhotoPage(photoKey) {
@@ -10358,11 +10460,13 @@
       document.body.appendChild(backdrop);
 
       const close = () => backdrop.remove();
-      card.querySelector("#emCloseTop").addEventListener("click", close);
-      card.querySelector("#emCancel").addEventListener("click", close);
+      card.querySelector("#emCloseTop").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); close(); });
+      card.querySelector("#emCancel").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); close(); });
       backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
       if (onMount) onMount(card);
-      card.querySelector("#emSave").addEventListener("click", () => {
+      card.querySelector("#emSave").addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         if (onSave(card) !== false) close();
       });
     }
@@ -11112,10 +11216,14 @@
 
     function openFerryEditorModal() {
       const f = cloudRouteState.util.ferry;
+      const outLat = (typeof f.outboundLat === "number" && isFinite(f.outboundLat)) ? f.outboundLat : 22.46855;
+      const outLng = (typeof f.outboundLng === "number" && isFinite(f.outboundLng)) ? f.outboundLng : 120.44429;
+      const inLat = (typeof f.inboundLat === "number" && isFinite(f.inboundLat)) ? f.inboundLat : (typeof f.ferryLat === "number" ? f.ferryLat : 22.3522);
+      const inLng = (typeof f.inboundLng === "number" && isFinite(f.inboundLng)) ? f.inboundLng : (typeof f.ferryLng === "number" ? f.ferryLng : 120.3818);
       const html = `
         <div class="edit-row-2">
           <div class="edit-field"><label>船班卡標題</label><input type="text" id="frTitle" value="${escAttr(f.ferryCardTitle)}" /></div>
-          <div class="edit-field"><label>右上角標籤</label><input type="text" id="frBadge" value="${escAttr(f.ferryBadge)}" /></div>
+          <div class="edit-field"><label>右上角標籤（船公司）</label><input type="text" id="frBadge" value="${escAttr(f.ferryBadge || "東琉線船班")}" /></div>
         </div>
         <div class="edit-row-2">
           <div class="edit-field"><label>去程標題</label><input type="text" id="frOutL" value="${escAttr(f.outboundLabel)}" /></div>
@@ -11127,12 +11235,15 @@
           <div class="edit-field"><label>回程時間</label><input type="text" id="frInT" value="${escAttr(f.inboundTime)}" /></div>
         </div>
         <div class="edit-field"><label>回程說明</label><textarea id="frInS">${escAttr(f.inboundSub)}</textarea></div>
-        <div class="edit-field"><label>取票證件提醒</label><textarea id="frNote">${escAttr(f.ferryNote)}</textarea></div>
-        <div class="edit-field"><label>碼頭座標 (lat, lng)</label><input type="text" id="frCoord" value="${escAttr(f.ferryLat + ', ' + f.ferryLng)}" /></div>
+        <div class="edit-field"><label>登船提醒（必帶證件）</label><textarea id="frNote">${escAttr(f.ferryNote)}</textarea></div>
+        <div class="edit-row-2">
+          <div class="edit-field"><label>東港碼頭座標 (lat, lng)</label><input type="text" id="frOutCoord" value="${escAttr(outLat + ', ' + outLng)}" /></div>
+          <div class="edit-field"><label>小琉球碼頭座標 (lat, lng)</label><input type="text" id="frInCoord" value="${escAttr(inLat + ', ' + inLng)}" /></div>
+        </div>
       `;
       openEditModal("✏️ 編輯船班資訊", html, null, (card) => {
         f.ferryCardTitle = card.querySelector("#frTitle").value.trim();
-        f.ferryBadge = card.querySelector("#frBadge").value.trim();
+        f.ferryBadge = card.querySelector("#frBadge").value.trim() || "東琉線船班";
         f.outboundLabel = card.querySelector("#frOutL").value.trim();
         f.outboundTime = card.querySelector("#frOutT").value.trim();
         f.outboundSub = card.querySelector("#frOutS").value.trim();
@@ -11140,10 +11251,17 @@
         f.inboundTime = card.querySelector("#frInT").value.trim();
         f.inboundSub = card.querySelector("#frInS").value.trim();
         f.ferryNote = card.querySelector("#frNote").value.trim();
-        const m = card.querySelector("#frCoord").value.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-        if (m) { f.ferryLat = parseFloat(m[1]); f.ferryLng = parseFloat(m[2]); }
+        const mOut = card.querySelector("#frOutCoord").value.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
+        if (mOut) { f.outboundLat = parseFloat(mOut[1]); f.outboundLng = parseFloat(mOut[2]); }
+        const mIn = card.querySelector("#frInCoord").value.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
+        if (mIn) {
+          f.inboundLat = parseFloat(mIn[1]);
+          f.inboundLng = parseFloat(mIn[2]);
+          f.ferryLat = f.inboundLat;
+          f.ferryLng = f.inboundLng;
+        }
         saveLocalState("✅ 已更新船班資訊");
-        renderGuide3dPage();
+        renderGuide3dPage(true);
       });
     }
 
