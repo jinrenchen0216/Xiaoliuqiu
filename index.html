@@ -5939,6 +5939,108 @@
       padding: 12px 12px calc(100px + env(safe-area-inset-bottom, 0px)) 12px !important;
     }
 
+
+    /* ====== 行程卡片版面與目前站點海龜機車貼圖定位優化 ====== */
+    .guide3d-strip-list,
+    .folder-sheet-panel.is-standalone .guide3d-strip-list {
+      padding-top: 14px !important;
+      overflow-x: visible !important;
+    }
+
+    /* 中間資訊欄改為垂直排列：時間 ➔ 站點標題 ➔ 導航/車程按鈕 */
+    .guide3d-strip-meta,
+    .guide3d-strip-ab-meta {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      gap: 0 !important;
+    }
+
+    .guide3d-strip-meta > .guide3d-strip-actions,
+    .guide3d-strip-ab-meta > .guide3d-strip-ab-actions,
+    .guide3d-strip-card.is-current-here .guide3d-strip-meta > .guide3d-strip-actions,
+    .guide3d-strip-ab-card.is-current-here .guide3d-strip-ab-meta > .guide3d-strip-ab-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      align-self: flex-start !important;
+      margin: 6px 0 0 0 !important;
+      padding: 0 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      flex: 0 0 auto !important;
+    }
+
+    .guide3d-strip-meta .guide3d-strip-nav-btn,
+    .guide3d-strip-ab-meta .guide3d-strip-nav-btn,
+    .guide3d-strip-card.is-current-here .guide3d-strip-nav-btn,
+    .guide3d-strip-ab-card .guide3d-strip-nav-btn {
+      align-self: flex-start !important;
+      margin: 0 !important;
+    }
+
+    /* 預留卡片右側空間給海龜機車貼圖，避免較長標題撞到貼圖 */
+    .guide3d-strip-card,
+    .guide3d-strip-ab-card,
+    .guide3d-strip-card.is-current-here,
+    .guide3d-strip-ab-card.is-current-here {
+      position: relative !important;
+    }
+
+    .guide3d-strip-card.is-current-here,
+    .guide3d-strip-ab-card.is-current-here {
+      padding-right: 90px !important;
+      min-height: 92px !important;
+    }
+
+    .guide3d-strip-card.is-edit-layout.is-current-here,
+    .guide3d-strip-card.is-ab-tab-card.is-current-here {
+      padding-right: 12px !important;
+    }
+
+    .guide3d-strip-card.is-edit-layout.is-current-here .guide3d-strip-card-main,
+    .guide3d-strip-card.is-ab-tab-card.is-current-here .guide3d-strip-card-main {
+      padding-right: 78px !important;
+      min-height: 76px !important;
+    }
+
+    /* 「目前站點」海龜機車貼圖：固定於卡片右側專屬空間，不超出頂部裁切 */
+    .turtle-sticker,
+    .turtle-here-sticker {
+      position: absolute !important;
+      top: auto !important;
+      right: 6px !important;
+      bottom: 4px !important;
+      left: auto !important;
+      width: 82px !important;
+      max-width: 85px !important;
+      height: auto !important;
+      max-height: calc(100% - 8px) !important;
+      object-fit: contain !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      pointer-events: none !important;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16)) !important;
+      z-index: 20 !important;
+      transform-origin: 50% 92% !important;
+      animation: turtleWiggle 2.4s ease-in-out infinite !important;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    @keyframes turtleWiggle {
+      0%, 100% { transform: rotate(-2.5deg); }
+      25% { transform: rotate(2deg); }
+      50% { transform: rotate(-1.5deg); }
+      75% { transform: rotate(2.5deg); }
+    }
+
 </style>
 
 </head>
@@ -9775,9 +9877,9 @@
 
             const subMeta = document.createElement("div");
             subMeta.className = "guide3d-strip-ab-meta";
-            subMeta.append(subHead, subTitle);
+            subMeta.append(subHead, subTitle, subActions);
 
-            subCard.append(subLeft, subMeta, subActions);
+            subCard.append(subLeft, subMeta);
             abRow.appendChild(subCard);
           });
 
@@ -9867,8 +9969,6 @@
           const nEl = document.createElement("div");
           nEl.className = "guide3d-strip-name";
           nEl.textContent = stripDurationForCard(effName);
-          meta.append(timeRow, nEl);
-
           const navBtn = document.createElement("button");
           navBtn.type = "button";
           navBtn.className = "guide3d-strip-nav-btn is-action";
@@ -9883,7 +9983,9 @@
           actionCol.className = "guide3d-strip-actions";
           actionCol.append(navBtn);
 
-          mainRow.append(leftGroup, meta, actionCol);
+          meta.append(timeRow, nEl, actionCol);
+
+          mainRow.append(leftGroup, meta);
           cardRow.append(tabBar, mainRow);
 
           if (isEditMode && showCardEditButtons) {
@@ -9993,7 +10095,6 @@
         nEl.textContent = stripDurationForCard(cleanName);
 
         const rideMin = Number(st.rideMinutes);
-        meta.append(timeRow, nEl);
 
         const navBtn = document.createElement("button");
         navBtn.type = "button";
@@ -10010,6 +10111,8 @@
         const actionCol = document.createElement("div");
         actionCol.className = "guide3d-strip-actions";
         actionCol.append(navBtn);
+
+        meta.append(timeRow, nEl, actionCol);
 
         if (!st.id) st.id = `stop_${guideDay}_${sIdx}_${Date.now()}`;
         cardRow.dataset.stopId = st.id;
@@ -10037,7 +10140,7 @@
           cardRow.classList.add("is-edit-layout");
           const mainRow = document.createElement("div");
           mainRow.className = "guide3d-strip-card-main";
-          mainRow.append(leftGroup, meta, actionCol);
+          mainRow.append(leftGroup, meta);
           const editStrip = document.createElement("div");
           editStrip.className = "stop-edit-strip";
           const eb = document.createElement("button");
@@ -10063,7 +10166,7 @@
           editStrip.append(eb, db);
           cardRow.append(mainRow, editStrip);
         } else {
-          cardRow.append(leftGroup, meta, actionCol);
+          cardRow.append(leftGroup, meta);
         }
         list.appendChild(cardRow);
       });
